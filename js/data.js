@@ -9,7 +9,8 @@ export const GAME = {
 };
 
 // ---- Canvas layout (pixel-art resolution, scaled up with CSS) ----
-export const W = 192, H = 300;
+export const W = 192;
+export const H = 300;
 export const GRID = { cols: 6, rows: 8, tile: 28, x: 12, y: 66 };
 export const DOOR = { x: 160, y: 50 };          // storehouse door
 export const HOME = { x: 96, y: 54 };           // where the farmer stands

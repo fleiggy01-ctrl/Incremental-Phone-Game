@@ -288,14 +288,14 @@ function panelRanks() {
 export function buildCreator({ onDone, doneText } = {}) {
   const root = el('div', 'creator');
   const prev = el('canvas', 'preview');
-  prev.width = 96; prev.height = 176;
+  prev.width = 96; prev.height = 184;
   const pc = prev.getContext('2d');
   const redraw = () => {
     pc.imageSmoothingEnabled = false;
-    pc.clearRect(0, 0, 96, 176);
-    pc.fillStyle = '#5fa341'; pc.fillRect(0, 0, 96, 176);
+    pc.clearRect(0, 0, 96, 184);
+    pc.fillStyle = '#5fa341'; pc.fillRect(0, 0, 96, 184);
     pc.save(); pc.scale(8, 8);
-    drawPlayer(pc, G.s.look, 0, 1, { frame: 0 });
+    drawPlayer(pc, G.s.look, 0, 2, { frame: 0 });
     pc.restore();
   };
   root.appendChild(prev);

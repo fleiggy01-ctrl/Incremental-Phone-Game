@@ -99,6 +99,6 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 #title.hide { display: none; }
 .logo { font-size: 46px; font-weight: 900; color: #ffd84a; letter-spacing: 1px; text-shadow: 0 4px 0 #8a4a14, 0 0 0 #000, 3px 3px 0 #5a2a0a, -2px -2px 0 #5a2a0a, 2px -2px 0 #5a2a0a, -2px 2px 0 #5a2a0a; }
 .tag { color: #3b2a1a; font-weight: 800; background: rgba(255,255,255,.55); padding: 4px 12px; border-radius: 20px; }
-#titlefarmer { image-rendering: pixelated; width: 96px; height: 160px; }
+#titlefarmer { image-rendering: pixelated; width: 96px; height: 184px; }
 .legal { position: absolute; bottom: 10px; font-size: 11px; color: #1f3a14; }
 .fullscreen { position: absolute; inset: 0; z-index: 35; background: var(--bg); overflow-y: auto; padding: 14px; }

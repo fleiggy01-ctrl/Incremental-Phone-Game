@@ -1,0 +1,22 @@
+// Bundles the game into one HTML file (dist/spudillion.html) that runs by double-click,
+// because browsers block ES modules on file://.   Usage: node tools/build.mjs
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+const order = ['util', 'data', 'state', 'sprites', 'leaderboard', 'audio', 'ui', 'main'];
+let code = '';
+for (const m of order) {
+  let src = read(`js/${m}.js`);
+  const names = [];
+  src = src.replace(/import\s*\{([^}]*)\}\s*from\s*'\.\/(\w+)\.js';/g,
+    (_, items, mod) => `const {${items.replace(/\s+/g, ' ').replace(/ as /g, ': ')}} = M_${mod};\n`);
+  src = src.replace(/export\s+(const|let|function|async function)\s+(\w+)/g, (_, k, n) => { names.push(n); return `${k} ${n}`; });
+  if (/^export\s*\{/m.test(src)) throw new Error(`${m}.js: export { } lists are not supported by the bundler`);
+  code += `const M_${m} = (() => {\n${src}\nreturn {${names.join(',')}};\n})();\n`;
+}
+const html = read('index.html')
+  .replace('<script type="module" src="js/main.js"></script>', () => `<script>\n${code}</script>`)
+  .replace(/<link rel="stylesheet" href="css\/style.css">/, () => `<style>\n${read('css/style.css')}</style>`)
+  .replace(/<link rel="(manifest|icon|apple-touch-icon)"[^>]*>\n?/g, '');
+mkdirSync(new URL('../dist/', import.meta.url), { recursive: true });
+writeFileSync(new URL('../dist/spudillion.html', import.meta.url), html);
+console.log('wrote dist/spudillion.html', html.length, 'bytes');

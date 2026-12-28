@@ -6,11 +6,14 @@ A mobile-first incremental game about picking potatoes. Pure HTML5 canvas and ES
 (c) 2025 Busted Plugger Studios. All rights reserved. See `LICENSE`.
 
 ## Run
-ES modules and the service worker need http, so serve the folder:
+- **Easiest:** download `dist/spudillion.html` and open it. It is the whole game in one file and works by double-click, no server needed.
+- **Dev:** browsers block ES modules on `file://`, so opening `index.html` directly shows the title screen but Play does nothing. Serve the folder instead:
 
-    python3 -m http.server 8000     # then open http://localhost:8000 on your phone/browser
+      python3 -m http.server 8000     # then open http://localhost:8000
 
-Add to home screen for fullscreen play (PWA manifest and offline cache included).
+- **Online:** GitHub Pages serves `index.html` as-is. Add to home screen for fullscreen play (PWA manifest and offline cache included).
+
+After changing anything in `js/` or `css/`, rebuild the single file with `node tools/build.mjs`.
 
 ## Features
 - Tap to dig, fill the basket, haul it to the storehouse. Upgrades shrink trip time and enlarge the basket.

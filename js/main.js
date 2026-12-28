@@ -217,7 +217,7 @@ function boot() {
   const tf = $('titlefarmer').getContext('2d');
   tf.imageSmoothingEnabled = false;
   tf.scale(8, 8);
-  drawPlayer(tf, G.s.look, 0, 1, {});
+  drawPlayer(tf, G.s.look, 0, 2, {});
   $('play').onclick = () => {
     unlockAudio();
     if (!G.s.seenIntro) {
