@@ -1,0 +1,11 @@
+{
+  "name": "Spudillion",
+  "short_name": "Spudillion",
+  "description": "From humble spud to potato empire",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#2d2014",
+  "theme_color": "#3b2a1a",
+  "icons": [{ "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
