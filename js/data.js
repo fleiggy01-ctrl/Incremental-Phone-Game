@@ -1,0 +1,169 @@
+// Static game data and the procedural map generator.
+import { rng, hsl } from './util.js';
+
+export const GAME = {
+  name: 'Spudillion',
+  tagline: 'From humble spud to potato empire',
+  studio: 'Busted Plugger Studios',
+  year: 2025,
+};
+
+// ---- Canvas layout (pixel-art resolution, scaled up with CSS) ----
+export const W = 192, H = 300;
+export const GRID = { cols: 6, rows: 8, tile: 28, x: 12, y: 66 };
+export const DOOR = { x: 160, y: 50 };          // storehouse door
+export const HOME = { x: 96, y: 54 };           // where the farmer stands
+
+// ---- Items that pick on their own ----
+export const TOOLS = [
+  { id: 'pitchfork', name: 'Pitchfork',     base: 25,    rate: 0.5,   growth: 1.15, desc: 'A trusty fork. Digs while you rest.' },
+  { id: 'vacuum',    name: 'Spud Vacuum',   base: 300,   rate: 4,     growth: 1.15, desc: 'Sucks spuds right out of the dirt.' },
+  { id: 'tractor',   name: 'Mini Tractor',  base: 4e3,   rate: 30,    growth: 1.15, desc: 'Chugs along the rows.' },
+  { id: 'drone',     name: 'Potato Drone',  base: 55e3,  rate: 220,   growth: 1.15, desc: 'Scans, grabs, drops.' },
+  { id: 'harvester', name: 'Mega Harvester',base: 8e5,   rate: 1700,  growth: 1.15, desc: 'Eats whole rows for breakfast.' },
+  { id: 'quantum',   name: 'Quantum Digger',base: 15e6,  rate: 14000, growth: 1.15, desc: 'Digs potatoes in every timeline.' },
+];
+export const MILESTONES = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500];
+export const TUNE_MAX = 8;
+
+// ---- Cash upgrades ----
+// kind: 'hand' | 'haul'
+export const UPGRADES = [
+  { id: 'grip',     kind: 'hand', name: 'Strong Grip',      desc: '+1 potato per dig',          base: 15,   growth: 1.42, max: Infinity },
+  { id: 'lucky',    kind: 'hand', name: 'Lucky Fingers',    desc: '+2% lucky dig chance (x5)',  base: 100,  growth: 1.6,  max: 20 },
+  { id: 'value',    kind: 'hand', name: 'Market Contacts',  desc: '+25% cash per potato',       base: 200,  growth: 2.1,  max: Infinity },
+  { id: 'basket',   kind: 'haul', name: 'Bigger Basket',    desc: '+30% basket size',           base: 40,   growth: 1.6,  max: Infinity },
+  { id: 'boots',    kind: 'haul', name: 'Sturdy Boots',     desc: '-10% trip time',             base: 60,   growth: 1.8,  max: 20 },
+  { id: 'conveyor', kind: 'haul', name: 'Storehouse Chute', desc: '-15% trip time',             base: 500,  growth: 2.5,  max: 10 },
+  { id: 'hauler',   kind: 'haul', name: 'Hired Hauler',     desc: 'Hauls automatically when the basket is full', base: 1500, growth: 1, max: 1 },
+];
+export const upgCost = (u, lvl) => Math.ceil(u.base * Math.pow(u.growth, lvl));
+export const toolCost = (t, n) => Math.ceil(t.base * Math.pow(t.growth, n));
+export const tuneCost = (t, lvl) => Math.ceil(t.base * 40 * Math.pow(6, lvl));
+
+// ---- Skill tree (coins from secrets and daily challenges) ----
+export const BRANCHES = [
+  { id: 'hands', name: 'Hands', icon: '🖐️' },
+  { id: 'tools', name: 'Items', icon: '🔧' },
+  { id: 'haul',  name: 'Hauling', icon: '🛒' },
+  { id: 'luck',  name: 'Fortune', icon: '🍀' },
+];
+export const SKILLS = [
+  { id: 'h1', b: 'hands', name: 'Calloused Hands', desc: '+25% hand dig power',          max: 10, base: 2, growth: 1.5 },
+  { id: 'h2', b: 'hands', name: 'Lucky Streak',    desc: '+3% lucky dig chance',         max: 10, base: 3, growth: 1.55, req: 'h1' },
+  { id: 'h3', b: 'hands', name: 'Spud Whisperer',  desc: 'Lucky digs pay +1x more',      max: 5,  base: 5, growth: 1.8,  req: 'h2' },
+  { id: 't1', b: 'tools', name: 'Sharp Tines',     desc: '+20% power for all items',     max: 10, base: 2, growth: 1.5 },
+  { id: 't2', b: 'tools', name: 'Overclock',       desc: 'All items x1.1 (stacks)',      max: 10, base: 4, growth: 1.6,  req: 't1' },
+  { id: 't3', b: 'tools', name: 'Fork Mastery',    desc: 'Pitchforks +50% power',        max: 5,  base: 3, growth: 1.7,  req: 't1' },
+  { id: 't4', b: 'tools', name: 'Suction Mastery', desc: 'Vacuums +50% power',           max: 5,  base: 4, growth: 1.7,  req: 't3' },
+  { id: 't5', b: 'tools', name: 'Heavy Machinery', desc: 'Tractor and up +25% power',    max: 8,  base: 6, growth: 1.7,  req: 't2' },
+  { id: 'c1', b: 'haul',  name: 'Big Pockets',     desc: '+20% basket size',             max: 10, base: 2, growth: 1.5 },
+  { id: 'c2', b: 'haul',  name: 'Swift Feet',      desc: '-6% trip time',                max: 10, base: 3, growth: 1.55, req: 'c1' },
+  { id: 'c3', b: 'haul',  name: 'Dual Baskets',    desc: 'Items keep digging while you haul', max: 1, base: 12, growth: 1, req: 'c2' },
+  { id: 'f1', b: 'luck',  name: 'Market Savvy',    desc: '+15% cash per potato',         max: 10, base: 2, growth: 1.55 },
+  { id: 'f2', b: 'luck',  name: 'Treasure Hunter', desc: '+25% coins from secrets',      max: 5,  base: 3, growth: 1.7,  req: 'f1' },
+  { id: 'f3', b: 'luck',  name: 'Offline Dreams',  desc: '+15% offline earnings',        max: 5,  base: 4, growth: 1.7,  req: 'f1' },
+  { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
+];
+export const skillCost = (s, lvl) => Math.ceil(s.base * Math.pow(s.growth, lvl));
+
+// ---- Look options for the character creator ----
+const SKIN = ['#fbd5b5', '#f0b98d', '#d99a6c', '#b57448', '#8a5532', '#5e3a22'];
+const HAIRC = ['#2a1a10', '#5a3a1e', '#a0662b', '#e0b050', '#c8501e', '#8d8d8d', '#3a6ea5', '#b04fa0'];
+const CLOTH = ['#3b6fb5', '#2e8b57', '#c0392b', '#e0a030', '#7b4fb0', '#d86aa0', '#3a3a3a', '#e8e0d0'];
+export const LOOK_OPTS = {
+  body: ['male', 'female'],
+  skin: SKIN,
+  hair: ['short', 'long', 'ponytail', 'bun', 'curly', 'mohawk', 'bald'],
+  hairColor: HAIRC,
+  hat: ['none', 'straw', 'cap', 'cowboy', 'beanie', 'bandana'],
+  hatColor: CLOTH,
+  shirt: CLOTH,
+  overalls: CLOTH,
+  length: ['long', 'short'],
+};
+export const DEFAULT_LOOK = {
+  body: 'male', skin: 1, hair: 'short', hairColor: 1, hat: 'straw', hatColor: 3, shirt: 2, overalls: 0, length: 'long',
+};
+
+// ---- Procedural maps. Hand-tuned first six, then an endless generator. ----
+const HAND_MAPS = [
+  { name: 'Home Garden',      pal: { g1: '#5fa341', g2: '#548f38', soil: '#8a5a34', soil2: '#6f4627', leaf: '#3f9a3a', leaf2: '#2f7a2c', canopy: '#2f7d32', trunk: '#6b4423', rock: '#9a9a9a', flower: '#f4d03f', fence: '#c9a063', roof: '#b03a2e', wall: '#a8743f' } },
+  { name: 'Sunny Meadow',     pal: { g1: '#9bc24a', g2: '#8bb23c', soil: '#93613a', soil2: '#774b2b', leaf: '#4aa63a', leaf2: '#378a2c', canopy: '#5aa83a', trunk: '#7a5230', rock: '#b0aa98', flower: '#ffffff', fence: '#d8b878', roof: '#c0562e', wall: '#b88a50' } },
+  { name: 'Riverside Fields', pal: { g1: '#4fa58a', g2: '#44937a', soil: '#7d5a40', soil2: '#634430', leaf: '#35a070', leaf2: '#27805a', canopy: '#2a8a6a', trunk: '#5a4a38', rock: '#8aa0a8', flower: '#7ec8f0', fence: '#b09a78', roof: '#2e6fa0', wall: '#9a8060' } },
+  { name: 'Autumn Hollow',    pal: { g1: '#b88a38', g2: '#a87a2e', soil: '#6e4428', soil2: '#55331c', leaf: '#c8782a', leaf2: '#a85c1c', canopy: '#d0642a', trunk: '#5a3a20', rock: '#8a7a6a', flower: '#e8503a', fence: '#8a6a40', roof: '#8a3a22', wall: '#8a5a30' } },
+  { name: 'Frostbite Hills',  pal: { g1: '#dbe9ef', g2: '#c8dce6', soil: '#6a5a5a', soil2: '#4e4242', leaf: '#4a8a7a', leaf2: '#35705f', canopy: '#2f6a5f', trunk: '#5a4a40', rock: '#9aaab8', flower: '#8ad0f0', fence: '#9a8a78', roof: '#4a6a8a', wall: '#8a7a68' } },
+  { name: 'Ember Flats',      pal: { g1: '#4e3f3f', g2: '#433535', soil: '#2a1f1f', soil2: '#1c1414', leaf: '#d0502a', leaf2: '#a03a1a', canopy: '#6a3030', trunk: '#2a2020', rock: '#6a5a5a', flower: '#ff8a2a', fence: '#6a5040', roof: '#6a2a2a', wall: '#5a4036' } },
+];
+const ADJ = ['Mossy', 'Whispering', 'Crimson', 'Golden', 'Misty', 'Sleepy', 'Thunder', 'Emerald', 'Dusty', 'Lonely', 'Starlit', 'Crooked'];
+const NOUN = ['Hollow', 'Acres', 'Terrace', 'Ridge', 'Basin', 'Glen', 'Commons', 'Bottoms', 'Heath', 'Orchard', 'Fen', 'Steppe'];
+const ROMAN = ['', ' II', ' III', ' IV', ' V', ' VI', ' VII', ' VIII', ' IX', ' X'];
+
+const DECOR = ['tree', 'bush', 'rock', 'flowers', 'pond', 'scarecrow', 'well', 'barrel', 'hay', 'stump', 'mushroom'];
+export const DECOR_SIZE = { tree: [20, 24], bush: [14, 10], rock: [12, 9], flowers: [12, 8], pond: [26, 14], scarecrow: [12, 22], well: [14, 14], barrel: [10, 12], hay: [16, 12], stump: [12, 9], mushroom: [10, 9] };
+const SECRET_TYPES = ['rock', 'bush', 'stump', 'barrel', 'mushroom', 'hay'];
+
+export const mapTarget = (i) => Math.round(8000 * Math.pow(8, i));
+export const mapValue = (i) => Math.pow(2.5, i);
+export const SECRETS_PER_MAP = 2;
+export const secretCoins = (i) => Math.ceil(3 * Math.pow(1.45, i));
+
+const cache = new Map();
+export function mapDef(i) {
+  if (cache.has(i)) return cache.get(i);
+  const r = rng('spud-map-' + i);
+  let name, pal;
+  if (i < HAND_MAPS.length) {
+    ({ name, pal } = HAND_MAPS[i]);
+  } else {
+    const k = i - HAND_MAPS.length;
+    name = `${ADJ[Math.floor(r() * ADJ.length)]} ${NOUN[Math.floor(r() * NOUN.length)]}`;
+    const round = Math.floor(k / 20);
+    name += ROMAN[Math.min(round, ROMAN.length - 1)] || ` ${round + 1}`;
+    const h = r() * 360, s = 30 + r() * 25, l = 34 + r() * 16;
+    const hh = (h + 140 + r() * 80) % 360;
+    pal = {
+      g1: hsl(h, s, l), g2: hsl(h, s, l - 4), soil: hsl(h + 25, 35, 30), soil2: hsl(h + 25, 35, 23),
+      leaf: hsl(h + 10, 50, 36), leaf2: hsl(h + 10, 50, 28), canopy: hsl(h - 10, 45, 30), trunk: hsl(25, 40, 25),
+      rock: hsl(h, 8, 58), flower: hsl(hh, 80, 62), fence: hsl(h + 30, 30, 55), roof: hsl(hh, 50, 40), wall: hsl(h + 30, 30, 42),
+    };
+  }
+  // Place secrets first, then decor, in the yard to the left of the storehouse.
+  const placed = [{ x: 88, y: 38, w: 20, h: 24 }]; // keep the farmer's spot clear
+  const place = (type, minGap) => {
+    const [w, h] = DECOR_SIZE[type];
+    for (let t = 0; t < 60; t++) {
+      const x = 4 + r() * (118 - w), y = 4 + r() * (56 - h);
+      if (placed.every((p) => Math.abs(p.x - x) > (p.w + w) / 2 + minGap || Math.abs(p.y - y) > (p.h + h) / 2 + minGap)) {
+        const o = { type, x: Math.round(x), y: Math.round(y), w, h };
+        placed.push(o);
+        return o;
+      }
+    }
+    return null;
+  };
+  const secrets = [];
+  for (let s = 0; s < SECRETS_PER_MAP; s++) {
+    const o = place(SECRET_TYPES[Math.floor(r() * SECRET_TYPES.length)], 6);
+    if (o) secrets.push(o);
+  }
+  const decor = [];
+  const n = 3 + Math.floor(r() * 2);
+  for (let d = 0; d < n; d++) {
+    const o = place(DECOR[Math.floor(r() * DECOR.length)], 3);
+    if (o) decor.push(o);
+  }
+  const def = { i, name, pal, seed: 'spud-map-' + i, target: mapTarget(i), value: mapValue(i), decor, secrets };
+  cache.set(i, def);
+  return def;
+}
+
+// ---- Daily challenges ----
+export const DAILY_TEMPLATES = [
+  { id: 'pick',    text: (n) => `Pick ${n} potatoes`,                    target: (m) => Math.max(40, Math.round(mapTarget(m) * 0.12)) },
+  { id: 'taps',    text: (n) => `Dig ${n} times by hand`,                target: () => 150 },
+  { id: 'trips',   text: (n) => `Make ${n} trips to the storehouse`,     target: () => 8 },
+  { id: 'crit',    text: (n) => `Land ${n} lucky digs`,                  target: () => 6 },
+  { id: 'buy',     text: (n) => `Buy ${n} upgrades or items`,            target: () => 5 },
+  { id: 'secret',  text: (n) => `Find ${n} secret location`,             target: () => 1, needsSecret: true },
+];
