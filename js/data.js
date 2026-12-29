@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt } from './util.js?v=5';
+import { rng, hsl, fmt } from './util.js?v=6';
 
 export const GAME = {
   name: 'Spudillion',
@@ -15,7 +15,7 @@ export const GRID = { cols: 6, rows: 8, tile: 28, x: 12, y: 66 };
 export const DOOR = { x: 160, y: 50 };          // storehouse door
 export const HOME = { x: 96, y: 54 };           // where the farmer stands
 
-// ---- Items that pick on their own ----
+// ---- Tools that pick on their own ----
 export const TOOLS = [
   { id: 'pitchfork', name: 'Pitchfork',     base: 25,    rate: 0.5,   growth: 1.15, desc: 'A trusty fork. Digs while you rest.' },
   { id: 'vacuum',    name: 'Spud Vacuum',   base: 300,   rate: 4,     growth: 1.15, desc: 'Sucks spuds right out of the dirt.' },
@@ -45,7 +45,7 @@ export const tuneCost = (t, lvl) => Math.ceil(t.base * 40 * Math.pow(6, lvl));
 // ---- Skill tree (coins from hidden coins and daily challenges) ----
 export const BRANCHES = [
   { id: 'hands', name: 'Hands', icon: 'hand' },
-  { id: 'tools', name: 'Items', icon: 'items' },
+  { id: 'tools', name: 'Tools', icon: 'items' },
   { id: 'haul',  name: 'Hauling', icon: 'cart' },
   { id: 'luck',  name: 'Fortune', icon: 'clover' },
 ];
@@ -53,17 +53,17 @@ export const SKILLS = [
   { id: 'h1', b: 'hands', name: 'Calloused Hands', desc: '+25% hand dig power',          max: 10, base: 2, growth: 1.5 },
   { id: 'h2', b: 'hands', name: 'Lucky Streak',    desc: '+3% lucky dig chance',         max: 10, base: 3, growth: 1.55, req: 'h1' },
   { id: 'h3', b: 'hands', name: 'Spud Whisperer',  desc: 'Lucky digs pay +1x more',      max: 5,  base: 5, growth: 1.8,  req: 'h2' },
-  { id: 't1', b: 'tools', name: 'Sharp Tines',     desc: '+20% power for all items',     max: 10, base: 2, growth: 1.5 },
-  { id: 't2', b: 'tools', name: 'Overclock',       desc: 'All items x1.1 (stacks)',      max: 10, base: 4, growth: 1.6,  req: 't1' },
+  { id: 't1', b: 'tools', name: 'Sharp Tines',     desc: '+20% power for all tools',     max: 10, base: 2, growth: 1.5 },
+  { id: 't2', b: 'tools', name: 'Overclock',       desc: 'All tools x1.1 (stacks)',      max: 10, base: 4, growth: 1.6,  req: 't1' },
   { id: 't3', b: 'tools', name: 'Fork Mastery',    desc: 'Pitchforks +50% power',        max: 5,  base: 3, growth: 1.7,  req: 't1' },
   { id: 't4', b: 'tools', name: 'Suction Mastery', desc: 'Vacuums +50% power',           max: 5,  base: 4, growth: 1.7,  req: 't3' },
   { id: 't5', b: 'tools', name: 'Heavy Machinery', desc: 'Tractor and up +25% power',    max: 8,  base: 6, growth: 1.7,  req: 't2' },
   { id: 'c1', b: 'haul',  name: 'Big Pockets',     desc: '+20% basket size',             max: 10, base: 2, growth: 1.5 },
   { id: 'c2', b: 'haul',  name: 'Swift Feet',      desc: '-6% trip time',                max: 10, base: 3, growth: 1.55, req: 'c1' },
-  { id: 'c3', b: 'haul',  name: 'Dual Baskets',    desc: 'Items keep digging while you haul', max: 1, base: 12, growth: 1, req: 'c2' },
+  { id: 'c3', b: 'haul',  name: 'Dual Baskets',    desc: 'Tools keep digging while you haul', max: 1, base: 12, growth: 1, req: 'c2' },
   { id: 'f1', b: 'luck',  name: 'Market Savvy',    desc: '+15% cash per potato',         max: 10, base: 2, growth: 1.55 },
   { id: 'f2', b: 'luck',  name: 'Golden Spuds',    desc: '+10% cash per potato',         max: 10, base: 3, growth: 1.6,  req: 'f1' },
-  { id: 'f3', b: 'luck',  name: 'Offline Dreams',  desc: 'Offline items work 15 points harder (base 50%)',        max: 5,  base: 4, growth: 1.7,  req: 'f1' },
+  { id: 'f3', b: 'luck',  name: 'Offline Dreams',  desc: 'Offline tools work 15 points harder (base 50%)',        max: 5,  base: 4, growth: 1.7,  req: 'f1' },
   { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
 ];
 export const skillCost = (s, lvl) => Math.ceil(s.base * Math.pow(s.growth, lvl));
@@ -210,6 +210,6 @@ export const DAILY_TEMPLATES = [
   { id: 'taps',    text: (n) => `Dig ${n} times by hand`,                target: () => 150 },
   { id: 'trips',   text: (n) => `Make ${n} trips to the storehouse`,     target: () => 8 },
   { id: 'crit',    text: (n) => `Land ${n} lucky digs`,                  target: () => 6 },
-  { id: 'buy',     text: (n) => `Buy ${n} upgrades or items`,            target: () => 5 },
+  { id: 'buy',     text: (n) => `Buy ${n} upgrades or tools`,            target: () => 5 },
   { id: 'coin',    text: (n) => `Find ${n} hidden coins while digging`,    target: () => 2 },
 ];

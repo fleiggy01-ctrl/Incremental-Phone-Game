@@ -22,7 +22,7 @@ After changing anything in `js/`, `css/` or `index.html`:
 
 ## Features
 - Tap to dig, fill the basket, haul it to the storehouse. Upgrades shrink trip time and enlarge the basket.
-- Six auto-pickers (Pitchfork, Vacuum, Tractor, Drone, Harvester, Quantum Digger) with milestone doublers and tune-ups. Hand upgrades for dig power, lucky digs and cash value.
+- Six tools that pick on their own (Pitchfork, Vacuum, Tractor, Drone, Harvester, Quantum Digger) with milestone doublers and tune-ups. Hand upgrades for dig power, lucky digs and cash value.
 - Maps: 98% picked unlocks the next one. Six hand-tuned maps, then an endless seeded generator. The farmhouse gains one small improvement on each new farm (13 steps, from patched shack to gilded roof).
 - Hidden coins: every hand dig has a flat 1% chance to turn one up (one roll per dig, however many potatoes it yields; nothing raises the chance). Coins buy nodes in the 15-node skill tree.
 - Daily challenges (seeded per day, streak bonus), offline earnings, autosave.
