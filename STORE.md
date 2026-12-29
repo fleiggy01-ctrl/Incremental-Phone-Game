@@ -6,8 +6,8 @@ Everything the Play Console asks for, plus how to build and sign the app.
 
 - [ ] Create a RevenueCat account (in-app purchases), then its Google Play service account credentials
 - [x] Register `bustedpluggerstudios.com`
-- [ ] Publish the studio website: merge PR #1 in `Spudillion-Webpage`, turn on Pages, verify the domain, add the DNS records
-- [ ] Set up email forwarding for `support@bustedpluggerstudios.com`
+- [x] Studio website live at https://bustedpluggerstudios.com
+- [x] Email forwarding for `support@bustedpluggerstudios.com`
 - [ ] Say yes/no to generating the upload signing key as GitHub secrets
 - [ ] Decide ad rewards, coin packs, premium outfits, and whether they ship before or after v1
 - [ ] Turn on Play Games Services Saved Games (cloud saves)
