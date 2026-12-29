@@ -1,8 +1,8 @@
 // Headless economy check: a simple bot plays and we print when each map unlocks.
 import assert from 'node:assert/strict';
-import * as D from '../js/data.js?v=18';
-import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=18';
-import { creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN } from '../js/state.js?v=18';
+import * as D from '../js/data.js?v=19';
+import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=19';
+import { replant, replantReady, seedsFor, REPLANT_AT, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN } from '../js/state.js?v=19';
 
 // data sanity
 for (let i = 0; i < 300; i++) {
@@ -39,6 +39,26 @@ console.log('look unlocks:', D.UNLOCKS.length, 'first at', D.UNLOCKS[0].at, 'las
   assert.deepEqual(mergeIap(G.iap, null).owned, ['item_bowtie']);
   loadIap();
   console.log('cloud save rules: ok');
+}
+
+// Replant: locked before the unlock farm, keeps the right things, seeds boost hands, tools and basket
+{
+  G.s = newState(); G.haul = null; recalc();
+  G.s.runTotal = G.s.total = 1e20; G.s.unlockedMax = REPLANT_AT - 1;
+  assert.equal(replantReady(), false, 'locked before the unlock farm');
+  G.s.unlockedMax = REPLANT_AT + 2; G.s.map = REPLANT_AT; G.s.cash = 1e9; G.s.coins = 77; G.s.skills = { h1: 2 };
+  G.s.tools = { pitchfork: 10 }; G.s.upg = { basket: 5, hauler: 1 }; G.s.look.hat = 'cap'; recalc();
+  const hand0 = G.st.handPower, cap0 = G.st.capacity;
+  const gain = replant();
+  assert.equal(gain, seedsFor(1e20)); assert.equal(G.s.seeds, gain); assert.equal(G.s.replants, 1);
+  assert.deepEqual([G.s.cash, G.s.map, G.s.unlockedMax, G.s.runTotal], [0, 0, 0, 0]);
+  assert.deepEqual([G.s.tools, G.s.upg], [{}, {}]);
+  assert.equal(G.s.coins, 77); assert.deepEqual(G.s.skills, { h1: 2 }); assert.equal(G.s.total, 1e20); assert.equal(G.s.look.hat, 'cap');
+  assert.equal(G.s.bestMap, REPLANT_AT + 2);
+  assert.ok(G.st.handPower > hand0 && G.st.seedMult === 1 + 0.1 * gain, 'seeds boost hand digs');
+  assert.ok(G.st.capacity > 20, 'seeds boost the basket');
+  assert.equal(replant(), 0, 'cannot replant again straight away');
+  console.log('replant rules: ok,', gain, 'seeds for 1e20 potatoes');
 }
 
 // hidden coins: ~1% per hand dig, independent of potatoes per dig

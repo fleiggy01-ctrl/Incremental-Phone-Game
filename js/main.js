@@ -1,21 +1,21 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, mapDef, UNLOCKS, unlockName } from './data.js?v=18';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, mapDef, UNLOCKS, unlockName } from './data.js?v=19';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
-} from './state.js?v=18';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=18';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } from './life.js?v=18';
-import { startTitle, stopTitle } from './title.js?v=18';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js?v=18';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice } from './ui.js?v=18';
-import { px, hydrateIcons } from './icons.js?v=18';
-import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=18';
-import { isNative, initNative, buzz } from './native.js?v=18';
-import { initShop, initAds, setShopToast } from './shop.js?v=18';
-import { initCloud, uploadNow } from './cloud.js?v=18';
-import { setupTheme, drawThemeBack, drawThemeFront } from './themes.js?v=18';
-import { submitScore } from './leaderboard.js?v=18';
-import { fmt, fmtTime, clamp } from './util.js?v=18';
+} from './state.js?v=19';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=19';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } from './life.js?v=19';
+import { startTitle, stopTitle } from './title.js?v=19';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js?v=19';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice } from './ui.js?v=19';
+import { px, hydrateIcons } from './icons.js?v=19';
+import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=19';
+import { isNative, initNative, buzz } from './native.js?v=19';
+import { initShop, initAds, setShopToast } from './shop.js?v=19';
+import { initCloud, uploadNow } from './cloud.js?v=19';
+import { setupTheme, drawThemeBack, drawThemeFront } from './themes.js?v=19';
+import { submitScore } from './leaderboard.js?v=19';
+import { fmt, fmtTime, clamp } from './util.js?v=19';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -41,7 +41,14 @@ new ResizeObserver(layout).observe($('canvaswrap'));
 window.addEventListener('orientationchange', () => setTimeout(layout, 200));
 
 // Where animals may roam, in game coordinates (y is where their feet are).
+// pastures() and scenery() are asked for every frame: build them once per screen size / farm.
+let pastureKey = '', pastureVal = null;
 function pastures() {
+  const k = `${view.cw}|${view.ch}|${view.ox}`;
+  if (k !== pastureKey) { pastureKey = k; pastureVal = buildPastures(); }
+  return pastureVal;
+}
+function buildPastures() {
   const { cw, ch, ox } = view, below = ch - H;
   const hens = { x0: 14, x1: 80, y0: 50, y1: 58 };
   let big;
@@ -51,7 +58,13 @@ function pastures() {
   return [big, hens];
 }
 // Boxes animals keep out of: decor, the farmer's spot and path, the house, the field.
+const sceneryCache = new Map();
 function scenery(def) {
+  let out = sceneryCache.get(def.i);
+  if (!out) { out = buildScenery(def); sceneryCache.clear(); sceneryCache.set(def.i, out); }
+  return out;
+}
+function buildScenery(def) {
   const out = def.decor.map((d) => ({ x0: d.x - 1, y0: d.y - 1, x1: d.x + d.w + 1, y1: d.y + d.h + 1 }));
   out.push({ x0: 84, y0: 24, x1: 112, y1: 62 }, { x0: 128, y0: 0, x1: 192, y1: 62 }, { x0: 0, y0: 61, x1: W, y1: H - 1 });
   return out;
@@ -257,14 +270,19 @@ $('haul').addEventListener('animationend', (e) => { if (e.animationName === 'sha
 $('haul').addEventListener('click', () => { unlockAudio(); if (!startHaul()) toast(G.haul ? 'Already on the way' : 'Nothing to haul yet'); });
 
 // ---------- boot ----------
-let last = 0;
+let last = 0, lastHud = 0;
+const titleEl = $('title');
 function frame(ts) {
+  requestAnimationFrame(frame);
+  // Battery saver: draw at most 30 times a second (animations are time-based, so they keep their speed)
+  if (G.s.settings.battery && last && ts - last < 1000 / 30 - 3) return;
   const dt = Math.min(0.25, (ts - last) / 1000 || 0);
   last = ts;
   update(dt);
+  if (!titleEl.classList.contains('hide')) return; // the title screen covers the farm: no need to draw it
   render();
-  updateHud();
-  requestAnimationFrame(frame);
+  // the HUD is text and bars: 15 updates a second is plenty and saves style/layout work
+  if (ts - lastHud > 66) { lastHud = ts; updateHud(); }
 }
 
 function startGame() {
@@ -411,7 +429,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '18';
+const BUILD = '19';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt } from './util.js?v=18';
+import { rng, hsl, fmt } from './util.js?v=19';
 
 export const GAME = {
   name: 'Spudillion',
@@ -27,8 +27,15 @@ export const TOOLS = [
   { id: 'drone',     name: 'Potato Drone',  base: 55e3,  rate: 220,   growth: 1.15, desc: 'Scans, grabs, drops.' },
   { id: 'harvester', name: 'Mega Harvester',base: 8e5,   rate: 1700,  growth: 1.15, desc: 'Eats whole rows for breakfast.' },
   { id: 'quantum',   name: 'Quantum Digger',base: 15e6,  rate: 14000, growth: 1.15, desc: 'Digs potatoes in every timeline.' },
+  { id: 'robot',     name: 'Robo Farmhand', base: 6e8,   rate: 1.4e5, growth: 1.15, desc: 'Never sleeps, never complains.' },
+  { id: 'satellite', name: 'Spud Satellite',base: 2.4e10,rate: 1.4e6, growth: 1.15, desc: 'Spots ripe spuds from orbit.' },
+  { id: 'teleporter',name: 'Tuber Teleporter', base: 1e12, rate: 1.4e7, growth: 1.15, desc: 'Beams potatoes straight out of the ground.' },
+  { id: 'planet',    name: 'Planet Plough', base: 4e13,  rate: 1.4e8, growth: 1.15, desc: 'Ploughs a whole planet before lunch.' },
+  { id: 'combine',   name: 'Galactic Combine', base: 1.6e15, rate: 1.4e9, growth: 1.15, desc: 'Harvests the Milky Way, one row at a time.' },
+  { id: 'singularity', name: 'Spud Singularity', base: 6.4e16, rate: 1.4e10, growth: 1.15, desc: 'All potatoes, everywhere, all at once.' },
 ];
-export const MILESTONES = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500];
+// Owning this many of one tool doubles it, each time.
+export const MILESTONES = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 600, 700, 800, 900, 1000, 1250, 1500, 1750, 2000, 2500, 3000];
 export const TUNE_MAX = 8;
 
 // ---- Cash upgrades ----
@@ -188,7 +195,7 @@ export const ALL_PRODUCT_IDS = [...SHOP.coinPacks.flatMap((p) => [p.id, firstId(
 
 // ---- Hidden coins: a flat 1% chance on every hand dig. Nothing changes the chance. ----
 export const COIN_CHANCE = 0.01;
-export const coinValue = (map) => 1 + Math.floor(map / 2);
+export const coinValue = () => 1; // the same on every map
 
 // ---- Procedural maps. Hand-tuned first six, then an endless generator. ----
 const HAND_MAPS = [

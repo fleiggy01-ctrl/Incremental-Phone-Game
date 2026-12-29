@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE } from './data.js?v=18';
-import { rng } from './util.js?v=18';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE } from './data.js?v=19';
+import { rng } from './util.js?v=19';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -16,6 +16,10 @@ function shade(hex, amt) {
   const f = (v) => Math.max(0, Math.min(255, Math.round(v + (amt < 0 ? v * amt : (255 - v) * amt))));
   return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
 }
+
+const lum = (hex) => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
+// Hats with an open top or a low band: a bun or mohawk still shows above them.
+const LOW_HATS = new Set(['cap', 'bandana', 'flowercrown', 'crown', 'straw', 'sunhat']);
 
 function buildPlayer(look, frame, carry) {
   const cv = document.createElement('canvas');
@@ -54,10 +58,12 @@ function buildPlayer(look, frame, carry) {
   R(shirt, tx, 12, tw, 6);
   R(shirt, ax[0], 12, 2, 5); R(shirt, ax[1], 12, 2, 5);
   R(shirtD, ax[0], 16, 2, 1); R(shirtD, ax[1], 16, 2, 1);
-  if (look.pattern === 'stripes') for (const y of [13, 15]) { R(shirtD, ax[0], y, 2, 1); R(shirtD, ax[1], y, 2, 1); R(shirtD, tx, y, tw, 1); }
+  // patterns: light lines on dark shirts, dark lines on light ones, so they always show
+  const line = lum(shirt) < 0.45 ? shade(shirt, 0.45) : shade(shirt, -0.4);
+  if (look.pattern === 'stripes') for (const y of [12, 14, 16]) { R(line, ax[0], y, 2, 1); R(line, ax[1], y, 2, 1); R(line, tx, y, tw, 1); }
   if (look.pattern === 'plaid') {
-    R(shirtD, ax[0], 14, 2, 1); R(shirtD, ax[1], 14, 2, 1); R(shirtD, tx, 13, tw, 1);
-    R(shirtD, ax[0], 12, 1, 5); R(shirtD, ax[1] + 1, 12, 1, 5);
+    R(line, ax[0], 14, 2, 1); R(line, ax[1], 14, 2, 1); R(line, tx, 13, tw, 1); R(line, tx, 16, tw, 1);
+    R(line, ax[0], 12, 1, 5); R(line, ax[1] + 1, 12, 1, 5); R(line, tx, 12, 1, 6); R(line, tx + tw - 1, 12, 1, 6);
   }
   R(skin, ax[0], 17, 2, 2); R(skin, ax[1], 17, 2, 2);
 
@@ -85,23 +91,32 @@ function buildPlayer(look, frame, carry) {
     R(hairD, 4, 5, 3, 1); R(hairD, 9, 5, 3, 1);
     R('#9a4a3a', 7, 10, 2, 1);
   }
-  if (look.extra === 'freckles') { R(skinD, 4, 9, 1, 1); R(skinD, 6, 9, 1, 1); R(skinD, 9, 9, 1, 1); R(skinD, 11, 9, 1, 1); }
+  if (look.extra === 'freckles') {
+    const fr = shade(skin, look.skin >= 4 ? -0.5 : -0.38);
+    for (const [x, y] of [[3, 8], [4, 9], [5, 10], [6, 9], [12, 8], [11, 9], [10, 10], [9, 9]]) R(fr, x, y, 1, 1);
+  }
 
   // --- front hair ---
+  let mohawkTop = false;
   const cap = () => { R(hair, 4, 1, 8, 1); R(hair, 3, 2, 10, 3); R(hairL, 5, 2, 3, 1); };
   switch (hs) {
     case 'short': cap(); R(hair, 3, 5, 1, 2); R(hair, 12, 5, 1, 2); R(hair, 8, 5, 3, 1); break;
     case 'long': cap(); R(hair, 2, 4, 2, 9); R(hair, 12, 4, 2, 9); R(hair, 4, 5, 3, 1); R(hair, 9, 5, 2, 1); break;
     case 'ponytail': case 'braids': cap(); R(hair, 3, 5, 1, 3); R(hair, 12, 5, 1, 3); R(hair, 4, 5, 2, 1); R(hair, 10, 5, 2, 1); break;
     case 'bun': cap(); R(hair, 3, 5, 1, 3); R(hair, 12, 5, 1, 3); R(hair, 4, 5, 2, 1); R(hair, 10, 5, 2, 1);
-      if (hat === 'none') { R(hair, 6, -2, 4, 3); R(hairL, 7, -2, 1, 1); } break;
+      if (hat === 'none') { R(hair, 6, -2, 4, 3); R(hairL, 7, -2, 1, 1); }
+      else if (LOW_HATS.has(hat)) { R(hair, 6, -4, 4, 3); R(hair, 7, -5, 2, 1); R(hairL, 7, -4, 1, 1); } // bun pokes out on top
+      else { R(hair, 12, 7, 3, 3); R(hairD, 13, 9, 2, 1); R(hairL, 13, 7, 1, 1); } // tall hat: low bun at the side
+      break;
     case 'curly':
       R(hair, 3, 0, 10, 5); R(hair, 2, 1, 12, 4); R(hair, 2, 5, 2, 4); R(hair, 12, 5, 2, 4); R(hair, 4, 5, 2, 1); R(hair, 10, 5, 2, 1);
       for (const [x, y] of [[4, 1], [7, 0], [10, 1], [3, 4], [12, 3], [6, 3], [9, 3]]) R(hairL, x, y, 1, 1);
       break;
     case 'mohawk':
       R(skinD, 4, 2, 8, 2);
-      if (hat === 'none') { R(hair, 7, -3, 2, 6); R(hairL, 7, -3, 1, 2); } else R(hair, 7, 2, 2, 2);
+      if (hat === 'none') { R(hair, 7, -3, 2, 6); R(hairL, 7, -3, 1, 2); }
+      else if (LOW_HATS.has(hat)) { mohawkTop = true; } // drawn after the hat so it sticks out of the top
+      R(skinD, 3, 5, 1, 2); R(skinD, 12, 5, 1, 2); // shaved sides show under any hat
       break;
     case 'bald': R(shade(skin, 0.35), 5, 3, 2, 1); break;
     default: break;
@@ -160,6 +175,8 @@ function buildPlayer(look, frame, carry) {
       R('#c8a020', 4, 2, 8, 1); R('#e03a3a', 7, 1, 2, 1); R('#3a8ae0', 5, 1, 1, 1); R('#3a8ae0', 10, 1, 1, 1); break;
     default: break;
   }
+
+  if (mohawkTop) { const top = hat === 'straw' || hat === 'sunhat' ? -4 : hat === 'crown' ? -4 : -3; R(hair, 7, top, 2, 3); R(hairL, 7, top, 1, 1); }
 
   // --- basket of potatoes ---
   if (carry > 0) {
@@ -302,6 +319,12 @@ export const ICONS = {
   drone:     ['..........', 'k.k....k.k', 'kkkkkkkkkk', '...kkkk...', '..kllllk..', '..kllllk..', '...kkkk...', '....yy....', '..........', '..........'],
   harvester: ['..........', '...kkkk...', '..kwwwwk..', '.yyyyyyyy.', '.yyyyyyyy.', 'yyyyyyyyyy', 'yyyyyyyyyy', '.kk....kk.', 'kkkk..kkkk', '.kk....kk.'],
   quantum:   ['...pppp...', '..pppppp..', '.pppwwppp.', '.ppwwwwpp.', '.pppwwppp.', '..pppppp..', '...pppp...', '.c......c.', '..c....c..', '...cccc...'],
+  robot:     ['....rr....', '....kk....', '..gggggg..', '..gcggcg..', '..gggggg..', '...gkkg...', '.gggggggg.', 'g.gyyyyg.g', '..gggggg..', '..kk..kk..'],
+  satellite: ['....w.....', '....g.....', '...ggg....', 'll.gggg.ll', 'llkgwwgkll', 'll.gggg.ll', '...ggg....', '....g.....', '...y.y....', '..........'],
+  teleporter:['...cccc...', '..c.ww.c..', '...cwwc...', '....ww....', '...cwwc...', '....ww....', '..pwwwwp..', '.pppppppp.', 'pkkkkkkkkp', '.pppppppp.'],
+  planet:    ['...oooo...', '..oyyooo..', '.oooooooo.', 'wwwwwwwwww', '.ooobbooo.', '.oooooooo.', '..oobooo..', '...oooo...', '..........', '..........'],
+  combine:   ['w.......w.', '...kkkk...', '..kcccck..', '.pppppppp.', '.pppppppp.', 'pppppppppp', 'ppwppppwpp', '.kk....kk.', 'kkkk..kkkk', '.kk..w.kk.'],
+  singularity:['...pppp...', '..poooop..', '.pokkkkop.', 'pokkkkkkop', 'pokkwkkkop', 'pokkkkkkop', '.pokkkkop.', '..poooop..', '...pppp...', '..........'],
 };
 // Item icons are rendered once to a small canvas, then blitted.
 const iconCache = new Map();
