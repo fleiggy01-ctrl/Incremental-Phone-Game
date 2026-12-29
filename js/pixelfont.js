@@ -1,4 +1,4 @@
-// Hand-made 5x7 pixel font and the title-screen graphics built from it: the logo, the
+// A 5x7 pixel font and the title-screen graphics built from it: the logo, the
 // tagline sign, the Play button and the studio credit. They are drawn to canvases and shown
 // as images, so they look identical on every phone, in every browser and in dark mode.
 
@@ -133,15 +133,16 @@ export function logoCanvas(text = 'Spudillion') {
   return cv;
 }
 
-// ---- tagline: cream letters on a hanging wooden sign ----
-export function signCanvas(lines) {
+// ---- cream letters on a wooden board (optionally hanging from two ropes) ----
+export function signCanvas(lines, { ropes = true } = {}) {
   const masks = lines.map((l) => lineMask(l, 1, 1));
   const tw = Math.max(...masks.map((m) => m.w)), LH = 9;
-  const W = tw + 16, H = masks.length * LH + 9, top = 4;
+  const W = tw + 16, H = masks.length * LH + 9, top = ropes ? 4 : 0;
   const [cv, c] = canvas(W, H + top);
   const R = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
-  // ropes
-  R(OUT, 8, 0, 3, top + 2); R(OUT, W - 11, 0, 3, top + 2); R('#c8a060', 9, 0, 1, top + 2); R('#c8a060', W - 10, 0, 1, top + 2);
+  if (ropes) {
+    R(OUT, 8, 0, 3, top + 2); R(OUT, W - 11, 0, 3, top + 2); R('#c8a060', 9, 0, 1, top + 2); R('#c8a060', W - 10, 0, 1, top + 2);
+  }
   // board with outline, plank lines, highlight, nails
   R(OUT, 1, top, W - 2, H); R(OUT, 0, top + 1, W, H - 2);
   R('#c47a3a', 2, top + 1, W - 4, H - 2); R('#c47a3a', 1, top + 2, W - 2, H - 4);
