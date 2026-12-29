@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt } from './util.js?v=9';
+import { rng, hsl, fmt } from './util.js?v=11';
 
 export const GAME = {
   name: 'Spudillion',
@@ -7,7 +7,9 @@ export const GAME = {
   studio: 'Busted Plugger Studios',
   year: 2025,
   version: '1.0.0',
-  privacyUrl: 'https://fleiggy01-ctrl.github.io/Spudillion/privacy.html',
+  privacyUrl: 'https://bustedpluggerstudios.com/spudillion/privacy.html',
+  website: 'https://bustedpluggerstudios.com',
+  contactEmail: 'support@bustedpluggerstudios.com',
 };
 
 // ---- Canvas layout (pixel-art resolution, scaled up with CSS) ----

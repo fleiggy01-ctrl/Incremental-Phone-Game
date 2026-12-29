@@ -265,7 +265,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 22px; background: var
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2025 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '9';</script>
+  <script>window.SPUD_BUILD = '11';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -332,7 +332,9 @@ const GAME = {
   studio: 'Busted Plugger Studios',
   year: 2025,
   version: '1.0.0',
-  privacyUrl: 'https://fleiggy01-ctrl.github.io/Spudillion/privacy.html',
+  privacyUrl: 'https://bustedpluggerstudios.com/spudillion/privacy.html',
+  website: 'https://bustedpluggerstudios.com',
+  contactEmail: 'support@bustedpluggerstudios.com',
 };
 
 // ---- Canvas layout (pixel-art resolution, scaled up with CSS) ----
@@ -1888,7 +1890,7 @@ function refreshTitle() { if (ctx) draw(); }
 return {startTitle,stopTitle,refreshTitle};
 })();
 const M_pixelfont = (() => {
-// Hand-made 5x7 pixel font and the title-screen graphics built from it: the logo, the
+// A 5x7 pixel font and the title-screen graphics built from it: the logo, the
 // tagline sign, the Play button and the studio credit. They are drawn to canvases and shown
 // as images, so they look identical on every phone, in every browser and in dark mode.
 
@@ -2023,15 +2025,16 @@ function logoCanvas(text = 'Spudillion') {
   return cv;
 }
 
-// ---- tagline: cream letters on a hanging wooden sign ----
-function signCanvas(lines) {
+// ---- cream letters on a wooden board (optionally hanging from two ropes) ----
+function signCanvas(lines, { ropes = true } = {}) {
   const masks = lines.map((l) => lineMask(l, 1, 1));
   const tw = Math.max(...masks.map((m) => m.w)), LH = 9;
-  const W = tw + 16, H = masks.length * LH + 9, top = 4;
+  const W = tw + 16, H = masks.length * LH + 9, top = ropes ? 4 : 0;
   const [cv, c] = canvas(W, H + top);
   const R = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
-  // ropes
-  R(OUT, 8, 0, 3, top + 2); R(OUT, W - 11, 0, 3, top + 2); R('#c8a060', 9, 0, 1, top + 2); R('#c8a060', W - 10, 0, 1, top + 2);
+  if (ropes) {
+    R(OUT, 8, 0, 3, top + 2); R(OUT, W - 11, 0, 3, top + 2); R('#c8a060', 9, 0, 1, top + 2); R('#c8a060', W - 10, 0, 1, top + 2);
+  }
   // board with outline, plank lines, highlight, nails
   R(OUT, 1, top, W - 2, H); R(OUT, 0, top + 1, W, H - 2);
   R('#c47a3a', 2, top + 1, W - 4, H - 2); R('#c47a3a', 1, top + 2, W - 2, H - 4);
@@ -3243,7 +3246,7 @@ const titleArt = {};
 function drawTitleArt() {
   const set = (id, cv) => { const img = $(id); img.src = cv.toDataURL(); titleArt[id] = cv; };
   set('logo-img', logoCanvas('Spudillion'));
-  set('tag-img', signCanvas(['From humble spud', 'to potato empire']));
+  set('tag-img', signCanvas(['From humble spud', 'to potato empire'], { ropes: false }));
   set('play-img', buttonCanvas('Play'));
   set('legal-img', creditCanvas([`© ${GAME.year} Busted Plugger Studios`, 'All rights reserved']));
   const press = buttonCanvas('Play', true).toDataURL(), rest = $('play-img').src;
@@ -3275,7 +3278,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '9';
+const BUILD = '11';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }
