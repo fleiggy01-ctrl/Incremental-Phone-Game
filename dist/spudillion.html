@@ -388,7 +388,7 @@ return {hashStr,rng,fmt,fmtTime,hsl,clamp,dayKey,AEST_OFFSET,aest,aestMidnight,a
 })();
 const M_data = (() => {
 // Static game data and the procedural map generator.
-const { rng, hsl, fmt, aest, aestMidnight, easterDate } = M_util;
+const { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } = M_util;
 
 
 const GAME = {
@@ -472,9 +472,11 @@ const skillCost = (s, lvl) => Math.ceil(s.base * Math.pow(s.growth, lvl));
 // ---- Look options for the character creator ----
 // Colours are referenced by index so saves stay valid when new ones are appended.
 const SKIN = ['#fbd5b5', '#f0b98d', '#d99a6c', '#b57448', '#8a5532', '#5e3a22'];
-// (the last two hair colours are shop-only)
-const HAIRC = ['#2a1a10', '#5a3a1e', '#a0662b', '#e0b050', '#c8501e', '#8d8d8d', '#3a6ea5', '#b04fa0', '#eeeeee', '#ff8ab0', '#3aa860', '#5a3ab8', '#ff4a1a'];
-const HAIR_NAMES = ['Black', 'Brown', 'Auburn', 'Blonde', 'Ginger', 'Silver', 'Blue', 'Purple', 'White', 'Pink', 'Green', 'Galaxy', 'Flame'];
+// (Galaxy and Flame are shop-only; the seven after them are daily shop colours. Append only: saves store the index.)
+const HAIRC = ['#2a1a10', '#5a3a1e', '#a0662b', '#e0b050', '#c8501e', '#8d8d8d', '#3a6ea5', '#b04fa0', '#eeeeee', '#ff8ab0', '#3aa860', '#5a3ab8', '#ff4a1a',
+  '#7ae0b8', '#b8a0f0', '#ffb890', '#2a8ab8', '#ff7a6a', '#ffcc33', '#c8f0ff'];
+const HAIR_NAMES = ['Black', 'Brown', 'Auburn', 'Blonde', 'Ginger', 'Silver', 'Blue', 'Purple', 'White', 'Pink', 'Green', 'Galaxy', 'Flame',
+  'Mint', 'Lavender', 'Peach', 'Ocean', 'Coral', 'Sunny Gold', 'Ice'];
 const CLOTH = ['#3b6fb5', '#2e8b57', '#c0392b', '#e0a030', '#7b4fb0', '#d86aa0', '#3a3a3a', '#e8e0d0', '#ffd84a', '#40c0c0', '#ff7a3a', '#1f2f5f', '#9ad04a', '#8a5a34'];
 const DYE_NAMES = ['Blue', 'Green', 'Red', 'Mustard', 'Purple', 'Pink', 'Charcoal', 'Cream', 'Gold', 'Teal', 'Orange', 'Navy', 'Lime', 'Brown'];
 const LOOK_OPTS = {
@@ -482,16 +484,18 @@ const LOOK_OPTS = {
   skin: SKIN,
   hair: ['short', 'long', 'ponytail', 'bun', 'curly', 'braids', 'mohawk', 'bald'],
   hairColor: HAIRC,
-  hat: ['none', 'straw', 'cap', 'beanie', 'bandana', 'cowboy', 'sunhat', 'tophat', 'crown', 'pirate', 'chef', 'wizard', 'flowercrown'],
+  hat: ['none', 'straw', 'cap', 'beanie', 'bandana', 'cowboy', 'sunhat', 'tophat', 'crown', 'pirate', 'chef', 'wizard', 'flowercrown',
+    'dragonhat', 'earmuffs', 'sharkhood', 'dinohood', 'captain', 'fairyband', 'acorn', 'safari', 'propeller', 'rainhat', 'visor', 'nightcap', 'bunnyears', 'robohelm'],
   hatColor: CLOTH,
   shirt: CLOTH,
   pattern: ['plain', 'plaid', 'stripes'],
   overalls: CLOTH,
   length: ['long', 'short'],
-  extra: ['none', 'scarf', 'glasses', 'freckles', 'shades', 'bowtie', 'eyepatch'],
+  extra: ['none', 'scarf', 'glasses', 'freckles', 'shades', 'bowtie', 'eyepatch', 'hearts', 'stars', 'monocle', 'moustache', 'facepaint', 'snorkel', 'headphones'],
   // shop-only: a full outfit replaces hat, shirt and overalls; a theme decorates the farm
   outfit: ['none', 'astronaut', 'knight', 'beekeeper', 'santa', 'bunny', 'witch', 'beach'],
-  theme: ['none', 'christmas', 'easter', 'halloween', 'summer', 'space', 'castle', 'bees'],
+  theme: ['none', 'christmas', 'easter', 'halloween', 'summer', 'space', 'castle', 'bees',
+    'lunar', 'solstice', 'shark', 'dino', 'piratecove', 'fairy', 'harvest', 'safari', 'sweets', 'rainbow', 'desert', 'moonlit', 'blossom', 'robots'],
 };
 
 // ---- Prestige rewards: one per Replant tier, up to tier 100 ----
@@ -572,15 +576,67 @@ function unlockName(key) {
     case 'hairColor': return `${HAIR_NAMES[v]} hair colour`;
     case 'hair': return `${cap(v)} hair style`;
     case 'hat': return { cap: 'Cap', beanie: 'Beanie', bandana: 'Bandana', cowboy: 'Cowboy hat', sunhat: 'Sun hat', tophat: 'Top hat', crown: 'Potato crown',
-      pirate: 'Pirate hat', chef: "Chef's hat", wizard: 'Wizard hat', flowercrown: 'Flower crown' }[v];
+      pirate: 'Pirate hat', chef: "Chef's hat", wizard: 'Wizard hat', flowercrown: 'Flower crown', ...DAILY_HAT_NAMES }[v];
     case 'pattern': return `${cap(v)} shirt`;
     case 'length': return 'Short overalls';
-    case 'extra': return { scarf: 'Scarf', glasses: 'Glasses', freckles: 'Freckles', shades: 'Sunglasses', bowtie: 'Bow tie', eyepatch: 'Eye patch' }[v];
+    case 'extra': return { scarf: 'Scarf', glasses: 'Glasses', freckles: 'Freckles', shades: 'Sunglasses', bowtie: 'Bow tie', eyepatch: 'Eye patch', ...DAILY_EXTRA_NAMES }[v];
     case 'outfit': return { astronaut: 'Astronaut outfit', knight: 'Knight armour', beekeeper: 'Beekeeper suit', santa: 'Santa suit', bunny: 'Easter bunny suit', witch: 'Witch costume', beach: 'Beach outfit' }[v];
-    case 'theme': return { christmas: 'Snowy Christmas farm', easter: 'Easter egg farm', halloween: 'Halloween farm', summer: 'Summer sunflower farm', space: 'Space Farm', castle: 'Castle Farm', bees: 'Bee Farm' }[v];
+    case 'theme': return { christmas: 'Snowy Christmas farm', easter: 'Easter egg farm', halloween: 'Halloween farm', summer: 'Summer sunflower farm', space: 'Space Farm', castle: 'Castle Farm', bees: 'Bee Farm', ...Object.fromEntries(DAILY_THEMES.map((t) => [t.theme, t.name])) }[v];
     default: return key;
   }
 }
+
+// ---- Daily shop: one farm theme and one cosmetic each day (AEST), in a fixed rotation ----
+// All of it is made for every age: friendly animals, no scary or violent themes, no real brands.
+const DAILY_THEMES = [
+  { theme: 'lunar', name: 'Lunar New Year Farm', desc: 'Red lanterns, plum blossom and golden roosters, with a proud ox.' },
+  { theme: 'solstice', name: 'Winter Solstice Farm', desc: 'Snow, candles and northern lights, with reindeer and penguins.' },
+  { theme: 'shark', name: 'Shark Splash Farm', desc: 'Splash pools with friendly fins, sea turtles, seals and crabs.' },
+  { theme: 'dino', name: 'Dino Days Farm', desc: 'Ferns, dino eggs and a sleepy volcano, with gentle long-necks.' },
+  { theme: 'piratecove', name: 'Pirate Cove Farm', desc: 'Treasure chests, palm trees and anchors, with chatty parrots.' },
+  { theme: 'fairy', name: 'Fairy Garden Farm', desc: 'Glowing mushrooms and fireflies, with a unicorn and bunnies.' },
+  { theme: 'harvest', name: 'Autumn Harvest Farm', desc: 'Falling leaves, hay bales and apple crates, with turkeys.' },
+  { theme: 'safari', name: 'Jungle Safari Farm', desc: 'Palms and tall grass, with an elephant, a zebra and toucans.' },
+  { theme: 'sweets', name: 'Sweet Treats Farm', desc: 'Lollipops, candy canes and cupcakes, with a strawberry cow.' },
+  { theme: 'rainbow', name: 'Rainy Rainbow Farm', desc: 'Gentle rain, puddles, umbrellas and a rainbow, with ducks.' },
+  { theme: 'desert', name: 'Desert Oasis Farm', desc: 'Cacti, dunes and an oasis, with a camel and goats.' },
+  { theme: 'moonlit', name: 'Moonlit Night Farm', desc: 'A big moon, stars and fireflies, with owls and sleepy sheep.' },
+  { theme: 'blossom', name: 'Cherry Blossom Farm', desc: 'Cherry trees, tulips and drifting petals, with lambs and bunnies.' },
+  { theme: 'robots', name: 'Robot Farm', desc: 'Gears, solar panels and drones, with robot cows and hens.' },
+].map((t) => ({ ...t, id: `dtheme_${t.theme}`, grants: [`theme:${t.theme}`], price: 'A$9.99' }));
+// Themes tied to a real date skip the daily rotation: they're on sale from 14 days before the date
+// until the end of the day after it (AEST), every year.
+// Lunar New Year (first day of the first lunar month), 2026-2050:
+const LUNAR_NEW_YEAR = {
+  2026: [2, 17], 2027: [2, 6], 2028: [1, 26], 2029: [2, 13], 2030: [2, 3], 2031: [1, 23], 2032: [2, 11], 2033: [1, 31], 2034: [2, 19],
+  2035: [2, 8], 2036: [1, 28], 2037: [2, 15], 2038: [2, 4], 2039: [1, 24], 2040: [2, 12], 2041: [2, 1], 2042: [1, 22], 2043: [2, 10],
+  2044: [1, 30], 2045: [2, 17], 2046: [2, 6], 2047: [1, 26], 2048: [2, 14], 2049: [2, 2], 2050: [1, 23],
+};
+const THEME_DATES = {
+  dtheme_lunar: (y) => LUNAR_NEW_YEAR[y] || null,
+  dtheme_solstice: () => [6, 21], // winter solstice in Australia
+};
+const DATED_THEMES = DAILY_THEMES.filter((t) => THEME_DATES[t.id]);
+const ROTATION = DAILY_THEMES.filter((t) => !THEME_DATES[t.id]);
+const DAILY_HAT_NAMES = {
+  dragonhat: 'Dragon dance hat', earmuffs: 'Fluffy earmuffs', sharkhood: 'Shark hood', dinohood: 'Dino hood', captain: "Captain's cap",
+  fairyband: 'Fairy headband', acorn: 'Acorn cap', safari: 'Safari hat', propeller: 'Propeller beanie', rainhat: 'Rain hat',
+  visor: 'Sun visor', nightcap: 'Starry nightcap', bunnyears: 'Bunny ears', robohelm: 'Robot helmet',
+};
+const DAILY_EXTRA_NAMES = { hearts: 'Heart glasses', stars: 'Star glasses', monocle: 'Monocle', moustache: 'Silly moustache', facepaint: 'Star face paint', snorkel: 'Snorkel mask', headphones: 'Headphones' };
+const DAILY_HATS = Object.entries(DAILY_HAT_NAMES).map(([v, name]) => ({ id: `ditem_hat_${v}`, name, grants: [`hat:${v}`] }));
+const DAILY_EXTRAS = Object.entries(DAILY_EXTRA_NAMES).map(([v, name]) => ({ id: `ditem_${v}`, name, grants: [`extra:${v}`] }));
+const DAILY_HAIR = [13, 14, 15, 16, 17, 18, 19].map((i) => ({ id: `ditem_hair_${i}`, name: `${HAIR_NAMES[i]} hair colour`, grants: [`hairColor:${i}`] }));
+// Alternate hats with an extra or a hair colour so two days in a row never sell the same kind of thing.
+const EXTRA_OR_HAIR = DAILY_EXTRAS.flatMap((e, i) => [e, DAILY_HAIR[i]]);
+const DAILY_ITEMS = DAILY_HATS.flatMap((h, i) => [h, EXTRA_OR_HAIR[i]]).map((it) => ({ ...it, price: 'A$2.99' }));
+// What's on sale on a given AEST day, and when today's offer ends.
+const dailyTheme = (now = Date.now()) => ROTATION[((aestDay(now) % ROTATION.length) + ROTATION.length) % ROTATION.length];
+const ROTATING_THEMES = ROTATION;
+const dailyItem = (now = Date.now()) => DAILY_ITEMS[((aestDay(now) % DAILY_ITEMS.length) + DAILY_ITEMS.length) % DAILY_ITEMS.length];
+function dailyEnds(now = Date.now()) { const t = aest(now); return aestMidnight(t.y, t.m, t.d + 1); }
+const DAILY_IDS = new Set([...ROTATION, ...DAILY_ITEMS].map((p) => p.id));
+const isDaily = (id) => DAILY_IDS.has(id);
 
 // ---- Shop ----
 // Prices are the Australian list prices set in the Play Console; the game shows Google's own
@@ -625,7 +681,7 @@ const SHOP = {
   adsPerDay: 10,    // daily cap on rewarded ads
 };
 const firstId = (packId) => packId + '_first';
-const COSMETIC_PRODUCTS = [...SHOP.seasons, ...SHOP.themes, ...SHOP.outfits, ...SHOP.items];
+const COSMETIC_PRODUCTS = [...SHOP.seasons, ...SHOP.themes, ...SHOP.outfits, ...SHOP.items, ...DAILY_THEMES, ...DAILY_ITEMS];
 
 // ---- When seasonal packs are on sale (AEST): from 14 days before the holiday to its end ----
 // Returns { start, end } in ms for the window that is open at `now` or the next one to open.
@@ -635,6 +691,9 @@ const SEASON_DAYS = {
   season_summer: (y) => [aestMidnight(y, 11, 17), aestMidnight(y + 1, 1, 1)],   // Australian summer, into the new year
   season_easter: (y) => { const [m, d] = easterDate(y); return [aestMidnight(y, m, d - 14), aestMidnight(y, m, d + 2)]; }, // to the end of Easter Monday
 };
+for (const [id, dateOf] of Object.entries(THEME_DATES)) {
+  SEASON_DAYS[id] = (y) => { const md = dateOf(y); return md ? [aestMidnight(y, md[0], md[1] - 14), aestMidnight(y, md[0], md[1] + 2)] : [0, 0]; };
+}
 function seasonWindow(id, now = Date.now()) {
   const f = SEASON_DAYS[id];
   if (!f) return null;
@@ -644,6 +703,7 @@ function seasonWindow(id, now = Date.now()) {
 }
 // Can this product be bought right now? (Owned items always stay wearable.)
 function productAvailable(id, now = Date.now()) {
+  if (DAILY_IDS.has(id)) return dailyTheme(now).id === id || dailyItem(now).id === id;
   const w = seasonWindow(id, now);
   if (w) return now >= w.start && now < w.end;
   return true;
@@ -735,7 +795,7 @@ const DAILY_TEMPLATES = [
   { id: 'coin',    text: (n) => `Find ${n} hidden Skill Coins while digging`,    target: () => 2 },
 ];
 
-return {GAME,W,H,GRID,DOOR,HOME,TOOLS,MILESTONES,TUNE_MAX,UPGRADES,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,PRESTIGE_MAX,PRESTIGE_FAMILIES,PRESTIGE_MATERIALS,PRESTIGE_PETS,prestigeItem,PRESTIGE_ITEMS,PRESTIGE_SLOTS,prestigeFor,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,SHOP,firstId,COSMETIC_PRODUCTS,seasonWindow,productAvailable,PREMIUM,ALL_PRODUCT_IDS,COIN_CHANCE,coinValue,DECOR_SIZE,mapTarget,mapValue,mapDef,DAILY_TEMPLATES};
+return {GAME,W,H,GRID,DOOR,HOME,TOOLS,MILESTONES,TUNE_MAX,UPGRADES,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,PRESTIGE_MAX,PRESTIGE_FAMILIES,PRESTIGE_MATERIALS,PRESTIGE_PETS,prestigeItem,PRESTIGE_ITEMS,PRESTIGE_SLOTS,prestigeFor,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,DAILY_THEMES,THEME_DATES,DATED_THEMES,DAILY_ITEMS,dailyTheme,ROTATING_THEMES,dailyItem,dailyEnds,isDaily,SHOP,firstId,COSMETIC_PRODUCTS,seasonWindow,productAvailable,PREMIUM,ALL_PRODUCT_IDS,COIN_CHANCE,coinValue,DECOR_SIZE,mapTarget,mapValue,mapDef,DAILY_TEMPLATES};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
@@ -1399,7 +1459,7 @@ function drawAura(body, level) {
 
 const lum = (hex) => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
 // Hats with an open top or a low band: a bun or mohawk still shows above them.
-const LOW_HATS = new Set(['cap', 'bandana', 'flowercrown', 'crown', 'straw', 'sunhat']);
+const LOW_HATS = new Set(['cap', 'bandana', 'flowercrown', 'crown', 'straw', 'sunhat', 'earmuffs', 'fairyband', 'visor', 'captain']);
 
 function buildPlayer(look, frame, carry) {
   const cv = document.createElement('canvas');
@@ -1526,6 +1586,19 @@ function buildPlayer(look, frame, carry) {
   if (look.extra === 'scarf') { R(acc, 4, 11, 8, 2); R(accD, 4, 12, 8, 1); R(acc, 10, 13, 2, 3); }
   if (look.extra === 'bowtie') { R(acc, 5, 12, 2, 2); R(acc, 9, 12, 2, 2); R(accD, 7, 12, 2, 2); R(shade(acc, 0.35), 5, 12, 1, 1); R(shade(acc, 0.35), 9, 12, 1, 1); }
   if (look.extra === 'eyepatch') { R('#111', 3, 5, 10, 1); R('#111', 9, 6, 3, 3); R('#3a3a3a', 10, 7, 1, 1); }
+  // daily shop extras
+  switch (look.extra) {
+    case 'hearts': for (const x of [4, 9]) { R('#ff4a8a', x, 6, 1, 1); R('#ff4a8a', x + 2, 6, 1, 1); R('#ff4a8a', x, 7, 3, 1); R('#ff4a8a', x + 1, 8, 1, 1); } R('#ff4a8a', 7, 7, 2, 1); R('#ffc0d8', 4, 7, 1, 1); R('#ffc0d8', 9, 7, 1, 1); break;
+    case 'stars': for (const x of [4, 9]) { R('#ffd84a', x + 1, 6, 1, 1); R('#ffd84a', x, 7, 3, 1); R('#ffd84a', x, 8, 1, 1); R('#ffd84a', x + 2, 8, 1, 1); } R('#ffd84a', 7, 7, 2, 1); break;
+    case 'monocle': R('#e0b020', 9, 6, 3, 1); R('#e0b020', 9, 9, 3, 1); R('#e0b020', 9, 7, 1, 2); R('#e0b020', 11, 7, 1, 2); R('#e0b020', 11, 10, 1, 1); R('#e0b020', 12, 11, 1, 2); break;
+    case 'moustache': R('#4a2e1a', 5, 9, 6, 1); R('#4a2e1a', 4, 10, 2, 1); R('#4a2e1a', 10, 10, 2, 1); R('#6a4428', 6, 9, 1, 1); break;
+    case 'facepaint': R('#3aa0ff', 4, 8, 1, 3); R('#3aa0ff', 3, 9, 3, 1); R('#ff6a9a', 10, 9, 1, 1); R('#ff6a9a', 12, 9, 1, 1); R('#ff6a9a', 10, 10, 3, 1); R('#ff6a9a', 11, 11, 1, 1); break;
+    case 'snorkel':
+      R('#3aa0ff', 4, 6, 8, 1); R('#3aa0ff', 4, 9, 8, 1); R('#3aa0ff', 3, 6, 1, 4); R('#3aa0ff', 12, 6, 1, 4);
+      R('rgba(190,240,255,0.55)', 4, 7, 8, 2); R('#ffffff', 5, 7, 1, 1); R('#ff8a2a', 13, 2, 1, 7); R('#ff8a2a', 12, 9, 1, 1); break;
+    case 'headphones': R('#2a2a2a', 3, 0, 10, 1); R('#2a2a2a', 2, 1, 1, 4); R('#2a2a2a', 13, 1, 1, 4); R('#e03a3a', 1, 5, 2, 4); R('#e03a3a', 13, 5, 2, 4); R('#ff8a8a', 1, 5, 1, 1); R('#ff8a8a', 13, 5, 1, 1); break;
+    default: break;
+  }
 
   // --- hats ---
   switch (hat) {
@@ -1563,6 +1636,39 @@ function buildPlayer(look, frame, carry) {
       R('#3f9a3a', 3, 2, 10, 1);
       for (const [x, col] of [[3, '#ff6a9a'], [5, '#ffd84a'], [7, '#ffffff'], [9, '#ffd84a'], [11, '#ff6a9a']]) { R(col, x, 1, 2, 2); }
       R('#c8a020', 4, 1, 1, 1); R('#c8a020', 8, 1, 1, 1); R('#c8a020', 12, 1, 1, 1); break;
+    // ---- daily shop hats ----
+    case 'dragonhat':
+      R('#d82a2a', 3, -1, 10, 4); R('#d82a2a', 4, -2, 8, 1); R('#ffd84a', 3, 2, 10, 1);
+      R('#ffffff', 5, -1, 2, 2); R('#ffffff', 9, -1, 2, 2); R('#2a1a10', 6, 0, 1, 1); R('#2a1a10', 10, 0, 1, 1);
+      R('#ffd84a', 4, -4, 1, 2); R('#ffd84a', 11, -4, 1, 2); R('#ffd84a', 2, 3, 1, 3); R('#ffd84a', 13, 3, 1, 3); break;
+    case 'earmuffs': R('#8a8a9a', 4, -1, 8, 1); R('#8a8a9a', 3, 0, 1, 2); R('#8a8a9a', 12, 0, 1, 2); R('#ff8ab0', 1, 4, 3, 4); R('#ff8ab0', 12, 4, 3, 4); R('#ffc0d8', 2, 4, 1, 2); R('#ffc0d8', 13, 4, 1, 2); break;
+    case 'sharkhood':
+      R('#7a8a9a', 2, -1, 12, 5); R('#7a8a9a', 2, 4, 2, 6); R('#7a8a9a', 12, 4, 2, 6); R('#7a8a9a', 7, -5, 3, 4); R('#7a8a9a', 8, -6, 2, 1);
+      R('#c8d4e0', 4, 3, 8, 1); for (let x = 4; x < 12; x += 2) R('#ffffff', x, 4, 1, 1); R('#1a1a1a', 4, 1, 1, 1); R('#1a1a1a', 11, 1, 1, 1); break;
+    case 'dinohood':
+      R('#5ac05a', 2, -1, 12, 5); R('#5ac05a', 2, 4, 2, 5); R('#5ac05a', 12, 4, 2, 5);
+      R('#ffd84a', 4, -3, 2, 2); R('#ffd84a', 7, -4, 2, 3); R('#ffd84a', 10, -3, 2, 2);
+      for (let x = 4; x < 12; x += 2) R('#ffffff', x, 4, 1, 1); R('#1a1a1a', 5, 1, 1, 1); R('#1a1a1a', 10, 1, 1, 1); break;
+    case 'captain': R('#ffffff', 3, -1, 10, 2); R('#1f2f5f', 3, 1, 10, 2); R('#1a1a1a', 2, 3, 12, 1); R('#ffd84a', 7, 1, 2, 1); break;
+    case 'fairyband': R('#c8a0ff', 3, 2, 10, 1); R('#c8a0ff', 5, -2, 1, 4); R('#c8a0ff', 10, -2, 1, 4); R('#ffe07a', 5, -3, 1, 1); R('#ffe07a', 10, -3, 1, 1); R('#ffffff', 4, -3, 1, 1); R('#ffffff', 11, -4, 1, 1); break;
+    case 'acorn':
+      R('#8a5a2a', 3, -1, 10, 4); for (let x = 4; x < 12; x += 2) { R('#a87a44', x, 0, 1, 1); R('#a87a44', x + 1, 1, 1, 1); }
+      R('#5a3a1a', 7, -3, 2, 2); R('#6a4220', 2, 3, 12, 1); break;
+    case 'safari': R('#d8c89a', 4, -2, 8, 5); R('#d8c89a', 3, -1, 10, 4); R('#b8a878', 1, 3, 14, 1); R('#8a6a3a', 3, 2, 10, 1); R('#ece0b8', 5, -2, 3, 1); break;
+    case 'propeller': {
+      const cols = ['#ff5a5a', '#ffd84a', '#5ad05a', '#3aa0ff', '#9a5aff'];
+      for (let i = 0; i < 10; i++) R(cols[Math.floor(i / 2)], 3 + i, 0, 1, 4);
+      R('#ffd84a', 4, -1, 8, 1); R('#8a8a8a', 7, -3, 2, 2); R('#e04040', 4, -3, 3, 1); R('#3a6ad0', 9, -3, 3, 1); break;
+    }
+    case 'rainhat': R('#ffd23a', 4, -1, 8, 4); R('#ffd23a', 1, 3, 14, 2); R('#e8b020', 1, 4, 14, 1); R('#ffe880', 5, -1, 3, 1); break;
+    case 'visor': R('#ffffff', 3, 2, 10, 1); R('#3aa0ff', 2, 3, 12, 1); R('#2a7ad0', 3, 4, 10, 1); break;
+    case 'nightcap':
+      R('#3a4ab0', 3, 0, 10, 4); R('#3a4ab0', 5, -2, 7, 2); R('#3a4ab0', 10, -3, 4, 2); R('#3a4ab0', 13, -2, 2, 3);
+      R('#ffffff', 14, 0, 2, 2); R('#ffffff', 3, 3, 10, 1); R('#ffd84a', 6, 0, 1, 1); R('#ffd84a', 9, 1, 1, 1); R('#ffd84a', 8, -1, 1, 1); break;
+    case 'bunnyears': R('#f4f0f2', 3, 2, 10, 1); R('#f4f0f2', 4, -5, 2, 7); R('#f4f0f2', 10, -5, 2, 7); R('#ffb0c8', 5, -4, 1, 5); R('#ffb0c8', 10, -4, 1, 5); break;
+    case 'robohelm':
+      R('#b8c4d0', 3, -1, 10, 5); R('#d8e0ea', 4, -1, 3, 1); R('#3a4450', 3, 2, 10, 1); R('#7ae0ff', 4, 2, 8, 1);
+      R('#8a96a4', 7, -4, 1, 3); R('#ff5a5a', 7, -5, 1, 1); R('#5a6470', 3, 3, 1, 1); R('#5a6470', 12, 3, 1, 1); break;
     case 'outfit': drawOutfitHead(R, outfit, { skin, hair }); break;
     case 'crown':
       R('#ffd84a', 4, 0, 8, 3); R('#ffd84a', 4, -2, 1, 2); R('#ffd84a', 7, -2, 2, 2); R('#ffd84a', 11, -2, 1, 2);
@@ -1586,7 +1692,8 @@ function buildPlayer(look, frame, carry) {
   if (halo >= 0) {
     const M = (x, y, w, h, l) => R(matColor(halo, x, y, l), x, y, w, h);
     // sits two pixels above whatever is on the head
-    const top = { none: 0, straw: -1, cap: -1, beanie: -3, bandana: 0, cowboy: -3, sunhat: -1, tophat: -5, crown: -2, pirate: -1, chef: -6, wizard: -6, flowercrown: 1, outfit: -4 }[hat] ?? -1;
+    const top = { none: 0, straw: -1, cap: -1, beanie: -3, bandana: 0, cowboy: -3, sunhat: -1, tophat: -5, crown: -2, pirate: -1, chef: -6, wizard: -6, flowercrown: 1, outfit: -4,
+      dragonhat: -4, earmuffs: -1, sharkhood: -6, dinohood: -4, captain: -1, fairyband: -4, acorn: -3, safari: -2, propeller: -3, rainhat: -1, visor: 2, nightcap: -3, bunnyears: -5, robohelm: -5 }[hat] ?? -1;
     const hy = Math.min(top, hs === 'mohawk' && hat === 'none' ? -3 : hs === 'bun' && hat === 'none' ? -2 : top) - 4;
     M(5, hy, 6, 1); M(4, hy + 1, 1, 1); M(11, hy + 1, 1, 1); M(5, hy + 2, 6, 1); M(6, hy, 2, 1, true);
   }
@@ -2144,7 +2251,115 @@ const ALIEN = {
   speed: 8,
   pal: { g: '#7ae05a', k: '#1a2a1a', e: '#c8f0b0', m: '#3a8a3a' },
 };
+// Big animals (in place of cows)
+const REINDEER = {
+  walk: [
+    ['..........a.a.a.', '...........aaa..', '..........bbbb..', '..........bkbbn.', 'bbbbbbbbbbbbb...', 'bwbbbbbbbbbb....', 'bbbbbbbbbbbb....', '.bbbbbbbbbbb....', '.bb.bb..bb.bb...', '.bb.bb..bb.bb...', '.BB.BB..BB.BB...'],
+    ['..........a.a.a.', '...........aaa..', '..........bbbb..', '..........bkbbn.', 'bbbbbbbbbbbbb...', 'bwbbbbbbbbbb....', 'bbbbbbbbbbbb....', '.bbbbbbbbbbb....', '..bb.bb..bb.bb..', '..bb.bb..bb.bb..', '..BB.BB..BB.BB..'],
+  ],
+  graze: ['................', '................', '................', 'bbbbbbbbbbbb....', 'bwbbbbbbbbbba.a.', 'bbbbbbbbbbbbbaa.', '.bbbbbbbbbbbbbb.', '.bbbbbbbbbb.bkbn', '.bb.bb..bb.bb...', '.bb.bb..bb.bb...', '.BB.BB..BB.BB...'],
+  speed: 5,
+};
+const TURTLE = {
+  walk: [
+    ['................', '....ssssss......', '...sSsSsSss.....', '..sSsssSssss.gg.', '..ssssssssssgkgg', '.gssssssssssggg.', '..gg......gg....', '..gg......gg....'],
+    ['................', '....ssssss......', '...sSsSsSss.....', '..sSsssSssss.gg.', '..ssssssssssgkgg', '.gssssssssssggg.', '...gg....gg.....', '...gg....gg.....'],
+  ],
+  graze: ['................', '................', '....ssssss......', '...sSsSsSss.....', '..sSsssSssss....', '.gssssssssssgg..', '..gg......ggkgg.', '..gg......gg....'],
+  speed: 2,
+};
+const BRONTO = {
+  walk: [
+    ['............gg..', '...........gkgg.', '...........gg...', '..........gg....', '.........gg.....', '...gggggggg.....', '.gggggggggg.....', 'gggGgGgggg......', '.gggggggggg.....', '..gg.gg.gg.gg...', '..gg.gg.gg.gg...'],
+    ['............gg..', '...........gkgg.', '...........gg...', '..........gg....', '.........gg.....', '...gggggggg.....', '.gggggggggg.....', 'gggGgGgggg......', '.gggggggggg.....', '...gg.gg.gg.gg..', '...gg.gg.gg.gg..'],
+  ],
+  graze: ['................', '................', '................', '................', '................', '...gggggggg.....', '.gggggggggggg...', 'gggGgGgggg..gg..', '.gggggggggg..gg.', '..gg.gg.gg.gggkg', '..gg.gg.gg.gg...'],
+  speed: 3,
+};
+const ELEPHANT = {
+  walk: [
+    ['.........ee.....', '........eeggg...', '........eggkgg..', '.ggggggggggggg..', 'ggggggggggggwgg.', 'gggggggggggg..g.', 'gggggggggggg..g.', '.gg.gg..gg.gg.g.', '.gg.gg..gg.gg...', '.dd.dd..dd.dd...'],
+    ['.........ee.....', '........eeggg...', '........eggkgg..', '.ggggggggggggg..', 'ggggggggggggwgg.', 'gggggggggggg..g.', 'gggggggggggg..g.', '..gg.gg..gg.ggg.', '..gg.gg..gg.gg..', '..dd.dd..dd.dd..'],
+  ],
+  speed: 3,
+};
+ELEPHANT.graze = ELEPHANT.walk[0];
+const CAMEL = {
+  walk: [
+    ['.............c..', '............ccc.', '............ckcn', '....cc......cc..', '...cccc.cc..cc..', '..cccccccccccc..', '.ccccccccccccc..', 'c.ccccccccccc...', '..c..c....c..c..', '..c..c....c..c..', '..d..d....d..d..'],
+    ['.............c..', '............ccc.', '............ckcn', '....cc......cc..', '...cccc.cc..cc..', '..cccccccccccc..', '.ccccccccccccc..', 'c.ccccccccccc...', '...c..c..c..c...', '...c..c..c..c...', '...d..d..d..d...'],
+  ],
+  speed: 4,
+};
+CAMEL.graze = CAMEL.walk[0];
+const UNICORN = { walk: HORSE.walk.map((rows) => ['..........mmu...', ...rows.slice(1)]), graze: HORSE.graze.map((r, i) => (i === 6 ? '..hh......hhkhu.' : r)), speed: 6 };
+const ZEBRA = { walk: HORSE.walk.map((rows) => rows.map((r) => r.replace(/h/g, (c, x) => (x % 2 ? 'h' : 'z')))), graze: HORSE.graze.map((r) => r.replace(/h/g, (c, x) => (x % 2 ? 'h' : 'z'))), speed: 6 };
+// Middle animals (in place of sheep)
+const SEAL = {
+  walk: [['..........gg.', '.........gkgg', '........ggggn', '..gggggggggg.', '.gggggggggg..', 'gglgggggggg..', 'g.gg.....gg..'], ['..........gg.', '.........gkgg', '........ggggn', '..gggggggggg.', '.gggggggggg..', 'gglgggggggg..', '.gg......gg..']],
+  graze: ['.............', '.............', '.............', '..gggggggggg.', '.ggggggggggkg', 'gglgggggggggn', 'g.gg.....gg..'],
+  speed: 3,
+};
+const TRIKE = {
+  walk: [['........FF.f.', '.......FFttf.', '.tttttFFtkttt', 'ttttttttttttt', 'tTtTttttttt..', '.tttttttttt..', '..tt.tt.tt.t.'], ['........FF.f.', '.......FFttf.', '.tttttFFtkttt', 'ttttttttttttt', 'tTtTttttttt..', '.tttttttttt..', '.tt.tt.tt.tt.']],
+  speed: 4,
+};
+TRIKE.graze = TRIKE.walk[0];
+// Small animals (in place of hens)
+const small = (a, b, g = a) => ({ walk: [a, b], graze: g, speed: 9 });
+const PENGUIN = small(['..kkk..', '.kkewo.', '.kwwwk.', 'kkwwwkk', '.kwwwk.', '.kwwwk.', '..o.o..'], ['..kkk..', '.kkewo.', '.kwwwk.', 'kkwwwkk', '.kwwwk.', '.kwwwk.', '.o...o.']);
+const CRAB = small(['.e...e.', 'r.rrr.r', 'rrrrrrr', '.rrrrr.', 'r.r.r.r'], ['.e...e.', 'r.rrr.r', 'rrrrrrr', '.rrrrr.', '.r.r.r.'], ['r.e.e.r', 'r.rrr.r', '.rrrrr.', '.rrrrr.', 'r.r.r.r']);
+const RAPTOR = small(['....gg.', '...gkgg', 'g..gg..', 'gggggg.', '.gggg..', '.g..g..', 'gg.gg..'], ['....gg.', '...gkgg', 'g..gg..', 'gggggg.', '.gggg..', '..g.g..', '.gg.gg.']);
+const PARROT = small(['...rr..', '..rkry.', '..rrr..', '.rrbbr.', 'rrbbbr.', 'y.rrr..', '...k.k.'], ['...rr..', '..rkry.', '..rrr..', '.rrbbr.', 'rrbbbr.', 'y.rrr..', '..k...k']);
+const BUNNY = small(['...w.w.', '...w.w.', '...wwww', '..wwkwp', 'wwwwww.', 'wwwwww.', '.w..w..'], ['...w.w.', '...w.w.', '...wwww', '..wwkwp', '.wwwww.', 'wwwwww.', 'w....w.']);
+const TURKEY = small(['oro....', 'roror..', 'ororbb.', '.obbbky', '.bbbbbr', '..bbbb.', '...y.y.'], ['oro....', 'roror..', 'ororbb.', '.obbbky', '.bbbbbr', '..bbbb.', '..y...y']);
+const TOUCAN = small(['...kk..', '..kekoo', '..kwkyy', '.kkkk..', 'kkkkk..', '.kkk...', '..b.b..'], ['...kk..', '..kekoo', '..kwkyy', '.kkkk..', 'kkkkk..', '.kkk...', '.b...b.']);
+const DUCK = small(['....gg.', '...gkgy', '....ww.', 'w..www.', 'wwwwww.', '.wwww..', '..y.y..'], ['....gg.', '...gkgy', '....ww.', 'w..www.', 'wwwwww.', '.wwww..', '.y...y.'], ['.......', '.......', 'w......', 'w..ggg.', 'wwwwkgy', '.wwww..', '..y.y..']);
+const OWL = small(['.o...o.', '.ooooo.', 'oykoyko', 'ooonooo', 'obbbbbo', '.obbbo.', '..n.n..'], ['.o...o.', '.ooooo.', 'oykoyko', 'ooonooo', 'obbbbbo', '.obbbo.', '.n...n.'], ['.o...o.', '.ooooo.', 'okkokko', 'ooonooo', 'obbbbbo', '.obbbo.', '..n.n..']);
+
 const SKINS = {
+  // Lunar New Year
+  ox: { base: COW, pal: { w: '#8a5a34', k: '#5a3a20', p: '#d8a888', h: '#ffe8a0', B: '#3a2418' } },
+  goldhen: { base: HEN('w'), pal: { w: '#ffc840', r: '#e02020' } },
+  // Winter Solstice
+  reindeer: { base: REINDEER, pal: { b: '#9a6a3a', w: '#f0e0c8', a: '#e8d8b0', k: '#1a1010', n: '#3a2018', B: '#2a1a10' } },
+  penguin: { base: PENGUIN, pal: { k: '#2a2a3a', w: '#f4f4f4', e: '#1a1010', o: '#ff9a2a' } },
+  // Shark Splash
+  turtle: { base: TURTLE, pal: { s: '#4a8a3a', S: '#6ab04a', g: '#a0c870', k: '#1a1010' } },
+  seal: { base: SEAL, pal: { g: '#8a9aa8', l: '#c8d4de', k: '#1a1010', n: '#2a2a2a' } },
+  crab: { base: CRAB, pal: { r: '#e8502a', e: '#1a1010' } },
+  // Dino Days
+  bronto: { base: BRONTO, pal: { g: '#6ac05a', G: '#4a9a3a', k: '#1a1010' } },
+  trike: { base: TRIKE, pal: { t: '#e0a040', T: '#c07820', F: '#d05a3a', f: '#f4f0e0', k: '#1a1010' } },
+  raptor: { base: RAPTOR, pal: { g: '#5ab0e0', k: '#1a1010' } },
+  // Pirate Cove, Desert Oasis
+  parrot: { base: PARROT, pal: { r: '#e03a3a', b: '#3a7ae0', y: '#ffd84a', k: '#2a2a2a' } },
+  goat: { base: SHEEP, pal: { f: '#d8c8b0', F: '#b8a890', d: '#5a4a3a', e: '#ffffff' } },
+  camel: { base: CAMEL, pal: { c: '#d8a868', k: '#1a1010', n: '#8a6038', d: '#6a4a28' } },
+  // Fairy Garden, Cherry Blossom
+  unicorn: { base: UNICORN, pal: { h: '#f8f4ff', m: '#ff9ad0', u: '#ffd84a', k: '#1a1010', n: '#e8c8d8', B: '#c8b8e8' } },
+  bunny: { base: BUNNY, pal: { w: '#f4f0f2', k: '#1a1010', p: '#ff9ab0' } },
+  pastelsheep: { base: SHEEP, pal: { f: '#e8d8ff', F: '#ffd8f0', d: '#6a5a8a', e: '#ffffff' } },
+  lamb: { base: SHEEP, pal: { f: '#fff8f8', F: '#ffd8e0', d: '#8a6a6a', e: '#ffffff' } },
+  // Autumn Harvest
+  turkey: { base: TURKEY, pal: { o: '#e8902a', r: '#c0502a', b: '#7a4a2a', k: '#1a1010', y: '#ffc040' } },
+  // Jungle Safari
+  elephant: { base: ELEPHANT, pal: { g: '#9aa0aa', e: '#8a8f98', k: '#1a1010', w: '#f4f0e0', d: '#6a6f78' } },
+  zebra: { base: ZEBRA, pal: { h: '#f4f4f4', z: '#2a2a2a', m: '#2a2a2a', k: '#1a1010', n: '#5a5a5a', B: '#1a1a1a' } },
+  toucan: { base: TOUCAN, pal: { k: '#2a2a3a', e: '#7ae0ff', o: '#ff8a2a', y: '#ffd84a', w: '#fff8e0', b: '#5a7ae0' } },
+  // Sweet Treats
+  strawcow: { base: COW, pal: { w: '#ffd0e0', k: '#ff5a8a', p: '#ff9ab8', h: '#fff0a0', B: '#c84a7a' } },
+  candysheep: { base: SHEEP, pal: { f: '#ffc0e0', F: '#a8d8ff', d: '#e88ab0', e: '#ffffff' } },
+  pastelhen: { base: HEN('w'), pal: { w: '#c8f0ff', r: '#ff8ab0', y: '#ffd84a' } },
+  // Rainy Rainbow
+  duck: { base: DUCK, pal: { g: '#2a8a4a', k: '#1a1010', y: '#ffa82a', w: '#f4f0e8' } },
+  // Moonlit Night
+  owl: { base: OWL, pal: { o: '#8a6a4a', y: '#ffd84a', k: '#1a1010', n: '#e8a040', b: '#c8a878' } },
+  sleepysheep: { base: SHEEP, pal: { f: '#b8c0e0', F: '#9aa4c8', d: '#3a3a5a', e: '#d8e0ff' } },
+  // Robot Farm
+  robocow: { base: COW, pal: { w: '#c8d0d8', k: '#5a6470', p: '#7ae0ff', h: '#ff5a5a', B: '#3a4450' } },
+  robosheep: { base: SHEEP, pal: { f: '#b8c4d0', F: '#8a96a4', d: '#4a5462', e: '#7ae0ff' } },
+  robohen: { base: HEN('w'), pal: { w: '#c8d0d8', r: '#7ae0ff', y: '#5a6470', k: '#ff5a5a' } },
   mooncow: { base: COW, pal: { w: '#d8e4f8', k: '#7a5ad8', p: '#b8a0f0', h: '#ffd84a', B: '#5a4a8a' } },
   moonsheep: { base: SHEEP, pal: { f: '#eadcff', F: '#c4acf0', d: '#5a4a8a', e: '#ffd84a' } },
   alien: { base: ALIEN, pal: ALIEN.pal },
@@ -2717,10 +2932,25 @@ const THEME_DEFS = {
     items: [['hive', 5, 5], ['honeypot', 4, 3], ['wildflower', 26, 2]],
     flyers: [['bee', 9]], tint: 'rgba(255,210,80,0.06)',
   },
+  // ---- daily shop themes ----
+  lunar: { items: [['lantern', 6, 4], ['plumtree', 2, 7], ['goldcoin', 10, 2]], sky: { petals: 18, petalCol: ['#ffb0c8', '#ffffff'] }, flyers: [['skylantern', 4]], tint: 'rgba(255,60,40,0.06)', animals: { cow: 'ox', hen: 'goldhen', brownhen: 'goldhen' } },
+  solstice: { items: [['snow', 18, 4], ['pine', 2, 9, 'top'], ['candle', 6, 2]], sky: { flakes: 30, aurora: true }, tint: 'rgba(20,30,90,0.22)', roofSnow: true, animals: { cow: 'reindeer', hen: 'penguin', brownhen: 'penguin' } },
+  shark: { items: [['pool', 3, 6], ['umbrella', 3, 5], ['shell', 10, 2]], tint: 'rgba(60,160,220,0.06)', animals: { cow: 'turtle', sheep: 'seal', hen: 'crab', brownhen: 'crab' } },
+  dino: { items: [['volcano', 1, 7, 'top'], ['fern', 12, 3], ['dinoegg', 6, 2]], tint: 'rgba(255,140,40,0.05)', animals: { cow: 'bronto', sheep: 'trike', hen: 'raptor', brownhen: 'raptor' } },
+  piratecove: { items: [['palm', 3, 6], ['chest', 3, 4], ['anchor', 3, 3], ['shell', 6, 2]], tint: 'rgba(255,220,140,0.06)', animals: { hen: 'parrot', brownhen: 'parrot', sheep: 'goat' } },
+  fairy: { items: [['glowshroom', 12, 2], ['toadstool', 3, 5]], sky: { fireflies: 18 }, tint: 'rgba(120,60,180,0.12)', animals: { cow: 'unicorn', sheep: 'pastelsheep', hen: 'bunny', brownhen: 'bunny' } },
+  harvest: { items: [['bale', 4, 6], ['applecrate', 4, 4], ['gourd', 8, 3]], sky: { leaves: 24 }, tint: 'rgba(255,150,40,0.07)', animals: { hen: 'turkey', brownhen: 'turkey' } },
+  safari: { items: [['palm', 3, 6], ['tallgrass', 14, 3], ['moonrock', 4, 3]], tint: 'rgba(255,200,90,0.07)', animals: { cow: 'elephant', sheep: 'zebra', hen: 'toucan', brownhen: 'toucan' } },
+  sweets: { items: [['lollipop', 6, 3], ['candycane', 6, 3], ['gumdrop', 10, 2], ['cupcake', 4, 3]], tint: 'rgba(255,120,200,0.07)', animals: { cow: 'strawcow', sheep: 'candysheep', hen: 'pastelhen', brownhen: 'pastelhen' } },
+  rainbow: { items: [['rainbowarc', 1, 10, 'sky'], ['puddle', 8, 5], ['umbrella', 3, 5], ['bloom', 10, 2]], sky: { rain: 50 }, tint: 'rgba(80,100,140,0.12)', animals: { hen: 'duck', brownhen: 'duck' } },
+  desert: { items: [['cactus', 8, 4], ['dune', 4, 7], ['palm', 2, 6], ['oasis', 1, 6]], tint: 'rgba(255,200,120,0.12)', animals: { cow: 'camel', sheep: 'goat' } },
+  moonlit: { items: [['moon', 1, 8, 'sky'], ['lantern', 4, 4], ['glowshroom', 6, 2]], sky: { stars: 34, fireflies: 14 }, tint: 'rgba(20,20,70,0.34)', animals: { hen: 'owl', brownhen: 'owl', sheep: 'sleepysheep' } },
+  blossom: { items: [['cherrytree', 3, 7], ['tulip', 16, 2]], sky: { petals: 30, petalCol: ['#ffc0d8', '#ffe0ec'] }, animals: { sheep: 'lamb', hen: 'bunny', brownhen: 'bunny' } },
+  robots: { items: [['gear', 6, 3], ['solarpanel', 3, 6], ['antenna', 3, 4]], flyers: [['drone', 2]], tint: 'rgba(60,255,220,0.06)', animals: { cow: 'robocow', sheep: 'robosheep', hen: 'robohen', brownhen: 'robohen' } },
 };
 const themeAnimals = (theme) => (THEME_DEFS[theme] && THEME_DEFS[theme].animals) || null;
 
-let key = '', items = [], flakes = [], flyers = [];
+let key = '', items = [], flakes = [], flyers = [], aurora = false;
 
 // Pick free spots: inside the visible area, outside the field, house, farmer and decor boxes.
 function spots(r, n, bounds, blocked, size) {
@@ -2757,10 +2987,17 @@ function setupTheme(theme, seed, bounds, blocked) {
   const scatter = (n, extra) => { for (let i = 0; i < n; i++) flakes.push({ x: bounds.x0 + r() * W, y: bounds.y0 + r() * H, v: 6 + r() * 8, d: r() * 6, ...extra(i) }); };
   if (sky.flakes) scatter(sky.flakes, () => ({ kind: 'flake' }));
   if (sky.stars) scatter(sky.stars, () => ({ kind: 'star', y: bounds.y0 + r() * Math.min(H, 70) }));
+  if (sky.petals) scatter(sky.petals, (i) => ({ kind: 'petal', col: sky.petalCol[i % sky.petalCol.length], v: 4 + r() * 5 }));
+  if (sky.leaves) scatter(sky.leaves, (i) => ({ kind: 'leaf', col: ['#e8782a', '#d0502a', '#e8b020'][i % 3], v: 5 + r() * 6 }));
+  if (sky.rain) scatter(sky.rain, () => ({ kind: 'rain', v: 70 + r() * 30 }));
+  if (sky.fireflies) scatter(sky.fireflies, () => ({ kind: 'firefly', y: 20 + r() * (H - 30) }));
+  aurora = !!sky.aurora;
   for (const [kind, n] of def.flyers || []) for (let i = 0; i < n; i++) {
     const f = { kind, ph: r() * 6, col: BUTTERFLY[i % BUTTERFLY.length] };
     if (kind === 'bat') Object.assign(f, { cx: 150 + r() * 30, cy: 6 + r() * 14, rx: 14 + r() * 18, ry: 4 + r() * 5, sp: 0.8 + r() * 0.6 });
     else if (kind === 'ufo') Object.assign(f, { cx: bounds.x0 + W / 2, cy: 12, rx: W / 2 - 14, ry: 4, sp: 0.25 });
+    else if (kind === 'skylantern') Object.assign(f, { x: bounds.x0 + r() * W, y: bounds.y0 + r() * H, sp: 3 + r() * 3 });
+    else if (kind === 'drone') Object.assign(f, { cx: bounds.x0 + W / 2, cy: 16 + r() * 20, rx: W / 2 - 20, ry: 6, sp: 0.5 + r() * 0.3 });
     else if (kind === 'bee') Object.assign(f, { cx: bounds.x0 + r() * W, cy: 30 + r() * (H - 40), rx: 6 + r() * 12, ry: 4 + r() * 8, sp: 1.6 + r() * 1.4 });
     else Object.assign(f, { cx: bounds.x0 + r() * W, cy: 10 + r() * 40, rx: 10 + r() * 20, ry: 6 + r() * 8, sp: 0.4 + r() * 0.4 });
     flyers.push(f);
@@ -2837,6 +3074,68 @@ function drawItem(R, it, time) {
       break;
     case 'honeypot': R('#e8a020', x - 2, y - 4, 5, 4); R('#ffd060', x - 1, y - 4, 2, 1); R('#c87810', x - 2, y - 5, 5, 1); R('#ffffff', x - 1, y - 2, 3, 1); break;
     case 'wildflower': { const col = ['#ff8ab0', '#ffffff', '#c8a0ff', '#ffd84a'][Math.floor(k * 4)]; R('#3f9a3a', x, y - 2, 1, 3); R(col, x - 1, y - 3, 3, 1); R(col, x, y - 4, 1, 3); R('#ffe07a', x, y - 3, 1, 1); break; }
+    // ---- daily shop themes ----
+    case 'lantern': {
+      R('#6a4a2a', x, y - 12, 1, 12); R('#6a4a2a', x, y - 12, 4, 1);
+      const sw = Math.round(Math.sin(time * 2 + k * 6) * 0.6);
+      R('#e02a2a', x + 2 + sw, y - 11, 4, 5); R('#ffd84a', x + 2 + sw, y - 11, 4, 1); R('#ffd84a', x + 2 + sw, y - 7, 4, 1); R('#ffe880', x + 3 + sw, y - 9, 2, 1); R('#ffd84a', x + 3 + sw, y - 6, 1, 2);
+      break;
+    }
+    case 'plumtree': R('#5a3a2a', x, y - 9, 2, 9); R('#5a3a2a', x - 3, y - 9, 3, 1); R('#5a3a2a', x + 2, y - 11, 3, 1);
+      for (const [dx, dy] of [[-4, -10], [-2, -12], [1, -13], [3, -11], [5, -12], [-1, -10], [2, -9], [6, -10], [-5, -12]]) R(dy % 2 ? '#ffb0c8' : '#ffffff', x + dx, y + dy, 2, 2);
+      break;
+    case 'goldcoin': R('#c89a20', x - 1, y - 2, 3, 3); R('#ffd84a', x - 1, y - 2, 2, 2); break;
+    case 'candle': { R('#f4ecd8', x - 1, y - 4, 2, 4); const f = Math.floor(time * 7 + k * 9) % 2; R('#ffb02a', x - 1, y - 6 - f, 2, 2); R('#fff4a0', x, y - 6, 1, 1); break; }
+    case 'pool': {
+      R('#2a7ac0', x - 9, y - 4, 18, 6); R('#2a7ac0', x - 7, y - 5, 14, 8); R('#6ab8f0', x - 6, y - 3, 4, 1); R('#6ab8f0', x + 2, y, 4, 1);
+      const fx = x + Math.round(Math.cos(time * 0.8 + k * 6) * 5), fy = y - 2 + Math.round(Math.sin(time * 0.8 + k * 6) * 1.5);
+      R('#7a8a9a', fx, fy - 3, 2, 3); R('#7a8a9a', fx + 2, fy - 1, 1, 1); R('#ffffff', fx - 1, fy, 4, 1);
+      break;
+    }
+    case 'umbrella': { const col = ['#ff6a6a', '#ffd84a', '#6ab8f0'][Math.floor(k * 3)]; R('#e8e0d0', x, y - 9, 1, 9); R(col, x - 5, y - 11, 11, 2); R(col, x - 3, y - 12, 7, 1); R('#ffffff', x - 2, y - 11, 2, 2); R('#ffffff', x + 2, y - 11, 2, 2); break; }
+    case 'shell': R(k < 0.5 ? '#ffc8b0' : '#ffe8d8', x - 1, y - 2, 3, 2); R('#e8a090', x, y - 2, 1, 2); break;
+    case 'volcano':
+      R('#7a5a4a', x - 10, y - 4, 21, 4); R('#7a5a4a', x - 7, y - 8, 15, 4); R('#7a5a4a', x - 4, y - 11, 9, 3); R('#5a4034', x - 2, y - 12, 5, 1);
+      R('#4a8a3a', x - 10, y - 1, 21, 1);
+      for (let i = 0; i < 3; i++) { const t = (time * 0.4 + i / 3) % 1; R(`rgba(230,230,230,${(0.6 * (1 - t)).toFixed(2)})`, x - 1 + Math.round(t * 4), y - 14 - Math.round(t * 10), 3, 2); }
+      break;
+    case 'fern': R('#3a8a3a', x, y - 5, 1, 5); for (let i = 0; i < 4; i++) { R('#4aa04a', x - 2, y - 5 + i, 2, 1); R('#4aa04a', x + 1, y - 4 + i, 2, 1); } break;
+    case 'dinoegg': R('#f0e8d0', x - 1, y - 4, 3, 4); R('#f0e8d0', x - 2, y - 3, 5, 2); R(k < 0.5 ? '#7ac06a' : '#e08a6a', x - 1, y - 3, 1, 1); R(k < 0.5 ? '#7ac06a' : '#e08a6a', x + 1, y - 2, 1, 1); break;
+    case 'palm': R('#8a6a3a', x, y - 12, 2, 12); R('#6a4a2a', x, y - 8, 2, 1); R('#6a4a2a', x, y - 4, 2, 1);
+      R('#3a9a3a', x - 5, y - 14, 5, 2); R('#3a9a3a', x + 2, y - 14, 5, 2); R('#3a9a3a', x - 3, y - 15, 8, 1); R('#3a9a3a', x - 6, y - 12, 2, 2); R('#3a9a3a', x + 6, y - 12, 2, 2); R('#8a5a2a', x, y - 13, 2, 2);
+      break;
+    case 'chest': R('#8a5a2a', x - 4, y - 5, 9, 5); R('#a8743a', x - 4, y - 6, 9, 2); R('#ffd84a', x - 4, y - 4, 9, 1); R('#ffd84a', x, y - 4, 1, 2);
+      if (Math.floor(time * 2 + k * 5) % 4 === 0) R('#ffffff', x + 3, y - 7, 1, 1);
+      break;
+    case 'anchor': R('#6a7a8a', x, y - 7, 1, 7); R('#6a7a8a', x - 2, y - 6, 5, 1); R('#6a7a8a', x - 3, y - 2, 1, 2); R('#6a7a8a', x + 3, y - 2, 1, 2); R('#6a7a8a', x - 2, y - 1, 5, 1); R('#6a7a8a', x - 1, y - 8, 3, 1); break;
+    case 'glowshroom': { const g = (0.7 + 0.3 * Math.sin(time * 2 + k * 8)).toFixed(2); R('#f0e8d8', x, y - 2, 1, 2); R(`rgba(140,240,255,${g})`, x - 2, y - 4, 5, 2); R(`rgba(220,255,255,${g})`, x - 1, y - 4, 1, 1); break; }
+    case 'toadstool': R('#f0e8d8', x - 2, y - 5, 5, 5); R('#e04040', x - 4, y - 9, 9, 4); R('#e04040', x - 3, y - 10, 7, 1); R('#ffffff', x - 2, y - 8, 1, 1); R('#ffffff', x + 2, y - 9, 1, 1); R('#6a4a2a', x, y - 3, 1, 3); R('#ffd84a', x - 2, y - 4, 1, 1); break;
+    case 'bale': R('#e0c050', x - 6, y - 6, 12, 6); R('#b89a30', x - 6, y - 4, 12, 1); R('#b89a30', x - 6, y - 2, 12, 1); R('#c8a840', x - 2, y - 6, 1, 6); break;
+    case 'applecrate': R('#a87444', x - 4, y - 4, 8, 4); R('#8a5a30', x - 4, y - 2, 8, 1); for (const dx of [-3, -1, 1]) R('#e03a3a', x + dx, y - 6, 2, 2); R('#3f9a3a', x, y - 7, 1, 1); break;
+    case 'gourd': R(k < 0.5 ? '#e8902a' : '#e8c040', x - 2, y - 4, 5, 4); R('#3f7a2a', x, y - 5, 1, 1); R('rgba(0,0,0,0.15)', x, y - 4, 1, 4); break;
+    case 'tallgrass': R('#7ab040', x - 2, y - 5, 1, 5); R('#8ac050', x, y - 6, 1, 6); R('#6aa038', x + 2, y - 4, 1, 4); break;
+    case 'lollipop': { const col = ['#ff5a8a', '#5ad0ff', '#ffd84a'][Math.floor(k * 3)]; R('#ffffff', x, y - 6, 1, 6); R(col, x - 2, y - 10, 5, 5); R('#ffffff', x - 1, y - 9, 1, 1); R('#ffffff', x + 1, y - 7, 1, 1); break; }
+    case 'candycane': R('#ffffff', x, y - 8, 1, 8); R('#ffffff', x + 1, y - 9, 2, 1); R('#ffffff', x + 3, y - 8, 1, 2); for (let i = 0; i < 8; i += 2) R('#e02a2a', x, y - 8 + i, 1, 1); R('#e02a2a', x + 2, y - 9, 1, 1); break;
+    case 'gumdrop': { const col = ['#ff6a9a', '#7ae07a', '#ffd84a', '#9a7aff'][Math.floor(k * 4)]; R(col, x - 1, y - 3, 3, 3); R(col, x, y - 4, 1, 1); R('#ffffff', x - 1, y - 3, 1, 1); break; }
+    case 'cupcake': R('#c89a60', x - 2, y - 3, 5, 3); R('#ffb0d0', x - 3, y - 6, 7, 3); R('#ffb0d0', x - 2, y - 7, 5, 1); R('#e02a2a', x, y - 8, 1, 1); R('#ffffff', x - 1, y - 6, 1, 1); break;
+    case 'rainbowarc': {
+      const cols = ['#ff5a5a', '#ffa83a', '#ffe03a', '#5ad05a', '#3aa0ff', '#9a5aff'];
+      cols.forEach((col, i) => { const rr = 22 - i; for (let a = 0; a <= 32; a++) { const t = Math.PI * a / 32; R(col, x + 40 + Math.cos(t) * rr * 1.6, y + 22 - Math.sin(t) * rr, 2, 1); } });
+      break;
+    }
+    case 'puddle': R('#5a8ab8', x - 4, y - 1, 9, 2); R('#8ab8e0', x - 2, y - 1, 3, 1); { const t = (time * 0.8 + k) % 1; if (t < 0.5) R('rgba(255,255,255,0.6)', x - 1 - Math.round(t * 4), y, 3 + Math.round(t * 8), 1); } break;
+    case 'cactus': R('#3a9a4a', x - 1, y - 9, 3, 9); R('#3a9a4a', x - 4, y - 6, 2, 3); R('#3a9a4a', x - 3, y - 4, 2, 1); R('#3a9a4a', x + 3, y - 7, 2, 3); R('#3a9a4a', x + 2, y - 5, 2, 1); R('#5ac06a', x, y - 8, 1, 6);
+      if (k < 0.4) R('#ff6a9a', x, y - 10, 1, 1);
+      break;
+    case 'dune': R('#e8c888', x - 7, y - 2, 15, 2); R('#e8c888', x - 4, y - 4, 9, 2); R('#f4dca0', x - 3, y - 4, 4, 1); break;
+    case 'oasis': R('#3aa0d0', x - 8, y - 3, 16, 4); R('#3aa0d0', x - 6, y - 4, 12, 6); R('#8ad0f0', x - 4, y - 2, 4, 1); R('#4aa04a', x - 9, y - 4, 2, 3); R('#4aa04a', x + 8, y - 3, 2, 3); break;
+    case 'moon': R('#fff4c0', x - 4, y - 4, 9, 9); R('#fff4c0', x - 5, y - 2, 11, 5); R('#e8d8a0', x - 1, y - 1, 2, 2); R('#e8d8a0', x + 2, y + 2, 1, 1); break;
+    case 'cherrytree': R('#6a4a3a', x, y - 9, 2, 9);
+      R('#ffb0c8', x - 6, y - 15, 14, 6); R('#ffb0c8', x - 4, y - 17, 10, 2); R('#ffd0e0', x - 3, y - 15, 3, 2); R('#ff90b0', x + 3, y - 12, 3, 2); break;
+    case 'tulip': { const col = ['#ff5a6a', '#ffd84a', '#ff9ac0', '#c88af0'][Math.floor(k * 4)]; R('#3f9a3a', x, y - 3, 1, 3); R(col, x - 1, y - 5, 3, 2); R(col, x - 1, y - 6, 1, 1); R(col, x + 1, y - 6, 1, 1); break; }
+    case 'gear': { R('#8a96a4', x - 2, y - 5, 5, 5); R('#8a96a4', x - 3, y - 4, 7, 3); R('#8a96a4', x, y - 6, 1, 7); R('#5a6470', x, y - 3, 1, 1); break; }
+    case 'solarpanel': R('#5a6470', x, y - 4, 1, 4); R('#2a4a8a', x - 5, y - 8, 11, 4); R('#6ab8f0', x - 4, y - 7, 2, 1); R('#6ab8f0', x + 1, y - 7, 2, 1); R('#8a96a4', x - 5, y - 6, 11, 1); break;
+    case 'antenna': R('#8a96a4', x, y - 10, 1, 10); R('#8a96a4', x - 2, y - 8, 5, 1); R('#8a96a4', x - 1, y - 5, 3, 1); R(Math.floor(time * 2 + k * 4) % 2 ? '#ff5a5a' : '#6a2a2a', x, y - 11, 1, 1); break;
     default: break;
   }
 }
@@ -2875,6 +3174,17 @@ function drawFlyer(R, b, time) {
       for (let i = 0; i < 3; i++) R(i === blink ? '#ffd84a' : '#5a6a7a', x - 3 + i * 3, y, 1, 1);
       break;
     }
+    case 'skylantern': {
+      const x = b.x + Math.sin(time + b.ph) * 3, y = 120 - ((time * b.sp + b.y + 20) % 140), g = (0.75 + 0.25 * Math.sin(time * 3 + b.ph)).toFixed(2);
+      R(`rgba(255,120,60,${g})`, x - 1, y - 2, 3, 3); R(`rgba(255,220,120,${g})`, x, y - 1, 1, 1);
+      break;
+    }
+    case 'drone': {
+      const x = b.cx + Math.sin(t) * b.rx, y = b.cy + Math.sin(t * 2) * b.ry, spin = Math.floor(time * 20) % 2;
+      R('#5a6470', x - 2, y, 5, 2); R('#7ae0ff', x, y, 1, 1); R('#8a96a4', x - 4, y - 1, 2, 1); R('#8a96a4', x + 3, y - 1, 2, 1);
+      R('#c8d0d8', x - 5 + spin, y - 2, 3, 1); R('#c8d0d8', x + 2 + spin, y - 2, 3, 1);
+      break;
+    }
     case 'bee': {
       const x = b.cx + Math.cos(t) * b.rx, y = b.cy + Math.sin(t * 2.3) * b.ry, flap = Math.floor(time * 20 + b.ph) % 2;
       R('#ffd84a', x - 1, y, 3, 2); R('#2a1a10', x, y, 1, 2);
@@ -2895,11 +3205,30 @@ function drawThemeFront(c, theme, time, dt, bounds) {
     for (let i = 0, x = 131; x < 190; x += 4, i++) R(Math.floor(time * 2 + i) % 3 !== 0 ? cols[i % 4] : '#5a5a5a', x, 22, 1, 1);
   }
   if (def.tint) { c.fillStyle = def.tint; c.fillRect(bounds.x0, bounds.y0, bounds.x1 - bounds.x0, bounds.y1 - bounds.y0); }
+  if (aurora) {
+    // northern lights: soft waving bands near the top
+    for (let x = Math.floor(bounds.x0); x < bounds.x1; x += 2) {
+      const h1 = 10 + Math.sin(x * 0.05 + time * 0.6) * 4, h2 = 6 + Math.sin(x * 0.08 - time * 0.5) * 3;
+      R('rgba(90,255,170,0.20)', x, bounds.y0 + 4 + Math.sin(x * 0.03 + time) * 3, 2, h1);
+      R('rgba(140,120,255,0.16)', x, bounds.y0 + 10 + Math.cos(x * 0.04 + time * 0.7) * 3, 2, h2);
+    }
+  }
   for (const f of flakes) {
     if (f.kind === 'flake') {
       f.y += f.v * dt; f.x += Math.sin(time + f.d) * 4 * dt;
       if (f.y > bounds.y1) { f.y = bounds.y0 - 2; f.x = bounds.x0 + Math.random() * (bounds.x1 - bounds.x0); }
       R('#ffffff', f.x, f.y, 1, 1);
+    } else if (f.kind === 'petal' || f.kind === 'leaf') {
+      f.y += f.v * dt; f.x += Math.sin(time * 1.5 + f.d) * 8 * dt;
+      if (f.y > bounds.y1) { f.y = bounds.y0 - 2; f.x = bounds.x0 + Math.random() * (bounds.x1 - bounds.x0); }
+      R(f.col, f.x, f.y, f.kind === 'leaf' ? 2 : 1, 1);
+    } else if (f.kind === 'rain') {
+      f.y += f.v * dt; f.x -= 8 * dt;
+      if (f.y > bounds.y1) { f.y = bounds.y0 - 4; f.x = bounds.x0 + Math.random() * (bounds.x1 - bounds.x0 + 10); }
+      R('rgba(200,225,255,0.7)', f.x, f.y, 1, 3);
+    } else if (f.kind === 'firefly') {
+      const g = Math.sin(time * 2.5 + f.d * 4);
+      if (g > 0) { R(`rgba(230,255,120,${(0.4 + 0.6 * g).toFixed(2)})`, f.x + Math.sin(time * 0.7 + f.d) * 4, f.y + Math.cos(time * 0.9 + f.d) * 3, 1, 1); }
     } else if (f.kind === 'star') {
       const tw = Math.sin(time * 2 + f.d * 3);
       if (tw > -0.4) R(tw > 0.7 ? '#ffffff' : '#c8c8f0', f.x, f.y, 1, 1);
@@ -2934,7 +3263,7 @@ const M_shop = (() => {
 //   collection MANUAL_ONLY, diagnostics off, ad tracking off.
 // - AdMob: non-personalised ads only (npa), Google's consent form where the law requires it, and an
 //   ad only ever plays after the player taps "Watch an ad".
-const { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId } = M_data;
+const { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId, productAvailable, isDaily, seasonWindow } = M_data;
 
 const { G, grantProducts, ownsProduct, creditCoinPurchase, firstDiscountAvailable, markFirstUsed, adsLeftToday, creditAdReward, } = M_state;
 
@@ -2964,6 +3293,17 @@ const shop = {
   consentOk: false,
 };
 
+// ---------- shop clock ----------
+// Daily and seasonal offers follow RevenueCat's server time (customerInfo.requestDate) once the shop
+// has spoken to it, so changing the phone's clock doesn't change what is on sale.
+let clockOffset = 0;
+function syncClock(info) {
+  const t = info && Date.parse(info.requestDate);
+  if (Number.isFinite(t)) clockOffset = t - Date.now();
+}
+const shopNow = () => Date.now() + clockOffset;
+const timed = (id) => isDaily(id) || !!seasonWindow(id);
+
 const COIN_IDS = new Set(SHOP.coinPacks.flatMap((p) => [p.id, firstId(p.id)]));
 const COSMETIC_IDS = new Set(COSMETIC_PRODUCTS.map((p) => p.id));
 
@@ -2989,6 +3329,7 @@ function purchaseErrorMessage(e) {
 // Coins: each transaction is credited once (the ledger remembers the order id).
 function applyCustomerInfo(info) {
   if (!info) return [];
+  syncClock(info);
   const owned = [];
   const active = (info.entitlements && info.entitlements.active) || {};
   for (const id of Object.keys(active)) if (COSMETIC_IDS.has(id)) owned.push(id);
@@ -3055,6 +3396,11 @@ async function buy(productId) {
   if (shop.busy) return { ok: false, message: null };
   shop.busy = true; changed();
   try {
+    if (timed(productId)) {
+      // check the offer against the server's clock right before paying
+      try { const { customerInfo } = await Purchases.getCustomerInfo(); syncClock(customerInfo); } catch (e) { /* use the last known time */ }
+      if (!productAvailable(productId, shopNow())) return { ok: false, message: 'That offer has ended. Have a look at what is in the shop today.' };
+    }
     const res = await Purchases.purchaseStoreProduct({ product });
     let coins = 0;
     if (COIN_IDS.has(productId)) {
@@ -3165,7 +3511,7 @@ async function adPrivacyOptions() {
   try { await AdMob.showPrivacyOptionsForm(); return true; } catch (e) { return false; }
 }
 
-return {REVENUECAT_API_KEY,ADMOB_REWARDED_UNIT,ADS_TESTING,onShopChange,shop,purchaseErrorMessage,initShop,setShopToast,priceOf,buy,coinPackProduct,restorePurchases,initAds,watchAd,supportId,adPrivacyOptions};
+return {REVENUECAT_API_KEY,ADMOB_REWARDED_UNIT,ADS_TESTING,onShopChange,shop,shopNow,purchaseErrorMessage,initShop,setShopToast,priceOf,buy,coinPackProduct,restorePurchases,initAds,watchAd,supportId,adPrivacyOptions};
 })();
 const M_cloud = (() => {
 // Cloud saves through Google Play Games (Android app only).
@@ -3552,7 +3898,7 @@ return {unlockAudio,applyVolumes,suspendAudio,resumeAudio,sfx};
 })();
 const M_ui = (() => {
 // DOM side: HUD, tabs, panels, character creator, modals.
-const { GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS: O, TUNE_MAX, COIN_CHANCE, MILESTONES, mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, seasonWindow, productAvailable, } = M_data;
+const { GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS: O, TUNE_MAX, COIN_CHANCE, MILESTONES, mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, seasonWindow, productAvailable, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily, } = M_data;
 
 const { G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress, claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday, replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, } = M_state;
 
@@ -3568,7 +3914,7 @@ const { px, portraitURL } = M_icons;
 
 const { isNative, buzz, applySystemBars } = M_native;
 
-const { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId } = M_shop;
+const { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow } = M_shop;
 
 const { sfx, applyVolumes, unlockAudio } = M_audio;
 
@@ -4026,6 +4372,7 @@ function panelRanks() {
 }
 
 // ---------- character creator ----------
+const OLD_CHIPS = new Set(['straw', 'cap', 'beanie', 'bandana', 'cowboy', 'sunhat', 'tophat', 'crown', 'pirate', 'chef', 'wizard', 'scarf', 'glasses', 'freckles', 'shades', 'christmas', 'easter', 'halloween', 'summer', 'astronaut', 'knight', 'beekeeper', 'santa', 'bunny', 'witch']);
 const DYED_HATS = new Set(['straw', 'cap', 'beanie', 'bandana', 'cowboy', 'sunhat', 'tophat']);
 // first: only body (male/female), skin tone and name. Otherwise every option is shown, with locked ones greyed out.
 function buildCreator({ onDone, doneText, first = false } = {}) {
@@ -4056,6 +4403,13 @@ function buildCreator({ onDone, doneText, first = false } = {}) {
     ['Overalls length', 'length', O.length, 'chip'], ['Extras', 'extra', O.extra, 'chip'],
     ['Full outfit (replaces hat, shirt and overalls)', 'outfit', O.outfit, 'chip'], ['Farm theme', 'theme', O.theme, 'chip'],
   ];
+  // daily-shop options use their shop name ("Dino hood"), older ones keep their short labels
+  const chipLabel = (key, o) => {
+    const short = chipText(o);
+    if (short !== o || !['hat', 'extra', 'theme'].includes(key) || o === 'none') return short;
+    const nm = unlockName(lookKey(key, o));
+    return nm && nm !== lookKey(key, o) && !OLD_CHIPS.has(o) ? nm.replace(/ Farm$/, '').toLowerCase() : short;
+  };
   const chipText = (o) => ({ flowercrown: 'flower crown', none: 'none', bowtie: 'bow tie', eyepatch: 'eye patch', beach: 'beach', space: 'space farm', castle: 'castle farm', bees: 'bee farm' }[o] || o);
   const refreshers = [];
   for (const [label, key, opts, kind] of groups) {
@@ -4093,8 +4447,8 @@ function buildCreator({ onDone, doneText, first = false } = {}) {
       b.classList.toggle('locked', locked);
       const premium = PREMIUM.has(lookKey(key, val));
       b.classList.toggle('premium', premium);
-      b.hidden = locked && premium && !productAvailable(PREMIUM.get(lookKey(key, val)));
-      if (kind === 'chip') b.innerHTML = `${locked ? px('lock') : ''}${chipText(o)}${locked ? (premium ? '<small>Shop</small>' : `<small>${px('potato')}${fmt(unlockAt(key, val))}</small>`) : ''}`;
+      b.hidden = locked && premium && !productAvailable(PREMIUM.get(lookKey(key, val)), shopNow());
+      if (kind === 'chip') b.innerHTML = `${locked ? px('lock') : ''}${chipLabel(key, o)}${locked ? (premium ? '<small>Shop</small>' : `<small>${px('potato')}${fmt(unlockAt(key, val))}</small>`) : ''}`;
       });
     };
     refreshers.push(refresh);
@@ -4306,6 +4660,46 @@ function panelShop({ focus } = {}) {
     update();
   };
 
+  // cosmetics. Timed items (seasonal packs) only show while on sale, or once owned, with a countdown.
+  const section = (title, icon, list, kindLabel, emptyNote, afterHead) => {
+    root.appendChild(el('div', 'branch', `${px(icon)} ${title}`));
+    if (afterHead) root.appendChild(afterHead);
+    const empty = emptyNote ? root.appendChild(el('div', 'note', emptyNote)) : null;
+    const shown = [];
+    for (const item of list) {
+      const row = el('div', 'row');
+      row.dataset.product = item.id;
+      row.appendChild(shopPreview(item.grants));
+      const timed = !!seasonWindow(item.id) || isDaily(item.id);
+      const info = el('div', 'info', `<b>${item.name}${timed ? ' <span class="lvl ltd">Limited time</span>' : ''}</b><small>${item.desc || kindLabel}</small><small class="when">Shop only: can't be unlocked by picking</small>`);
+      row.appendChild(info);
+      shown.push(row);
+      const btn = el('button', 'buy', '');
+      row.appendChild(btn);
+      root.appendChild(row);
+      btn.onclick = () => {
+        if (ownsProduct(item.id)) { closeSheet(); openTab('me'); return; }
+        act(() => buy(item.id), btn);
+      };
+      rows.push(() => {
+        const owned = ownsProduct(item.id), now = shopNow(), onSale = productAvailable(item.id, now);
+        // daily offers only show on their day (owned ones live in the Me tab)
+        row.hidden = isDaily(item.id) ? !onSale : !owned && !onSale;
+        const ends = isDaily(item.id) ? dailyEnds(now) : timed && seasonWindow(item.id, now) && seasonWindow(item.id, now).end;
+        if (timed && !owned && onSale) setText(info.querySelector('.when'), `Leaves the shop in ${fmtCountdown(ends - now)}`);
+        else if (timed && owned) setText(info.querySelector('.when'), 'Yours to keep');
+        setHTML(btn, owned ? `Owned ${px('check')}<small>Wear it</small>` : shop.busy ? '…' : `Buy<small>${priceOf(item.id, item.price)}</small>`);
+        btn.classList.toggle('no', !owned && (!isNative || shop.busy));
+        btn.classList.toggle('coin', owned);
+      });
+    }
+    if (empty) rows.push(() => { empty.hidden = shown.some((r) => !r.hidden); });
+  };
+  // today's offers (AEST day): one theme and one cosmetic, then they rotate at midnight
+  const timer = el('div', 'note daily-timer');
+  rows.push(() => setText(timer, `A new farm theme and item arrive in ${fmtCountdown(dailyEnds(shopNow()) - shopNow())} (midnight AEST).`));
+  section('Today only', 'star', [...ROTATING_THEMES, ...DAILY_ITEMS], 'Farmer item', null, timer);
+
   // free coins
   root.appendChild(el('div', 'branch', `${px('coin')} Free Skill Coins`));
   {
@@ -4341,39 +4735,8 @@ function panelShop({ focus } = {}) {
     });
   }
 
-  // cosmetics. Timed items (seasonal packs) only show while on sale, or once owned, with a countdown.
-  const section = (title, icon, list, kindLabel, emptyNote) => {
-    root.appendChild(el('div', 'branch', `${px(icon)} ${title}`));
-    const empty = emptyNote ? root.appendChild(el('div', 'note', emptyNote)) : null;
-    const shown = [];
-    for (const item of list) {
-      const row = el('div', 'row');
-      row.dataset.product = item.id;
-      row.appendChild(shopPreview(item.grants));
-      const timed = !!seasonWindow(item.id);
-      const info = el('div', 'info', `<b>${item.name}${timed ? ' <span class="lvl ltd">Limited time</span>' : ''}</b><small>${item.desc || kindLabel}</small><small class="when">Shop only: can't be unlocked by picking</small>`);
-      row.appendChild(info);
-      shown.push(row);
-      const btn = el('button', 'buy', '');
-      row.appendChild(btn);
-      root.appendChild(row);
-      btn.onclick = () => {
-        if (ownsProduct(item.id)) { closeSheet(); openTab('me'); return; }
-        act(() => buy(item.id), btn);
-      };
-      rows.push(() => {
-        const owned = ownsProduct(item.id), now = Date.now(), onSale = productAvailable(item.id, now);
-        row.hidden = !owned && !onSale;
-        if (timed && !owned && onSale) setText(info.querySelector('.when'), `Leaves the shop in ${fmtCountdown(seasonWindow(item.id, now).end - now)}`);
-        else if (timed && owned) setText(info.querySelector('.when'), 'Yours to keep');
-        setHTML(btn, owned ? `Owned ${px('check')}<small>Wear it</small>` : shop.busy ? '…' : `Buy<small>${priceOf(item.id, item.price)}</small>`);
-        btn.classList.toggle('no', !owned && (!isNative || shop.busy));
-        btn.classList.toggle('coin', owned);
-      });
-    }
-    if (empty) rows.push(() => { empty.hidden = shown.some((r) => !r.hidden); });
-  };
-  section('Seasonal packs', 'star', SHOP.seasons, 'Farm theme + outfit', 'Seasonal packs come to the shop two weeks before each holiday: Easter, Halloween, Summer (from 17 November) and Christmas.');
+  // cosmetics
+  section('Seasonal packs', 'star', [...SHOP.seasons, ...DATED_THEMES], 'Farm theme + outfit', 'Seasonal packs and holiday themes come to the shop two weeks before their day: Lunar New Year, Easter, the Winter Solstice (21 June), Halloween, Summer (from 17 November) and Christmas.');
   section('Farm themes', 'star', SHOP.themes, 'Farm theme');
   section('Full outfits', 'star', SHOP.outfits, 'Full outfit');
   section('Farmer items', 'star', SHOP.items, 'Wear it with any outfit');

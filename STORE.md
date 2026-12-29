@@ -70,6 +70,8 @@ FEATURES
 • Tap-to-dig farming with lucky digs and hidden Skill Coins in the soil
 • Twelve tools that pick on their own, from a pitchfork to a Spud Singularity, with milestone bonuses and tune-ups
 • Replant for Seed Potatoes and grow back stronger every time
+• 100 prestige tiers, each with its own reward: capes, pets, wings, halos and more
+• A new farm theme and cosmetic in the shop every day, plus seasonal packs
 • A skill tree with four branches (Hands, Tools, Hauling and Fortune), unlocked with Skill Coins
 • Endless farms: clear 98% of a field to unlock the next one, each paying more per potato
 • A farmhouse that gets a little nicer on every new farm

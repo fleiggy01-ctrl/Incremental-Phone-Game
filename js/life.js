@@ -53,7 +53,115 @@ const ALIEN = {
   speed: 8,
   pal: { g: '#7ae05a', k: '#1a2a1a', e: '#c8f0b0', m: '#3a8a3a' },
 };
+// Big animals (in place of cows)
+const REINDEER = {
+  walk: [
+    ['..........a.a.a.', '...........aaa..', '..........bbbb..', '..........bkbbn.', 'bbbbbbbbbbbbb...', 'bwbbbbbbbbbb....', 'bbbbbbbbbbbb....', '.bbbbbbbbbbb....', '.bb.bb..bb.bb...', '.bb.bb..bb.bb...', '.BB.BB..BB.BB...'],
+    ['..........a.a.a.', '...........aaa..', '..........bbbb..', '..........bkbbn.', 'bbbbbbbbbbbbb...', 'bwbbbbbbbbbb....', 'bbbbbbbbbbbb....', '.bbbbbbbbbbb....', '..bb.bb..bb.bb..', '..bb.bb..bb.bb..', '..BB.BB..BB.BB..'],
+  ],
+  graze: ['................', '................', '................', 'bbbbbbbbbbbb....', 'bwbbbbbbbbbba.a.', 'bbbbbbbbbbbbbaa.', '.bbbbbbbbbbbbbb.', '.bbbbbbbbbb.bkbn', '.bb.bb..bb.bb...', '.bb.bb..bb.bb...', '.BB.BB..BB.BB...'],
+  speed: 5,
+};
+const TURTLE = {
+  walk: [
+    ['................', '....ssssss......', '...sSsSsSss.....', '..sSsssSssss.gg.', '..ssssssssssgkgg', '.gssssssssssggg.', '..gg......gg....', '..gg......gg....'],
+    ['................', '....ssssss......', '...sSsSsSss.....', '..sSsssSssss.gg.', '..ssssssssssgkgg', '.gssssssssssggg.', '...gg....gg.....', '...gg....gg.....'],
+  ],
+  graze: ['................', '................', '....ssssss......', '...sSsSsSss.....', '..sSsssSssss....', '.gssssssssssgg..', '..gg......ggkgg.', '..gg......gg....'],
+  speed: 2,
+};
+const BRONTO = {
+  walk: [
+    ['............gg..', '...........gkgg.', '...........gg...', '..........gg....', '.........gg.....', '...gggggggg.....', '.gggggggggg.....', 'gggGgGgggg......', '.gggggggggg.....', '..gg.gg.gg.gg...', '..gg.gg.gg.gg...'],
+    ['............gg..', '...........gkgg.', '...........gg...', '..........gg....', '.........gg.....', '...gggggggg.....', '.gggggggggg.....', 'gggGgGgggg......', '.gggggggggg.....', '...gg.gg.gg.gg..', '...gg.gg.gg.gg..'],
+  ],
+  graze: ['................', '................', '................', '................', '................', '...gggggggg.....', '.gggggggggggg...', 'gggGgGgggg..gg..', '.gggggggggg..gg.', '..gg.gg.gg.gggkg', '..gg.gg.gg.gg...'],
+  speed: 3,
+};
+const ELEPHANT = {
+  walk: [
+    ['.........ee.....', '........eeggg...', '........eggkgg..', '.ggggggggggggg..', 'ggggggggggggwgg.', 'gggggggggggg..g.', 'gggggggggggg..g.', '.gg.gg..gg.gg.g.', '.gg.gg..gg.gg...', '.dd.dd..dd.dd...'],
+    ['.........ee.....', '........eeggg...', '........eggkgg..', '.ggggggggggggg..', 'ggggggggggggwgg.', 'gggggggggggg..g.', 'gggggggggggg..g.', '..gg.gg..gg.ggg.', '..gg.gg..gg.gg..', '..dd.dd..dd.dd..'],
+  ],
+  speed: 3,
+};
+ELEPHANT.graze = ELEPHANT.walk[0];
+const CAMEL = {
+  walk: [
+    ['.............c..', '............ccc.', '............ckcn', '....cc......cc..', '...cccc.cc..cc..', '..cccccccccccc..', '.ccccccccccccc..', 'c.ccccccccccc...', '..c..c....c..c..', '..c..c....c..c..', '..d..d....d..d..'],
+    ['.............c..', '............ccc.', '............ckcn', '....cc......cc..', '...cccc.cc..cc..', '..cccccccccccc..', '.ccccccccccccc..', 'c.ccccccccccc...', '...c..c..c..c...', '...c..c..c..c...', '...d..d..d..d...'],
+  ],
+  speed: 4,
+};
+CAMEL.graze = CAMEL.walk[0];
+const UNICORN = { walk: HORSE.walk.map((rows) => ['..........mmu...', ...rows.slice(1)]), graze: HORSE.graze.map((r, i) => (i === 6 ? '..hh......hhkhu.' : r)), speed: 6 };
+const ZEBRA = { walk: HORSE.walk.map((rows) => rows.map((r) => r.replace(/h/g, (c, x) => (x % 2 ? 'h' : 'z')))), graze: HORSE.graze.map((r) => r.replace(/h/g, (c, x) => (x % 2 ? 'h' : 'z'))), speed: 6 };
+// Middle animals (in place of sheep)
+const SEAL = {
+  walk: [['..........gg.', '.........gkgg', '........ggggn', '..gggggggggg.', '.gggggggggg..', 'gglgggggggg..', 'g.gg.....gg..'], ['..........gg.', '.........gkgg', '........ggggn', '..gggggggggg.', '.gggggggggg..', 'gglgggggggg..', '.gg......gg..']],
+  graze: ['.............', '.............', '.............', '..gggggggggg.', '.ggggggggggkg', 'gglgggggggggn', 'g.gg.....gg..'],
+  speed: 3,
+};
+const TRIKE = {
+  walk: [['........FF.f.', '.......FFttf.', '.tttttFFtkttt', 'ttttttttttttt', 'tTtTttttttt..', '.tttttttttt..', '..tt.tt.tt.t.'], ['........FF.f.', '.......FFttf.', '.tttttFFtkttt', 'ttttttttttttt', 'tTtTttttttt..', '.tttttttttt..', '.tt.tt.tt.tt.']],
+  speed: 4,
+};
+TRIKE.graze = TRIKE.walk[0];
+// Small animals (in place of hens)
+const small = (a, b, g = a) => ({ walk: [a, b], graze: g, speed: 9 });
+const PENGUIN = small(['..kkk..', '.kkewo.', '.kwwwk.', 'kkwwwkk', '.kwwwk.', '.kwwwk.', '..o.o..'], ['..kkk..', '.kkewo.', '.kwwwk.', 'kkwwwkk', '.kwwwk.', '.kwwwk.', '.o...o.']);
+const CRAB = small(['.e...e.', 'r.rrr.r', 'rrrrrrr', '.rrrrr.', 'r.r.r.r'], ['.e...e.', 'r.rrr.r', 'rrrrrrr', '.rrrrr.', '.r.r.r.'], ['r.e.e.r', 'r.rrr.r', '.rrrrr.', '.rrrrr.', 'r.r.r.r']);
+const RAPTOR = small(['....gg.', '...gkgg', 'g..gg..', 'gggggg.', '.gggg..', '.g..g..', 'gg.gg..'], ['....gg.', '...gkgg', 'g..gg..', 'gggggg.', '.gggg..', '..g.g..', '.gg.gg.']);
+const PARROT = small(['...rr..', '..rkry.', '..rrr..', '.rrbbr.', 'rrbbbr.', 'y.rrr..', '...k.k.'], ['...rr..', '..rkry.', '..rrr..', '.rrbbr.', 'rrbbbr.', 'y.rrr..', '..k...k']);
+const BUNNY = small(['...w.w.', '...w.w.', '...wwww', '..wwkwp', 'wwwwww.', 'wwwwww.', '.w..w..'], ['...w.w.', '...w.w.', '...wwww', '..wwkwp', '.wwwww.', 'wwwwww.', 'w....w.']);
+const TURKEY = small(['oro....', 'roror..', 'ororbb.', '.obbbky', '.bbbbbr', '..bbbb.', '...y.y.'], ['oro....', 'roror..', 'ororbb.', '.obbbky', '.bbbbbr', '..bbbb.', '..y...y']);
+const TOUCAN = small(['...kk..', '..kekoo', '..kwkyy', '.kkkk..', 'kkkkk..', '.kkk...', '..b.b..'], ['...kk..', '..kekoo', '..kwkyy', '.kkkk..', 'kkkkk..', '.kkk...', '.b...b.']);
+const DUCK = small(['....gg.', '...gkgy', '....ww.', 'w..www.', 'wwwwww.', '.wwww..', '..y.y..'], ['....gg.', '...gkgy', '....ww.', 'w..www.', 'wwwwww.', '.wwww..', '.y...y.'], ['.......', '.......', 'w......', 'w..ggg.', 'wwwwkgy', '.wwww..', '..y.y..']);
+const OWL = small(['.o...o.', '.ooooo.', 'oykoyko', 'ooonooo', 'obbbbbo', '.obbbo.', '..n.n..'], ['.o...o.', '.ooooo.', 'oykoyko', 'ooonooo', 'obbbbbo', '.obbbo.', '.n...n.'], ['.o...o.', '.ooooo.', 'okkokko', 'ooonooo', 'obbbbbo', '.obbbo.', '..n.n..']);
+
 const SKINS = {
+  // Lunar New Year
+  ox: { base: COW, pal: { w: '#8a5a34', k: '#5a3a20', p: '#d8a888', h: '#ffe8a0', B: '#3a2418' } },
+  goldhen: { base: HEN('w'), pal: { w: '#ffc840', r: '#e02020' } },
+  // Winter Solstice
+  reindeer: { base: REINDEER, pal: { b: '#9a6a3a', w: '#f0e0c8', a: '#e8d8b0', k: '#1a1010', n: '#3a2018', B: '#2a1a10' } },
+  penguin: { base: PENGUIN, pal: { k: '#2a2a3a', w: '#f4f4f4', e: '#1a1010', o: '#ff9a2a' } },
+  // Shark Splash
+  turtle: { base: TURTLE, pal: { s: '#4a8a3a', S: '#6ab04a', g: '#a0c870', k: '#1a1010' } },
+  seal: { base: SEAL, pal: { g: '#8a9aa8', l: '#c8d4de', k: '#1a1010', n: '#2a2a2a' } },
+  crab: { base: CRAB, pal: { r: '#e8502a', e: '#1a1010' } },
+  // Dino Days
+  bronto: { base: BRONTO, pal: { g: '#6ac05a', G: '#4a9a3a', k: '#1a1010' } },
+  trike: { base: TRIKE, pal: { t: '#e0a040', T: '#c07820', F: '#d05a3a', f: '#f4f0e0', k: '#1a1010' } },
+  raptor: { base: RAPTOR, pal: { g: '#5ab0e0', k: '#1a1010' } },
+  // Pirate Cove, Desert Oasis
+  parrot: { base: PARROT, pal: { r: '#e03a3a', b: '#3a7ae0', y: '#ffd84a', k: '#2a2a2a' } },
+  goat: { base: SHEEP, pal: { f: '#d8c8b0', F: '#b8a890', d: '#5a4a3a', e: '#ffffff' } },
+  camel: { base: CAMEL, pal: { c: '#d8a868', k: '#1a1010', n: '#8a6038', d: '#6a4a28' } },
+  // Fairy Garden, Cherry Blossom
+  unicorn: { base: UNICORN, pal: { h: '#f8f4ff', m: '#ff9ad0', u: '#ffd84a', k: '#1a1010', n: '#e8c8d8', B: '#c8b8e8' } },
+  bunny: { base: BUNNY, pal: { w: '#f4f0f2', k: '#1a1010', p: '#ff9ab0' } },
+  pastelsheep: { base: SHEEP, pal: { f: '#e8d8ff', F: '#ffd8f0', d: '#6a5a8a', e: '#ffffff' } },
+  lamb: { base: SHEEP, pal: { f: '#fff8f8', F: '#ffd8e0', d: '#8a6a6a', e: '#ffffff' } },
+  // Autumn Harvest
+  turkey: { base: TURKEY, pal: { o: '#e8902a', r: '#c0502a', b: '#7a4a2a', k: '#1a1010', y: '#ffc040' } },
+  // Jungle Safari
+  elephant: { base: ELEPHANT, pal: { g: '#9aa0aa', e: '#8a8f98', k: '#1a1010', w: '#f4f0e0', d: '#6a6f78' } },
+  zebra: { base: ZEBRA, pal: { h: '#f4f4f4', z: '#2a2a2a', m: '#2a2a2a', k: '#1a1010', n: '#5a5a5a', B: '#1a1a1a' } },
+  toucan: { base: TOUCAN, pal: { k: '#2a2a3a', e: '#7ae0ff', o: '#ff8a2a', y: '#ffd84a', w: '#fff8e0', b: '#5a7ae0' } },
+  // Sweet Treats
+  strawcow: { base: COW, pal: { w: '#ffd0e0', k: '#ff5a8a', p: '#ff9ab8', h: '#fff0a0', B: '#c84a7a' } },
+  candysheep: { base: SHEEP, pal: { f: '#ffc0e0', F: '#a8d8ff', d: '#e88ab0', e: '#ffffff' } },
+  pastelhen: { base: HEN('w'), pal: { w: '#c8f0ff', r: '#ff8ab0', y: '#ffd84a' } },
+  // Rainy Rainbow
+  duck: { base: DUCK, pal: { g: '#2a8a4a', k: '#1a1010', y: '#ffa82a', w: '#f4f0e8' } },
+  // Moonlit Night
+  owl: { base: OWL, pal: { o: '#8a6a4a', y: '#ffd84a', k: '#1a1010', n: '#e8a040', b: '#c8a878' } },
+  sleepysheep: { base: SHEEP, pal: { f: '#b8c0e0', F: '#9aa4c8', d: '#3a3a5a', e: '#d8e0ff' } },
+  // Robot Farm
+  robocow: { base: COW, pal: { w: '#c8d0d8', k: '#5a6470', p: '#7ae0ff', h: '#ff5a5a', B: '#3a4450' } },
+  robosheep: { base: SHEEP, pal: { f: '#b8c4d0', F: '#8a96a4', d: '#4a5462', e: '#7ae0ff' } },
+  robohen: { base: HEN('w'), pal: { w: '#c8d0d8', r: '#7ae0ff', y: '#5a6470', k: '#ff5a5a' } },
   mooncow: { base: COW, pal: { w: '#d8e4f8', k: '#7a5ad8', p: '#b8a0f0', h: '#ffd84a', B: '#5a4a8a' } },
   moonsheep: { base: SHEEP, pal: { f: '#eadcff', F: '#c4acf0', d: '#5a4a8a', e: '#ffd84a' } },
   alien: { base: ALIEN, pal: ALIEN.pal },

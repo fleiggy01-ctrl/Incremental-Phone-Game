@@ -2,7 +2,7 @@
 import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem,
-  seasonWindow, productAvailable,
+  seasonWindow, productAvailable, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
 } from './data.js?v=19';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
@@ -15,7 +15,7 @@ import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites
 import { loadBoard } from './leaderboard.js?v=19';
 import { px, portraitURL } from './icons.js?v=19';
 import { isNative, buzz, applySystemBars } from './native.js?v=19';
-import { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId } from './shop.js?v=19';
+import { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow } from './shop.js?v=19';
 import { sfx, applyVolumes, unlockAudio } from './audio.js?v=19';
 import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=19';
 
@@ -470,6 +470,7 @@ function panelRanks() {
 }
 
 // ---------- character creator ----------
+const OLD_CHIPS = new Set(['straw', 'cap', 'beanie', 'bandana', 'cowboy', 'sunhat', 'tophat', 'crown', 'pirate', 'chef', 'wizard', 'scarf', 'glasses', 'freckles', 'shades', 'christmas', 'easter', 'halloween', 'summer', 'astronaut', 'knight', 'beekeeper', 'santa', 'bunny', 'witch']);
 const DYED_HATS = new Set(['straw', 'cap', 'beanie', 'bandana', 'cowboy', 'sunhat', 'tophat']);
 // first: only body (male/female), skin tone and name. Otherwise every option is shown, with locked ones greyed out.
 export function buildCreator({ onDone, doneText, first = false } = {}) {
@@ -500,6 +501,13 @@ export function buildCreator({ onDone, doneText, first = false } = {}) {
     ['Overalls length', 'length', O.length, 'chip'], ['Extras', 'extra', O.extra, 'chip'],
     ['Full outfit (replaces hat, shirt and overalls)', 'outfit', O.outfit, 'chip'], ['Farm theme', 'theme', O.theme, 'chip'],
   ];
+  // daily-shop options use their shop name ("Dino hood"), older ones keep their short labels
+  const chipLabel = (key, o) => {
+    const short = chipText(o);
+    if (short !== o || !['hat', 'extra', 'theme'].includes(key) || o === 'none') return short;
+    const nm = unlockName(lookKey(key, o));
+    return nm && nm !== lookKey(key, o) && !OLD_CHIPS.has(o) ? nm.replace(/ Farm$/, '').toLowerCase() : short;
+  };
   const chipText = (o) => ({ flowercrown: 'flower crown', none: 'none', bowtie: 'bow tie', eyepatch: 'eye patch', beach: 'beach', space: 'space farm', castle: 'castle farm', bees: 'bee farm' }[o] || o);
   const refreshers = [];
   for (const [label, key, opts, kind] of groups) {
@@ -537,8 +545,8 @@ export function buildCreator({ onDone, doneText, first = false } = {}) {
       b.classList.toggle('locked', locked);
       const premium = PREMIUM.has(lookKey(key, val));
       b.classList.toggle('premium', premium);
-      b.hidden = locked && premium && !productAvailable(PREMIUM.get(lookKey(key, val)));
-      if (kind === 'chip') b.innerHTML = `${locked ? px('lock') : ''}${chipText(o)}${locked ? (premium ? '<small>Shop</small>' : `<small>${px('potato')}${fmt(unlockAt(key, val))}</small>`) : ''}`;
+      b.hidden = locked && premium && !productAvailable(PREMIUM.get(lookKey(key, val)), shopNow());
+      if (kind === 'chip') b.innerHTML = `${locked ? px('lock') : ''}${chipLabel(key, o)}${locked ? (premium ? '<small>Shop</small>' : `<small>${px('potato')}${fmt(unlockAt(key, val))}</small>`) : ''}`;
       });
     };
     refreshers.push(refresh);
@@ -750,6 +758,46 @@ function panelShop({ focus } = {}) {
     update();
   };
 
+  // cosmetics. Timed items (seasonal packs) only show while on sale, or once owned, with a countdown.
+  const section = (title, icon, list, kindLabel, emptyNote, afterHead) => {
+    root.appendChild(el('div', 'branch', `${px(icon)} ${title}`));
+    if (afterHead) root.appendChild(afterHead);
+    const empty = emptyNote ? root.appendChild(el('div', 'note', emptyNote)) : null;
+    const shown = [];
+    for (const item of list) {
+      const row = el('div', 'row');
+      row.dataset.product = item.id;
+      row.appendChild(shopPreview(item.grants));
+      const timed = !!seasonWindow(item.id) || isDaily(item.id);
+      const info = el('div', 'info', `<b>${item.name}${timed ? ' <span class="lvl ltd">Limited time</span>' : ''}</b><small>${item.desc || kindLabel}</small><small class="when">Shop only: can't be unlocked by picking</small>`);
+      row.appendChild(info);
+      shown.push(row);
+      const btn = el('button', 'buy', '');
+      row.appendChild(btn);
+      root.appendChild(row);
+      btn.onclick = () => {
+        if (ownsProduct(item.id)) { closeSheet(); openTab('me'); return; }
+        act(() => buy(item.id), btn);
+      };
+      rows.push(() => {
+        const owned = ownsProduct(item.id), now = shopNow(), onSale = productAvailable(item.id, now);
+        // daily offers only show on their day (owned ones live in the Me tab)
+        row.hidden = isDaily(item.id) ? !onSale : !owned && !onSale;
+        const ends = isDaily(item.id) ? dailyEnds(now) : timed && seasonWindow(item.id, now) && seasonWindow(item.id, now).end;
+        if (timed && !owned && onSale) setText(info.querySelector('.when'), `Leaves the shop in ${fmtCountdown(ends - now)}`);
+        else if (timed && owned) setText(info.querySelector('.when'), 'Yours to keep');
+        setHTML(btn, owned ? `Owned ${px('check')}<small>Wear it</small>` : shop.busy ? '…' : `Buy<small>${priceOf(item.id, item.price)}</small>`);
+        btn.classList.toggle('no', !owned && (!isNative || shop.busy));
+        btn.classList.toggle('coin', owned);
+      });
+    }
+    if (empty) rows.push(() => { empty.hidden = shown.some((r) => !r.hidden); });
+  };
+  // today's offers (AEST day): one theme and one cosmetic, then they rotate at midnight
+  const timer = el('div', 'note daily-timer');
+  rows.push(() => setText(timer, `A new farm theme and item arrive in ${fmtCountdown(dailyEnds(shopNow()) - shopNow())} (midnight AEST).`));
+  section('Today only', 'star', [...ROTATING_THEMES, ...DAILY_ITEMS], 'Farmer item', null, timer);
+
   // free coins
   root.appendChild(el('div', 'branch', `${px('coin')} Free Skill Coins`));
   {
@@ -785,39 +833,8 @@ function panelShop({ focus } = {}) {
     });
   }
 
-  // cosmetics. Timed items (seasonal packs) only show while on sale, or once owned, with a countdown.
-  const section = (title, icon, list, kindLabel, emptyNote) => {
-    root.appendChild(el('div', 'branch', `${px(icon)} ${title}`));
-    const empty = emptyNote ? root.appendChild(el('div', 'note', emptyNote)) : null;
-    const shown = [];
-    for (const item of list) {
-      const row = el('div', 'row');
-      row.dataset.product = item.id;
-      row.appendChild(shopPreview(item.grants));
-      const timed = !!seasonWindow(item.id);
-      const info = el('div', 'info', `<b>${item.name}${timed ? ' <span class="lvl ltd">Limited time</span>' : ''}</b><small>${item.desc || kindLabel}</small><small class="when">Shop only: can't be unlocked by picking</small>`);
-      row.appendChild(info);
-      shown.push(row);
-      const btn = el('button', 'buy', '');
-      row.appendChild(btn);
-      root.appendChild(row);
-      btn.onclick = () => {
-        if (ownsProduct(item.id)) { closeSheet(); openTab('me'); return; }
-        act(() => buy(item.id), btn);
-      };
-      rows.push(() => {
-        const owned = ownsProduct(item.id), now = Date.now(), onSale = productAvailable(item.id, now);
-        row.hidden = !owned && !onSale;
-        if (timed && !owned && onSale) setText(info.querySelector('.when'), `Leaves the shop in ${fmtCountdown(seasonWindow(item.id, now).end - now)}`);
-        else if (timed && owned) setText(info.querySelector('.when'), 'Yours to keep');
-        setHTML(btn, owned ? `Owned ${px('check')}<small>Wear it</small>` : shop.busy ? '…' : `Buy<small>${priceOf(item.id, item.price)}</small>`);
-        btn.classList.toggle('no', !owned && (!isNative || shop.busy));
-        btn.classList.toggle('coin', owned);
-      });
-    }
-    if (empty) rows.push(() => { empty.hidden = shown.some((r) => !r.hidden); });
-  };
-  section('Seasonal packs', 'star', SHOP.seasons, 'Farm theme + outfit', 'Seasonal packs come to the shop two weeks before each holiday: Easter, Halloween, Summer (from 17 November) and Christmas.');
+  // cosmetics
+  section('Seasonal packs', 'star', [...SHOP.seasons, ...DATED_THEMES], 'Farm theme + outfit', 'Seasonal packs and holiday themes come to the shop two weeks before their day: Lunar New Year, Easter, the Winter Solstice (21 June), Halloween, Summer (from 17 November) and Christmas.');
   section('Farm themes', 'star', SHOP.themes, 'Farm theme');
   section('Full outfits', 'star', SHOP.outfits, 'Full outfit');
   section('Farmer items', 'star', SHOP.items, 'Wear it with any outfit');

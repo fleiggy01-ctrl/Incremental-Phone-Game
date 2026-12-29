@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, easterDate } from './util.js?v=19';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=19';
 
 export const GAME = {
   name: 'Spudillion',
@@ -82,9 +82,11 @@ export const skillCost = (s, lvl) => Math.ceil(s.base * Math.pow(s.growth, lvl))
 // ---- Look options for the character creator ----
 // Colours are referenced by index so saves stay valid when new ones are appended.
 const SKIN = ['#fbd5b5', '#f0b98d', '#d99a6c', '#b57448', '#8a5532', '#5e3a22'];
-// (the last two hair colours are shop-only)
-const HAIRC = ['#2a1a10', '#5a3a1e', '#a0662b', '#e0b050', '#c8501e', '#8d8d8d', '#3a6ea5', '#b04fa0', '#eeeeee', '#ff8ab0', '#3aa860', '#5a3ab8', '#ff4a1a'];
-export const HAIR_NAMES = ['Black', 'Brown', 'Auburn', 'Blonde', 'Ginger', 'Silver', 'Blue', 'Purple', 'White', 'Pink', 'Green', 'Galaxy', 'Flame'];
+// (Galaxy and Flame are shop-only; the seven after them are daily shop colours. Append only: saves store the index.)
+const HAIRC = ['#2a1a10', '#5a3a1e', '#a0662b', '#e0b050', '#c8501e', '#8d8d8d', '#3a6ea5', '#b04fa0', '#eeeeee', '#ff8ab0', '#3aa860', '#5a3ab8', '#ff4a1a',
+  '#7ae0b8', '#b8a0f0', '#ffb890', '#2a8ab8', '#ff7a6a', '#ffcc33', '#c8f0ff'];
+export const HAIR_NAMES = ['Black', 'Brown', 'Auburn', 'Blonde', 'Ginger', 'Silver', 'Blue', 'Purple', 'White', 'Pink', 'Green', 'Galaxy', 'Flame',
+  'Mint', 'Lavender', 'Peach', 'Ocean', 'Coral', 'Sunny Gold', 'Ice'];
 const CLOTH = ['#3b6fb5', '#2e8b57', '#c0392b', '#e0a030', '#7b4fb0', '#d86aa0', '#3a3a3a', '#e8e0d0', '#ffd84a', '#40c0c0', '#ff7a3a', '#1f2f5f', '#9ad04a', '#8a5a34'];
 export const DYE_NAMES = ['Blue', 'Green', 'Red', 'Mustard', 'Purple', 'Pink', 'Charcoal', 'Cream', 'Gold', 'Teal', 'Orange', 'Navy', 'Lime', 'Brown'];
 export const LOOK_OPTS = {
@@ -92,16 +94,18 @@ export const LOOK_OPTS = {
   skin: SKIN,
   hair: ['short', 'long', 'ponytail', 'bun', 'curly', 'braids', 'mohawk', 'bald'],
   hairColor: HAIRC,
-  hat: ['none', 'straw', 'cap', 'beanie', 'bandana', 'cowboy', 'sunhat', 'tophat', 'crown', 'pirate', 'chef', 'wizard', 'flowercrown'],
+  hat: ['none', 'straw', 'cap', 'beanie', 'bandana', 'cowboy', 'sunhat', 'tophat', 'crown', 'pirate', 'chef', 'wizard', 'flowercrown',
+    'dragonhat', 'earmuffs', 'sharkhood', 'dinohood', 'captain', 'fairyband', 'acorn', 'safari', 'propeller', 'rainhat', 'visor', 'nightcap', 'bunnyears', 'robohelm'],
   hatColor: CLOTH,
   shirt: CLOTH,
   pattern: ['plain', 'plaid', 'stripes'],
   overalls: CLOTH,
   length: ['long', 'short'],
-  extra: ['none', 'scarf', 'glasses', 'freckles', 'shades', 'bowtie', 'eyepatch'],
+  extra: ['none', 'scarf', 'glasses', 'freckles', 'shades', 'bowtie', 'eyepatch', 'hearts', 'stars', 'monocle', 'moustache', 'facepaint', 'snorkel', 'headphones'],
   // shop-only: a full outfit replaces hat, shirt and overalls; a theme decorates the farm
   outfit: ['none', 'astronaut', 'knight', 'beekeeper', 'santa', 'bunny', 'witch', 'beach'],
-  theme: ['none', 'christmas', 'easter', 'halloween', 'summer', 'space', 'castle', 'bees'],
+  theme: ['none', 'christmas', 'easter', 'halloween', 'summer', 'space', 'castle', 'bees',
+    'lunar', 'solstice', 'shark', 'dino', 'piratecove', 'fairy', 'harvest', 'safari', 'sweets', 'rainbow', 'desert', 'moonlit', 'blossom', 'robots'],
 };
 
 // ---- Prestige rewards: one per Replant tier, up to tier 100 ----
@@ -182,15 +186,67 @@ export function unlockName(key) {
     case 'hairColor': return `${HAIR_NAMES[v]} hair colour`;
     case 'hair': return `${cap(v)} hair style`;
     case 'hat': return { cap: 'Cap', beanie: 'Beanie', bandana: 'Bandana', cowboy: 'Cowboy hat', sunhat: 'Sun hat', tophat: 'Top hat', crown: 'Potato crown',
-      pirate: 'Pirate hat', chef: "Chef's hat", wizard: 'Wizard hat', flowercrown: 'Flower crown' }[v];
+      pirate: 'Pirate hat', chef: "Chef's hat", wizard: 'Wizard hat', flowercrown: 'Flower crown', ...DAILY_HAT_NAMES }[v];
     case 'pattern': return `${cap(v)} shirt`;
     case 'length': return 'Short overalls';
-    case 'extra': return { scarf: 'Scarf', glasses: 'Glasses', freckles: 'Freckles', shades: 'Sunglasses', bowtie: 'Bow tie', eyepatch: 'Eye patch' }[v];
+    case 'extra': return { scarf: 'Scarf', glasses: 'Glasses', freckles: 'Freckles', shades: 'Sunglasses', bowtie: 'Bow tie', eyepatch: 'Eye patch', ...DAILY_EXTRA_NAMES }[v];
     case 'outfit': return { astronaut: 'Astronaut outfit', knight: 'Knight armour', beekeeper: 'Beekeeper suit', santa: 'Santa suit', bunny: 'Easter bunny suit', witch: 'Witch costume', beach: 'Beach outfit' }[v];
-    case 'theme': return { christmas: 'Snowy Christmas farm', easter: 'Easter egg farm', halloween: 'Halloween farm', summer: 'Summer sunflower farm', space: 'Space Farm', castle: 'Castle Farm', bees: 'Bee Farm' }[v];
+    case 'theme': return { christmas: 'Snowy Christmas farm', easter: 'Easter egg farm', halloween: 'Halloween farm', summer: 'Summer sunflower farm', space: 'Space Farm', castle: 'Castle Farm', bees: 'Bee Farm', ...Object.fromEntries(DAILY_THEMES.map((t) => [t.theme, t.name])) }[v];
     default: return key;
   }
 }
+
+// ---- Daily shop: one farm theme and one cosmetic each day (AEST), in a fixed rotation ----
+// All of it is made for every age: friendly animals, no scary or violent themes, no real brands.
+export const DAILY_THEMES = [
+  { theme: 'lunar', name: 'Lunar New Year Farm', desc: 'Red lanterns, plum blossom and golden roosters, with a proud ox.' },
+  { theme: 'solstice', name: 'Winter Solstice Farm', desc: 'Snow, candles and northern lights, with reindeer and penguins.' },
+  { theme: 'shark', name: 'Shark Splash Farm', desc: 'Splash pools with friendly fins, sea turtles, seals and crabs.' },
+  { theme: 'dino', name: 'Dino Days Farm', desc: 'Ferns, dino eggs and a sleepy volcano, with gentle long-necks.' },
+  { theme: 'piratecove', name: 'Pirate Cove Farm', desc: 'Treasure chests, palm trees and anchors, with chatty parrots.' },
+  { theme: 'fairy', name: 'Fairy Garden Farm', desc: 'Glowing mushrooms and fireflies, with a unicorn and bunnies.' },
+  { theme: 'harvest', name: 'Autumn Harvest Farm', desc: 'Falling leaves, hay bales and apple crates, with turkeys.' },
+  { theme: 'safari', name: 'Jungle Safari Farm', desc: 'Palms and tall grass, with an elephant, a zebra and toucans.' },
+  { theme: 'sweets', name: 'Sweet Treats Farm', desc: 'Lollipops, candy canes and cupcakes, with a strawberry cow.' },
+  { theme: 'rainbow', name: 'Rainy Rainbow Farm', desc: 'Gentle rain, puddles, umbrellas and a rainbow, with ducks.' },
+  { theme: 'desert', name: 'Desert Oasis Farm', desc: 'Cacti, dunes and an oasis, with a camel and goats.' },
+  { theme: 'moonlit', name: 'Moonlit Night Farm', desc: 'A big moon, stars and fireflies, with owls and sleepy sheep.' },
+  { theme: 'blossom', name: 'Cherry Blossom Farm', desc: 'Cherry trees, tulips and drifting petals, with lambs and bunnies.' },
+  { theme: 'robots', name: 'Robot Farm', desc: 'Gears, solar panels and drones, with robot cows and hens.' },
+].map((t) => ({ ...t, id: `dtheme_${t.theme}`, grants: [`theme:${t.theme}`], price: 'A$9.99' }));
+// Themes tied to a real date skip the daily rotation: they're on sale from 14 days before the date
+// until the end of the day after it (AEST), every year.
+// Lunar New Year (first day of the first lunar month), 2026-2050:
+const LUNAR_NEW_YEAR = {
+  2026: [2, 17], 2027: [2, 6], 2028: [1, 26], 2029: [2, 13], 2030: [2, 3], 2031: [1, 23], 2032: [2, 11], 2033: [1, 31], 2034: [2, 19],
+  2035: [2, 8], 2036: [1, 28], 2037: [2, 15], 2038: [2, 4], 2039: [1, 24], 2040: [2, 12], 2041: [2, 1], 2042: [1, 22], 2043: [2, 10],
+  2044: [1, 30], 2045: [2, 17], 2046: [2, 6], 2047: [1, 26], 2048: [2, 14], 2049: [2, 2], 2050: [1, 23],
+};
+export const THEME_DATES = {
+  dtheme_lunar: (y) => LUNAR_NEW_YEAR[y] || null,
+  dtheme_solstice: () => [6, 21], // winter solstice in Australia
+};
+export const DATED_THEMES = DAILY_THEMES.filter((t) => THEME_DATES[t.id]);
+const ROTATION = DAILY_THEMES.filter((t) => !THEME_DATES[t.id]);
+const DAILY_HAT_NAMES = {
+  dragonhat: 'Dragon dance hat', earmuffs: 'Fluffy earmuffs', sharkhood: 'Shark hood', dinohood: 'Dino hood', captain: "Captain's cap",
+  fairyband: 'Fairy headband', acorn: 'Acorn cap', safari: 'Safari hat', propeller: 'Propeller beanie', rainhat: 'Rain hat',
+  visor: 'Sun visor', nightcap: 'Starry nightcap', bunnyears: 'Bunny ears', robohelm: 'Robot helmet',
+};
+const DAILY_EXTRA_NAMES = { hearts: 'Heart glasses', stars: 'Star glasses', monocle: 'Monocle', moustache: 'Silly moustache', facepaint: 'Star face paint', snorkel: 'Snorkel mask', headphones: 'Headphones' };
+const DAILY_HATS = Object.entries(DAILY_HAT_NAMES).map(([v, name]) => ({ id: `ditem_hat_${v}`, name, grants: [`hat:${v}`] }));
+const DAILY_EXTRAS = Object.entries(DAILY_EXTRA_NAMES).map(([v, name]) => ({ id: `ditem_${v}`, name, grants: [`extra:${v}`] }));
+const DAILY_HAIR = [13, 14, 15, 16, 17, 18, 19].map((i) => ({ id: `ditem_hair_${i}`, name: `${HAIR_NAMES[i]} hair colour`, grants: [`hairColor:${i}`] }));
+// Alternate hats with an extra or a hair colour so two days in a row never sell the same kind of thing.
+const EXTRA_OR_HAIR = DAILY_EXTRAS.flatMap((e, i) => [e, DAILY_HAIR[i]]);
+export const DAILY_ITEMS = DAILY_HATS.flatMap((h, i) => [h, EXTRA_OR_HAIR[i]]).map((it) => ({ ...it, price: 'A$2.99' }));
+// What's on sale on a given AEST day, and when today's offer ends.
+export const dailyTheme = (now = Date.now()) => ROTATION[((aestDay(now) % ROTATION.length) + ROTATION.length) % ROTATION.length];
+export const ROTATING_THEMES = ROTATION;
+export const dailyItem = (now = Date.now()) => DAILY_ITEMS[((aestDay(now) % DAILY_ITEMS.length) + DAILY_ITEMS.length) % DAILY_ITEMS.length];
+export function dailyEnds(now = Date.now()) { const t = aest(now); return aestMidnight(t.y, t.m, t.d + 1); }
+const DAILY_IDS = new Set([...ROTATION, ...DAILY_ITEMS].map((p) => p.id));
+export const isDaily = (id) => DAILY_IDS.has(id);
 
 // ---- Shop ----
 // Prices are the Australian list prices set in the Play Console; the game shows Google's own
@@ -235,7 +291,7 @@ export const SHOP = {
   adsPerDay: 10,    // daily cap on rewarded ads
 };
 export const firstId = (packId) => packId + '_first';
-export const COSMETIC_PRODUCTS = [...SHOP.seasons, ...SHOP.themes, ...SHOP.outfits, ...SHOP.items];
+export const COSMETIC_PRODUCTS = [...SHOP.seasons, ...SHOP.themes, ...SHOP.outfits, ...SHOP.items, ...DAILY_THEMES, ...DAILY_ITEMS];
 
 // ---- When seasonal packs are on sale (AEST): from 14 days before the holiday to its end ----
 // Returns { start, end } in ms for the window that is open at `now` or the next one to open.
@@ -245,6 +301,9 @@ const SEASON_DAYS = {
   season_summer: (y) => [aestMidnight(y, 11, 17), aestMidnight(y + 1, 1, 1)],   // Australian summer, into the new year
   season_easter: (y) => { const [m, d] = easterDate(y); return [aestMidnight(y, m, d - 14), aestMidnight(y, m, d + 2)]; }, // to the end of Easter Monday
 };
+for (const [id, dateOf] of Object.entries(THEME_DATES)) {
+  SEASON_DAYS[id] = (y) => { const md = dateOf(y); return md ? [aestMidnight(y, md[0], md[1] - 14), aestMidnight(y, md[0], md[1] + 2)] : [0, 0]; };
+}
 export function seasonWindow(id, now = Date.now()) {
   const f = SEASON_DAYS[id];
   if (!f) return null;
@@ -254,6 +313,7 @@ export function seasonWindow(id, now = Date.now()) {
 }
 // Can this product be bought right now? (Owned items always stay wearable.)
 export function productAvailable(id, now = Date.now()) {
+  if (DAILY_IDS.has(id)) return dailyTheme(now).id === id || dailyItem(now).id === id;
   const w = seasonWindow(id, now);
   if (w) return now >= w.start && now < w.end;
   return true;
