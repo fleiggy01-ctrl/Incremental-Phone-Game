@@ -1,6 +1,6 @@
 // DOM side: HUD, tabs, panels, character creator, modals.
 import {
-  GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE,
+  GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP,
 } from './data.js?v=19';
 import {
@@ -110,12 +110,19 @@ export function choice(html, buttons) {
 }
 
 // ---------- HUD ----------
+// Late-game numbers like "10.00Qa" don't fit the top bar at full size: shrink them a little.
+function statText(e, txt) {
+  if (e._txt === txt) return;
+  setText(e, txt);
+  e.classList.toggle('long', txt.length === 5 || txt.length === 6);
+  e.classList.toggle('xlong', txt.length >= 7);
+}
 export function updateHud() {
   const s = G.s, st = G.st;
   const def = mapDef(s.map), pct = Math.min(100, mapProgress(s.map) * 100);
-  setText($('cash'), fmt(s.cash));
-  setText($('coins'), fmt(s.coins));
-  setText($('total'), fmt(Math.floor(s.total)));
+  statText($('cash'), fmt(s.cash));
+  statText($('coins'), fmt(s.coins));
+  statText($('total'), fmt(Math.floor(s.total)));
   setText($('mapname'), def.name);
   const pctTxt = pct.toFixed(1);
   if ($('mapfill')._w !== pctTxt) { $('mapfill')._w = pctTxt; $('mapfill').style.width = pctTxt + '%'; }
@@ -252,7 +259,10 @@ function panelItems() {
   const rows = [];
   root.appendChild(buyModeBar(() => update()));
   root.appendChild(el('div', 'note', 'Tools dig on their own. Every 10, 25, 50, 100… owned doubles that tool. Tune-ups double it too.'));
-  TOOLS.forEach((t) => {
+  // Show every tool up to one past the best one owned, so later tiers are a surprise.
+  const shown = (idx) => idx <= Math.max(1, ...TOOLS.map((x, i) => ((G.s.tools[x.id] || 0) > 0 ? i + 1 : 0)));
+  const more = el('div', 'note');
+  TOOLS.forEach((t, idx) => {
     const row = el('div', 'row');
     const ic = el('canvas', 'ic');
     ic.width = 30; ic.height = 30;
@@ -270,9 +280,11 @@ function panelItems() {
     btn.onclick = () => { if (buyTool(t.id, buyMode)) { sfx.buy(); buzz('medium'); update(); } else denied(btn); };
     tune.onclick = () => { if (tuneTool(t.id)) { sfx.buy(); buzz('medium'); update(); } else denied(tune, (G.s.tools[t.id] || 0) ? null : `Buy a ${t.name} first`); };
     rows.push(() => {
+      row.hidden = !shown(idx);
+      if (row.hidden) return;
       const n = G.s.tools[t.id] || 0, tl = G.s.tune[t.id] || 0;
       setText(row.querySelector('.lvl'), ` x${n}`);
-      const next = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500].find((m) => m > n);
+      const next = MILESTONES.find((m) => m > n);
       setText(row.querySelector('.eff'), `${fmt(G.st.toolRates[t.id])}/s total${next ? ` · x2 at ${next}` : ''}`);
       const b = bulkCost((l) => toolCost(t, l), n, Infinity, G.s.cash, buyMode);
       setHTML(btn, `Buy${b.n > 1 ? ' x' + b.n : ''}<small>${cashTag(b.total)}</small>`);
@@ -283,7 +295,13 @@ function panelItems() {
     });
     root.appendChild(row);
   });
-  const update = () => rows.forEach((f) => f());
+  root.appendChild(more);
+  const update = () => {
+    rows.forEach((f) => f());
+    const hidden = TOOLS.filter((_, i) => !shown(i)).length;
+    setText(more, hidden ? `${hidden} more tool${hidden === 1 ? '' : 's'} to discover. Buy the newest one to reveal the next.` : '');
+    more.hidden = !hidden;
+  };
   return { el: root, update };
 }
 
@@ -335,7 +353,7 @@ function panelSkills() {
   const toShop = el('button', 'chip', `${px('coin')} Get more Skill Coins in the Shop`);
   toShop.onclick = () => openShop();
   root.appendChild(toShop);
-  root.appendChild(el('div', 'note', `Spend Skill Coins here. Every hand dig has a ${COIN_CHANCE * 100}% chance to turn up a hidden Skill Coin (worth ${coinValue(G.s.map)} on this map). Daily challenges pay Skill Coins too.`));
+  root.appendChild(el('div', 'note', `Spend Skill Coins here. Every hand dig has a ${COIN_CHANCE * 100}% chance to turn up a hidden Skill Coin. Daily challenges pay Skill Coins too.`));
   BRANCHES.forEach((br) => {
     root.appendChild(el('div', 'branch', `${px(br.icon)} ${br.name}`));
     SKILLS.filter((s) => s.b === br.id).forEach((sk) => {

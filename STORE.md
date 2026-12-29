@@ -64,11 +64,11 @@ From humble spud to potato empire!
 
 Spudillion is a relaxing pixel-art idle game about one very important job: pulling potatoes out of the ground.
 
-Tap the field to dig, fill your basket and haul it to the storehouse. Spend your earnings on stronger hands, bigger baskets and faster boots, then put your feet up while pitchforks, spud vacuums, tractors, drones and even a quantum digger pick for you.
+Tap the field to dig, fill your basket and haul it to the storehouse. Spend your earnings on stronger hands, bigger baskets and faster boots, then put your feet up while pitchforks, spud vacuums, tractors, drones, satellites and even a Spud Singularity pick for you.
 
 FEATURES
 • Tap-to-dig farming with lucky digs and hidden Skill Coins in the soil
-• Six tools that pick on their own, with milestone bonuses and tune-ups
+• Twelve tools that pick on their own, from a pitchfork to a Spud Singularity, with milestone bonuses and tune-ups
 • A skill tree with four branches (Hands, Tools, Hauling and Fortune), unlocked with Skill Coins
 • Endless farms: clear 98% of a field to unlock the next one, each paying more per potato
 • A farmhouse that gets a little nicer on every new farm

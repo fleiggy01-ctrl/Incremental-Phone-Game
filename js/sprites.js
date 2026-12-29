@@ -319,6 +319,12 @@ export const ICONS = {
   drone:     ['..........', 'k.k....k.k', 'kkkkkkkkkk', '...kkkk...', '..kllllk..', '..kllllk..', '...kkkk...', '....yy....', '..........', '..........'],
   harvester: ['..........', '...kkkk...', '..kwwwwk..', '.yyyyyyyy.', '.yyyyyyyy.', 'yyyyyyyyyy', 'yyyyyyyyyy', '.kk....kk.', 'kkkk..kkkk', '.kk....kk.'],
   quantum:   ['...pppp...', '..pppppp..', '.pppwwppp.', '.ppwwwwpp.', '.pppwwppp.', '..pppppp..', '...pppp...', '.c......c.', '..c....c..', '...cccc...'],
+  robot:     ['....rr....', '....kk....', '..gggggg..', '..gcggcg..', '..gggggg..', '...gkkg...', '.gggggggg.', 'g.gyyyyg.g', '..gggggg..', '..kk..kk..'],
+  satellite: ['....w.....', '....g.....', '...ggg....', 'll.gggg.ll', 'llkgwwgkll', 'll.gggg.ll', '...ggg....', '....g.....', '...y.y....', '..........'],
+  teleporter:['...cccc...', '..c.ww.c..', '...cwwc...', '....ww....', '...cwwc...', '....ww....', '..pwwwwp..', '.pppppppp.', 'pkkkkkkkkp', '.pppppppp.'],
+  planet:    ['...oooo...', '..oyyooo..', '.oooooooo.', 'wwwwwwwwww', '.ooobbooo.', '.oooooooo.', '..oobooo..', '...oooo...', '..........', '..........'],
+  combine:   ['w.......w.', '...kkkk...', '..kcccck..', '.pppppppp.', '.pppppppp.', 'pppppppppp', 'ppwppppwpp', '.kk....kk.', 'kkkk..kkkk', '.kk..w.kk.'],
+  singularity:['...pppp...', '..poooop..', '.pokkkkop.', 'pokkkkkkop', 'pokkwkkkop', 'pokkkkkkop', '.pokkkkop.', '..poooop..', '...pppp...', '..........'],
 };
 // Item icons are rendered once to a small canvas, then blitted.
 const iconCache = new Map();
