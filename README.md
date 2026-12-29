@@ -11,7 +11,7 @@ A mobile-first incremental game about picking potatoes. Pure HTML5 canvas and ES
 
       python3 -m http.server 8000     # then open http://localhost:8000
 
-- **Online:** GitHub Pages serves `index.html` as-is. Add to home screen for fullscreen play (PWA manifest and offline cache included).
+- **Online:** the game is deliberately not published on the website (it is coming to Google Play). The files still work on any static host if needed (PWA manifest and offline cache included).
 
 After changing anything in `js/`, `css/` or `index.html`:
 
