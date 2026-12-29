@@ -2,8 +2,8 @@
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId,
-} from './data.js?v=15';
-import { rng, dayKey } from './util.js?v=15';
+} from './data.js?v=16';
+import { rng, dayKey } from './util.js?v=16';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;

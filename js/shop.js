@@ -6,20 +6,21 @@
 //   collection MANUAL_ONLY, diagnostics off, ad tracking off.
 // - AdMob: non-personalised ads only (npa), Google's consent form where the law requires it, and an
 //   ad only ever plays after the player taps "Watch an ad".
-import { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId } from './data.js?v=15';
+import { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId } from './data.js?v=16';
 import {
   G, grantProducts, ownsProduct, creditCoinPurchase, firstDiscountAvailable, markFirstUsed,
   adsLeftToday, creditAdReward,
-} from './state.js?v=15';
-import { isNative } from './native.js?v=15';
+} from './state.js?v=16';
+import { isNative } from './native.js?v=16';
 
 // RevenueCat public SDK key. "test_" keys use RevenueCat's Test Store (no real money).
 // Before release, replace with the Google Play key from RevenueCat (starts with "goog_").
 export const REVENUECAT_API_KEY = 'test_xsybQFMuTTTwDRuEHuKMRHgpoPN';
-// AdMob rewarded ad unit. This is Google's public test unit; replace with your own before release
-// (and replace the test App ID in android/app/src/main/AndroidManifest.xml).
-export const ADMOB_REWARDED_UNIT = 'ca-app-pub-3940256099942544/5224354917';
-export const ADS_TESTING = true;
+// AdMob rewarded ad unit "Spudillion Rewarded Coins" (App ID is in android/app/src/main/AndroidManifest.xml).
+// Real ads: never tap ads on your own phone unless it is added under AdMob Settings > Test devices.
+// To go back to Google's test ads, set ADS_TESTING = true.
+export const ADMOB_REWARDED_UNIT = 'ca-app-pub-3604225147039574/7081712693';
+export const ADS_TESTING = false;
 
 const P = () => (isNative && window.Capacitor && window.Capacitor.Plugins) || {};
 const listeners = new Set();

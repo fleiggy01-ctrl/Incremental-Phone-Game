@@ -83,7 +83,7 @@ and the advertising ID permission is removed in `AndroidManifest.xml`.
 ## 4. Before release
 
 - [ ] `js/shop.js`: replace `REVENUECAT_API_KEY` with the `goog_` key.
-- [ ] `js/shop.js`: replace `ADMOB_REWARDED_UNIT` with your rewarded unit ID and set `ADS_TESTING = false`.
+- [x] `js/shop.js`: rewarded unit `ca-app-pub-3604225147039574/7081712693` set and `ADS_TESTING = false`. Add your own phone under AdMob **Settings → Test devices** before trying ads on it.
 - [x] `android/app/src/main/AndroidManifest.xml`: AdMob app ID set (`ca-app-pub-3604225147039574~6026605141`).
 - [ ] Bump `versionCode`, run `node tools/bump.mjs`, build the signed `.aab`.
 - [ ] Test every purchase with a license tester account on the internal track, including Restore purchases on a second device.

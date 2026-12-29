@@ -2,19 +2,19 @@
 import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP,
-} from './data.js?v=15';
+} from './data.js?v=16';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
-} from './state.js?v=15';
-import { fmt, fmtTime } from './util.js?v=15';
-import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=15';
-import { loadBoard } from './leaderboard.js?v=15';
-import { px, portraitURL } from './icons.js?v=15';
-import { isNative, buzz, applySystemBars } from './native.js?v=15';
-import { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId } from './shop.js?v=15';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=15';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=15';
+} from './state.js?v=16';
+import { fmt, fmtTime } from './util.js?v=16';
+import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=16';
+import { loadBoard } from './leaderboard.js?v=16';
+import { px, portraitURL } from './icons.js?v=16';
+import { isNative, buzz, applySystemBars } from './native.js?v=16';
+import { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId } from './shop.js?v=16';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=16';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=16';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };

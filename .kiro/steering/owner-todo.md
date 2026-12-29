@@ -10,7 +10,8 @@ These are things only the owner (fleiggy01-ctrl) can do. At the start of a sessi
 - [x] Spudillion PR #9 merged (privacy link points to bustedpluggerstudios.com/spudillion/privacy.html).
 - [ ] Tick Enforce HTTPS in Spudillion-Webpage Settings -> Pages (Kiro gets 403 on that API), if not already done.
 - [x] AdMob App ID received and set in the manifest: ca-app-pub-3604225147039574~6026605141 (publisher pub-3604225147039574). app-ads.txt added to Spudillion-Webpage.
-- [ ] AdMob: owner to send the rewarded ad unit ID (ca-app-pub-3604225147039574/...); then set ADMOB_REWARDED_UNIT and ADS_TESTING=false in js/shop.js. Also set up the GDPR consent message in AdMob (Privacy & messaging).
+- [x] AdMob rewarded unit set (ca-app-pub-3604225147039574/7081712693), ADS_TESTING=false: real ads.
+- [ ] AdMob: add the owner's phone under Settings > Test devices (never tap real ads on it otherwise), and publish the GDPR consent message (Privacy & messaging > European regulations).
 - [ ] Decide on creating the Play upload signing key (Kiro offered to generate it and store it as GitHub Actions secrets, with a backup copy for the owner).
 - [x] Monetization decided and built (MONETIZATION.md). Remaining owner setup: Play Console products, RevenueCat dashboard (products, one entitlement per cosmetic with the same id, Play service credentials), AdMob account + rewarded unit + consent message, app-ads.txt. Then swap test keys (REVENUECAT_API_KEY, ADMOB_REWARDED_UNIT, ADS_TESTING, manifest APPLICATION_ID).
 - [ ] Set up Play Games Services in the Play Console with Saved Games on (steps in STORE.md section 7), then send Kiro the Play Games project ID. Cloud-save code is built (PlayGamesSavesPlugin + js/cloud.js) and stays off while `game_services_project_id` is 0.

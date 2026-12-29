@@ -282,7 +282,7 @@ canvas.shopic { width: 44px; height: 66px; flex: none; image-rendering: pixelate
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2025 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '15';</script>
+  <script>window.SPUD_BUILD = '16';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -2472,10 +2472,11 @@ const { isNative } = M_native;
 // RevenueCat public SDK key. "test_" keys use RevenueCat's Test Store (no real money).
 // Before release, replace with the Google Play key from RevenueCat (starts with "goog_").
 const REVENUECAT_API_KEY = 'test_xsybQFMuTTTwDRuEHuKMRHgpoPN';
-// AdMob rewarded ad unit. This is Google's public test unit; replace with your own before release
-// (and replace the test App ID in android/app/src/main/AndroidManifest.xml).
-const ADMOB_REWARDED_UNIT = 'ca-app-pub-3940256099942544/5224354917';
-const ADS_TESTING = true;
+// AdMob rewarded ad unit "Spudillion Rewarded Coins" (App ID is in android/app/src/main/AndroidManifest.xml).
+// Real ads: never tap ads on your own phone unless it is added under AdMob Settings > Test devices.
+// To go back to Google's test ads, set ADS_TESTING = true.
+const ADMOB_REWARDED_UNIT = 'ca-app-pub-3604225147039574/7081712693';
+const ADS_TESTING = false;
 
 const P = () => (isNative && window.Capacitor && window.Capacitor.Plugins) || {};
 const listeners = new Set();
@@ -4258,7 +4259,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '15';
+const BUILD = '16';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }
