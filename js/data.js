@@ -42,7 +42,7 @@ export const upgCost = (u, lvl) => Math.ceil(u.base * Math.pow(u.growth, lvl));
 export const toolCost = (t, n) => Math.ceil(t.base * Math.pow(t.growth, n));
 export const tuneCost = (t, lvl) => Math.ceil(t.base * 40 * Math.pow(6, lvl));
 
-// ---- Skill tree (coins from secrets and daily challenges) ----
+// ---- Skill tree (coins from hidden coins and daily challenges) ----
 export const BRANCHES = [
   { id: 'hands', name: 'Hands', icon: '🖐️' },
   { id: 'tools', name: 'Items', icon: '🔧' },
@@ -62,30 +62,78 @@ export const SKILLS = [
   { id: 'c2', b: 'haul',  name: 'Swift Feet',      desc: '-6% trip time',                max: 10, base: 3, growth: 1.55, req: 'c1' },
   { id: 'c3', b: 'haul',  name: 'Dual Baskets',    desc: 'Items keep digging while you haul', max: 1, base: 12, growth: 1, req: 'c2' },
   { id: 'f1', b: 'luck',  name: 'Market Savvy',    desc: '+15% cash per potato',         max: 10, base: 2, growth: 1.55 },
-  { id: 'f2', b: 'luck',  name: 'Treasure Hunter', desc: '+25% coins from secrets',      max: 5,  base: 3, growth: 1.7,  req: 'f1' },
+  { id: 'f2', b: 'luck',  name: 'Golden Spuds',    desc: '+10% cash per potato',         max: 10, base: 3, growth: 1.6,  req: 'f1' },
   { id: 'f3', b: 'luck',  name: 'Offline Dreams',  desc: '+15% offline earnings',        max: 5,  base: 4, growth: 1.7,  req: 'f1' },
   { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
 ];
 export const skillCost = (s, lvl) => Math.ceil(s.base * Math.pow(s.growth, lvl));
 
 // ---- Look options for the character creator ----
+// Colours are referenced by index so saves stay valid when new ones are appended.
 const SKIN = ['#fbd5b5', '#f0b98d', '#d99a6c', '#b57448', '#8a5532', '#5e3a22'];
-const HAIRC = ['#2a1a10', '#5a3a1e', '#a0662b', '#e0b050', '#c8501e', '#8d8d8d', '#3a6ea5', '#b04fa0'];
-const CLOTH = ['#3b6fb5', '#2e8b57', '#c0392b', '#e0a030', '#7b4fb0', '#d86aa0', '#3a3a3a', '#e8e0d0'];
+const HAIRC = ['#2a1a10', '#5a3a1e', '#a0662b', '#e0b050', '#c8501e', '#8d8d8d', '#3a6ea5', '#b04fa0', '#eeeeee', '#ff8ab0', '#3aa860'];
+export const HAIR_NAMES = ['Black', 'Brown', 'Auburn', 'Blonde', 'Ginger', 'Silver', 'Blue', 'Purple', 'White', 'Pink', 'Green'];
+const CLOTH = ['#3b6fb5', '#2e8b57', '#c0392b', '#e0a030', '#7b4fb0', '#d86aa0', '#3a3a3a', '#e8e0d0', '#ffd84a', '#40c0c0', '#ff7a3a', '#1f2f5f', '#9ad04a', '#8a5a34'];
+export const DYE_NAMES = ['Blue', 'Green', 'Red', 'Mustard', 'Purple', 'Pink', 'Charcoal', 'Cream', 'Gold', 'Teal', 'Orange', 'Navy', 'Lime', 'Brown'];
 export const LOOK_OPTS = {
   body: ['male', 'female'],
   skin: SKIN,
-  hair: ['short', 'long', 'ponytail', 'bun', 'curly', 'mohawk', 'bald'],
+  hair: ['short', 'long', 'ponytail', 'bun', 'curly', 'braids', 'mohawk', 'bald'],
   hairColor: HAIRC,
-  hat: ['none', 'straw', 'cap', 'cowboy', 'beanie', 'bandana'],
+  hat: ['none', 'straw', 'cap', 'beanie', 'bandana', 'cowboy', 'sunhat', 'tophat', 'crown'],
   hatColor: CLOTH,
   shirt: CLOTH,
+  pattern: ['plain', 'plaid', 'stripes'],
   overalls: CLOTH,
   length: ['long', 'short'],
+  extra: ['none', 'scarf', 'glasses', 'freckles', 'shades'],
 };
-export const DEFAULT_LOOK = {
-  body: 'male', skin: 1, hair: 'short', hairColor: 1, hat: 'straw', hatColor: 3, shirt: 2, overalls: 0, length: 'long',
+// The default outfit for each body. Body and skin tone are always free.
+export const BODY_DEFAULTS = {
+  male:   { hair: 'short', hairColor: 1, hat: 'straw', hatColor: 3, shirt: 2, pattern: 'plain', overalls: 0, length: 'long', extra: 'none' },
+  female: { hair: 'long',  hairColor: 1, hat: 'straw', hatColor: 3, shirt: 2, pattern: 'plain', overalls: 0, length: 'long', extra: 'none' },
 };
+export const DEFAULT_LOOK = { body: 'male', skin: 1, ...BODY_DEFAULTS.male };
+
+// Look slots that share an unlock. Dyes unlock a colour for shirt, overalls and hat at once.
+export const SLOT_KEY = { hair: 'hair', hairColor: 'hairColor', hat: 'hat', hatColor: 'dye', shirt: 'dye', overalls: 'dye', pattern: 'pattern', length: 'length', extra: 'extra' };
+const FREE = new Set(['hair:short', 'hair:long', 'hairColor:1', 'hat:none', 'hat:straw', 'dye:0', 'dye:2', 'dye:3', 'pattern:plain', 'length:long', 'extra:none']);
+// Everything else unlocks in this order as total potatoes picked grows.
+const UNLOCK_ORDER = [
+  'hairColor:0', 'dye:1', 'hat:cap', 'hair:ponytail', 'length:short', 'dye:6', 'hairColor:3', 'extra:scarf', 'hair:bun',
+  'hat:beanie', 'dye:7', 'hairColor:4', 'pattern:plaid', 'hair:curly', 'dye:4', 'extra:glasses', 'hat:bandana', 'hairColor:2',
+  'dye:13', 'hair:braids', 'hat:cowboy', 'dye:5', 'pattern:stripes', 'hairColor:5', 'dye:9', 'hair:mohawk', 'extra:freckles',
+  'hat:sunhat', 'dye:11', 'hairColor:6', 'dye:10', 'hair:bald', 'extra:shades', 'dye:12', 'hairColor:7', 'hat:tophat',
+  'hairColor:9', 'dye:8', 'hairColor:8', 'hairColor:10', 'hat:crown',
+];
+const nice = (n) => { const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(n)) - 1)); return Math.round(n / p) * p; };
+export const UNLOCKS = UNLOCK_ORDER.map((key, k) => ({ key, at: nice(50 * Math.pow(1.8, k)) }));
+const UNLOCK_AT = new Map(UNLOCKS.map((u) => [u.key, u.at]));
+export const FREE_KEYS = FREE;
+export const lookKey = (slot, val) => `${SLOT_KEY[slot]}:${val}`;
+export const unlockAt = (slot, val) => {
+  if (slot === 'body' || slot === 'skin') return 0;
+  const k = lookKey(slot, val);
+  return FREE.has(k) ? 0 : UNLOCK_AT.get(k) ?? Infinity;
+};
+export function unlockName(key) {
+  const [slot, v] = key.split(':');
+  const cap = (s) => s[0].toUpperCase() + s.slice(1);
+  switch (slot) {
+    case 'dye': return `${DYE_NAMES[v]} clothing dye`;
+    case 'hairColor': return `${HAIR_NAMES[v]} hair colour`;
+    case 'hair': return `${cap(v)} hair style`;
+    case 'hat': return { cap: 'Cap', beanie: 'Beanie', bandana: 'Bandana', cowboy: 'Cowboy hat', sunhat: 'Sun hat', tophat: 'Top hat', crown: 'Potato crown' }[v];
+    case 'pattern': return `${cap(v)} shirt`;
+    case 'length': return 'Short overalls';
+    case 'extra': return { scarf: 'Scarf', glasses: 'Glasses', freckles: 'Freckles', shades: 'Sunglasses' }[v];
+    default: return key;
+  }
+}
+
+// ---- Hidden coins: a flat 1% chance on every hand dig. Nothing changes the chance. ----
+export const COIN_CHANCE = 0.01;
+export const coinValue = (map) => 1 + Math.floor(map / 2);
 
 // ---- Procedural maps. Hand-tuned first six, then an endless generator. ----
 const HAND_MAPS = [
@@ -102,12 +150,9 @@ const ROMAN = ['', ' II', ' III', ' IV', ' V', ' VI', ' VII', ' VIII', ' IX', ' 
 
 const DECOR = ['tree', 'bush', 'rock', 'flowers', 'pond', 'scarecrow', 'well', 'barrel', 'hay', 'stump', 'mushroom'];
 export const DECOR_SIZE = { tree: [20, 24], bush: [14, 10], rock: [12, 9], flowers: [12, 8], pond: [26, 14], scarecrow: [12, 22], well: [14, 14], barrel: [10, 12], hay: [16, 12], stump: [12, 9], mushroom: [10, 9] };
-const SECRET_TYPES = ['rock', 'bush', 'stump', 'barrel', 'mushroom', 'hay'];
 
 export const mapTarget = (i) => Math.round(8000 * Math.pow(8, i));
 export const mapValue = (i) => Math.pow(2.5, i);
-export const SECRETS_PER_MAP = 2;
-export const secretCoins = (i) => Math.ceil(3 * Math.pow(1.45, i));
 
 const cache = new Map();
 export function mapDef(i) {
@@ -129,8 +174,8 @@ export function mapDef(i) {
       rock: hsl(h, 8, 58), flower: hsl(hh, 80, 62), fence: hsl(h + 30, 30, 55), roof: hsl(hh, 50, 40), wall: hsl(h + 30, 30, 42),
     };
   }
-  // Place secrets first, then decor, in the yard to the left of the storehouse.
-  const placed = [{ x: 88, y: 38, w: 20, h: 24 }]; // keep the farmer's spot clear
+  // Decor in the yard to the left of the storehouse.
+  const placed = [{ x: 84, y: 26, w: 28, h: 34 }]; // keep the farmer's spot clear
   const place = (type, minGap) => {
     const [w, h] = DECOR_SIZE[type];
     for (let t = 0; t < 60; t++) {
@@ -143,18 +188,13 @@ export function mapDef(i) {
     }
     return null;
   };
-  const secrets = [];
-  for (let s = 0; s < SECRETS_PER_MAP; s++) {
-    const o = place(SECRET_TYPES[Math.floor(r() * SECRET_TYPES.length)], 6);
-    if (o) secrets.push(o);
-  }
   const decor = [];
-  const n = 3 + Math.floor(r() * 2);
+  const n = 4 + Math.floor(r() * 2);
   for (let d = 0; d < n; d++) {
     const o = place(DECOR[Math.floor(r() * DECOR.length)], 3);
     if (o) decor.push(o);
   }
-  const def = { i, name, pal, seed: 'spud-map-' + i, target: mapTarget(i), value: mapValue(i), decor, secrets };
+  const def = { i, name, pal, seed: 'spud-map-' + i, target: mapTarget(i), value: mapValue(i), decor };
   cache.set(i, def);
   return def;
 }
@@ -166,5 +206,5 @@ export const DAILY_TEMPLATES = [
   { id: 'trips',   text: (n) => `Make ${n} trips to the storehouse`,     target: () => 8 },
   { id: 'crit',    text: (n) => `Land ${n} lucky digs`,                  target: () => 6 },
   { id: 'buy',     text: (n) => `Buy ${n} upgrades or items`,            target: () => 5 },
-  { id: 'secret',  text: (n) => `Find ${n} secret location`,             target: () => 1, needsSecret: true },
+  { id: 'coin',    text: (n) => `Find ${n} hidden coins while digging`,    target: () => 2 },
 ];

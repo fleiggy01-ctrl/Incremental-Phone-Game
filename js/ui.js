@@ -1,16 +1,16 @@
 // DOM side: HUD, tabs, panels, character creator, modals.
 import {
-  GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, SECRETS_PER_MAP,
-  mapDef, upgCost, toolCost, tuneCost,
+  GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE,
+  mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS,
 } from './data.js';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
-  secretsFound, claimDaily, dailyReward, resetSave, save, valuePerPotato,
+  claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount,
 } from './state.js';
 import { fmt, fmtTime } from './util.js';
-import { drawPlayer, drawIcon } from './sprites.js';
+import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js';
 import { loadBoard } from './leaderboard.js';
-import { sfx } from './audio.js';
+import { sfx, applyVolumes, unlockAudio } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -65,7 +65,7 @@ export function updateHud() {
 }
 
 // ---------- panels ----------
-const TITLES = { dig: 'Dig & Haul Upgrades', items: 'Items', maps: 'Maps', skills: 'Skill Tree', daily: 'Daily Challenges', ranks: 'Top 100 Pickers', me: 'My Farmer' };
+const TITLES = { upgrades: 'Upgrades', items: 'Items', maps: 'Maps', skills: 'Skill Tree', daily: 'Daily Challenges', ranks: 'Top 100 Pickers', me: 'My Farmer' };
 
 export function initTabs() {
   document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
@@ -79,7 +79,7 @@ export function closeSheet() {
 }
 export function openTab(tab) {
   if (current && current.tab === tab) { closeSheet(); return; }
-  const builders = { dig: panelDig, items: panelItems, maps: panelMaps, skills: panelSkills, daily: panelDaily, ranks: panelRanks, me: panelMe };
+  const builders = { upgrades: panelUpgrades, items: panelItems, maps: panelMaps, skills: panelSkills, daily: panelDaily, ranks: panelRanks, me: panelMe };
   const panel = builders[tab]();
   current = { tab, panel };
   $('sheettitle').textContent = TITLES[tab];
@@ -104,7 +104,7 @@ function buyModeBar(onChange) {
   return bar;
 }
 
-function panelDig() {
+function panelUpgrades() {
   const root = el('div');
   const rows = [];
   const effect = (id) => {
@@ -194,11 +194,11 @@ function panelMaps() {
   const mkRow = (i) => {
     const def = mapDef(i), locked = i > s.unlockedMax;
     const row = el('div', 'row' + (locked ? ' locked' : ''));
-    const found = locked ? 0 : secretsFound(i), m = locked ? null : mapState(i);
+    const m = locked ? null : mapState(i);
     const pct = locked ? 0 : Math.min(100, mapProgress(i) * 100);
     row.innerHTML = `<div class="ic">${locked ? '🔒' : '🗺️'}</div><div class="info"><b>${def.name}<span class="lvl"> #${i + 1}</span></b>` +
       (locked ? `<small>Pick 98% of the previous map to unlock</small><small>${fmt(def.target)} potatoes · cash x${fmt(def.value)}</small>`
-        : `<small>${pct.toFixed(1)}% picked of ${fmt(def.target)}${m.clears ? ` · cleared ${m.clears}x` : ''}</small><small>Cash x${fmt(def.value)} · Secrets ${found}/${SECRETS_PER_MAP}</small>`) + '</div>';
+        : `<small>${pct.toFixed(1)}% picked of ${fmt(def.target)}${m.clears ? ` · cleared ${m.clears}x` : ''}</small><small>Cash x${fmt(def.value)} · 🏠 ${HOUSE_STEPS[houseTier(i)]}</small>`) + '</div>';
     if (!locked) {
       const b = el('button', 'buy', i === s.map ? 'Here' : 'Go');
       b.classList.toggle('no', i === s.map);
@@ -207,7 +207,7 @@ function panelMaps() {
     }
     return row;
   };
-  root.appendChild(el('div', 'note', 'Maps never run out. Each one pays more per potato. Look for glints in the yard: secrets hide coins for the skill tree.'));
+  root.appendChild(el('div', 'note', 'Maps never run out. Each one pays more per potato, and your farmhouse gets a little nicer on every new farm.'));
   list.push(mkRow(top + 1));
   for (let i = top, n = 0; i >= 0 && n < 40; i--, n++) list.push(mkRow(i));
   list.forEach((r) => root.appendChild(r));
@@ -217,7 +217,7 @@ function panelMaps() {
 function panelSkills() {
   const root = el('div');
   const rows = [];
-  root.appendChild(el('div', 'note', 'Spend coins here. Earn coins by finding secrets in each map and finishing daily challenges.'));
+  root.appendChild(el('div', 'note', `Spend coins here. Every hand dig has a ${COIN_CHANCE * 100}% chance to turn up a hidden coin (worth ${coinValue(G.s.map)} on this map). Daily challenges pay coins too.`));
   BRANCHES.forEach((br) => {
     root.appendChild(el('div', 'branch', `${br.icon} ${br.name}`));
     SKILLS.filter((s) => s.b === br.id).forEach((sk) => {
@@ -251,7 +251,7 @@ function panelDaily() {
     row.innerHTML = `<div class="ic">📋</div><div class="info"><b></b><div class="bar"><i></i><em></em></div></div>`;
     const btn = el('button', 'buy coin', '');
     row.appendChild(btn);
-    btn.onclick = () => { const r = claimDaily(i); if (r) { sfx.secret(); toast(`+${r} coins`); save(); update(); } };
+    btn.onclick = () => { const r = claimDaily(i); if (r) { sfx.coin(); toast(`+${r} coins`); save(); update(); } };
     root.appendChild(row);
     return () => {
       const tk = G.s.daily.tasks[i];
@@ -285,17 +285,17 @@ function panelRanks() {
 }
 
 // ---------- character creator ----------
-export function buildCreator({ onDone, doneText } = {}) {
+// first: only body (male/female), skin tone and name. Otherwise every option is shown, with locked ones greyed out.
+export function buildCreator({ onDone, doneText, first = false } = {}) {
   const root = el('div', 'creator');
   const prev = el('canvas', 'preview');
-  prev.width = 96; prev.height = 184;
+  prev.width = 110; prev.height = 165;
   const pc = prev.getContext('2d');
   const redraw = () => {
     pc.imageSmoothingEnabled = false;
-    pc.clearRect(0, 0, 96, 184);
-    pc.fillStyle = '#5fa341'; pc.fillRect(0, 0, 96, 184);
-    pc.save(); pc.scale(8, 8);
-    drawPlayer(pc, G.s.look, 0, 2, { frame: 0 });
+    pc.fillStyle = '#5fa341'; pc.fillRect(0, 0, prev.width, prev.height);
+    pc.save(); pc.scale(5, 5);
+    drawPlayer(pc, G.s.look, 3, 6, { frame: 0 });
     pc.restore();
   };
   root.appendChild(prev);
@@ -307,23 +307,43 @@ export function buildCreator({ onDone, doneText } = {}) {
   root.append(nameLbl, name);
 
   const groups = [
-    ['Body', 'body', O.body, 'chip'], ['Skin', 'skin', O.skin, 'sw'], ['Hair style', 'hair', O.hair, 'chip'],
-    ['Hair color', 'hairColor', O.hairColor, 'sw'], ['Hat', 'hat', O.hat, 'chip'], ['Hat color', 'hatColor', O.hatColor, 'sw'],
-    ['Shirt', 'shirt', O.shirt, 'sw'], ['Overalls', 'overalls', O.overalls, 'sw'], ['Overalls length', 'length', O.length, 'chip'],
+    ['Farmer', 'body', O.body, 'chip'], ['Skin tone', 'skin', O.skin, 'sw'], ['Hair style', 'hair', O.hair, 'chip'],
+    ['Hair colour', 'hairColor', O.hairColor, 'sw'], ['Hat', 'hat', O.hat, 'chip'], ['Hat, scarf & braid ties', 'hatColor', O.hatColor, 'sw'],
+    ['Shirt', 'shirt', O.shirt, 'sw'], ['Shirt pattern', 'pattern', O.pattern, 'chip'], ['Overalls', 'overalls', O.overalls, 'sw'],
+    ['Overalls length', 'length', O.length, 'chip'], ['Extras', 'extra', O.extra, 'chip'],
   ];
+  const refreshers = [];
   for (const [label, key, opts, kind] of groups) {
+    if (first && key !== 'body' && key !== 'skin') continue;
     root.appendChild(el('label', '', label));
     const wrap = el('div', 'opts');
     const btns = opts.map((o, i) => {
       const val = kind === 'sw' ? i : o;
-      const b = el('button', kind, kind === 'chip' ? o : '');
+      const b = el('button', kind, '');
       if (kind === 'sw') b.style.background = o;
-      b.onclick = () => { G.s.look[key] = val; btns.forEach((x, j) => x.classList.toggle('on', (kind === 'sw' ? j : opts[j]) === val)); redraw(); save(); };
-      b.classList.toggle('on', G.s.look[key] === val);
+      b.onclick = () => {
+        if (!isUnlocked(key, val)) { toast(`🔒 Unlocks at ${fmt(unlockAt(key, val))} potatoes picked`); return; }
+        if (key === 'body') setBody(val); else G.s.look[key] = val;
+        refresh(); redraw(); save();
+      };
       wrap.appendChild(b);
-      return b;
+      return { b, val, o };
     });
+    const refresh = () => btns.forEach(({ b, val, o }) => {
+      const locked = !isUnlocked(key, val);
+      b.classList.toggle('on', G.s.look[key] === val);
+      b.classList.toggle('locked', locked);
+      if (kind === 'chip') b.innerHTML = `${locked ? '🔒 ' : ''}${o}${locked ? `<small>${fmt(unlockAt(key, val))} 🥔</small>` : ''}`;
+    });
+    refreshers.push(refresh);
+    refresh();
     root.appendChild(wrap);
+  }
+  if (first) root.appendChild(el('div', 'note', 'More hair styles, hats, colours and clothes unlock as you pick more potatoes.'));
+  else {
+    const nx = nextUnlock();
+    root.appendChild(el('div', 'note', `Look unlocks: ${unlockedCount()} of ${UNLOCKS.length}.` +
+      (nx ? ` Next: ${unlockName(nx.key)} at ${fmt(nx.at)} potatoes picked.` : ' You have unlocked everything!')));
   }
   if (onDone) {
     const d = el('button', 'big', doneText || 'Done');
@@ -335,15 +355,67 @@ export function buildCreator({ onDone, doneText } = {}) {
   return root;
 }
 
+// ---------- settings ----------
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+export const fullscreenSupported = () => !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+export function toggleFullscreen() {
+  const d = document, e = d.documentElement;
+  if (!fullscreenSupported()) {
+    toast('This browser has no fullscreen mode. On iPhone, use Share → Add to Home Screen for fullscreen play.');
+    return;
+  }
+  try {
+    const r = fsEl() ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : (e.requestFullscreen || e.webkitRequestFullscreen).call(e, { navigationUI: 'hide' });
+    if (r && r.catch) r.catch(() => toast('Fullscreen was blocked by the browser.'));
+  } catch (err) { toast('Fullscreen was blocked by the browser.'); }
+}
+export function updateMuteButton() {
+  const b = $('mute');
+  if (b) b.textContent = G.s.settings.muted ? '🔇' : '🔊';
+}
+export function toggleMute() {
+  unlockAudio();
+  G.s.settings.muted = !G.s.settings.muted;
+  applyVolumes(); updateMuteButton(); save();
+}
+export function openSettings() {
+  const card = $('modalcard');
+  card.innerHTML = '<h3>⚙️ Settings</h3>';
+  const st = G.s.settings;
+  const slider = (label, key) => {
+    const row = el('div', 'setting', `<span>${label}</span>`);
+    const inp = el('input');
+    inp.type = 'range'; inp.min = 0; inp.max = 100; inp.value = Math.round(st[key] * 100);
+    const out = el('output', '', inp.value + '%');
+    inp.oninput = () => { unlockAudio(); st[key] = inp.value / 100; out.textContent = inp.value + '%'; applyVolumes(); };
+    inp.onchange = save;
+    row.append(inp, out);
+    card.appendChild(row);
+  };
+  slider('Master', 'master'); slider('Music', 'music'); slider('Effects', 'sfx');
+  const mute = el('button', 'chip', '');
+  const label = () => { mute.textContent = st.muted ? '🔇 Sound is muted (tap to unmute)' : '🔊 Mute all sound'; };
+  mute.onclick = () => { toggleMute(); label(); };
+  label();
+  const fs = el('button', 'chip', fsEl() ? '⤡ Exit fullscreen' : '⤢ Fullscreen mode');
+  fs.onclick = () => { toggleFullscreen(); setTimeout(() => { fs.textContent = fsEl() ? '⤡ Exit fullscreen' : '⤢ Fullscreen mode'; }, 300); };
+  card.append(mute, fs);
+  if (!fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
+  const close = el('button', 'big', 'Close');
+  close.onclick = () => { $('modal').hidden = true; save(); };
+  card.appendChild(close);
+  $('modal').hidden = false;
+}
+
 function panelMe() {
   const root = el('div');
   root.appendChild(buildCreator());
   const stats = el('div', 'note');
-  stats.innerHTML = `Digs by hand: ${fmt(G.s.taps)} · Trips: ${fmt(G.s.trips)} · Lucky digs: ${fmt(G.s.crits)}<br>Cash per potato here: ${fmt(valuePerPotato())}`;
+  stats.innerHTML = `Digs by hand: ${fmt(G.s.taps)} · Trips: ${fmt(G.s.trips)} · Lucky digs: ${fmt(G.s.crits)} · Hidden coins found: ${fmt(G.s.coinsFound)}<br>Cash per potato here: ${fmt(valuePerPotato())}`;
   root.appendChild(stats);
-  const snd = el('button', 'chip', G.s.settings.sound ? '🔊 Sound on' : '🔇 Sound off');
-  snd.onclick = () => { G.s.settings.sound = !G.s.settings.sound; snd.textContent = G.s.settings.sound ? '🔊 Sound on' : '🔇 Sound off'; save(); };
-  root.appendChild(snd);
+  const set = el('button', 'chip', '⚙️ Sound & fullscreen settings');
+  set.onclick = openSettings;
+  root.appendChild(set);
   const danger = el('div', 'danger');
   danger.style.marginTop = '12px';
   const rb = el('button', 'chip', 'Reset all progress');

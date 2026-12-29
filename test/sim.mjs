@@ -6,10 +6,27 @@ import { setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade,
 // data sanity
 for (let i = 0; i < 300; i++) {
   const m = D.mapDef(i);
-  assert.equal(m.secrets.length, D.SECRETS_PER_MAP, `map ${i} secrets`);
   assert.ok(m.name && m.pal.g1, `map ${i} palette`);
 }
 assert.notEqual(D.mapDef(40).name, D.mapDef(41).name);
+
+// every look option is either free or in the unlock list exactly once
+const keys = new Set();
+for (const slot of Object.keys(D.SLOT_KEY)) D.LOOK_OPTS[slot].forEach((o, i) => keys.add(D.lookKey(slot, typeof D.DEFAULT_LOOK[slot] === 'number' ? i : o)));
+for (const k of keys) assert.ok(D.FREE_KEYS.has(k) !== D.UNLOCKS.some((u) => u.key === k), `unlock entry for ${k}`);
+assert.equal(new Set(D.UNLOCKS.map((u) => u.key)).size, D.UNLOCKS.length, 'no duplicate unlocks');
+for (const u of D.UNLOCKS) assert.ok(D.unlockName(u.key), `name for ${u.key}`);
+console.log('look unlocks:', D.UNLOCKS.length, 'first at', D.UNLOCKS[0].at, 'last at', D.UNLOCKS.at(-1).at);
+
+// hidden coins: ~1% per hand dig, independent of potatoes per dig
+{
+  G.s = newState(); recalc(); G.s.upg.grip = 50; recalc();
+  let digs = 0;
+  while (digs < 20000) { const r = tap(); if (r.r === 'full') { G.s.carried = 0; G.s.carriedCash = 0; continue; } digs++; }
+  const rate = G.s.coinsFound / digs;
+  assert.ok(rate > 0.007 && rate < 0.013, `coin rate ${rate}`);
+  console.log('hidden coin rate per dig:', rate.toFixed(4));
+}
 
 G.s = newState(); recalc();
 let t = 0;
