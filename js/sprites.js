@@ -1,74 +1,187 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, DOOR, LOOK_OPTS as O, DECOR_SIZE } from './data.js';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE } from './data.js';
 import { rng } from './util.js';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
 // ---------------- Farmer ----------------
+// The farmer is a 16x24 sprite with a dark outline, built once per look/pose and cached.
+// Coordinates below are body space: (0,0) is the top-left of the 16x24 box; hats may poke above it.
+const PAD_X = 3, PAD_Y = 6, BUF_W = 22, BUF_H = 33;
+const OUTLINE = [42, 26, 18];
+const playerCache = new Map();
+
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (v) => Math.max(0, Math.min(255, Math.round(v + (amt < 0 ? v * amt : (255 - v) * amt))));
+  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+}
+
+function buildPlayer(look, frame, carry) {
+  const cv = document.createElement('canvas');
+  cv.width = BUF_W; cv.height = BUF_H;
+  const c = cv.getContext('2d');
+  const R = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x + PAD_X, y + PAD_Y, w, h); };
+  const fem = look.body === 'female';
+  const skin = O.skin[look.skin], skinD = shade(skin, -0.18);
+  const hair = O.hairColor[look.hairColor], hairD = shade(hair, -0.3), hairL = shade(hair, 0.25);
+  const shirt = O.shirt[look.shirt], shirtD = shade(shirt, -0.25);
+  const ov = O.overalls[look.overalls], ovD = shade(ov, -0.25);
+  const acc = O.hatColor[look.hatColor], accD = shade(acc, -0.25);
+  const eye = '#2a1a12';
+  const hat = look.hat, hs = look.hair;
+
+  // --- back hair (behind the body) ---
+  if (hs === 'long') { R(hair, 2, 5, 12, 10); R(hairD, 2, 14, 12, 1); }
+  if (hs === 'braids') { R(hair, 1, 7, 2, 8); R(hair, 13, 7, 2, 8); R(acc, 1, 14, 2, 1); R(acc, 13, 14, 2, 1); }
+  if (hs === 'ponytail') { R(hair, 13, 3, 2, 3); R(hair, 14, 5, 2, 7); R(hairD, 14, 11, 2, 1); }
+
+  // --- legs and shoes ---
+  const legs = [[4, frame === 1 ? 1 : 0], [9, frame === 3 ? 1 : 0]];
+  R(ov, 4, 18, 8, 2);
+  for (const [lx, lift] of legs) {
+    R(look.length === 'short' ? skin : ov, lx, 20, 3, 2 - lift);
+    R('#6a4428', lx, 22 - lift, 3, 1);
+    R('#4a2e1a', lx, 23 - lift, 3, 1);
+  }
+  if (look.length === 'short') { R(ovD, 4, 19, 3, 1); R(ovD, 9, 19, 3, 1); }
+
+  // --- torso and arms ---
+  const tx = fem ? 5 : 4, tw = fem ? 6 : 8, ax = fem ? [3, 11] : [2, 12];
+  R(shirt, tx, 12, tw, 6);
+  R(shirt, ax[0], 12, 2, 5); R(shirt, ax[1], 12, 2, 5);
+  R(shirtD, ax[0], 16, 2, 1); R(shirtD, ax[1], 16, 2, 1);
+  if (look.pattern === 'stripes') for (const y of [13, 15]) { R(shirtD, ax[0], y, 2, 1); R(shirtD, ax[1], y, 2, 1); R(shirtD, tx, y, tw, 1); }
+  if (look.pattern === 'plaid') {
+    R(shirtD, ax[0], 14, 2, 1); R(shirtD, ax[1], 14, 2, 1); R(shirtD, tx, 13, tw, 1);
+    R(shirtD, ax[0], 12, 1, 5); R(shirtD, ax[1] + 1, 12, 1, 5);
+  }
+  R(skin, ax[0], 17, 2, 2); R(skin, ax[1], 17, 2, 2);
+
+  // --- overalls: bib, straps, buttons, pocket ---
+  const bx = fem ? 6 : 5, bw = fem ? 4 : 6;
+  R(ov, bx, 14, bw, 4);
+  R(ov, bx, 12, 1, 2); R(ov, bx + bw - 1, 12, 1, 2);
+  R('#f1c40f', bx, 14, 1, 1); R('#f1c40f', bx + bw - 1, 14, 1, 1);
+  R(ovD, 7, 16, 2, 1);
+  R(ovD, 7, 19, 2, 1);
+
+  // --- head: neck, face, ears ---
+  R(skinD, 7, 11, 2, 1);
+  R(skin, 4, 2, 8, 10); R(skin, 3, 3, 10, 8);
+  R(skinD, 5, 11, 6, 1);
+  R(skin, 2, 6, 1, 3); R(skin, 13, 6, 1, 3);
+  // eyes, brows, mouth
+  R(eye, 5, 7, 1, 2); R(eye, 10, 7, 1, 2);
+  if (fem) {
+    R(eye, 4, 6, 1, 1); R(eye, 11, 6, 1, 1);
+    R('#f0909a', 4, 9, 2, 1); R('#f0909a', 10, 9, 2, 1);
+    R('#c8505a', 7, 10, 2, 1);
+  } else {
+    R(hairD, 4, 5, 3, 1); R(hairD, 9, 5, 3, 1);
+    R('#9a4a3a', 7, 10, 2, 1);
+  }
+  if (look.extra === 'freckles') { R(skinD, 4, 9, 1, 1); R(skinD, 6, 9, 1, 1); R(skinD, 9, 9, 1, 1); R(skinD, 11, 9, 1, 1); }
+
+  // --- front hair ---
+  const cap = () => { R(hair, 4, 1, 8, 1); R(hair, 3, 2, 10, 3); R(hairL, 5, 2, 3, 1); };
+  switch (hs) {
+    case 'short': cap(); R(hair, 3, 5, 1, 2); R(hair, 12, 5, 1, 2); R(hair, 8, 5, 3, 1); break;
+    case 'long': cap(); R(hair, 2, 4, 2, 9); R(hair, 12, 4, 2, 9); R(hair, 4, 5, 3, 1); R(hair, 9, 5, 2, 1); break;
+    case 'ponytail': case 'braids': cap(); R(hair, 3, 5, 1, 3); R(hair, 12, 5, 1, 3); R(hair, 4, 5, 2, 1); R(hair, 10, 5, 2, 1); break;
+    case 'bun': cap(); R(hair, 3, 5, 1, 3); R(hair, 12, 5, 1, 3); R(hair, 4, 5, 2, 1); R(hair, 10, 5, 2, 1);
+      if (hat === 'none') { R(hair, 6, -2, 4, 3); R(hairL, 7, -2, 1, 1); } break;
+    case 'curly':
+      R(hair, 3, 0, 10, 5); R(hair, 2, 1, 12, 4); R(hair, 2, 5, 2, 4); R(hair, 12, 5, 2, 4); R(hair, 4, 5, 2, 1); R(hair, 10, 5, 2, 1);
+      for (const [x, y] of [[4, 1], [7, 0], [10, 1], [3, 4], [12, 3], [6, 3], [9, 3]]) R(hairL, x, y, 1, 1);
+      break;
+    case 'mohawk':
+      R(skinD, 4, 2, 8, 2);
+      if (hat === 'none') { R(hair, 7, -3, 2, 6); R(hairL, 7, -3, 1, 2); } else R(hair, 7, 2, 2, 2);
+      break;
+    case 'bald': R(shade(skin, 0.35), 5, 3, 2, 1); break;
+    default: break;
+  }
+
+  // --- accessories ---
+  if (look.extra === 'glasses') {
+    const g = '#3a3a3a';
+    for (const x of [4, 9]) { R(g, x, 6, 3, 1); R(g, x, 9, 3, 1); R(g, x, 7, 1, 2); R(g, x + 2, 7, 1, 2); }
+    R(g, 7, 7, 2, 1);
+  }
+  if (look.extra === 'shades') { R('#111', 4, 7, 3, 2); R('#111', 9, 7, 3, 2); R('#111', 7, 7, 2, 1); R('#5a6a8a', 4, 7, 1, 1); R('#5a6a8a', 9, 7, 1, 1); }
+  if (look.extra === 'scarf') { R(acc, 4, 11, 8, 2); R(accD, 4, 12, 8, 1); R(acc, 10, 13, 2, 3); }
+
+  // --- hats ---
+  switch (hat) {
+    case 'straw':
+      R('#e8c860', 4, -1, 8, 4); R(acc, 4, 2, 8, 1);
+      R('#d8b050', 0, 3, 16, 1); R('#b8902e', 1, 4, 14, 1); R('#f4dc88', 5, -1, 3, 1); break;
+    case 'cap':
+      R(acc, 3, 0, 10, 4); R(acc, 4, -1, 8, 1); R(accD, 2, 4, 12, 1); R('#ffffff', 7, 1, 2, 1); break;
+    case 'beanie':
+      R(acc, 3, 0, 10, 4); R(acc, 4, -1, 8, 1); R(accD, 3, 4, 10, 1); R('#ffffff', 7, -3, 2, 2);
+      R(accD, 5, 0, 1, 4); R(accD, 8, 0, 1, 4); R(accD, 11, 0, 1, 4); break;
+    case 'bandana':
+      R(acc, 3, 1, 10, 3); R(acc, 4, 0, 8, 1); R(acc, 13, 3, 2, 3); R('#ffffff', 5, 2, 1, 1); R('#ffffff', 9, 1, 1, 1); R('#ffffff', 11, 3, 1, 1); break;
+    case 'cowboy':
+      R('#8a6038', 4, -3, 8, 6); R('#6a4424', 7, -3, 2, 1); R(acc, 4, 1, 8, 1);
+      R('#7a5230', 0, 3, 16, 1); R('#7a5230', 0, 2, 1, 1); R('#7a5230', 15, 2, 1, 1); R('#5a3a20', 1, 4, 14, 1); break;
+    case 'sunhat':
+      R('#f0e0b0', 4, -1, 8, 4); R(acc, 4, 1, 8, 1); R('#f0e0b0', 0, 3, 16, 1); R('#d0c090', 1, 4, 14, 1);
+      R('#ff6a8a', 10, 0, 2, 2); R('#ffd84a', 10, 0, 1, 1); break;
+    case 'tophat':
+      R('#222222', 4, -5, 8, 8); R('#444444', 5, -5, 1, 7); R(acc, 4, 1, 8, 1); R('#222222', 1, 3, 14, 2); break;
+    case 'crown':
+      R('#ffd84a', 4, 0, 8, 3); R('#ffd84a', 4, -2, 1, 2); R('#ffd84a', 7, -2, 2, 2); R('#ffd84a', 11, -2, 1, 2);
+      R('#c8a020', 4, 2, 8, 1); R('#e03a3a', 7, 1, 2, 1); R('#3a8ae0', 5, 1, 1, 1); R('#3a8ae0', 10, 1, 1, 1); break;
+    default: break;
+  }
+
+  // --- basket of potatoes ---
+  if (carry > 0) {
+    const n = Math.min(3, carry);
+    const spots = [[13, 13], [15, 12], [16, 14]];
+    for (let i = 0; i < n; i++) { R('#c8964a', spots[i][0], spots[i][1], 2, 2); R('#e0b46a', spots[i][0], spots[i][1], 1, 1); }
+    R('#8a5a34', 12, 15, 6, 4); R('#a87444', 12, 15, 6, 1); R('#6a4426', 13, 17, 4, 1);
+    R(skin, ax[1], 15, 2, 2);
+  }
+
+  // --- 1px dark outline around everything drawn so far ---
+  const img = c.getImageData(0, 0, BUF_W, BUF_H), d = img.data;
+  const solid = new Uint8Array(BUF_W * BUF_H);
+  for (let i = 0; i < solid.length; i++) solid[i] = d[i * 4 + 3] > 0 ? 1 : 0;
+  for (let y = 0; y < BUF_H; y++) for (let x = 0; x < BUF_W; x++) {
+    const i = y * BUF_W + x;
+    if (solid[i]) continue;
+    if ((x > 0 && solid[i - 1]) || (x < BUF_W - 1 && solid[i + 1]) || (y > 0 && solid[i - BUF_W]) || (y < BUF_H - 1 && solid[i + BUF_W])) {
+      d[i * 4] = OUTLINE[0]; d[i * 4 + 1] = OUTLINE[1]; d[i * 4 + 2] = OUTLINE[2]; d[i * 4 + 3] = 255;
+    }
+  }
+  c.putImageData(img, 0, 0);
+  return cv;
+}
+
+// Draws the farmer with the top-left of the 16x24 body at (px, py).
 export function drawPlayer(c, look, px, py, o = {}) {
   const { frame = 0, carry = 0, facing = 1, dig = 0 } = o;
-  const skin = O.skin[look.skin], hair = O.hairColor[look.hairColor], hatc = O.hatColor[look.hatColor];
-  const shirt = O.shirt[look.shirt], ov = O.overalls[look.overalls];
-  const fem = look.body === 'female', short = look.length === 'short';
-  let x = Math.round(px), y = Math.round(py) + (dig > 0 ? 1 : 0);
+  const carryN = carry > 0 ? Math.min(3, 1 + Math.floor(carry * 3)) : 0;
+  const key = JSON.stringify(look) + '|' + frame + '|' + carryN;
+  let cv = playerCache.get(key);
+  if (!cv) {
+    if (playerCache.size > 150) playerCache.clear();
+    cv = buildPlayer(look, frame, carryN);
+    playerCache.set(key, cv);
+  }
+  const x = Math.round(px), y = Math.round(py) + (dig > 0 ? 1 : 0);
+  rect(c, 'rgba(0,0,0,.25)', x + 2, Math.round(py) + 23, 12, 2);
   c.save();
-  if (facing < 0) { c.translate(x + 12, 0); c.scale(-1, 1); x = 0; }
-  const R = (col, dx, dy, w, h) => rect(c, col, x + dx, y + dy, w, h);
-
-  R('rgba(0,0,0,.25)', 1, 19, 10, 2);
-  // back hair
-  if (look.hair === 'long') R(hair, 2, 3, 8, 9);
-  if (look.hair === 'ponytail') { R(hair, 9, 4, 2, 2); R(hair, 10, 6, 1, 4); }
-  // legs
-  const liftL = frame === 1 ? 1 : 0, liftR = frame === 3 ? 1 : 0;
-  const leg = (dx, lift) => {
-    const h = 4 - lift;
-    if (short) { R(ov, dx, 15, 3, 2); R(skin, dx, 17, 3, h - 2); } else R(ov, dx, 15, 3, h);
-    R('#4a3020', dx, 15 + h - 1, 3, 1);
-  };
-  leg(3, liftL); leg(6, liftR);
-  // torso + arms
-  const tx = fem ? 3 : 2, tw = fem ? 6 : 8;
-  R(shirt, tx, 9, tw, 6);
-  const ax = fem ? [1, 9] : [0, 10];
-  R(shirt, ax[0], 9, 2, 5); R(shirt, ax[1], 9, 2, 5);
-  R(skin, ax[0], 14, 2, 1); R(skin, ax[1], 14, 2, 1);
-  // overalls
-  R(ov, tx, 14, tw, 2);
-  R(ov, 4, 11, 4, 3);
-  R(ov, 3, 9, 1, 2); R(ov, 8, 9, 1, 2);
-  R('#f1c40f', 3, 11, 1, 1); R('#f1c40f', 8, 11, 1, 1);
-  // head
-  R(skin, 3, 3, 6, 6);
-  R('#222', 4, 5, 1, 1); R('#222', 7, 5, 1, 1);
-  R('#b5654a', 5, 7, 2, 1);
-  if (fem) { R('#e8908c', 3, 6, 1, 1); R('#e8908c', 8, 6, 1, 1); R('#222', 4, 4, 1, 1); R('#222', 7, 4, 1, 1); }
-  // front hair
-  switch (look.hair) {
-    case 'short': R(hair, 3, 2, 6, 2); R(hair, 2, 3, 1, 3); R(hair, 9, 3, 1, 3); break;
-    case 'long': case 'ponytail': R(hair, 3, 2, 6, 2); R(hair, 2, 3, 1, 3); R(hair, 9, 3, 1, 3); break;
-    case 'bun': R(hair, 3, 2, 6, 2); R(hair, 2, 3, 1, 3); R(hair, 9, 3, 1, 3); R(hair, 4, 0, 4, 2); break;
-    case 'curly': R(hair, 2, 1, 8, 3); R(hair, 2, 4, 1, 3); R(hair, 9, 4, 1, 3); break;
-    case 'mohawk': R(hair, 5, 0, 2, 3); R(hair, 5, 2, 2, 1); break;
-    default: break;
-  }
-  // hat
-  switch (look.hat) {
-    case 'straw': R('#e8c860', 0, 2, 12, 1); R('#d4a830', 3, 0, 6, 2); R(hatc, 3, 1, 6, 1); break;
-    case 'cap': R(hatc, 3, 1, 6, 2); R(hatc, 8, 3, 3, 1); R('rgba(0,0,0,.25)', 8, 3, 3, 1); break;
-    case 'cowboy': R('#7a5230', 0, 2, 12, 1); R('#8a6038', 3, -1, 6, 3); R(hatc, 3, 1, 6, 1); break;
-    case 'beanie': R(hatc, 3, 1, 6, 2); R(hatc, 2, 3, 8, 1); R('#fff', 5, 0, 2, 1); break;
-    case 'bandana': R(hatc, 3, 2, 6, 1); R(hatc, 9, 2, 2, 2); break;
-    default: break;
-  }
-  // basket
-  if (carry > 0) {
-    R('#8a5a34', -5, 12, 6, 4); R('#a87444', -5, 12, 6, 1);
-    const n = Math.min(3, 1 + Math.floor(carry * 3));
-    for (let i = 0; i < n; i++) R('#d9a85b', -4 + i * 2, 10 + (i % 2), 2, 2);
-  }
+  c.translate(x + 8, 0);
+  c.scale(facing < 0 ? -1 : 1, 1);
+  c.drawImage(cv, -8 - PAD_X, y - PAD_Y);
   c.restore();
 }
+export const PLAYER_BOX = { w: BUF_W, h: BUF_H, padX: PAD_X, padY: PAD_Y };
 
 // ---------------- Item icons (10x10) ----------------
 const ICON_PAL = { k: '#2b2b2b', g: '#9a9a9a', w: '#e8e8e8', b: '#8a5a34', r: '#c0392b', y: '#f1c40f', l: '#3b8ed0', G: '#4caf50', o: '#e67e22', p: '#9b59b6', c: '#35d0c8' };
@@ -131,20 +244,60 @@ export function drawDecor(c, type, x, y, pal) {
   }
 }
 
-export function drawOpenedSecret(c, o, pal) {
-  const x = o.x + o.w / 2, y = o.y + o.h - 4;
-  rect(c, pal.soil2, x - 7, y, 14, 5);
-  rect(c, '#2a180e', x - 5, y + 1, 10, 3);
-  rect(c, '#c8902a', x - 4, y - 3, 8, 5);
-  rect(c, '#ffd84a', x - 4, y - 3, 8, 1);
-  rect(c, '#f4f0b0', x - 1, y - 1, 2, 2);
+export function drawCoin(c, x, y) {
+  x = Math.round(x); y = Math.round(y);
+  rect(c, '#8a6a10', x - 2, y - 3, 5, 7); rect(c, '#8a6a10', x - 3, y - 2, 7, 5);
+  rect(c, '#ffd84a', x - 2, y - 2, 5, 5); rect(c, '#fff3a0', x - 1, y - 2, 2, 1); rect(c, '#c8a020', x, y - 1, 1, 3);
 }
 
-export function drawSparkle(c, x, y, t) {
-  const r = t < 0.5 ? 1 + Math.round(t * 6) : 1 + Math.round((1 - t) * 6);
-  rect(c, '#fff8c0', x - r, y, r * 2 + 1, 1);
-  rect(c, '#fff8c0', x, y - r, 1, r * 2 + 1);
-  rect(c, '#ffffff', x, y, 1, 1);
+// ---------------- Farmhouse ----------------
+// Each new farm (map index) adds one small improvement, so the house grows with the farmer's wealth.
+export const HOUSE_STEPS = [
+  'Patched-up shack', 'Glass window', 'Fixed roof', 'Flower box', 'Chimney', 'Door lantern', 'Painted trim',
+  'Second window', 'Stone footing', 'Porch awning', 'Weathervane', 'Golden sign', 'Gilded roof',
+];
+export const houseTier = (map) => Math.min(map, HOUSE_STEPS.length - 1);
+
+function drawHouse(c, p, tier) {
+  const has = (n) => tier >= n;
+  const trim = '#f0e8d8';
+  rect(c, 'rgba(0,0,0,.2)', 134, 48, 54, 4);
+  // walls: rough uneven planks at first, neat boards later
+  rect(c, p.wall, 136, 22, 48, 28);
+  for (let i = 0; i < 6; i++) rect(c, 'rgba(0,0,0,.15)', 136 + i * 8, 22, 1, 28);
+  if (!has(2)) { rect(c, 'rgba(0,0,0,.22)', 171, 24, 6, 9); rect(c, 'rgba(0,0,0,.12)', 139, 40, 7, 6); }
+  if (has(8)) { rect(c, '#8a8a8a', 135, 46, 50, 4); for (let x = 136; x < 184; x += 6) rect(c, '#6a6a6a', x, 46 + ((x / 6) % 2), 4, 1); }
+  if (has(6)) { rect(c, trim, 136, 22, 2, 28); rect(c, trim, 182, 22, 2, 28); }
+  // chimney (behind the roof edge)
+  if (has(4)) { rect(c, '#8a4a3a', 172, 6, 6, 10); rect(c, '#6a3a2a', 171, 5, 8, 2); rect(c, 'rgba(230,230,230,.6)', 174, 1, 3, 3); rect(c, 'rgba(230,230,230,.4)', 176, -1, 3, 2); }
+  // roof
+  const roof = has(12) ? '#d4a020' : p.roof;
+  for (let row = 0; row < 14; row++) {
+    const inset = Math.round((13 - row) * 1.1);
+    rect(c, roof, 130 + inset, 8 + row, 60 - inset * 2, 1);
+    if (row % 3 === 2) rect(c, 'rgba(0,0,0,.18)', 130 + inset, 8 + row, 60 - inset * 2, 1);
+  }
+  if (!has(2)) { rect(c, '#8a6a40', 142, 14, 8, 4); rect(c, '#6a4a28', 142, 14, 8, 1); rect(c, '#8a6a40', 166, 18, 6, 3); }
+  if (has(6)) rect(c, trim, 130, 21, 60, 1);
+  if (has(10)) { rect(c, '#3a3a3a', 159, 2, 1, 7); rect(c, '#3a3a3a', 156, 3, 7, 1); rect(c, '#d4a020', 160, 1, 3, 2); }
+  // porch awning
+  if (has(9)) { rect(c, p.roof, 149, 30, 22, 3); rect(c, 'rgba(0,0,0,.2)', 149, 32, 22, 1); rect(c, p.trunk, 150, 33, 1, 17); rect(c, p.trunk, 169, 33, 1, 17); }
+  // door
+  rect(c, '#4a2e18', 152, 34, 16, 16); rect(c, '#6a4a2a', 153, 35, 14, 15); rect(c, '#f1c40f', 164, 42, 2, 2);
+  if (has(6)) { rect(c, trim, 151, 33, 18, 1); rect(c, trim, 151, 34, 1, 16); rect(c, trim, 168, 34, 1, 16); }
+  if (has(5)) { rect(c, '#3a3a3a', 171, 36, 3, 1); rect(c, '#ffd84a', 171, 37, 3, 3); rect(c, '#fff8c0', 172, 38, 1, 1); }
+  // windows
+  const win = (x, y, shutters) => {
+    rect(c, '#bfe3f0', x, y, 8, 8); rect(c, '#6a4a2a', x + 3, y, 1, 8); rect(c, '#6a4a2a', x, y + 3, 8, 1); rect(c, 'rgba(255,255,255,.6)', x + 1, y + 1, 2, 1);
+    if (shutters) { rect(c, p.roof, x - 3, y, 2, 8); rect(c, p.roof, x + 9, y, 2, 8); }
+  };
+  if (has(1)) win(140, 28, has(7));
+  else { rect(c, '#2a1a10', 141, 29, 6, 5); rect(c, p.wall, 143, 29, 1, 5); }
+  if (has(7)) win(174, 26, true);
+  if (has(3)) { rect(c, '#7a4a28', 139, 37, 10, 3); rect(c, '#e85a8a', 140, 36, 2, 1); rect(c, p.flower, 143, 36, 2, 1); rect(c, '#e85a8a', 146, 36, 2, 1); rect(c, '#3f9a3a', 140, 37, 8, 1); }
+  // potato sign
+  if (has(11)) { rect(c, '#d4a020', 155, 24, 10, 8); rect(c, '#fff3a0', 155, 24, 10, 1); }
+  drawPotato(c, 157, 26);
 }
 
 // ---------------- Map background (cached per map) ----------------
@@ -159,18 +312,7 @@ export function renderMapBg(def) {
   // path
   rect(c, 'rgba(210,180,130,.55)', 8, 56, 176, 6);
   rect(c, 'rgba(210,180,130,.55)', 152, 46, 16, 12);
-  // storehouse
-  rect(c, 'rgba(0,0,0,.2)', 134, 48, 54, 4);
-  rect(c, p.wall, 136, 22, 48, 28);
-  for (let i = 0; i < 6; i++) rect(c, 'rgba(0,0,0,.15)', 136 + i * 8, 22, 1, 28);
-  for (let row = 0; row < 14; row++) {
-    const inset = Math.round((13 - row) * 1.1);
-    rect(c, p.roof, 130 + inset, 8 + row, 60 - inset * 2, 1);
-    if (row % 3 === 2) rect(c, 'rgba(0,0,0,.18)', 130 + inset, 8 + row, 60 - inset * 2, 1);
-  }
-  rect(c, '#4a2e18', 152, 34, 16, 16); rect(c, '#6a4a2a', 153, 35, 14, 15); rect(c, '#f1c40f', 164, 42, 2, 2);
-  rect(c, '#bfe3f0', 140, 28, 8, 8); rect(c, '#6a4a2a', 143, 28, 1, 8); rect(c, '#6a4a2a', 140, 31, 8, 1);
-  drawPotato(c, 157, 26);
+  drawHouse(c, p, houseTier(def.i));
   // field
   const fx = GRID.x - 4, fy = GRID.y - 4, fw = GRID.cols * GRID.tile + 8, fh = GRID.rows * GRID.tile + 8;
   rect(c, p.soil, fx, fy, fw, fh);
