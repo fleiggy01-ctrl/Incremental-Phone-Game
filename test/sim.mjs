@@ -1,7 +1,8 @@
 // Headless economy check: a simple bot plays and we print when each map unlocks.
 import assert from 'node:assert/strict';
-import * as D from '../js/data.js?v=14';
-import { creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN } from '../js/state.js?v=14';
+import * as D from '../js/data.js?v=15';
+import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=15';
+import { creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN } from '../js/state.js?v=15';
 
 // data sanity
 for (let i = 0; i < 300; i++) {
@@ -18,6 +19,27 @@ for (const k of D.PREMIUM.keys()) assert.equal(D.unlockAt(...k.split(':')), Infi
 assert.equal(new Set(D.UNLOCKS.map((u) => u.key)).size, D.UNLOCKS.length, 'no duplicate unlocks');
 for (const u of D.UNLOCKS) assert.ok(D.unlockName(u.key), `name for ${u.key}`);
 console.log('look unlocks:', D.UNLOCKS.length, 'first at', D.UNLOCKS[0].at, 'last at', D.UNLOCKS.at(-1).at);
+
+// cloud saves: decision rules, purchase merge and payload round trip
+{
+  G.s = newState(); G.iap = { owned: ['item_bowtie'], credited: ['GPA.1'], firstUsed: [], ads: { day: '2027-01-01', count: 3 } };
+  G.s.total = 500; G.s.seenIntro = true;
+  const round = parseCloud(cloudPayload());
+  assert.equal(round.total, 500); assert.deepEqual(round.iap.owned, ['item_bowtie']);
+  assert.equal(parseCloud('not json'), null); assert.equal(parseCloud('{"save":5}'), null);
+  assert.equal(decide(null, true), 'keep');
+  assert.equal(decide({ total: 900 }, true), 'ask', 'cloud further along: ask');
+  assert.equal(decide({ total: 100 }, true), 'keep', 'phone further along: keep');
+  assert.equal(decide({ total: 900 }, false), 'restore', 'new phone: restore');
+  assert.equal(decide({ total: 0 }, false), 'keep', 'empty cloud save is ignored');
+  const m = mergeIap(G.iap, { owned: ['season_easter'], credited: ['GPA.2', 'GPA.1'], firstUsed: ['coins_100'], ads: { day: '2027-01-01', count: 5 } });
+  assert.deepEqual(m.owned.sort(), ['item_bowtie', 'season_easter']);
+  assert.deepEqual(m.credited.sort(), ['GPA.1', 'GPA.2'], 'credited orders combine so nothing is credited twice');
+  assert.deepEqual(m.firstUsed, ['coins_100']); assert.equal(m.ads.count, 5);
+  assert.deepEqual(mergeIap(G.iap, null).owned, ['item_bowtie']);
+  loadIap();
+  console.log('cloud save rules: ok');
+}
 
 // hidden coins: ~1% per hand dig, independent of potatoes per dig
 {

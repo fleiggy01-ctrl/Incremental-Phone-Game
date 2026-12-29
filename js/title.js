@@ -1,11 +1,11 @@
 // Animated title screen: sky, sun, drifting clouds, hills, the farmhouse, the farmer and a
 // small herd (one or two each of sheep, chickens and cows) wandering the meadow.
 // Drawn at a chunky pixel scale (120 game pixels across) behind the logo and Play button.
-import { mapDef } from './data.js?v=14';
-import { drawHouse, drawPlayer, houseTier } from './sprites.js?v=14';
-import { animalSprite, ANIMAL_SPEED } from './life.js?v=14';
-import { G } from './state.js?v=14';
-import { rng } from './util.js?v=14';
+import { mapDef } from './data.js?v=15';
+import { drawHouse, drawPlayer, houseTier } from './sprites.js?v=15';
+import { animalSprite, ANIMAL_SPEED } from './life.js?v=15';
+import { G } from './state.js?v=15';
+import { rng } from './util.js?v=15';
 
 const SW = 120;
 let canvas = null, ctx = null, SH = 260, running = false, last = 0, time = 0;

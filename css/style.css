@@ -172,6 +172,9 @@ canvas.ic { width: 30px; height: 30px; }
 .card p .px { width: 14px; height: 14px; }
 .card .big { margin-top: 12px; }
 .big { background: var(--green); color: var(--cream); padding: 12px 30px 14px; font-size: 20px; text-shadow: 2px 2px 0 var(--outline); }
+.big.alt { background: var(--wood); }
+.big.wide { display: block; width: 100%; padding-left: 10px; padding-right: 10px; }
+.cloudbox { margin-top: 8px; }
 .setting { display: flex; align-items: center; gap: 10px; margin: 12px 4px; text-align: left; }
 .setting span { width: 64px; }
 .setting output { width: 40px; text-align: right; font-variant-numeric: tabular-nums; }

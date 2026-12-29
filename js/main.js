@@ -1,20 +1,21 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, mapDef, UNLOCKS, unlockName } from './data.js?v=14';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, mapDef, UNLOCKS, unlockName } from './data.js?v=15';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
-} from './state.js?v=14';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=14';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } from './life.js?v=14';
-import { startTitle, stopTitle } from './title.js?v=14';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js?v=14';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop } from './ui.js?v=14';
-import { px, hydrateIcons } from './icons.js?v=14';
-import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=14';
-import { isNative, initNative, buzz } from './native.js?v=14';
-import { initShop, initAds, setShopToast } from './shop.js?v=14';
-import { setupTheme, drawThemeBack, drawThemeFront } from './themes.js?v=14';
-import { submitScore } from './leaderboard.js?v=14';
-import { fmt, fmtTime, clamp } from './util.js?v=14';
+} from './state.js?v=15';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=15';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } from './life.js?v=15';
+import { startTitle, stopTitle } from './title.js?v=15';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js?v=15';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice } from './ui.js?v=15';
+import { px, hydrateIcons } from './icons.js?v=15';
+import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=15';
+import { isNative, initNative, buzz } from './native.js?v=15';
+import { initShop, initAds, setShopToast } from './shop.js?v=15';
+import { initCloud, uploadNow } from './cloud.js?v=15';
+import { setupTheme, drawThemeBack, drawThemeFront } from './themes.js?v=15';
+import { submitScore } from './leaderboard.js?v=15';
+import { fmt, fmtTime, clamp } from './util.js?v=15';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -331,13 +332,24 @@ function boot() {
   setShopToast((m) => toast(m, 'coin'));
   if (isNative) { initShop(); initAds(); }
 
+  // Android app: cloud save through Google Play Games (does nothing until it is set up)
+  initCloud(had, {
+    notify: (m) => modal(`<h3>${px('check')} Cloud save loaded</h3><p>${m}</p>`, 'Great!'),
+    ask: (info, useCloud, keepDevice) => choice(
+      `<h3>Which farm do you want?</h3><p>Google Play Games has a save that is further along than this phone.</p>`
+      + `<p><b>Cloud save:</b> ${fmt(info.cloudTotal)} potatoes picked${info.cloudAt ? `, saved ${new Date(info.cloudAt).toLocaleDateString()}` : ''}<br>`
+      + `<b>This phone:</b> ${fmt(info.deviceTotal)} potatoes picked</p>`
+      + `<p class="note">The one you don't pick is replaced. Bought outfits, items and themes are kept either way.</p>`,
+      [{ text: 'Use cloud save', onClick: useCloud }, { text: 'Keep this phone\'s save', onClick: keepDevice, alt: true }]),
+  });
+
   // Android app: back button closes popups and panels; save and go quiet in the background.
   initNative({
     onBack: () => {
       if (document.querySelector('.fullscreen')) return true; // first-run creator: stay put
       return backPressed();
     },
-    onPause: () => { save(); suspendAudio(); },
+    onPause: () => { save(); uploadNow(); suspendAudio(); },
     onResume: () => {
       resumeAudio();
       const back = applyOffline();
@@ -399,7 +411,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '14';
+const BUILD = '15';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

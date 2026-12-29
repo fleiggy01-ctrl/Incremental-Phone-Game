@@ -1,7 +1,7 @@
 // Android app integration (Capacitor). Everything here is a no-op in a normal browser.
 // Plugins are reached through window.Capacitor.Plugins, which the native app injects,
 // so the web build needs no extra JavaScript.
-import { G } from './state.js?v=14';
+import { G } from './state.js?v=15';
 
 const C = typeof window !== 'undefined' ? window.Capacitor : null;
 export const isNative = !!(C && C.isNativePlatform && C.isNativePlatform());

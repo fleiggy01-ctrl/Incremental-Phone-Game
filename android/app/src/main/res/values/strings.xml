@@ -4,4 +4,7 @@
     <string name="title_activity_main">Spudillion</string>
     <string name="package_name">com.bustedpluggerstudios.spudillion</string>
     <string name="custom_url_scheme">com.bustedpluggerstudios.spudillion</string>
+    <!-- Play Games Services project ID (Play Console > Play Games Services > Configuration).
+         Digits only. Cloud saves stay switched off while this is 0. -->
+    <string name="game_services_project_id" translatable="false">0</string>
 </resources>

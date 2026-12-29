@@ -1,8 +1,8 @@
 // Offline cache for the app shell. tools/bump.mjs updates VERSION and the ?v= numbers.
-const VERSION = 'spudillion-v14';
-const V = '?v=14';
+const VERSION = 'spudillion-v15';
+const V = '?v=15';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'css/style.css' + V,
-  ...['main', 'ui', 'icons', 'life', 'title', 'native', 'pixelfont', 'themes', 'shop', 'state', 'data', 'sprites', 'util', 'audio', 'leaderboard'].map((m) => `js/${m}.js${V}`)];
+  ...['main', 'ui', 'icons', 'life', 'title', 'native', 'pixelfont', 'themes', 'shop', 'cloud', 'state', 'data', 'sprites', 'util', 'audio', 'leaderboard'].map((m) => `js/${m}.js${V}`)];
 
 self.addEventListener('install', (e) => {
   // cache: 'reload' skips the HTTP cache so the new version never precaches old files
