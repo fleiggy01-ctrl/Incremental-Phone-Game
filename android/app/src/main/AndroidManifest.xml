@@ -26,10 +26,10 @@
 
         </activity>
 
-        <!-- AdMob app ID. This is Google's public TEST id; replace it with yours before release. -->
+        <!-- AdMob app ID (Spudillion). Ads stay in test mode until ADS_TESTING in js/shop.js is false. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="ca-app-pub-3604225147039574~6026605141" />
 
         <!-- Google Play Games project ID for cloud saves. Set it in res/values/strings.xml. -->
         <meta-data

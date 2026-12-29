@@ -4,7 +4,8 @@ Everything the Play Console asks for, plus how to build and sign the app.
 
 ## 0. Your to-do list
 
-- [ ] Create a RevenueCat account (in-app purchases), then its Google Play service account credentials
+- [x] Create a RevenueCat account
+- [ ] Connect RevenueCat to the Play Console app (after 4 Jan), then send Kiro the `goog_` key
 - [x] Register `bustedpluggerstudios.com`
 - [x] Studio website live at https://bustedpluggerstudios.com
 - [x] Email forwarding for `support@bustedpluggerstudios.com`
