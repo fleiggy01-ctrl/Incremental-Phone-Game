@@ -6,9 +6,8 @@ Everything the Play Console asks for, plus how to build and sign the app.
 
 - [ ] Create a RevenueCat account (in-app purchases), then its Google Play service account credentials
 - [x] Register `bustedpluggerstudios.com`
-- [ ] Create the GitHub repo `fleiggy01-ctrl.github.io` (studio website), add the DNS records, and verify the domain on GitHub
+- [ ] Publish the studio website: merge PR #1 in `Spudillion-Webpage`, turn on Pages, verify the domain, add the DNS records
 - [ ] Set up email forwarding for `support@bustedpluggerstudios.com`
-- [ ] Turn off GitHub Pages on the Spudillion repo so the game is not playable on the website
 - [ ] Say yes/no to generating the upload signing key as GitHub secrets
 - [ ] Decide ad rewards, coin packs, premium outfits, and whether they ship before or after v1
 - [ ] Turn on Play Games Services Saved Games (cloud saves)
