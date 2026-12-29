@@ -3,12 +3,12 @@
 These are things only the owner (fleiggy01-ctrl) can do. At the start of a session, briefly remind them of any items still open, and move items to "Done" when they confirm.
 
 ## Open
-- [ ] Create a RevenueCat account (free; for in-app purchases of skill coins and premium farmer outfits). Then set up the Google Play service account credentials RevenueCat needs.
+- [ ] Create a RevenueCat account (free; for in-app purchases of Skill Coins and premium farmer outfits). Then set up the Google Play service account credentials RevenueCat needs.
 - [x] Studio site merged in `fleiggy01-ctrl/Spudillion-Webpage`; Pages is on with custom domain bustedpluggerstudios.com.
 - [x] DNS points to GitHub Pages; site live at https://bustedpluggerstudios.com (www redirects). Verification TXT present.
 - [x] Spudillion PR #9 merged (privacy link points to bustedpluggerstudios.com/spudillion/privacy.html).
 - [ ] Tick Enforce HTTPS in Spudillion-Webpage Settings -> Pages (Kiro gets 403 on that API), if not already done.
-- [ ] When AdMob is set up: add app-ads.txt (with the AdMob publisher ID) to the root of the Spudillion-Webpage repo.
+- [ ] AdMob: owner is creating the account and rewarded unit (reward 2 x "Skill Coins", partner bidding off). Owner to send the App ID, the ad unit ID and the app-ads.txt line; then add app-ads.txt (with the AdMob publisher ID) to the root of the Spudillion-Webpage repo.
 - [ ] Decide on creating the Play upload signing key (Kiro offered to generate it and store it as GitHub Actions secrets, with a backup copy for the owner).
 - [x] Monetization decided and built (MONETIZATION.md). Remaining owner setup: Play Console products, RevenueCat dashboard (products, one entitlement per cosmetic with the same id, Play service credentials), AdMob account + rewarded unit + consent message, app-ads.txt. Then swap test keys (REVENUECAT_API_KEY, ADMOB_REWARDED_UNIT, ADS_TESTING, manifest APPLICATION_ID).
 - [ ] Set up Play Games Services Saved Games in the Play Console (cloud saves, needed before purchases go live).
