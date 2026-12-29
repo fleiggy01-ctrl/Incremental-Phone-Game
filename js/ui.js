@@ -2,19 +2,19 @@
 import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP,
-} from './data.js?v=16';
+} from './data.js?v=17';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
-} from './state.js?v=16';
-import { fmt, fmtTime } from './util.js?v=16';
-import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=16';
-import { loadBoard } from './leaderboard.js?v=16';
-import { px, portraitURL } from './icons.js?v=16';
-import { isNative, buzz, applySystemBars } from './native.js?v=16';
-import { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId } from './shop.js?v=16';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=16';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=16';
+} from './state.js?v=17';
+import { fmt, fmtTime } from './util.js?v=17';
+import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=17';
+import { loadBoard } from './leaderboard.js?v=17';
+import { px, portraitURL } from './icons.js?v=17';
+import { isNative, buzz, applySystemBars } from './native.js?v=17';
+import { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId } from './shop.js?v=17';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=17';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=17';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -24,8 +24,9 @@ let current = null;   // { tab, panel }
 let tickHandle = 0;
 
 // ---------- toasts / modal ----------
-// Messages at the top of the farm. Every one can be closed with its X (or a tap);
-// tips (opts.tip) stay up longer so there is time to read them.
+// Messages at the top of the farm. Every one can be closed with its X (or a tap).
+// Each stays up just long enough to read: 1.5 s plus 45 ms per character, between 2 and 5.5 s.
+export const readTime = (msg) => Math.min(5500, Math.max(2000, 1500 + 45 * String(msg).length));
 export function toast(msg, icon, opts = {}) {
   const t = el('div', 'toast' + (opts.tip ? ' tip' : ''));
   if (icon) t.innerHTML = px(icon);
@@ -38,7 +39,7 @@ export function toast(msg, icon, opts = {}) {
   t.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); close(); });
   $('toasts').appendChild(t);
   while ($('toasts').children.length > 3) $('toasts').firstChild.remove();
-  const life = opts.tip ? 8000 : 2600;
+  const life = readTime(msg);
   t.style.animationDuration = life + 'ms';
   setTimeout(close, life);
 }

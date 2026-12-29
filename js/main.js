@@ -1,21 +1,21 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, mapDef, UNLOCKS, unlockName } from './data.js?v=16';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, mapDef, UNLOCKS, unlockName } from './data.js?v=17';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
-} from './state.js?v=16';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=16';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } from './life.js?v=16';
-import { startTitle, stopTitle } from './title.js?v=16';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js?v=16';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice } from './ui.js?v=16';
-import { px, hydrateIcons } from './icons.js?v=16';
-import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=16';
-import { isNative, initNative, buzz } from './native.js?v=16';
-import { initShop, initAds, setShopToast } from './shop.js?v=16';
-import { initCloud, uploadNow } from './cloud.js?v=16';
-import { setupTheme, drawThemeBack, drawThemeFront } from './themes.js?v=16';
-import { submitScore } from './leaderboard.js?v=16';
-import { fmt, fmtTime, clamp } from './util.js?v=16';
+} from './state.js?v=17';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=17';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } from './life.js?v=17';
+import { startTitle, stopTitle } from './title.js?v=17';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js?v=17';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice } from './ui.js?v=17';
+import { px, hydrateIcons } from './icons.js?v=17';
+import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=17';
+import { isNative, initNative, buzz } from './native.js?v=17';
+import { initShop, initAds, setShopToast } from './shop.js?v=17';
+import { initCloud, uploadNow } from './cloud.js?v=17';
+import { setupTheme, drawThemeBack, drawThemeFront } from './themes.js?v=17';
+import { submitScore } from './leaderboard.js?v=17';
+import { fmt, fmtTime, clamp } from './util.js?v=17';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -411,7 +411,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '16';
+const BUILD = '17';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

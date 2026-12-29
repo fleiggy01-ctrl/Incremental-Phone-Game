@@ -282,7 +282,7 @@ canvas.shopic { width: 44px; height: 66px; flex: none; image-rendering: pixelate
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2025 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '16';</script>
+  <script>window.SPUD_BUILD = '17';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -3109,8 +3109,9 @@ let current = null;   // { tab, panel }
 let tickHandle = 0;
 
 // ---------- toasts / modal ----------
-// Messages at the top of the farm. Every one can be closed with its X (or a tap);
-// tips (opts.tip) stay up longer so there is time to read them.
+// Messages at the top of the farm. Every one can be closed with its X (or a tap).
+// Each stays up just long enough to read: 1.5 s plus 45 ms per character, between 2 and 5.5 s.
+const readTime = (msg) => Math.min(5500, Math.max(2000, 1500 + 45 * String(msg).length));
 function toast(msg, icon, opts = {}) {
   const t = el('div', 'toast' + (opts.tip ? ' tip' : ''));
   if (icon) t.innerHTML = px(icon);
@@ -3123,7 +3124,7 @@ function toast(msg, icon, opts = {}) {
   t.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); close(); });
   $('toasts').appendChild(t);
   while ($('toasts').children.length > 3) $('toasts').firstChild.remove();
-  const life = opts.tip ? 8000 : 2600;
+  const life = readTime(msg);
   t.style.animationDuration = life + 'ms';
   setTimeout(close, life);
 }
@@ -3830,7 +3831,7 @@ function panelMe() {
 }
 
 
-return {toast,backPressed,releaseModals,modal,choice,updateHud,updateMeIcon,initTabs,closeSheet,openTab,openShop,buildCreator,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,openSettings};
+return {readTime,toast,backPressed,releaseModals,modal,choice,updateHud,updateMeIcon,initTabs,closeSheet,openTab,openShop,buildCreator,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,openSettings};
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
@@ -4259,7 +4260,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '16';
+const BUILD = '17';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }
