@@ -297,3 +297,8 @@ h2, h3, #sheettitle, .branch, .big, .buy, .chip, .seg button, .subtabs button, #
   .row .info b, #haultext, .buy, .buy small { font-size-adjust: none; }
   #haultext { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
+.chip.hattoggle { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin: 10px 0 2px; }
+.chip.hattoggle .px { width: 12px; height: 12px; opacity: .35; }
+.chip.hattoggle.on .px { opacity: 1; }
+/* five Me sub-tabs must fit on one row: size the labels to the screen */
+.subtabs button { font-size: clamp(9px, 2.75vw, 12px); letter-spacing: 0; padding-left: 1px; padding-right: 1px; }

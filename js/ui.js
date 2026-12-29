@@ -532,7 +532,8 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
     pc.fillStyle = '#5fa341'; pc.fillRect(0, 0, prev.width, prev.height);
     pc.save(); pc.scale(5, 5);
     // 36x36 units: the 16-wide body sits at x 10..26 so it's centred; wings and halos still fit
-    drawPlayer(pc, G.s.look, 10, 8, { frame: 0 });
+    // on the Farmer tab the player can look at their hair without the hat
+    drawPlayer(pc, hatHidden && activeGroup === 'farmer' ? { ...G.s.look, noHat: true } : G.s.look, 10, 8, { frame: 0 });
     drawPet(pc, G.s.look.pet, 25, 33, 0, -1);
     pc.restore();
   };
@@ -548,13 +549,14 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
   if (!first) {
     activeGroup = startGroup && panes[startGroup] ? startGroup : Object.keys(ME_GROUPS).find((g) => hasAlert(`me:${g}`)) || 'farmer';
     tabs = subTabs([['farmer', 'Farmer'], ['clothes', 'Clothes'], ['extras', 'Extras'], ['costumes', 'Costumes'], ['themes', 'Themes']], activeGroup,
-      (g) => { activeGroup = g; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== g; }, 'me');
+      (g) => { activeGroup = g; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== g; redraw(); }, 'me');
     root.appendChild(tabs.el);
     root.appendChild(el('div', 'note legend', `<span>${px('lock')} ${px('potato')} Unlocks by picking potatoes</span><span class="excl">${px('star')} Shop Exclusive</span>`));
     for (const [k, pn] of Object.entries(panes)) { pn.hidden = k !== activeGroup; root.appendChild(pn); }
     markSeen(`me:${activeGroup}`);
   }
   const paneFor = (slot) => (first ? root : panes[GROUP_OF[slot]] || root);
+  let hatHidden = false;
 
   const nameLbl = el('label', '', 'Name');
   const name = el('input');
@@ -581,6 +583,14 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
   for (const [label, key, opts, kind] of groups) {
     if (first && key !== 'body' && key !== 'skin') continue;
     const pane = paneFor(key);
+    if (key === 'hair' && !first) {
+      const hatBtn = el('button', 'chip hattoggle', '');
+      hatBtn.type = 'button';
+      const lbl = () => { hatBtn.innerHTML = `${px('check')} Preview: ${hatHidden ? 'without hat' : 'with hat'}`; hatBtn.classList.toggle('on', hatHidden); };
+      hatBtn.onclick = () => { hatHidden = !hatHidden; lbl(); redraw(); };
+      lbl();
+      pane.appendChild(hatBtn);
+    }
     pane.appendChild(el('label', '', label));
     // the accent colour only shows on some hats and extras: say so when nothing worn uses it
     const hint = key === 'hatColor' ? pane.appendChild(el('div', 'note hint')) : null;
@@ -812,6 +822,7 @@ function shopPreview(grants) {
   const look = { ...G.s.look };
   for (const g of grants) { const [slot, v] = g.split(':'); look[slot] = /^\d+$/.test(v) ? +v : v; }
   if (grants.some((g) => g.startsWith('hat:') || g.startsWith('hairColor:') || g.startsWith('extra:'))) look.outfit = 'none';
+  if (grants.some((g) => g.startsWith('hairColor:'))) look.noHat = true; // show the whole hair colour
   drawPlayer(c, look, 3, 6, {});
   return cv;
 }
@@ -836,7 +847,7 @@ function panelShop({ focus, tab } = {}) {
   root.appendChild(status);
 
   // tabs: Coins, Items, Costumes, Themes. Opens on Coins, or on the tab asked for / holding the focused item.
-  const TABS = [['coins', 'Coins'], ['items', 'Items'], ['costumes', 'Costumes'], ['themes', 'Themes']];
+  const TABS = [['coins', 'Coins'], ['items', 'Extras'], ['costumes', 'Costumes'], ['themes', 'Themes']];
   const panes = Object.fromEntries(TABS.map(([id]) => [id, el('div', 'pane')]));
   const focusItem = focus && COSMETIC_PRODUCTS.find((p) => p.id === focus);
   // always opens on Coins; tabs with news keep their ! until the player opens them

@@ -100,7 +100,8 @@ function buildPlayer(look, frame, carry) {
   const acc = O.hatColor[look.hatColor], accD = shade(acc, -0.25);
   const eye = '#2a1a12';
   const outfit = look.outfit && look.outfit !== 'none' ? look.outfit : null;
-  const hat = outfit ? 'outfit' : look.hat, hs = look.hair;
+  // noHat: preview the hair with nothing on the head (no hat and no outfit helmet)
+  const hat = look.noHat ? 'none' : outfit ? 'outfit' : look.hat, hs = look.hair;
   const tx = fem ? 5 : 4, tw = fem ? 6 : 8, ax = fem ? [3, 11] : [2, 12];
   const legs = [[4, frame === 1 ? 1 : 0], [9, frame === 3 ? 1 : 0]];
 
@@ -429,7 +430,7 @@ function drawOutfitHead(R, id, { skin }) {
 export function drawPlayer(c, look, px, py, o = {}) {
   const { frame = 0, carry = 0, facing = 1, dig = 0 } = o;
   const carryN = carry > 0 ? Math.min(3, 1 + Math.floor(carry * 3)) : 0;
-  const key = `${look.body}|${look.skin}|${look.hair}|${look.hairColor}|${look.hat}|${look.hatColor}|${look.shirt}|${look.pattern}|${look.overalls}|${look.length}|${look.extra}|${look.outfit}|${look.back}|${look.aura}|${look.halo}|${look.boots}|${look.gloves}|${look.belt}|${look.badge}|${frame}|${carryN}`;
+  const key = `${look.body}|${look.skin}|${look.hair}|${look.hairColor}|${look.hat}|${look.hatColor}|${look.shirt}|${look.pattern}|${look.overalls}|${look.length}|${look.extra}|${look.outfit}|${look.back}|${look.aura}|${look.halo}|${look.boots}|${look.gloves}|${look.belt}|${look.badge}|${look.noHat ? 1 : 0}|${frame}|${carryN}`;
   let cv = playerCache.get(key);
   if (!cv) {
     if (playerCache.size > 150) playerCache.clear();
