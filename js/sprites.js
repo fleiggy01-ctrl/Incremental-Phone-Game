@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE } from './data.js';
-import { rng } from './util.js';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE } from './data.js?v=4';
+import { rng } from './util.js?v=4';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -166,7 +166,7 @@ function buildPlayer(look, frame, carry) {
 export function drawPlayer(c, look, px, py, o = {}) {
   const { frame = 0, carry = 0, facing = 1, dig = 0 } = o;
   const carryN = carry > 0 ? Math.min(3, 1 + Math.floor(carry * 3)) : 0;
-  const key = JSON.stringify(look) + '|' + frame + '|' + carryN;
+  const key = `${look.body}|${look.skin}|${look.hair}|${look.hairColor}|${look.hat}|${look.hatColor}|${look.shirt}|${look.pattern}|${look.overalls}|${look.length}|${look.extra}|${frame}|${carryN}`;
   let cv = playerCache.get(key);
   if (!cv) {
     if (playerCache.size > 150) playerCache.clear();
@@ -193,13 +193,26 @@ export const ICONS = {
   harvester: ['..........', '...kkkk...', '..kwwwwk..', '.yyyyyyyy.', '.yyyyyyyy.', 'yyyyyyyyyy', 'yyyyyyyyyy', '.kk....kk.', 'kkkk..kkkk', '.kk....kk.'],
   quantum:   ['...pppp...', '..pppppp..', '.pppwwppp.', '.ppwwwwpp.', '.pppwwppp.', '..pppppp..', '...pppp...', '.c......c.', '..c....c..', '...cccc...'],
 };
+// Item icons are rendered once to a small canvas, then blitted.
+const iconCache = new Map();
 export function drawIcon(c, id, x, y, s = 1) {
   const g = ICONS[id];
   if (!g) return;
-  for (let j = 0; j < g.length; j++) for (let i = 0; i < g[j].length; i++) {
-    const ch = g[j][i];
-    if (ch !== '.') rect(c, ICON_PAL[ch], x + i * s, y + j * s, s, s);
+  let cv = iconCache.get(id);
+  if (!cv) {
+    cv = document.createElement('canvas');
+    cv.width = 10; cv.height = 10;
+    const ic = cv.getContext('2d');
+    for (let j = 0; j < g.length; j++) for (let i = 0; i < g[j].length; i++) {
+      const ch = g[j][i];
+      if (ch !== '.') rect(ic, ICON_PAL[ch], i, j, 1, 1);
+    }
+    iconCache.set(id, cv);
   }
+  const smooth = c.imageSmoothingEnabled;
+  c.imageSmoothingEnabled = false;
+  c.drawImage(cv, Math.round(x), Math.round(y), 10 * s, 10 * s);
+  c.imageSmoothingEnabled = smooth;
 }
 
 export function drawPotato(c, x, y) {

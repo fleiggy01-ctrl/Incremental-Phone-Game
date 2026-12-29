@@ -2,11 +2,14 @@
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt,
-} from './data.js';
-import { rng, dayKey } from './util.js';
+} from './data.js?v=4';
+import { rng, dayKey } from './util.js?v=4';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
+export const TRIP_MIN = 0.35;          // fastest possible round trip, in seconds
+export const CLEAR_BONUS_MAX = 10;     // regrow bonus stops at +100% (10 clears)
+const TRIP_UPGRADES = new Set(['boots', 'conveyor', 'c2']);
 
 export function newState() {
   return {
@@ -34,6 +37,7 @@ export const G = {
   st: {},          // derived stats
   haul: null,      // { t, dur, delivered }
   listeners: [],
+  ready: false,    // set once a save has been loaded; nothing is written to storage before that
 };
 export const on = (fn) => G.listeners.push(fn);
 const emit = (type, data = {}) => { for (const fn of G.listeners) fn(type, data); };
@@ -49,7 +53,9 @@ export function recalc() {
   st.critChance = Math.min(0.75, 0.03 + 0.02 * up('lucky') + 0.03 * sk('h2'));
   st.critMult = 5 + sk('h3');
   st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')));
-  st.trip = Math.max(0.35, 5 * Math.pow(0.9, up('boots')) * Math.pow(0.85, up('conveyor')) * Math.pow(0.94, sk('c2')));
+  const rawTrip = 5 * Math.pow(0.9, up('boots')) * Math.pow(0.85, up('conveyor')) * Math.pow(0.94, sk('c2'));
+  st.trip = Math.max(TRIP_MIN, rawTrip);
+  st.tripCapped = rawTrip <= TRIP_MIN;
   st.dual = sk('c3') > 0;
   st.hauler = up('hauler') > 0;
   st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2'));
@@ -76,21 +82,28 @@ export function mapState(i) {
 export const mapProgress = (i) => mapState(i).picked / mapDef(i).target;
 
 export function valuePerPotato(i = G.s.map) {
-  return mapDef(i).value * G.st.valueMult * (1 + 0.1 * mapState(i).clears);
+  return mapDef(i).value * G.st.valueMult * (1 + 0.1 * Math.min(CLEAR_BONUS_MAX, mapState(i).clears));
 }
 
 // ---------- picking ----------
+// Picks up to n potatoes, limited by basket room. If the field is cleared part way,
+// it regrows and picking carries on into the new crop.
 export function pick(n) {
-  const s = G.s, def = mapDef(s.map), m = mapState(s.map);
-  const amt = Math.min(n, G.st.capacity - s.carried, def.target - m.picked);
-  if (!(amt > 0)) return 0;
-  s.carried += amt;
-  s.carriedCash += amt * valuePerPotato();
-  s.total += amt;
-  m.picked += amt;
-  dailyAdd('pick', amt);
-  checkMap();
-  return amt;
+  const s = G.s;
+  let got = 0;
+  for (let k = 0; k < 50 && n - got > 1e-9; k++) {
+    const def = mapDef(s.map), m = mapState(s.map);
+    const amt = Math.min(n - got, G.st.capacity - s.carried, def.target - m.picked);
+    if (!(amt > 0)) break;
+    s.carried += amt;
+    s.carriedCash += amt * valuePerPotato();
+    s.total += amt;
+    m.picked += amt;
+    got += amt;
+    checkMap();
+  }
+  if (got > 0) dailyAdd('pick', got);
+  return got;
 }
 
 function checkMap() {
@@ -175,11 +188,11 @@ export function setBody(body) {
 function sanitizeLook() {
   const look = G.s.look, def = BODY_DEFAULTS[look.body] ? look.body : 'male';
   look.body = def;
-  if (!(look.skin >= 0 && look.skin < LOOK_OPTS.skin.length)) look.skin = DEFAULT_LOOK.skin;
+  if (!(Number.isInteger(look.skin) && look.skin >= 0 && look.skin < LOOK_OPTS.skin.length)) look.skin = DEFAULT_LOOK.skin;
   for (const slot of Object.keys(BODY_DEFAULTS.male)) {
     const opts = LOOK_OPTS[slot];
     const v = look[slot];
-    const valid = typeof v === 'number' ? v >= 0 && v < opts.length : opts.includes(v);
+    const valid = typeof DEFAULT_LOOK[slot] === 'number' ? Number.isInteger(v) && v >= 0 && v < opts.length : opts.includes(v);
     if (!valid || !isUnlocked(slot, v)) look[slot] = BODY_DEFAULTS[def][slot];
   }
 }
@@ -205,6 +218,7 @@ function spend(cash) { G.s.cash -= cash; }
 export function buyUpgrade(id, qty = 1) {
   const u = UPGRADES.find((x) => x.id === id), s = G.s;
   const owned = lvl(s.upg, id);
+  if (TRIP_UPGRADES.has(id) && G.st.tripCapped) return false;
   const b = bulkCost((l) => upgCost(u, l), owned, u.max, s.cash, qty);
   if (b.n < 1 || b.total > s.cash) return false;
   spend(b.total);
@@ -243,6 +257,7 @@ export function skillState(id) {
 export function buySkill(id) {
   const { l, unlocked, maxed, cost } = skillState(id);
   if (!unlocked || maxed || G.s.coins < cost) return false;
+  if (TRIP_UPGRADES.has(id) && G.st.tripCapped) return false;
   G.s.coins -= cost;
   G.s.skills[id] = l + 1;
   recalc();
@@ -250,7 +265,7 @@ export function buySkill(id) {
 }
 
 export function setMap(i) {
-  if (i > G.s.unlockedMax || i < 0 || G.haul) return false;
+  if (!Number.isInteger(i) || i > G.s.unlockedMax || i < 0) return false;
   G.s.map = i;
   mapState(i);
   emit('mapchange', { map: i });
@@ -295,51 +310,101 @@ export function claimDaily(i) {
 }
 
 // ---------- offline progress ----------
+// Credits item picking for the time since lastSeen (capped at 8h, at reduced efficiency).
+// With a Hired Hauler the potatoes are sold and the field regrows as needed; without one
+// the items can only fill the basket.
 export function applyOffline(now = Date.now()) {
   const s = G.s;
-  const elapsed = Math.min((now - s.lastSeen) / 1000, OFFLINE_CAP_SEC);
+  const last = Number(s.lastSeen);
+  s.lastSeen = now;
+  if (!Number.isFinite(last)) return null;
+  const elapsed = Math.min(Math.max(0, (now - last) / 1000), OFFLINE_CAP_SEC);
   const rate = G.st.toolRate;
-  if (elapsed < 60 || rate <= 0) return null;
+  if (elapsed < 60 || !(rate > 0)) return null;
   const eff = 0.5 + 0.15 * lvl(s.skills, 'f3');
-  const def = mapDef(s.map), m = mapState(s.map);
-  let perSec = rate;
-  if (G.st.hauler && !G.st.dual) {
-    const fill = G.st.capacity / rate;
-    perSec = G.st.capacity / (fill + G.st.trip);
-  } else if (!G.st.hauler) perSec = 0;
-  let amt;
-  if (G.st.hauler) {
-    amt = Math.min(perSec * elapsed * eff, def.target - m.picked - 1e-6);
-    if (amt <= 0) return null;
-    const cash = amt * valuePerPotato();
-    s.cash += cash; s.total += amt; s.delivered += amt; m.picked += amt;
-    checkMap();
-    return { elapsed, amt, cash, hauled: true };
+  if (!G.st.hauler) {
+    const got = pick(rate * elapsed * eff);
+    return got > 0 ? { elapsed, amt: got, cash: 0, hauled: false } : null;
   }
-  amt = Math.min(rate * elapsed * eff, G.st.capacity - s.carried, def.target - m.picked - 1e-6);
-  if (amt <= 0) return null;
-  const got = pick(amt);
-  return { elapsed, amt: got, cash: 0, hauled: false };
+  const cap = G.st.capacity, trip = G.st.trip;
+  const perSec = G.st.dual ? Math.min(rate, cap / (trip / 2)) : cap / (cap / rate + trip);
+  let left = perSec * elapsed * eff, amt = 0, cash = 0;
+  for (let k = 0; k < 200 && left > 1e-9; k++) {
+    const def = mapDef(s.map), m = mapState(s.map);
+    const chunk = Math.min(left, def.target - m.picked);
+    if (!(chunk > 0)) break;
+    cash += chunk * valuePerPotato();
+    m.picked += chunk; amt += chunk; left -= chunk;
+    checkMap();
+  }
+  if (!(amt > 0)) return null;
+  s.cash += cash; s.total += amt; s.delivered += amt; s.trips += Math.floor(amt / cap);
+  return { elapsed, amt, cash, hauled: true };
 }
 
 // ---------- save / load ----------
 export function save() {
+  if (!G.ready) return;
   try { G.s.lastSeen = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(G.s)); } catch (e) { /* storage full or blocked */ }
 }
+// Stop writing to storage (used when another tab takes over the game).
+export function stopSaving() { G.ready = false; }
+
+const num = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(+v) ? +v : d);
+const levels = (o) => {
+  const out = {};
+  if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) { const n = Math.floor(num(v)); if (n > 0) out[k] = n; }
+  return out;
+};
+// Repairs anything in a loaded save that could break the game (bad numbers, out-of-range maps).
+function validate() {
+  const s = G.s, base = newState();
+  for (const k of ['cash', 'coins', 'total', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks'])
+    s[k] = Math.max(0, num(s[k]));
+  for (const k of ['seed', 'created', 'lastSeen']) s[k] = num(s[k], base[k]);
+  s.unlockedMax = Math.max(0, Math.floor(num(s.unlockedMax)));
+  s.map = Math.min(s.unlockedMax, Math.max(0, Math.floor(num(s.map))));
+  s.upg = levels(s.upg); s.tools = levels(s.tools); s.tune = levels(s.tune); s.skills = levels(s.skills);
+  const maps = {};
+  if (s.maps && typeof s.maps === 'object') for (const [k, m] of Object.entries(s.maps)) {
+    const i = Math.floor(num(k, -1));
+    if (i < 0 || i > s.unlockedMax || !m) continue;
+    maps[i] = { picked: Math.max(0, Math.min(num(m.picked), mapDef(i).target)), clears: Math.max(0, Math.floor(num(m.clears))) };
+  }
+  s.maps = maps;
+  if (typeof s.name !== 'string' || !s.name.trim()) s.name = base.name;
+  s.name = s.name.slice(0, 16);
+  const st = s.settings;
+  for (const k of ['master', 'music', 'sfx']) st[k] = Math.min(1, Math.max(0, num(st[k], base.settings[k])));
+  st.muted = !!st.muted;
+  const d = s.daily;
+  if (!Array.isArray(d.tasks)) d.tasks = [];
+  d.tasks = d.tasks.filter((t) => t && typeof t.id === 'string' && Number.isFinite(+t.target) && +t.target > 0);
+  d.streak = Math.max(0, Math.floor(num(d.streak)));
+  if (typeof d.day !== 'string') d.day = '';
+}
+
 export function load() {
   let raw = null;
   try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { /* ignore */ }
   const base = newState();
+  G.s = base;
   if (raw) {
-    try {
-      const p = JSON.parse(raw);
+    let p = null;
+    try { p = JSON.parse(raw); } catch (e) { p = null; }
+    if (p && typeof p === 'object') {
       G.s = { ...base, ...p, look: { ...base.look, ...p.look }, settings: { ...base.settings, ...p.settings }, daily: { ...base.daily, ...p.daily } };
-      migrate(p);
-    } catch (e) { G.s = base; }
-  } else G.s = base;
+      try { migrate(p); } catch (e) { /* keep going with what loaded */ }
+      validate();
+    } else {
+      // keep the unreadable save instead of overwriting it
+      try { localStorage.setItem(SAVE_KEY + '_bak', raw); } catch (e) { /* ignore */ }
+    }
+  }
   sanitizeLook();
   recalc();
   mapState(G.s.map);
+  G.ready = true;
   return !!raw;
 }
 // Older saves: secret locations were replaced by hidden coins, and sound on/off by volume settings.
@@ -347,11 +412,11 @@ function migrate(p) {
   const s = G.s;
   if (p.settings && p.settings.sound === false && p.settings.muted === undefined) s.settings.muted = true;
   delete s.settings.sound;
-  for (const k of Object.keys(s.maps)) delete s.maps[k].secrets;
-  for (const t of s.daily.tasks) if (t.id === 'secret') { t.id = 'coin'; t.text = 'Find 1 hidden coin while digging'; }
+  if (s.maps && typeof s.maps === 'object') for (const k of Object.keys(s.maps)) if (s.maps[k]) delete s.maps[k].secrets;
+  for (const t of Array.isArray(s.daily.tasks) ? s.daily.tasks : []) if (t && t.id === 'secret') { t.id = 'coin'; t.text = 'Find 1 hidden coin while digging'; }
   if (p.lookUnlocks === undefined) s.lookUnlocks = unlockedCount();
 }
 export function resetSave() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
-  G.s = newState(); G.haul = null; recalc(); mapState(0);
+  G.s = newState(); G.haul = null; recalc(); mapState(0); G.ready = true;
 }

@@ -1,17 +1,27 @@
-// Offline cache for the app shell. Bump VERSION when files change.
-const VERSION = 'spudillion-v2';
-const FILES = ['./', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icons/icon.svg',
-  'js/main.js', 'js/ui.js', 'js/state.js', 'js/data.js', 'js/sprites.js', 'js/util.js', 'js/audio.js', 'js/leaderboard.js'];
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES))); self.skipWaiting(); });
+// Offline cache for the app shell. tools/bump.mjs updates VERSION and the ?v= numbers.
+const VERSION = 'spudillion-v4';
+const V = '?v=4';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'css/style.css' + V,
+  ...['main', 'ui', 'icons', 'state', 'data', 'sprites', 'util', 'audio', 'leaderboard'].map((m) => `js/${m}.js${V}`)];
+
+self.addEventListener('install', (e) => {
+  // cache: 'reload' skips the HTTP cache so the new version never precaches old files
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))));
+  self.skipWaiting();
+});
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))));
   self.clients.claim();
 });
+
+// Network first (revalidated, so a page never mixes versions), cache if offline or after 4s.
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
-  e.respondWith(fetch(e.request).then((r) => {
-    const copy = r.clone();
-    caches.open(VERSION).then((c) => c.put(e.request, copy));
+  const fromCache = () => caches.match(e.request).then((m) => m || (e.request.mode === 'navigate' ? caches.match('index.html') : undefined));
+  const net = fetch(e.request, { cache: 'no-cache' }).then((r) => {
+    if (r.ok) { const copy = r.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); }
     return r;
-  }).catch(() => caches.match(e.request)));
+  });
+  const timeout = new Promise((resolve) => setTimeout(resolve, 4000)).then(fromCache);
+  e.respondWith(Promise.race([net.catch(fromCache), timeout.then((m) => m || net)]).then((r) => r || net));
 });

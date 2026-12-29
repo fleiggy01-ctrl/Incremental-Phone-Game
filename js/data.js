@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl } from './util.js';
+import { rng, hsl, fmt } from './util.js?v=4';
 
 export const GAME = {
   name: 'Spudillion',
@@ -44,10 +44,10 @@ export const tuneCost = (t, lvl) => Math.ceil(t.base * 40 * Math.pow(6, lvl));
 
 // ---- Skill tree (coins from hidden coins and daily challenges) ----
 export const BRANCHES = [
-  { id: 'hands', name: 'Hands', icon: '🖐️' },
-  { id: 'tools', name: 'Items', icon: '🔧' },
-  { id: 'haul',  name: 'Hauling', icon: '🛒' },
-  { id: 'luck',  name: 'Fortune', icon: '🍀' },
+  { id: 'hands', name: 'Hands', icon: 'hand' },
+  { id: 'tools', name: 'Items', icon: 'items' },
+  { id: 'haul',  name: 'Hauling', icon: 'cart' },
+  { id: 'luck',  name: 'Fortune', icon: 'clover' },
 ];
 export const SKILLS = [
   { id: 'h1', b: 'hands', name: 'Calloused Hands', desc: '+25% hand dig power',          max: 10, base: 2, growth: 1.5 },
@@ -63,7 +63,7 @@ export const SKILLS = [
   { id: 'c3', b: 'haul',  name: 'Dual Baskets',    desc: 'Items keep digging while you haul', max: 1, base: 12, growth: 1, req: 'c2' },
   { id: 'f1', b: 'luck',  name: 'Market Savvy',    desc: '+15% cash per potato',         max: 10, base: 2, growth: 1.55 },
   { id: 'f2', b: 'luck',  name: 'Golden Spuds',    desc: '+10% cash per potato',         max: 10, base: 3, growth: 1.6,  req: 'f1' },
-  { id: 'f3', b: 'luck',  name: 'Offline Dreams',  desc: '+15% offline earnings',        max: 5,  base: 4, growth: 1.7,  req: 'f1' },
+  { id: 'f3', b: 'luck',  name: 'Offline Dreams',  desc: 'Offline items work 15 points harder (base 50%)',        max: 5,  base: 4, growth: 1.7,  req: 'f1' },
   { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
 ];
 export const skillCost = (s, lvl) => Math.ceil(s.base * Math.pow(s.growth, lvl));
@@ -151,8 +151,9 @@ const ROMAN = ['', ' II', ' III', ' IV', ' V', ' VI', ' VII', ' VIII', ' IX', ' 
 const DECOR = ['tree', 'bush', 'rock', 'flowers', 'pond', 'scarecrow', 'well', 'barrel', 'hay', 'stump', 'mushroom'];
 export const DECOR_SIZE = { tree: [20, 24], bush: [14, 10], rock: [12, 9], flowers: [12, 8], pond: [26, 14], scarecrow: [12, 22], well: [14, 14], barrel: [10, 12], hay: [16, 12], stump: [12, 9], mushroom: [10, 9] };
 
-export const mapTarget = (i) => Math.round(8000 * Math.pow(8, i));
-export const mapValue = (i) => Math.pow(2.5, i);
+// Capped so numbers stay finite on very deep maps (around map 330 the curve would overflow).
+export const mapTarget = (i) => Math.min(1e300, Math.round(8000 * Math.pow(8, i)));
+export const mapValue = (i) => Math.min(1e200, Math.pow(2.5, i));
 
 const cache = new Map();
 export function mapDef(i) {
@@ -163,9 +164,10 @@ export function mapDef(i) {
     ({ name, pal } = HAND_MAPS[i]);
   } else {
     const k = i - HAND_MAPS.length;
-    name = `${ADJ[Math.floor(r() * ADJ.length)]} ${NOUN[Math.floor(r() * NOUN.length)]}`;
-    const round = Math.floor(k / 20);
-    name += ROMAN[Math.min(round, ROMAN.length - 1)] || ` ${round + 1}`;
+    // Every adjective/noun pair is used once (144 names) before the cycle repeats with a numeral.
+    const idx = k % 144, round = Math.floor(k / 144);
+    name = `${ADJ[idx % 12]} ${NOUN[(idx * 5 + Math.floor(idx / 12)) % 12]}`;
+    if (round > 0) name += round < ROMAN.length ? ROMAN[round] : ` ${round + 1}`;
     const h = r() * 360, s = 30 + r() * 25, l = 34 + r() * 16;
     const hh = (h + 140 + r() * 80) % 360;
     pal = {
@@ -201,7 +203,7 @@ export function mapDef(i) {
 
 // ---- Daily challenges ----
 export const DAILY_TEMPLATES = [
-  { id: 'pick',    text: (n) => `Pick ${n} potatoes`,                    target: (m) => Math.max(40, Math.round(mapTarget(m) * 0.12)) },
+  { id: 'pick',    text: (n) => `Pick ${fmt(n)} potatoes`,                    target: (m) => Math.max(40, Math.round(mapTarget(m) * 0.12)) },
   { id: 'taps',    text: (n) => `Dig ${n} times by hand`,                target: () => 150 },
   { id: 'trips',   text: (n) => `Make ${n} trips to the storehouse`,     target: () => 8 },
   { id: 'crit',    text: (n) => `Land ${n} lucky digs`,                  target: () => 6 },

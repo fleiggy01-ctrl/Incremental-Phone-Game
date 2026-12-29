@@ -1,13 +1,14 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, mapDef, UNLOCKS, unlockName } from './data.js';
+import { W, H, GRID, DOOR, HOME, TOOLS, mapDef, UNLOCKS, unlockName } from './data.js?v=4';
 import {
-  G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount,
-} from './state.js';
-import { renderMapBg, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton } from './ui.js';
-import { sfx, unlockAudio } from './audio.js';
-import { submitScore } from './leaderboard.js';
-import { fmt, fmtTime, clamp } from './util.js';
+  G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
+} from './state.js?v=4';
+import { renderMapBg, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=4';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals } from './ui.js?v=4';
+import { px, hydrateIcons } from './icons.js?v=4';
+import { sfx, unlockAudio } from './audio.js?v=4';
+import { submitScore } from './leaderboard.js?v=4';
+import { fmt, fmtTime, clamp } from './util.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -21,11 +22,11 @@ const floaters = [];
 const pops = [];
 const actors = {};            // one hopping icon per owned item type
 let bg = null, bgMap = -1;
-let time = 0, digT = 0, visAcc = 0, lastHint = 0;
+let time = 0, digT = 0, visAcc = 0, lastHint = 0, lastClearToast = -99;
 
 const plotCenter = (i) => ({ x: GRID.x + (i % GRID.cols) * GRID.tile + GRID.tile / 2, y: GRID.y + Math.floor(i / GRID.cols) * GRID.tile + 8 });
 
-function floater(x, y, text, color = '#fff', life = 0.9) { floaters.push({ x, y, text, color, life, max: life }); }
+function floater(x, y, text, color = '#fff', life = 0.9, coin = false) { floaters.push({ x, y, text, color, life, max: life, coin }); }
 function popPotatoes(x, y, n) {
   for (let i = 0; i < n; i++) pops.push({ x, y, vx: (Math.random() - 0.5) * 50, vy: -40 - Math.random() * 40, life: 0.6 });
 }
@@ -54,11 +55,14 @@ on((type, d) => {
   } else if (type === 'mapunlock') {
     sfx.unlock(); save();
     const tier = houseTier(d.map), grew = tier > houseTier(d.map - 1);
-    modal(`<h3>🗺 New map unlocked!</h3><p><b>${mapDef(d.map).name}</b> is open. Potatoes there pay more.</p>` +
-      (grew ? `<p>🏠 Your farmhouse there has a new upgrade: <b>${HOUSE_STEPS[tier]}</b>.</p>` : '') +
+    modal(`<h3>${px('maps')} New map unlocked!</h3><p><b>${mapDef(d.map).name}</b> is open. Potatoes there pay more.</p>` +
+      (grew ? `<p>${px('house')} Your farmhouse there has a new upgrade: <b>${HOUSE_STEPS[tier]}</b>.</p>` : '') +
       `<p>Open the <b>Maps</b> tab to head over.</p>`, 'Nice!');
   } else if (type === 'mapclear') {
-    toast(`Map fully harvested! It regrows with a +10% cash bonus.`);
+    if (time - lastClearToast > 5) {
+      lastClearToast = time;
+      toast(d.clears <= CLEAR_BONUS_MAX ? 'Map fully harvested! It regrows with +10% cash per potato.' : 'Map fully harvested! It regrows.');
+    }
   } else if (type === 'daily') {
     toast('New daily challenges are ready!');
   }
@@ -70,7 +74,7 @@ function checkLookUnlocks() {
   if (n <= G.s.lookUnlocks) return;
   const fresh = UNLOCKS.slice(G.s.lookUnlocks, n).map((u) => unlockName(u.key));
   G.s.lookUnlocks = n;
-  toast(`👕 New look unlocked: ${fresh.join(', ')}. Try it in the Me tab.`);
+  toast(`New look unlocked: ${fresh.join(', ')}. Try it in the Me tab.`, 'star');
   sfx.unlock();
   save();
 }
@@ -105,6 +109,7 @@ function render() {
     ctx.globalAlpha = clamp(f.life / (f.max * 0.5), 0, 1);
     ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.strokeText(f.text, f.x, f.y);
     ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
+    if (f.coin) drawCoin(ctx, f.x + ctx.measureText(f.text).width / 2 + 5, f.y - 3);
   }
   ctx.globalAlpha = 1;
 }
@@ -170,20 +175,23 @@ canvas.addEventListener('pointerdown', (e) => {
     const i = pickGrown(p);
     const pc = digPlot(i);
     const at = pc || p;
-    floater(at.x, at.y - 6, res.crit ? `x${fmt(res.got)}!` : `+${fmt(res.got)}`, res.crit ? '#ffd84a' : '#fff');
+    floater(at.x, at.y - 6, res.crit ? `+${fmt(res.got)}!` : `+${fmt(res.got)}`, res.crit ? '#ffd84a' : '#fff');
     res.crit ? sfx.crit() : sfx.dig();
     if (res.coin) {
       pops.push({ x: at.x, y: at.y - 4, vx: 0, vy: -55, life: 0.9, coin: true });
-      floater(at.x, at.y - 18, `+${res.coin} 🪙`, '#ffd84a', 1.6);
-      toast(`🪙 Hidden coin! +${res.coin} for the skill tree`);
+      floater(at.x, at.y - 18, `+${res.coin}`, '#ffd84a', 1.6, true);
+      toast(`Hidden coin! +${res.coin} for the skill tree`, 'coin');
       sfx.coin(); save();
     }
   } else if (res.r === 'full') {
     sfx.full();
     const h = $('haul'); h.classList.remove('shake'); void h.offsetWidth; h.classList.add('shake');
     if (time - lastHint > 2) { lastHint = time; toast('Basket full! Haul it to the storehouse.'); }
+  } else if (res.r === 'hauling') {
+    if (time - lastHint > 2) { lastHint = time; toast('Your farmer is hauling. Dig again when they get back.'); }
   }
 });
+$('haul').addEventListener('animationend', (e) => { if (e.animationName === 'shake') $('haul').classList.remove('shake'); });
 $('haul').addEventListener('click', () => { unlockAudio(); if (!startHaul()) toast(G.haul ? 'Already on the way' : 'Nothing to haul yet'); });
 
 // ---------- boot ----------
@@ -199,13 +207,16 @@ function frame(ts) {
 
 function startGame() {
   $('title').classList.add('hide');
+  releaseModals();
   if (G.s.taps === 0) setTimeout(() => toast('Tap the field to dig potatoes. Fill your basket, then haul!'), 400);
 }
 
 function boot() {
   const had = load();
-  const off = had ? applyOffline() : null;
   ensureDaily();
+  const off = had ? applyOffline() : null;
+  hydrateIcons();
+  updateMeIcon();
   initTabs();
   save();
   requestAnimationFrame(frame);
@@ -230,23 +241,54 @@ function boot() {
       $('title').classList.add('hide');
     } else {
       startGame();
-      if (off) {
-        modal(`<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p><p>Your items picked <b>${fmt(Math.floor(off.amt))}</b> potatoes${off.hauled ? ` and earned <b>💵 ${fmt(off.cash)}</b>` : ' (they are waiting in your basket)'}.</p>`, 'Great');
-      }
+      if (off) welcomeBack(off);
     }
   };
+
+  // ---------- persistence (registered only after the save is loaded) ----------
+  setInterval(save, 10000);
+  setInterval(() => submitScore(String(G.s.seed), G.s.name, G.s.total), 60000);
+  setInterval(ensureDaily, 30000);
+  setInterval(checkLookUnlocks, 1000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { save(); return; }
+    // Back from the background without a reload: pay out the time away.
+    const back = applyOffline();
+    if (back) welcomeBack(back);
+  });
+  window.addEventListener('pagehide', save);
+
+  // Only one tab may own the save. A newer tab takes over; older ones stop saving.
+  if ('BroadcastChannel' in window) {
+    const bc = new BroadcastChannel('spudillion');
+    const me = Math.random().toString(36).slice(2);
+    bc.onmessage = (e) => {
+      if (e.data && e.data.hello && e.data.from !== me) {
+        save();
+        stopSaving();
+        bc.close();
+        modal('<h3>Playing in another tab</h3><p>Spudillion was opened in another tab or window. This one has stopped so your progress is not overwritten.</p>', 'Reload here', () => location.reload());
+        releaseModals();
+      }
+    };
+    bc.postMessage({ hello: true, from: me });
+  }
 }
 
-// ---------- persistence ----------
-setInterval(save, 10000);
-setInterval(() => submitScore(String(G.s.seed), G.s.name, G.s.total), 60000);
-setInterval(ensureDaily, 30000);
-setInterval(checkLookUnlocks, 1000);
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
-window.addEventListener('pagehide', save);
+function welcomeBack(off) {
+  modal(`<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p><p>Your items picked <b>${fmt(Math.floor(off.amt))}</b> potatoes${off.hauled ? ` and earned <b>${px('cash')}${fmt(off.cash)}</b>` : ' (they are waiting in your basket)'}.</p>`, 'Great');
+}
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache is optional */ });
 }
 
-boot();
+// Build guard: if the browser handed us an old page with new code (or the reverse),
+// reload once so every file comes from the same version.
+const BUILD = '4';
+let stale = false;
+if (window.SPUD_BUILD !== BUILD) {
+  try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }
+}
+if (stale) location.reload();
+else boot();

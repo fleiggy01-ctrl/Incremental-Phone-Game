@@ -4,7 +4,7 @@
 // diatonic chord progressions (I-V-vi-IV and similar, which are building blocks
 // of music, not anyone's song) with a soft pad, a bass line and a gentle
 // pentatonic melody chosen at random, so it never repeats exactly.
-import { G } from './state.js';
+import { G } from './state.js?v=4';
 
 let ctx = null, master = null, musicBus = null, sfxBus = null, melodyBus = null;
 
@@ -20,11 +20,19 @@ export function unlockAudio() {
       const delay = ctx.createDelay(1), fb = ctx.createGain(), wet = ctx.createGain();
       delay.delayTime.value = 0.375; fb.gain.value = 0.28; wet.gain.value = 0.25;
       melodyBus.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(musicBus);
-      applyVolumes();
+      setVolumesNow();
       startMusic();
     }
-    if (ctx.state === 'suspended' && !document.hidden) ctx.resume();
+    // iOS can leave the context 'suspended' or 'interrupted' (calls, lock screen); a tap may resume it.
+    if (ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {});
   } catch (e) { ctx = null; }
+}
+
+function setVolumesNow() {
+  const s = G.s.settings;
+  master.gain.value = s.muted ? 0 : s.master;
+  musicBus.gain.value = s.music * 0.5;
+  sfxBus.gain.value = s.sfx;
 }
 
 export function applyVolumes() {
@@ -37,12 +45,15 @@ export function applyVolumes() {
 
 document.addEventListener('visibilitychange', () => {
   if (!ctx) return;
-  if (document.hidden) ctx.suspend(); else ctx.resume();
+  if (document.hidden) ctx.suspend().catch(() => {});
+  else ctx.resume().catch(() => {});
 });
+// Any tap retries a resume, for browsers that refuse to resume without a gesture.
+document.addEventListener('pointerdown', () => { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); }, true);
 
 // ---------- sound effects ----------
 function beep(f0, f1, dur, type = 'square', vol = 0.05, delay = 0) {
-  if (!ctx) return;
+  if (!ctx || ctx.state !== 'running') return;
   const t = ctx.currentTime + delay;
   const o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type;
@@ -51,6 +62,7 @@ function beep(f0, f1, dur, type = 'square', vol = 0.05, delay = 0) {
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g).connect(sfxBus);
+  o.onended = () => g.disconnect();
   o.start(t); o.stop(t + dur + 0.02);
 }
 export const sfx = {
@@ -84,13 +96,17 @@ function voice(type, freq, t, dur, vol, attack, bus) {
   g.gain.linearRampToValueAtTime(vol, t + attack);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g).connect(bus);
+  o.onended = () => g.disconnect();
   o.start(t); o.stop(t + dur + 0.05);
   return o;
 }
 function pad(notes, t, dur) {
   const lp = ctx.createBiquadFilter();
   lp.type = 'lowpass'; lp.frequency.value = 900; lp.connect(musicBus);
-  for (const n of notes) { voice('triangle', hz(n), t, dur, 0.045, 0.5, lp); voice('sine', hz(n + 12), t, dur, 0.015, 0.7, lp); }
+  let last = null;
+  for (const n of notes) { voice('triangle', hz(n), t, dur, 0.045, 0.5, lp); last = voice('sine', hz(n + 12), t, dur, 0.015, 0.7, lp); }
+  const prev = last.onended;
+  last.onended = () => { prev(); lp.disconnect(); };
 }
 function melodyNote(t, chord) {
   // walk a two-octave pentatonic scale in small steps, landing on chord tones at bar starts

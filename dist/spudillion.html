@@ -9,133 +9,206 @@
   <meta name="description" content="Spudillion: From humble spud to potato empire. An incremental potato-picking game by Busted Plugger Studios.">
   <title>Spudillion</title>
         <style>
+/* Spudillion UI: wooden frames and parchment panels to match the pixel-art farm.
+   Pixel corners come from clip-path notches; outlines are the same dark brown as the sprites. */
 :root {
-  --bg: #2d2014; --panel: #4a3522; --panel2: #5e4530; --line: #7a5a3a; --ink: #fff3dc; --dim: #cbb592;
-  --accent: #f1c40f; --good: #5fbf4a; --bad: #c0392b;
+  --outline: #2a1a10;
+  --wood: #c47a3a; --wood-l: #e8a858; --wood-d: #8a4a1e; --wood-dd: #5a2e10;
+  --parch: #f8dca0; --parch-l: #fff0c8; --parch-d: #e8c07a; --parch-dd: #c89a58;
+  --ink: #4a2a12; --ink-dim: #8a6040; --cream: #fff3dc;
+  --green: #5cb83c; --green-l: #9ae070; --green-d: #2e7a2a;
+  --gold: #f0b828; --gold-l: #ffe07a; --gold-d: #a8741a;
+  --blue: #4a8ac8; --blue-l: #8ac0f0; --blue-d: #2a5a8a;
+  --bad: #c0392b;
+  --notch: polygon(3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px), 0 3px);
+  --notch-lg: polygon(6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px), 0 6px, 3px 6px, 3px 3px, 6px 3px);
+  --planks: repeating-linear-gradient(0deg, transparent 0 9px, rgba(0,0,0,.14) 9px 10px, transparent 10px 11px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overscroll-behavior: none;
-  font: 14px/1.3 ui-rounded, "Trebuchet MS", system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
+html, body { margin: 0; height: 100%; background: var(--wood-dd); color: var(--ink); overscroll-behavior: none;
+  font: 700 14px/1.3 "Trebuchet MS", ui-rounded, system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
 button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
-#app { position: relative; height: 100dvh; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column;
-  background: var(--bg); overflow: hidden; padding-top: env(safe-area-inset-top); }
+/* Taps always land on the button itself, never on text or icons inside it. */
+button * { pointer-events: none; }
+button:focus-visible { outline: 3px solid var(--gold-l); outline-offset: 1px; }
+.px { image-rendering: pixelated; image-rendering: crisp-edges; vertical-align: middle; pointer-events: none; }
+.px.i { width: 14px; height: 14px; }
+.px.lg { width: 28px; height: 28px; }
+#app { position: relative; height: 100%; height: 100dvh; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column;
+  background: #3a2414; overflow: hidden; padding-top: env(safe-area-inset-top); }
 
-/* HUD */
-#hud { display: flex; gap: 6px; padding: 6px 8px; background: var(--panel); border-bottom: 3px solid var(--line); }
-.stat { flex: 1; display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,.25); border-radius: 8px; padding: 4px 8px; min-width: 0; }
-.hudbtn { flex: none; width: 34px; border: 0; border-radius: 8px; background: rgba(0,0,0,.25); font-size: 17px; padding: 0; }
-.stat b { font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* ---------- shared pieces ---------- */
+.woodbar { background: var(--planks), var(--wood); }
+.btn3d, .buy, .chip, .seg button, .big, .hudbtn, #sheetclose {
+  border: 0; clip-path: var(--notch); position: relative;
+  box-shadow: inset 0 0 0 2px var(--outline), inset 0 4px 0 0 rgba(255,255,255,.28), inset 0 -5px 0 0 rgba(0,0,0,.28);
+  transition: transform .05s;
+}
+.buy:active, .chip:active, .seg button:active, .big:active, .hudbtn:active, #sheetclose:active, #tabs button:active { transform: translateY(2px); }
 
-/* Stage */
+/* ---------- HUD ---------- */
+#hud { display: flex; gap: 5px; padding: 6px 6px 8px; background: var(--planks), var(--wood);
+  box-shadow: inset 0 -3px 0 var(--wood-d), 0 3px 0 var(--outline); z-index: 2; }
+.stat { flex: 1; display: flex; align-items: center; gap: 5px; min-width: 0; padding: 3px 7px; color: var(--cream);
+  background: var(--wood-dd); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline), inset 0 3px 0 rgba(0,0,0,.35); }
+.stat .px { width: 21px; height: 21px; flex: none; }
+.stat b { font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 1px 1px 0 var(--outline); }
+.hudbtn { flex: none; width: 38px; padding: 0; background: var(--wood-l); display: grid; place-items: center; }
+.hudbtn .px { width: 24px; height: 24px; }
+
+/* ---------- stage ---------- */
 #stage { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
-#mapbar { display: flex; align-items: center; gap: 8px; padding: 4px 8px; font-weight: 700; font-size: 13px; }
+#mapbar { display: flex; align-items: center; gap: 8px; padding: 6px 8px 4px; font-size: 13px; color: var(--cream); text-shadow: 1px 1px 0 var(--outline); }
 #mapname { white-space: nowrap; }
-.bar { position: relative; flex: 1; height: 16px; background: rgba(0,0,0,.4); border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
-.bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(#8fd46a, #4fa03a); }
-.bar em { position: absolute; inset: 0; text-align: center; font-style: normal; font-size: 11px; line-height: 15px; text-shadow: 0 1px 0 #000; }
-#canvaswrap { flex: 1; min-height: 0; padding: 0 4px; }
-#game { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; touch-action: none; display: block; border-radius: 6px; }
-#haul { position: relative; margin: 6px 8px; padding: 12px; border: 3px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; font-weight: 800; font-size: 16px; }
-#haul i { position: absolute; inset: 0 auto 0 0; width: 0; background: rgba(95,191,74,.55); transition: width .1s; }
-#haul span { position: relative; text-shadow: 0 1px 0 #000; }
-#haul.ready { border-color: var(--accent); animation: pulse .8s infinite alternate; }
-#haul.busy { opacity: .85; }
+.bar { position: relative; flex: 1; height: 16px; background: var(--wood-dd); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); }
+.bar i { position: absolute; inset: 2px auto 2px 2px; width: 0; max-width: calc(100% - 4px); background: var(--green); box-shadow: inset 0 3px 0 var(--green-l), inset 0 -2px 0 var(--green-d); }
+.bar em { position: absolute; inset: 0; text-align: center; font-style: normal; font-size: 11px; line-height: 16px; color: var(--cream); text-shadow: 1px 1px 0 var(--outline); }
+#canvaswrap { flex: 1; min-height: 0; padding: 0 6px; }
+#game { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; touch-action: none; display: block; }
+#haul { position: relative; margin: 6px 8px; padding: 12px; border: 0; overflow: hidden; font-size: 16px; color: var(--cream);
+  background: var(--planks), var(--wood); clip-path: var(--notch-lg);
+  box-shadow: inset 0 0 0 3px var(--outline), inset 0 0 0 5px var(--wood-l), inset 0 -8px 0 0 var(--wood-d);
+  display: flex; align-items: center; justify-content: center; gap: 8px; }
+#haul i { position: absolute; inset: 5px auto 8px 5px; width: 0; background: rgba(92,184,60,.7); transition: width .1s; }
+#haul span { position: relative; text-shadow: 1px 1px 0 var(--outline), -1px 0 0 var(--outline), 0 -1px 0 var(--outline); }
+#haul .px { width: 24px; height: 24px; }
+#haul.ready { animation: pulse .7s infinite alternate; }
+#haul:active { transform: translateY(2px); }
 #haul.shake { animation: shake .25s; }
-@keyframes pulse { to { box-shadow: 0 0 14px var(--accent); } }
+@keyframes pulse { to { filter: brightness(1.25); } }
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 
-#toasts { position: absolute; left: 0; right: 0; top: 30px; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; z-index: 5; }
-.toast { background: rgba(0,0,0,.8); border: 1px solid var(--accent); padding: 6px 12px; border-radius: 10px; max-width: 90%; text-align: center; animation: fade 2.6s forwards; }
+#toasts { position: absolute; left: 0; right: 0; top: 30px; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; z-index: 20; }
+.toast { background: var(--parch); color: var(--ink); padding: 7px 12px; max-width: 90%; text-align: center; clip-path: var(--notch);
+  box-shadow: inset 0 0 0 2px var(--outline), inset 0 -3px 0 2px var(--parch-d); animation: fade 2.6s forwards; }
+.toast .px { margin-right: 6px; }
 @keyframes fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
 
-/* Tabs */
-#tabs { display: flex; background: var(--panel); border-top: 3px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
-#tabs button { flex: 1; border: 0; background: none; padding: 6px 0 5px; font-size: 10px; color: var(--dim); display: flex; flex-direction: column; align-items: center; gap: 1px; }
-#tabs button span { font-size: 19px; }
-#tabs button.on { color: var(--accent); background: rgba(0,0,0,.25); }
+/* ---------- tab bar ---------- */
+#tabs { display: flex; gap: 3px; padding: 6px 4px calc(5px + env(safe-area-inset-bottom)); background: var(--planks), var(--wood-d);
+  box-shadow: 0 -3px 0 var(--outline), inset 0 3px 0 var(--wood); z-index: 12; }
+#tabs button { flex: 1; min-width: 0; border: 0; padding: 5px 0 4px; font-size: 10px; color: var(--cream); text-shadow: 1px 1px 0 var(--outline);
+  display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--wood); clip-path: var(--notch);
+  box-shadow: inset 0 0 0 2px var(--outline), inset 0 3px 0 0 var(--wood-l), inset 0 -4px 0 0 var(--wood-dd); }
+#tabs button .px { width: 28px; height: 28px; }
+#tabs button.on { background: var(--parch); color: var(--ink); text-shadow: none; transform: translateY(-3px);
+  box-shadow: inset 0 0 0 2px var(--outline), inset 0 3px 0 0 var(--parch-l), inset 0 -4px 0 0 var(--parch-dd); }
 
-/* Sheet */
-#sheet { position: absolute; left: 0; right: 0; bottom: calc(52px + env(safe-area-inset-bottom)); height: 66%; background: var(--panel); border-top: 3px solid var(--accent);
-  border-radius: 14px 14px 0 0; display: flex; flex-direction: column; z-index: 10; box-shadow: 0 -6px 20px rgba(0,0,0,.5); animation: up .18s ease-out; }
+/* ---------- sheet (panel above the tabs) ---------- */
+/* The sheet sits above the haul button, so you can keep hauling while shopping. */
+#sheet { position: absolute; left: 4px; right: 4px; bottom: calc(128px + env(safe-area-inset-bottom)); height: 60%; max-height: calc(100% - 214px); z-index: 10;
+  display: flex; flex-direction: column; padding: 8px; background: var(--planks), var(--wood); clip-path: var(--notch-lg);
+  box-shadow: inset 0 0 0 3px var(--outline), inset 0 0 0 5px var(--wood-l), inset 0 0 0 8px var(--wood-d); animation: up .18s ease-out; }
 #sheet[hidden], #modal[hidden] { display: none; }
 @keyframes up { from { transform: translateY(30px); opacity: 0; } }
-#sheet > header { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); }
-#sheet h2 { margin: 0; font-size: 17px; }
-#sheetclose { border: 0; background: rgba(0,0,0,.3); border-radius: 50%; width: 30px; height: 30px; }
-#sheetbody { flex: 1; overflow-y: auto; padding: 8px; -webkit-overflow-scrolling: touch; }
+#sheet > header { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 8px; }
+#sheet h2 { margin: 0; font-size: 18px; color: var(--cream); text-shadow: 2px 2px 0 var(--outline); }
+#sheetclose { width: 34px; height: 34px; padding: 0; background: var(--wood-l); display: grid; place-items: center; }
+#sheetclose .px { width: 16px; height: 16px; }
+#sheetbody { flex: 1; overflow-y: auto; padding: 8px; background: var(--parch); clip-path: var(--notch);
+  box-shadow: inset 0 0 0 2px var(--outline), inset 0 4px 0 2px var(--parch-d); -webkit-overflow-scrolling: touch; }
 
-.seg { display: flex; gap: 4px; margin-bottom: 8px; }
-.seg button, .chip { flex: 1; border: 2px solid var(--line); background: var(--panel2); border-radius: 8px; padding: 6px 4px; font-size: 13px; }
-.seg button.on, .chip.on { border-color: var(--accent); background: #6d5030; }
-.note { color: var(--dim); font-size: 12px; margin: 6px 2px; }
-.row { display: flex; align-items: center; gap: 8px; background: var(--panel2); border: 2px solid var(--line); border-radius: 10px; padding: 6px 8px; margin-bottom: 6px; }
-.row.locked { opacity: .5; }
-.row .ic { width: 34px; height: 34px; display: grid; place-items: center; font-size: 24px; flex: none; }
+/* ---------- panel contents ---------- */
+.seg { display: flex; gap: 5px; margin-bottom: 8px; }
+.seg button, .chip { flex: 1; background: var(--wood-l); color: var(--ink); padding: 7px 6px 8px; font-size: 13px; }
+.seg button.on, .chip.on { background: var(--gold-l); box-shadow: inset 0 0 0 2px var(--outline), inset 0 0 0 4px var(--gold), inset 0 -5px 0 0 var(--gold-d); }
+.note { color: var(--ink-dim); font-size: 12px; margin: 6px 2px; font-weight: 600; }
+.note .px { width: 14px; height: 14px; }
+.row { display: flex; align-items: center; gap: 8px; padding: 7px 9px; margin-bottom: 6px; background: var(--parch-l); clip-path: var(--notch);
+  box-shadow: inset 0 0 0 2px var(--parch-dd), inset 0 -3px 0 2px var(--parch-d); }
+.row.locked { filter: grayscale(.7); opacity: .65; }
+.row .ic { width: 34px; height: 34px; display: grid; place-items: center; flex: none; image-rendering: pixelated; }
+canvas.ic { width: 30px; height: 30px; }
 .row .info { flex: 1; min-width: 0; }
-.row .info b { display: block; }
-.row .info small { color: var(--dim); display: block; font-size: 11.5px; }
-.lvl { color: var(--accent); font-size: 12px; margin-left: 4px; }
-.buy { flex: none; min-width: 78px; border: 2px solid #3b7a2c; background: #4a9a38; border-radius: 8px; padding: 5px 6px; font-weight: 800; text-align: center; }
-.buy small { display: block; font-weight: 600; font-size: 11px; color: #e8ffd8; }
-.buy.coin { border-color: #8a6a10; background: #c49a14; }
-.buy[disabled], .buy.no { filter: grayscale(.9) brightness(.7); }
-.buy.alt { margin-top: 4px; min-width: 0; padding: 2px 6px; font-size: 11px; background: #3a6a9a; border-color: #2a4a7a; }
+.row .info b { display: block; color: var(--ink); }
+.row .info small { color: var(--ink-dim); display: block; font-size: 11.5px; font-weight: 600; }
+.lvl { color: #b0560e; font-size: 12px; margin-left: 4px; }
+.buy { flex: none; min-width: 80px; background: var(--green); color: var(--cream); padding: 6px 6px 8px; text-align: center; text-shadow: 1px 1px 0 var(--outline); }
+.buy small { display: block; font-size: 11px; white-space: nowrap; }
+.buy small .px { width: 14px; height: 14px; margin-right: 2px; vertical-align: -3px; }
+.buy.coin { background: var(--gold); }
+.buy.alt { margin-top: 4px; min-width: 0; padding: 3px 6px 5px; font-size: 11px; background: var(--blue); }
+.buy.alt .px { width: 12px; height: 12px; vertical-align: -2px; }
+.buy.no { background: #a89070; color: #f0e0c0; }
+.nope { animation: nope .25s; }
+@keyframes nope { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 .col { display: flex; flex-direction: column; }
-.branch { margin: 10px 2px 4px; color: var(--accent); font-weight: 800; }
-.task .bar { height: 12px; margin-top: 4px; }
-.rank { display: flex; gap: 8px; padding: 5px 8px; border-radius: 8px; }
-.rank:nth-child(odd) { background: rgba(0,0,0,.18); }
-.rank.me { background: #6d5030; outline: 2px solid var(--accent); }
-.rank .n { width: 34px; color: var(--dim); }
+.branch { margin: 12px 2px 6px; color: var(--ink); font-size: 15px; display: flex; align-items: center; gap: 6px; }
+.branch .px { width: 20px; height: 20px; }
+.task .bar { height: 14px; margin-top: 4px; }
+.task .bar em { line-height: 14px; }
+.rank { display: flex; gap: 8px; padding: 6px 9px; }
+.rank:nth-child(odd) { background: rgba(200,154,88,.25); }
+.rank.me { background: var(--gold-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--gold-d); }
+.rank .n { width: 38px; color: var(--ink-dim); }
 .rank .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rank b { font-variant-numeric: tabular-nums; }
 
-/* Creator */
+/* ---------- character creator ---------- */
 .creator { display: flex; flex-direction: column; gap: 6px; }
-.creator .preview { align-self: center; background: #5fa341; border: 3px solid var(--line); border-radius: 10px; image-rendering: pixelated; }
-.creator label { font-size: 12px; color: var(--dim); margin-top: 4px; }
+.creator .preview { align-self: center; image-rendering: pixelated; clip-path: var(--notch); box-shadow: 0 0 0 3px var(--outline); border: 3px solid var(--outline); }
+.creator label { font-size: 12px; color: var(--ink-dim); margin-top: 4px; }
 .opts { display: flex; flex-wrap: wrap; gap: 6px; }
-.opts .chip { flex: none; padding: 5px 9px; text-transform: capitalize; }
-.sw { width: 30px; height: 30px; border-radius: 8px; border: 3px solid var(--line); padding: 0; }
-.sw.on { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
-.creator input[type=text] { background: #2d2014; color: var(--ink); border: 2px solid var(--line); border-radius: 8px; padding: 8px; font: inherit; width: 100%; user-select: text; -webkit-user-select: text; }
-.danger { border: 2px solid var(--bad); background: #5a2a22; border-radius: 8px; padding: 8px; }
+.opts .chip { flex: none; padding: 6px 10px 8px; text-transform: capitalize; }
+.chip .px { width: 12px; height: 12px; margin-right: 3px; vertical-align: -1px; }
+.chip small { display: block; font-size: 10px; color: var(--ink-dim); text-transform: none; }
+.chip small .px { width: 10px; height: 10px; }
+.chip.locked { background: #c8b090; color: #7a6040; }
+.sw { width: 32px; height: 32px; padding: 0; border: 0; clip-path: var(--notch); position: relative;
+  box-shadow: inset 0 0 0 2px var(--outline), inset 0 -4px 0 0 rgba(0,0,0,.25), inset 0 3px 0 0 rgba(255,255,255,.3); }
+.sw.on { box-shadow: inset 0 0 0 2px var(--outline), inset 0 0 0 5px var(--gold-l), inset 0 0 0 7px var(--outline); }
+.sw.locked { filter: grayscale(.6) brightness(.75); }
+.sw.locked::after { content: ''; position: absolute; inset: 9px 10px; background: var(--outline); clip-path: polygon(20% 40%, 20% 10%, 80% 10%, 80% 40%, 100% 40%, 100% 100%, 0 100%, 0 40%); opacity: .7; }
+.creator input[type=text] { background: var(--parch-l); color: var(--ink); border: 0; clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline), inset 0 3px 0 2px var(--parch-d);
+  padding: 9px; font: inherit; font-size: 16px; width: 100%; user-select: text; -webkit-user-select: text; }
+.danger { margin-top: 12px; padding: 8px; background: #f0c0a8; clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--bad); }
+.danger .chip { background: #e07060; color: var(--cream); text-shadow: 1px 1px 0 var(--outline); }
 
-/* Modal + Title */
-#modal { position: absolute; inset: 0; background: rgba(0,0,0,.65); display: grid; place-items: center; z-index: 30; padding: 16px; }
-.card { background: var(--panel); border: 3px solid var(--accent); border-radius: 14px; padding: 16px; width: 100%; max-height: 90%; overflow-y: auto; text-align: center; }
-.card h3 { margin: 0 0 8px; }
-.card .big { margin-top: 10px; }
-.big { border: 3px solid #3b7a2c; background: #4a9a38; border-radius: 12px; padding: 12px 28px; font-size: 20px; font-weight: 900; }
-#title { position: absolute; inset: 0; z-index: 40; background: linear-gradient(#7ec8f0 0%, #bfe6f5 35%, #5fa341 35%, #4e8a36 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; }
+/* ---------- modal + settings ---------- */
+#modal { position: absolute; inset: 0; background: rgba(20,10,4,.7); display: grid; place-items: center; z-index: 50; padding: 16px; }
+.card { width: 100%; max-height: 90%; overflow-y: auto; text-align: center; padding: 18px 18px 16px; color: var(--ink);
+  background: var(--parch); clip-path: var(--notch-lg);
+  box-shadow: inset 0 0 0 3px var(--outline), inset 0 0 0 7px var(--wood), inset 0 0 0 9px var(--wood-d), inset 0 0 0 11px var(--outline), inset 0 -16px 0 0 var(--parch-d); }
+.card h3 { margin: 4px 0 10px; font-size: 20px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.card h3 .px { width: 24px; height: 24px; }
+.card p .px { width: 14px; height: 14px; }
+.card .big { margin-top: 12px; }
+.big { background: var(--green); color: var(--cream); padding: 12px 30px 14px; font-size: 20px; text-shadow: 2px 2px 0 var(--outline); }
+.setting { display: flex; align-items: center; gap: 10px; margin: 12px 4px; text-align: left; }
+.setting span { width: 64px; }
+.setting output { width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+.card .chip { width: 100%; margin-top: 8px; padding: 11px 10px 13px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.card .chip .px { width: 20px; height: 20px; margin: 0; }
+input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; height: 28px; background: transparent; margin: 0; }
+input[type=range]::-webkit-slider-runnable-track { height: 10px; background: var(--wood-dd); box-shadow: inset 0 0 0 2px var(--outline), inset 0 3px 0 rgba(0,0,0,.4); }
+input[type=range]::-moz-range-track { height: 10px; background: var(--wood-dd); box-shadow: inset 0 0 0 2px var(--outline); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 26px; margin-top: -8px; background: var(--gold);
+  border: 2px solid var(--outline); box-shadow: inset 0 3px 0 var(--gold-l), inset 0 -4px 0 var(--gold-d); }
+input[type=range]::-moz-range-thumb { width: 14px; height: 22px; background: var(--gold); border: 2px solid var(--outline); border-radius: 0; }
+
+/* ---------- title + first-run creator ---------- */
+#title { position: absolute; inset: 0; z-index: 40; background: linear-gradient(#7ec8f0 0%, #bfe6f5 35%, #5fa341 35%, #4e8a36 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; text-align: center; }
 #title.hide { display: none; }
-.logo { font-size: 46px; font-weight: 900; color: #ffd84a; letter-spacing: 1px; text-shadow: 0 4px 0 #8a4a14, 0 0 0 #000, 3px 3px 0 #5a2a0a, -2px -2px 0 #5a2a0a, 2px -2px 0 #5a2a0a, -2px 2px 0 #5a2a0a; }
-.tag { color: #3b2a1a; font-weight: 800; background: rgba(255,255,255,.55); padding: 4px 12px; border-radius: 20px; }
+.logo { font-size: 46px; font-weight: 900; color: #ffd84a; letter-spacing: 1px;
+  text-shadow: 3px 3px 0 #8a4a14, -2px -2px 0 var(--outline), 2px -2px 0 var(--outline), -2px 2px 0 var(--outline), 2px 2px 0 var(--outline), 4px 5px 0 var(--outline); }
+.tag { color: var(--cream); padding: 6px 14px 8px; background: var(--planks), var(--wood); clip-path: var(--notch); text-shadow: 1px 1px 0 var(--outline);
+  box-shadow: inset 0 0 0 2px var(--outline), inset 0 -4px 0 var(--wood-d); }
 #titlefarmer { image-rendering: pixelated; width: 110px; height: 165px; }
-.legal { position: absolute; bottom: 10px; font-size: 11px; color: #1f3a14; }
-.fullscreen { position: absolute; inset: 0; z-index: 35; background: var(--bg); overflow-y: auto; padding: 14px; }
-
-/* Locked cosmetics */
-.chip.locked, .sw.locked { opacity: .45; position: relative; }
-.sw.locked::after { content: '🔒'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; }
-.chip small { display: block; font-size: 10px; color: var(--dim); text-transform: none; }
-
-/* Settings */
-.setting { display: flex; align-items: center; gap: 10px; margin: 10px 0; text-align: left; }
-.setting span { width: 70px; }
-.setting input[type=range] { flex: 1; accent-color: var(--accent); }
-.setting output { width: 36px; text-align: right; font-variant-numeric: tabular-nums; }
-.card .chip { width: 100%; margin-top: 8px; padding: 10px; }
+.legal { position: absolute; bottom: calc(10px + env(safe-area-inset-bottom)); font-size: 11px; color: #1f3a14; }
+.fullscreen { position: absolute; inset: 0; z-index: 35; overflow-y: auto; padding: 18px 16px; background: var(--parch);
+  box-shadow: inset 0 0 0 4px var(--outline), inset 0 0 0 9px var(--wood), inset 0 0 0 11px var(--wood-d); }
+.fullscreen h2 { margin: 6px 0 12px; text-align: center; }
 </style>
 </head>
 <body>
   <div id="app">
     <header id="hud">
-      <div class="stat" title="Cash"><span>💵</span><b id="cash">0</b></div>
-      <div class="stat" title="Coins (skill tree)"><span>🪙</span><b id="coins">0</b></div>
-      <div class="stat" title="Total potatoes picked"><span>🥔</span><b id="total">0</b></div>
-      <button id="mute" class="hudbtn" type="button" aria-label="Mute">🔊</button>
-      <button id="settings" class="hudbtn" type="button" aria-label="Settings">⚙️</button>
+      <div class="stat" title="Cash"><span data-icon="cash"></span><b id="cash">0</b></div>
+      <div class="stat" title="Coins (skill tree)"><span data-icon="coin"></span><b id="coins">0</b></div>
+      <div class="stat" title="Total potatoes picked"><span data-icon="potato"></span><b id="total">0</b></div>
+      <button id="mute" class="hudbtn" type="button" aria-label="Mute"><span data-icon="sound"></span></button>
+      <button id="settings" class="hudbtn" type="button" aria-label="Settings"><span data-icon="gear"></span></button>
     </header>
 
     <main id="stage">
@@ -144,22 +217,22 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
         <div class="bar"><i id="mapfill"></i><em id="mappct">0%</em></div>
       </div>
       <div id="canvaswrap"><canvas id="game" width="192" height="300"></canvas></div>
-      <button id="haul" type="button"><i id="haulfill"></i><span id="haultext">Basket empty</span></button>
+      <button id="haul" type="button"><i id="haulfill"></i><span id="haulicon" data-icon="basket"></span><span id="haultext">Basket empty</span></button>
       <div id="toasts" aria-live="polite"></div>
     </main>
 
     <nav id="tabs">
-      <button data-tab="upgrades"><span>⏫</span>Upgrades</button>
-      <button data-tab="items"><span>🔱</span>Items</button>
-      <button data-tab="skills"><span>🌳</span>Skills</button>
-      <button data-tab="maps"><span>🗺️</span>Maps</button>
-      <button data-tab="daily"><span>📅</span>Daily</button>
-      <button data-tab="ranks"><span>🏆</span>Ranks</button>
-      <button data-tab="me"><span>🧑‍🌾</span>Me</button>
+      <button data-tab="upgrades" type="button"><span data-icon="upgrades"></span>Upgrades</button>
+      <button data-tab="items" type="button"><span data-icon="items"></span>Items</button>
+      <button data-tab="skills" type="button"><span data-icon="skills"></span>Skills</button>
+      <button data-tab="maps" type="button"><span data-icon="maps"></span>Maps</button>
+      <button data-tab="daily" type="button"><span data-icon="daily"></span>Daily</button>
+      <button data-tab="ranks" type="button"><span data-icon="ranks"></span>Ranks</button>
+      <button data-tab="me" type="button"><span id="meicon"></span>Me</button>
     </nav>
 
     <section id="sheet" hidden>
-      <header><h2 id="sheettitle"></h2><button id="sheetclose" type="button" aria-label="Close">✕</button></header>
+      <header><h2 id="sheettitle"></h2><button id="sheetclose" type="button" aria-label="Close"><span data-icon="close"></span></button></header>
       <div id="sheetbody"></div>
     </section>
 
@@ -173,6 +246,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
       <div class="legal">&copy; 2025 Busted Plugger Studios. All rights reserved.</div>
     </div>
   </div>
+  <script>window.SPUD_BUILD = '4';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -230,7 +304,7 @@ return {hashStr,rng,fmt,fmtTime,hsl,clamp,dayKey};
 })();
 const M_data = (() => {
 // Static game data and the procedural map generator.
-const { rng, hsl } = M_util;
+const { rng, hsl, fmt } = M_util;
 
 
 const GAME = {
@@ -276,10 +350,10 @@ const tuneCost = (t, lvl) => Math.ceil(t.base * 40 * Math.pow(6, lvl));
 
 // ---- Skill tree (coins from hidden coins and daily challenges) ----
 const BRANCHES = [
-  { id: 'hands', name: 'Hands', icon: '🖐️' },
-  { id: 'tools', name: 'Items', icon: '🔧' },
-  { id: 'haul',  name: 'Hauling', icon: '🛒' },
-  { id: 'luck',  name: 'Fortune', icon: '🍀' },
+  { id: 'hands', name: 'Hands', icon: 'hand' },
+  { id: 'tools', name: 'Items', icon: 'items' },
+  { id: 'haul',  name: 'Hauling', icon: 'cart' },
+  { id: 'luck',  name: 'Fortune', icon: 'clover' },
 ];
 const SKILLS = [
   { id: 'h1', b: 'hands', name: 'Calloused Hands', desc: '+25% hand dig power',          max: 10, base: 2, growth: 1.5 },
@@ -295,7 +369,7 @@ const SKILLS = [
   { id: 'c3', b: 'haul',  name: 'Dual Baskets',    desc: 'Items keep digging while you haul', max: 1, base: 12, growth: 1, req: 'c2' },
   { id: 'f1', b: 'luck',  name: 'Market Savvy',    desc: '+15% cash per potato',         max: 10, base: 2, growth: 1.55 },
   { id: 'f2', b: 'luck',  name: 'Golden Spuds',    desc: '+10% cash per potato',         max: 10, base: 3, growth: 1.6,  req: 'f1' },
-  { id: 'f3', b: 'luck',  name: 'Offline Dreams',  desc: '+15% offline earnings',        max: 5,  base: 4, growth: 1.7,  req: 'f1' },
+  { id: 'f3', b: 'luck',  name: 'Offline Dreams',  desc: 'Offline items work 15 points harder (base 50%)',        max: 5,  base: 4, growth: 1.7,  req: 'f1' },
   { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
 ];
 const skillCost = (s, lvl) => Math.ceil(s.base * Math.pow(s.growth, lvl));
@@ -383,8 +457,9 @@ const ROMAN = ['', ' II', ' III', ' IV', ' V', ' VI', ' VII', ' VIII', ' IX', ' 
 const DECOR = ['tree', 'bush', 'rock', 'flowers', 'pond', 'scarecrow', 'well', 'barrel', 'hay', 'stump', 'mushroom'];
 const DECOR_SIZE = { tree: [20, 24], bush: [14, 10], rock: [12, 9], flowers: [12, 8], pond: [26, 14], scarecrow: [12, 22], well: [14, 14], barrel: [10, 12], hay: [16, 12], stump: [12, 9], mushroom: [10, 9] };
 
-const mapTarget = (i) => Math.round(8000 * Math.pow(8, i));
-const mapValue = (i) => Math.pow(2.5, i);
+// Capped so numbers stay finite on very deep maps (around map 330 the curve would overflow).
+const mapTarget = (i) => Math.min(1e300, Math.round(8000 * Math.pow(8, i)));
+const mapValue = (i) => Math.min(1e200, Math.pow(2.5, i));
 
 const cache = new Map();
 function mapDef(i) {
@@ -395,9 +470,10 @@ function mapDef(i) {
     ({ name, pal } = HAND_MAPS[i]);
   } else {
     const k = i - HAND_MAPS.length;
-    name = `${ADJ[Math.floor(r() * ADJ.length)]} ${NOUN[Math.floor(r() * NOUN.length)]}`;
-    const round = Math.floor(k / 20);
-    name += ROMAN[Math.min(round, ROMAN.length - 1)] || ` ${round + 1}`;
+    // Every adjective/noun pair is used once (144 names) before the cycle repeats with a numeral.
+    const idx = k % 144, round = Math.floor(k / 144);
+    name = `${ADJ[idx % 12]} ${NOUN[(idx * 5 + Math.floor(idx / 12)) % 12]}`;
+    if (round > 0) name += round < ROMAN.length ? ROMAN[round] : ` ${round + 1}`;
     const h = r() * 360, s = 30 + r() * 25, l = 34 + r() * 16;
     const hh = (h + 140 + r() * 80) % 360;
     pal = {
@@ -433,7 +509,7 @@ function mapDef(i) {
 
 // ---- Daily challenges ----
 const DAILY_TEMPLATES = [
-  { id: 'pick',    text: (n) => `Pick ${n} potatoes`,                    target: (m) => Math.max(40, Math.round(mapTarget(m) * 0.12)) },
+  { id: 'pick',    text: (n) => `Pick ${fmt(n)} potatoes`,                    target: (m) => Math.max(40, Math.round(mapTarget(m) * 0.12)) },
   { id: 'taps',    text: (n) => `Dig ${n} times by hand`,                target: () => 150 },
   { id: 'trips',   text: (n) => `Make ${n} trips to the storehouse`,     target: () => 8 },
   { id: 'crit',    text: (n) => `Land ${n} lucky digs`,                  target: () => 6 },
@@ -452,6 +528,9 @@ const { rng, dayKey } = M_util;
 
 const SAVE_KEY = 'spudillion_save_v1';
 const OFFLINE_CAP_SEC = 8 * 3600;
+const TRIP_MIN = 0.35;          // fastest possible round trip, in seconds
+const CLEAR_BONUS_MAX = 10;     // regrow bonus stops at +100% (10 clears)
+const TRIP_UPGRADES = new Set(['boots', 'conveyor', 'c2']);
 
 function newState() {
   return {
@@ -479,6 +558,7 @@ const G = {
   st: {},          // derived stats
   haul: null,      // { t, dur, delivered }
   listeners: [],
+  ready: false,    // set once a save has been loaded; nothing is written to storage before that
 };
 const on = (fn) => G.listeners.push(fn);
 const emit = (type, data = {}) => { for (const fn of G.listeners) fn(type, data); };
@@ -494,7 +574,9 @@ function recalc() {
   st.critChance = Math.min(0.75, 0.03 + 0.02 * up('lucky') + 0.03 * sk('h2'));
   st.critMult = 5 + sk('h3');
   st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')));
-  st.trip = Math.max(0.35, 5 * Math.pow(0.9, up('boots')) * Math.pow(0.85, up('conveyor')) * Math.pow(0.94, sk('c2')));
+  const rawTrip = 5 * Math.pow(0.9, up('boots')) * Math.pow(0.85, up('conveyor')) * Math.pow(0.94, sk('c2'));
+  st.trip = Math.max(TRIP_MIN, rawTrip);
+  st.tripCapped = rawTrip <= TRIP_MIN;
   st.dual = sk('c3') > 0;
   st.hauler = up('hauler') > 0;
   st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2'));
@@ -521,21 +603,28 @@ function mapState(i) {
 const mapProgress = (i) => mapState(i).picked / mapDef(i).target;
 
 function valuePerPotato(i = G.s.map) {
-  return mapDef(i).value * G.st.valueMult * (1 + 0.1 * mapState(i).clears);
+  return mapDef(i).value * G.st.valueMult * (1 + 0.1 * Math.min(CLEAR_BONUS_MAX, mapState(i).clears));
 }
 
 // ---------- picking ----------
+// Picks up to n potatoes, limited by basket room. If the field is cleared part way,
+// it regrows and picking carries on into the new crop.
 function pick(n) {
-  const s = G.s, def = mapDef(s.map), m = mapState(s.map);
-  const amt = Math.min(n, G.st.capacity - s.carried, def.target - m.picked);
-  if (!(amt > 0)) return 0;
-  s.carried += amt;
-  s.carriedCash += amt * valuePerPotato();
-  s.total += amt;
-  m.picked += amt;
-  dailyAdd('pick', amt);
-  checkMap();
-  return amt;
+  const s = G.s;
+  let got = 0;
+  for (let k = 0; k < 50 && n - got > 1e-9; k++) {
+    const def = mapDef(s.map), m = mapState(s.map);
+    const amt = Math.min(n - got, G.st.capacity - s.carried, def.target - m.picked);
+    if (!(amt > 0)) break;
+    s.carried += amt;
+    s.carriedCash += amt * valuePerPotato();
+    s.total += amt;
+    m.picked += amt;
+    got += amt;
+    checkMap();
+  }
+  if (got > 0) dailyAdd('pick', got);
+  return got;
 }
 
 function checkMap() {
@@ -620,11 +709,11 @@ function setBody(body) {
 function sanitizeLook() {
   const look = G.s.look, def = BODY_DEFAULTS[look.body] ? look.body : 'male';
   look.body = def;
-  if (!(look.skin >= 0 && look.skin < LOOK_OPTS.skin.length)) look.skin = DEFAULT_LOOK.skin;
+  if (!(Number.isInteger(look.skin) && look.skin >= 0 && look.skin < LOOK_OPTS.skin.length)) look.skin = DEFAULT_LOOK.skin;
   for (const slot of Object.keys(BODY_DEFAULTS.male)) {
     const opts = LOOK_OPTS[slot];
     const v = look[slot];
-    const valid = typeof v === 'number' ? v >= 0 && v < opts.length : opts.includes(v);
+    const valid = typeof DEFAULT_LOOK[slot] === 'number' ? Number.isInteger(v) && v >= 0 && v < opts.length : opts.includes(v);
     if (!valid || !isUnlocked(slot, v)) look[slot] = BODY_DEFAULTS[def][slot];
   }
 }
@@ -650,6 +739,7 @@ function spend(cash) { G.s.cash -= cash; }
 function buyUpgrade(id, qty = 1) {
   const u = UPGRADES.find((x) => x.id === id), s = G.s;
   const owned = lvl(s.upg, id);
+  if (TRIP_UPGRADES.has(id) && G.st.tripCapped) return false;
   const b = bulkCost((l) => upgCost(u, l), owned, u.max, s.cash, qty);
   if (b.n < 1 || b.total > s.cash) return false;
   spend(b.total);
@@ -688,6 +778,7 @@ function skillState(id) {
 function buySkill(id) {
   const { l, unlocked, maxed, cost } = skillState(id);
   if (!unlocked || maxed || G.s.coins < cost) return false;
+  if (TRIP_UPGRADES.has(id) && G.st.tripCapped) return false;
   G.s.coins -= cost;
   G.s.skills[id] = l + 1;
   recalc();
@@ -695,7 +786,7 @@ function buySkill(id) {
 }
 
 function setMap(i) {
-  if (i > G.s.unlockedMax || i < 0 || G.haul) return false;
+  if (!Number.isInteger(i) || i > G.s.unlockedMax || i < 0) return false;
   G.s.map = i;
   mapState(i);
   emit('mapchange', { map: i });
@@ -740,51 +831,101 @@ function claimDaily(i) {
 }
 
 // ---------- offline progress ----------
+// Credits item picking for the time since lastSeen (capped at 8h, at reduced efficiency).
+// With a Hired Hauler the potatoes are sold and the field regrows as needed; without one
+// the items can only fill the basket.
 function applyOffline(now = Date.now()) {
   const s = G.s;
-  const elapsed = Math.min((now - s.lastSeen) / 1000, OFFLINE_CAP_SEC);
+  const last = Number(s.lastSeen);
+  s.lastSeen = now;
+  if (!Number.isFinite(last)) return null;
+  const elapsed = Math.min(Math.max(0, (now - last) / 1000), OFFLINE_CAP_SEC);
   const rate = G.st.toolRate;
-  if (elapsed < 60 || rate <= 0) return null;
+  if (elapsed < 60 || !(rate > 0)) return null;
   const eff = 0.5 + 0.15 * lvl(s.skills, 'f3');
-  const def = mapDef(s.map), m = mapState(s.map);
-  let perSec = rate;
-  if (G.st.hauler && !G.st.dual) {
-    const fill = G.st.capacity / rate;
-    perSec = G.st.capacity / (fill + G.st.trip);
-  } else if (!G.st.hauler) perSec = 0;
-  let amt;
-  if (G.st.hauler) {
-    amt = Math.min(perSec * elapsed * eff, def.target - m.picked - 1e-6);
-    if (amt <= 0) return null;
-    const cash = amt * valuePerPotato();
-    s.cash += cash; s.total += amt; s.delivered += amt; m.picked += amt;
-    checkMap();
-    return { elapsed, amt, cash, hauled: true };
+  if (!G.st.hauler) {
+    const got = pick(rate * elapsed * eff);
+    return got > 0 ? { elapsed, amt: got, cash: 0, hauled: false } : null;
   }
-  amt = Math.min(rate * elapsed * eff, G.st.capacity - s.carried, def.target - m.picked - 1e-6);
-  if (amt <= 0) return null;
-  const got = pick(amt);
-  return { elapsed, amt: got, cash: 0, hauled: false };
+  const cap = G.st.capacity, trip = G.st.trip;
+  const perSec = G.st.dual ? Math.min(rate, cap / (trip / 2)) : cap / (cap / rate + trip);
+  let left = perSec * elapsed * eff, amt = 0, cash = 0;
+  for (let k = 0; k < 200 && left > 1e-9; k++) {
+    const def = mapDef(s.map), m = mapState(s.map);
+    const chunk = Math.min(left, def.target - m.picked);
+    if (!(chunk > 0)) break;
+    cash += chunk * valuePerPotato();
+    m.picked += chunk; amt += chunk; left -= chunk;
+    checkMap();
+  }
+  if (!(amt > 0)) return null;
+  s.cash += cash; s.total += amt; s.delivered += amt; s.trips += Math.floor(amt / cap);
+  return { elapsed, amt, cash, hauled: true };
 }
 
 // ---------- save / load ----------
 function save() {
+  if (!G.ready) return;
   try { G.s.lastSeen = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(G.s)); } catch (e) { /* storage full or blocked */ }
 }
+// Stop writing to storage (used when another tab takes over the game).
+function stopSaving() { G.ready = false; }
+
+const num = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(+v) ? +v : d);
+const levels = (o) => {
+  const out = {};
+  if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) { const n = Math.floor(num(v)); if (n > 0) out[k] = n; }
+  return out;
+};
+// Repairs anything in a loaded save that could break the game (bad numbers, out-of-range maps).
+function validate() {
+  const s = G.s, base = newState();
+  for (const k of ['cash', 'coins', 'total', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks'])
+    s[k] = Math.max(0, num(s[k]));
+  for (const k of ['seed', 'created', 'lastSeen']) s[k] = num(s[k], base[k]);
+  s.unlockedMax = Math.max(0, Math.floor(num(s.unlockedMax)));
+  s.map = Math.min(s.unlockedMax, Math.max(0, Math.floor(num(s.map))));
+  s.upg = levels(s.upg); s.tools = levels(s.tools); s.tune = levels(s.tune); s.skills = levels(s.skills);
+  const maps = {};
+  if (s.maps && typeof s.maps === 'object') for (const [k, m] of Object.entries(s.maps)) {
+    const i = Math.floor(num(k, -1));
+    if (i < 0 || i > s.unlockedMax || !m) continue;
+    maps[i] = { picked: Math.max(0, Math.min(num(m.picked), mapDef(i).target)), clears: Math.max(0, Math.floor(num(m.clears))) };
+  }
+  s.maps = maps;
+  if (typeof s.name !== 'string' || !s.name.trim()) s.name = base.name;
+  s.name = s.name.slice(0, 16);
+  const st = s.settings;
+  for (const k of ['master', 'music', 'sfx']) st[k] = Math.min(1, Math.max(0, num(st[k], base.settings[k])));
+  st.muted = !!st.muted;
+  const d = s.daily;
+  if (!Array.isArray(d.tasks)) d.tasks = [];
+  d.tasks = d.tasks.filter((t) => t && typeof t.id === 'string' && Number.isFinite(+t.target) && +t.target > 0);
+  d.streak = Math.max(0, Math.floor(num(d.streak)));
+  if (typeof d.day !== 'string') d.day = '';
+}
+
 function load() {
   let raw = null;
   try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { /* ignore */ }
   const base = newState();
+  G.s = base;
   if (raw) {
-    try {
-      const p = JSON.parse(raw);
+    let p = null;
+    try { p = JSON.parse(raw); } catch (e) { p = null; }
+    if (p && typeof p === 'object') {
       G.s = { ...base, ...p, look: { ...base.look, ...p.look }, settings: { ...base.settings, ...p.settings }, daily: { ...base.daily, ...p.daily } };
-      migrate(p);
-    } catch (e) { G.s = base; }
-  } else G.s = base;
+      try { migrate(p); } catch (e) { /* keep going with what loaded */ }
+      validate();
+    } else {
+      // keep the unreadable save instead of overwriting it
+      try { localStorage.setItem(SAVE_KEY + '_bak', raw); } catch (e) { /* ignore */ }
+    }
+  }
   sanitizeLook();
   recalc();
   mapState(G.s.map);
+  G.ready = true;
   return !!raw;
 }
 // Older saves: secret locations were replaced by hidden coins, and sound on/off by volume settings.
@@ -792,16 +933,16 @@ function migrate(p) {
   const s = G.s;
   if (p.settings && p.settings.sound === false && p.settings.muted === undefined) s.settings.muted = true;
   delete s.settings.sound;
-  for (const k of Object.keys(s.maps)) delete s.maps[k].secrets;
-  for (const t of s.daily.tasks) if (t.id === 'secret') { t.id = 'coin'; t.text = 'Find 1 hidden coin while digging'; }
+  if (s.maps && typeof s.maps === 'object') for (const k of Object.keys(s.maps)) if (s.maps[k]) delete s.maps[k].secrets;
+  for (const t of Array.isArray(s.daily.tasks) ? s.daily.tasks : []) if (t && t.id === 'secret') { t.id = 'coin'; t.text = 'Find 1 hidden coin while digging'; }
   if (p.lookUnlocks === undefined) s.lookUnlocks = unlockedCount();
 }
 function resetSave() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
-  G.s = newState(); G.haul = null; recalc(); mapState(0);
+  G.s = newState(); G.haul = null; recalc(); mapState(0); G.ready = true;
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,newState,G,on,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,load,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,newState,G,on,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,load,resetSave};
 })();
 const M_sprites = (() => {
 // All art is drawn in code, pixel by pixel. No image assets.
@@ -974,7 +1115,7 @@ function buildPlayer(look, frame, carry) {
 function drawPlayer(c, look, px, py, o = {}) {
   const { frame = 0, carry = 0, facing = 1, dig = 0 } = o;
   const carryN = carry > 0 ? Math.min(3, 1 + Math.floor(carry * 3)) : 0;
-  const key = JSON.stringify(look) + '|' + frame + '|' + carryN;
+  const key = `${look.body}|${look.skin}|${look.hair}|${look.hairColor}|${look.hat}|${look.hatColor}|${look.shirt}|${look.pattern}|${look.overalls}|${look.length}|${look.extra}|${frame}|${carryN}`;
   let cv = playerCache.get(key);
   if (!cv) {
     if (playerCache.size > 150) playerCache.clear();
@@ -1001,13 +1142,26 @@ const ICONS = {
   harvester: ['..........', '...kkkk...', '..kwwwwk..', '.yyyyyyyy.', '.yyyyyyyy.', 'yyyyyyyyyy', 'yyyyyyyyyy', '.kk....kk.', 'kkkk..kkkk', '.kk....kk.'],
   quantum:   ['...pppp...', '..pppppp..', '.pppwwppp.', '.ppwwwwpp.', '.pppwwppp.', '..pppppp..', '...pppp...', '.c......c.', '..c....c..', '...cccc...'],
 };
+// Item icons are rendered once to a small canvas, then blitted.
+const iconCache = new Map();
 function drawIcon(c, id, x, y, s = 1) {
   const g = ICONS[id];
   if (!g) return;
-  for (let j = 0; j < g.length; j++) for (let i = 0; i < g[j].length; i++) {
-    const ch = g[j][i];
-    if (ch !== '.') rect(c, ICON_PAL[ch], x + i * s, y + j * s, s, s);
+  let cv = iconCache.get(id);
+  if (!cv) {
+    cv = document.createElement('canvas');
+    cv.width = 10; cv.height = 10;
+    const ic = cv.getContext('2d');
+    for (let j = 0; j < g.length; j++) for (let i = 0; i < g[j].length; i++) {
+      const ch = g[j][i];
+      if (ch !== '.') rect(ic, ICON_PAL[ch], i, j, 1, 1);
+    }
+    iconCache.set(id, cv);
   }
+  const smooth = c.imageSmoothingEnabled;
+  c.imageSmoothingEnabled = false;
+  c.drawImage(cv, Math.round(x), Math.round(y), 10 * s, 10 * s);
+  c.imageSmoothingEnabled = smooth;
 }
 
 function drawPotato(c, x, y) {
@@ -1163,6 +1317,112 @@ function drawPlot(c, cx, cy, g, pal, t) {
 
 return {drawPlayer,PLAYER_BOX,ICONS,drawIcon,drawPotato,drawDecor,drawCoin,HOUSE_STEPS,houseTier,renderMapBg,drawPlot};
 })();
+const M_icons = (() => {
+// Pixel-art UI icons, drawn from text maps and given the same dark outline as the farmer.
+// Each map character is a palette colour; '.' is transparent.
+const { drawPlayer, drawIcon } = M_sprites;
+
+
+const PAL = {
+  w: '#ffffff', c: '#f6e0b0', D: '#c8a878', y: '#ffd84a', Y: '#c8962a', o: '#e8a040', g: '#6cc84a', G: '#2e8a2a',
+  b: '#a86a34', B: '#6a4020', r: '#e04a3a', l: '#6ab8f0', L: '#3a70b0', s: '#d8d8d8', S: '#8a8a8a',
+  p: '#e0b46a', P: '#a87838', f: '#f0b98d', n: '#ff7aa0',
+};
+const OUTLINE = [42, 26, 18];
+
+const MAPS = {
+  upgrades: ['.....gg.....', '....gggg....', '...gggggg...', '..gggggggg..', '.gggggggggg.', '....gggg....', '....gggg....', '....gggg....', '....GGGG....', '....GGGG....'],
+  items: ['..s..s..s...', '..s..s..s...', '..s..s..s...', '..sssssss...', '.....b......', '.....b......', '.....b......', '.....b......', '.....b......', '.....B......'],
+  skills: ['....GGGG....', '..GGggggGG..', '.GggggggggG.', 'GggggggggggG', 'GggggggggggG', '.GggggggggG.', '..GGGggGGG..', '.....BB.....', '.....BB.....', '....BBBB....'],
+  maps: ['ccccDcccDccc', 'ccccDcccDrcr', 'cgccDcccDcrc', 'cgglDcccDrcr', 'ccclDlccDccc', 'ccccDlllDccc', 'ccccDcclDlcc', 'ccccDcccDcll', 'ccccDcccDccc'],
+  daily: ['..B.....B...', 'rrBrrrrrBrrr', 'rrrrrrrrrrrr', 'cccccccccccc', 'cSSccSSccSSc', 'cccccccccccc', 'cSSccggccSSc', 'cccccggccccc', 'cccccccccccc'],
+  ranks: ['..yyyyyyyy..', 'yyywyyyyyyyy', 'y.ywyyyyyy.y', 'y.yyyyyyyy.y', '.yyyyyyyyyy.', '...yyyyyy...', '.....yy.....', '.....yy.....', '....YYYY....', '...YYYYYY...'],
+  sound: ['.....S......', '....SS...l..', 'SSSSSS.l..l.', 'SSSSSS..l.l.', 'SSSSSS..l.l.', 'SSSSSS.l..l.', '....SS...l..', '.....S......'],
+  muted: ['.....S......', '....SS......', 'SSSSSS.r..r.', 'SSSSSS..rr..', 'SSSSSS..rr..', 'SSSSSS.r..r.', '....SS......', '.....S......'],
+  gear: ['.....ss.....', '..s.ssss.s..', '..ssssssss..', '...ssSSss...', 'ssssS..Sssss', 'ssssS..Sssss', '...ssSSss...', '..ssssssss..', '..s.ssss.s..', '.....ss.....'],
+  cash: ['gggggggggggg', 'gGggggggggGg', 'gggggGGggggg', 'ggggGggGgggg', 'gggggGGggggg', 'gGggggggggGg', 'gggggggggggg'],
+  coin: ['..yyyyyy..', '.yywyyyyy.', 'yywyyYyyyY', 'yyyyyYyyyY', 'yyyyyYyyyY', 'yyyyyYyyyY', '.yyyyyyyY.', '..YYYYYY..'],
+  potato: ['...pppp.....', '.pppppppp...', 'pppPpppppp..', 'pppppppPppp.', '.ppppppppppp', '..pPpppppppp', '...pppppppp.', '....pppppp..'],
+  basket: ['...p.pp.p...', '..pppppppp..', 'bbbbbbbbbbbb', 'bBbBbBbBbBbB', '.bbbbbbbbbb.', '.BbBbBbBbBb.', '..BBBBBBBB..'],
+  lock: ['..SSSS..', '.S....S.', '.S....S.', 'yyyyyyyy', 'yyyBByyy', 'yyyBByyy', 'yyyyyyyy'],
+  close: ['rr....rr', 'rrr..rrr', '.rrrrrr.', '..rrrr..', '..rrrr..', '.rrrrrr.', 'rrr..rrr', 'rr....rr'],
+  fullscreen: ['www..www', 'w......w', 'w......w', '........', '........', 'w......w', 'w......w', 'www..www'],
+  hand: ['...f.f.f....', '...f.f.f.f..', '...fffffff..', '.f.fffffff..', '.fffffffff..', '..ffffffff..', '...ffffff...', '....ffff....'],
+  clover: ['.gg..gg.', 'gggggggg', 'gggGGggg', '.gGGGGg.', 'gggGGggg', 'gggggggg', '.gg..gg.', '....G...', '...G....'],
+  chart: ['........yy', '........yy', '.....gg.yy', '.....gg.yy', '..ll.gg.yy', '..ll.gg.yy', 'SSSSSSSSSS'],
+  boots: ['..BBBB....', '..BbbB....', '..BbbB....', '..BbbB....', '..BbbbbBB.', '..BbbbbbbB', '..BBBBBBBB'],
+  chute: ['...yy...', '...yy...', '.yyyyyy.', '..yyyy..', '...yy...', 'bbbbbbbb', 'b......b', 'bbbbbbbb'],
+  cart: ['..pp.pp...', '.pppppppp.', 'bbbbbbbbbb', 'bBbBbBbBbb', '.bbbbbbbb.', '..S....S..', '.SSS..SSS.', '..S....S..'],
+  house: ['.....rr.....', '...rrrrrr...', '.rrrrrrrrrr.', 'rrrrrrrrrrrr', '.bbbbbbbbbb.', '.bllbbbBBbb.', '.bllbbbBBbb.', '.bbbbbbBBbb.'],
+  star: ['....y....', '....y....', '...yyy...', 'yyyyyyyyy', '.yyyyyyy.', '..yyyyy..', '.yyy.yyy.', '.yy...yy.'],
+  check: ['.......g', '......gg', '.....gg.', 'g...gg..', 'gg.gg...', '.ggg....', '..g.....'],
+  walk: ['....ff....', '....ff....', '...rrrr...', '..r.rr.r..', '....LL....', '...L..L...', '..L....L..'],
+};
+
+const cache = new Map();
+
+function outline(c, w, h) {
+  const img = c.getImageData(0, 0, w, h), d = img.data;
+  const solid = new Uint8Array(w * h);
+  for (let i = 0; i < solid.length; i++) solid[i] = d[i * 4 + 3] > 0 ? 1 : 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x;
+    if (solid[i]) continue;
+    if ((x > 0 && solid[i - 1]) || (x < w - 1 && solid[i + 1]) || (y > 0 && solid[i - w]) || (y < h - 1 && solid[i + w])) {
+      d[i * 4] = OUTLINE[0]; d[i * 4 + 1] = OUTLINE[1]; d[i * 4 + 2] = OUTLINE[2]; d[i * 4 + 3] = 255;
+    }
+  }
+  c.putImageData(img, 0, 0);
+}
+
+// Every icon is centred on a square canvas so they line up in rows and buttons.
+function fromMap(rows) {
+  const h0 = rows.length, w0 = Math.max(...rows.map((r) => r.length));
+  const size = Math.max(14, w0 + 2, h0 + 2);
+  const cv = document.createElement('canvas');
+  cv.width = size; cv.height = size;
+  const c = cv.getContext('2d');
+  const ox = Math.floor((size - w0) / 2), oy = Math.floor((size - h0) / 2);
+  rows.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch !== '.' && PAL[ch]) { c.fillStyle = PAL[ch]; c.fillRect(ox + x, oy + y, 1, 1); }
+  }));
+  outline(c, size, size);
+  return cv.toDataURL();
+}
+
+function iconURL(name) {
+  if (!cache.has(name)) {
+    if (MAPS[name]) cache.set(name, fromMap(MAPS[name]));
+    else {
+      // item icons from the game sprites (they already carry their own dark pixels)
+      const cv = document.createElement('canvas');
+      cv.width = 14; cv.height = 14;
+      drawIcon(cv.getContext('2d'), name, 2, 2, 1);
+      cache.set(name, cv.toDataURL());
+    }
+  }
+  return cache.get(name);
+}
+
+// <img> markup for an icon. Internal names only, never user text.
+const px = (name, cls = 'i') => `<img class="px ${cls}" src="${iconURL(name)}" alt="">`;
+
+// The farmer's head and shoulders, for the Me tab.
+function portraitURL(look) {
+  const cv = document.createElement('canvas');
+  cv.width = 22; cv.height = 22;
+  const c = cv.getContext('2d');
+  drawPlayer(c, look, 3, 5, {});
+  return cv.toDataURL();
+}
+
+// Swap every element with data-icon="name" for its pixel icon.
+function hydrateIcons(root = document) {
+  root.querySelectorAll('[data-icon]').forEach((e) => { e.innerHTML = px(e.dataset.icon, e.dataset.cls || 'i'); });
+}
+
+return {iconURL,px,portraitURL,hydrateIcons};
+})();
 const M_leaderboard = (() => {
 // Top-100 "total potatoes picked" scoreboard.
 //
@@ -1243,11 +1503,19 @@ function unlockAudio() {
       const delay = ctx.createDelay(1), fb = ctx.createGain(), wet = ctx.createGain();
       delay.delayTime.value = 0.375; fb.gain.value = 0.28; wet.gain.value = 0.25;
       melodyBus.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(musicBus);
-      applyVolumes();
+      setVolumesNow();
       startMusic();
     }
-    if (ctx.state === 'suspended' && !document.hidden) ctx.resume();
+    // iOS can leave the context 'suspended' or 'interrupted' (calls, lock screen); a tap may resume it.
+    if (ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {});
   } catch (e) { ctx = null; }
+}
+
+function setVolumesNow() {
+  const s = G.s.settings;
+  master.gain.value = s.muted ? 0 : s.master;
+  musicBus.gain.value = s.music * 0.5;
+  sfxBus.gain.value = s.sfx;
 }
 
 function applyVolumes() {
@@ -1260,12 +1528,15 @@ function applyVolumes() {
 
 document.addEventListener('visibilitychange', () => {
   if (!ctx) return;
-  if (document.hidden) ctx.suspend(); else ctx.resume();
+  if (document.hidden) ctx.suspend().catch(() => {});
+  else ctx.resume().catch(() => {});
 });
+// Any tap retries a resume, for browsers that refuse to resume without a gesture.
+document.addEventListener('pointerdown', () => { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); }, true);
 
 // ---------- sound effects ----------
 function beep(f0, f1, dur, type = 'square', vol = 0.05, delay = 0) {
-  if (!ctx) return;
+  if (!ctx || ctx.state !== 'running') return;
   const t = ctx.currentTime + delay;
   const o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type;
@@ -1274,6 +1545,7 @@ function beep(f0, f1, dur, type = 'square', vol = 0.05, delay = 0) {
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g).connect(sfxBus);
+  o.onended = () => g.disconnect();
   o.start(t); o.stop(t + dur + 0.02);
 }
 const sfx = {
@@ -1307,13 +1579,17 @@ function voice(type, freq, t, dur, vol, attack, bus) {
   g.gain.linearRampToValueAtTime(vol, t + attack);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g).connect(bus);
+  o.onended = () => g.disconnect();
   o.start(t); o.stop(t + dur + 0.05);
   return o;
 }
 function pad(notes, t, dur) {
   const lp = ctx.createBiquadFilter();
   lp.type = 'lowpass'; lp.frequency.value = 900; lp.connect(musicBus);
-  for (const n of notes) { voice('triangle', hz(n), t, dur, 0.045, 0.5, lp); voice('sine', hz(n + 12), t, dur, 0.015, 0.7, lp); }
+  let last = null;
+  for (const n of notes) { voice('triangle', hz(n), t, dur, 0.045, 0.5, lp); last = voice('sine', hz(n + 12), t, dur, 0.015, 0.7, lp); }
+  const prev = last.onended;
+  last.onended = () => { prev(); lp.disconnect(); };
 }
 function melodyNote(t, chord) {
   // walk a two-octave pentatonic scale in small steps, landing on chord tones at bar starts
@@ -1376,6 +1652,8 @@ const { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } = M_sprites;
 
 const { loadBoard } = M_leaderboard;
 
+const { px, portraitURL } = M_icons;
+
 const { sfx, applyVolumes, unlockAudio } = M_audio;
 
 
@@ -1387,48 +1665,105 @@ let current = null;   // { tab, panel }
 let tickHandle = 0;
 
 // ---------- toasts / modal ----------
-function toast(msg) {
+function toast(msg, icon) {
   const t = el('div', 'toast');
-  t.textContent = msg;
+  if (icon) t.innerHTML = px(icon);
+  t.appendChild(document.createTextNode(msg));
   $('toasts').appendChild(t);
   while ($('toasts').children.length > 3) $('toasts').firstChild.remove();
   setTimeout(() => t.remove(), 2600);
 }
-function modal(html, buttonText = 'OK', onClose) {
+// Writes only when the content changes. Panels refresh 4x a second; rewriting a button's
+// contents while a finger is on it makes phones drop the tap.
+const setHTML = (e, html) => { if (e._html !== html) { e._html = html; e.innerHTML = html; } };
+const setText = (e, txt) => { if (e._txt !== txt) { e._txt = txt; e.textContent = txt; } };
+
+// Modals are queued: one shows at a time, and none show before the player presses Play.
+const modalQueue = [];
+let modalOpen = false, modalsHeld = true, modalOpenedAt = 0;
+// A popup can open on the finger-down of a field tap; the click that follows the
+// finger-up must not land on the popup's button and close it straight away.
+document.addEventListener('click', (e) => {
+  if (modalOpen && performance.now() - modalOpenedAt < 400 && e.target.closest && e.target.closest('#modal')) {
+    e.stopPropagation(); e.preventDefault();
+  }
+}, true);
+function showNextModal() {
+  if (modalOpen || modalsHeld || !modalQueue.length) return;
+  modalOpen = true;
+  modalOpenedAt = performance.now();
   const card = $('modalcard');
-  card.innerHTML = html;
-  const b = el('button', 'big', buttonText);
-  b.onclick = () => { $('modal').hidden = true; if (onClose) onClose(); };
-  card.appendChild(b);
+  card.innerHTML = '';
+  modalQueue.shift()(card, closeModal);
   $('modal').hidden = false;
+}
+function closeModal() {
+  $('modal').hidden = true;
+  modalOpen = false;
+  showNextModal();
+}
+function releaseModals() { modalsHeld = false; showNextModal(); }
+function modal(html, buttonText = 'OK', onClose) {
+  modalQueue.push((card, close) => {
+    card.innerHTML = html;
+    const b = el('button', 'big', buttonText);
+    b.onclick = () => { close(); if (onClose) onClose(); };
+    card.appendChild(b);
+  });
+  showNextModal();
 }
 
 // ---------- HUD ----------
-let lastHud = '';
 function updateHud() {
   const s = G.s, st = G.st;
   const def = mapDef(s.map), pct = Math.min(100, mapProgress(s.map) * 100);
-  const key = [Math.floor(s.cash), s.coins, Math.floor(s.total), s.map, pct.toFixed(1), Math.floor(s.carried), st.capacity, !!G.haul].join('|');
-  if (key === lastHud && !G.haul) return;
-  lastHud = key;
-  $('cash').textContent = fmt(s.cash);
-  $('coins').textContent = fmt(s.coins);
-  $('total').textContent = fmt(Math.floor(s.total));
-  $('mapname').textContent = def.name;
-  $('mapfill').style.width = pct + '%';
+  setText($('cash'), fmt(s.cash));
+  setText($('coins'), fmt(s.coins));
+  setText($('total'), fmt(Math.floor(s.total)));
+  setText($('mapname'), def.name);
+  const pctTxt = pct.toFixed(1);
+  if ($('mapfill')._w !== pctTxt) { $('mapfill')._w = pctTxt; $('mapfill').style.width = pctTxt + '%'; }
   const clears = mapState(s.map).clears;
-  $('mappct').textContent = `${pct.toFixed(1)}%${clears ? ` · cleared ${clears}x` : ''}`;
+  setText($('mappct'), `${pctTxt}%${clears ? ` · cleared ${clears}x` : ''}`);
   const h = $('haul'), carried = Math.floor(s.carried);
   h.classList.toggle('busy', !!G.haul);
   h.classList.toggle('ready', !G.haul && s.carried >= st.capacity - 1e-6);
+  let fill;
   if (G.haul) {
-    $('haulfill').style.width = (G.haul.t / G.haul.dur) * 100 + '%';
-    $('haultext').textContent = G.haul.t < G.haul.dur / 2 ? '🚶 Walking to the storehouse…' : '🚶 Heading back…';
+    fill = (G.haul.t / G.haul.dur) * 100;
+    setHaulIcon('walk');
+    setText($('haultext'), G.haul.t < G.haul.dur / 2 ? 'Walking to the storehouse…' : 'Heading back…');
   } else {
-    $('haulfill').style.width = Math.min(100, (s.carried / st.capacity) * 100) + '%';
-    $('haultext').textContent = s.carried <= 0 ? `🧺 Basket empty (0/${st.capacity})`
-      : `🧺 Haul to storehouse  ${carried}/${st.capacity}  (+${fmt(s.carriedCash)})`;
+    fill = Math.min(100, (s.carried / st.capacity) * 100);
+    setHaulIcon('basket');
+    setText($('haultext'), s.carried <= 0 ? `Basket empty (0/${fmt(st.capacity)})`
+      : `Haul to storehouse  ${fmt(carried)}/${fmt(st.capacity)}  (+$${fmt(s.carriedCash)})`);
   }
+  const fw = fill.toFixed(0);
+  if ($('haulfill')._w !== fw) { $('haulfill')._w = fw; $('haulfill').style.width = fw + '%'; }
+}
+
+let haulIcon = 'basket';
+function setHaulIcon(name) {
+  if (haulIcon === name) return;
+  haulIcon = name;
+  $('haulicon').innerHTML = px(name);
+}
+const TRIP_UPGRADES = ['boots', 'conveyor', 'c2'];
+// Feedback when a purchase can't happen, so a tap never looks ignored.
+let lastDenied = 0;
+function denied(btn, msg = 'Not enough cash yet') {
+  btn.classList.remove('nope'); void btn.offsetWidth; btn.classList.add('nope');
+  sfx.full();
+  if (msg && Date.now() - lastDenied > 1200) { lastDenied = Date.now(); toast(msg); }
+}
+const cashTag = (n) => `${px('cash')}${fmt(n)}`;
+const coinTag = (n) => `${px('coin')}${fmt(n)}`;
+
+// The Me tab shows the player's own farmer.
+function updateMeIcon() {
+  const e = $('meicon');
+  if (e) e.innerHTML = `<img class="px i" src="${portraitURL(G.s.look)}" alt="">`;
 }
 
 // ---------- panels ----------
@@ -1488,19 +1823,20 @@ function panelUpgrades() {
   };
   const mk = (u) => {
     const row = el('div', 'row');
-    const icons = { grip: '✊', lucky: '🍀', value: '📈', basket: '🧺', boots: '👢', conveyor: '🛝', hauler: '🧑‍🌾' };
-    row.innerHTML = `<div class="ic">${icons[u.id]}</div><div class="info"><b>${u.name}<span class="lvl"></span></b><small>${u.desc}</small><small class="eff"></small></div>`;
+    const icons = { grip: 'hand', lucky: 'clover', value: 'chart', basket: 'basket', boots: 'boots', conveyor: 'chute', hauler: 'cart' };
+    row.innerHTML = `<div class="ic">${px(icons[u.id], 'lg')}</div><div class="info"><b>${u.name}<span class="lvl"></span></b><small>${u.desc}</small><small class="eff"></small></div>`;
     const btn = el('button', 'buy', '');
     row.appendChild(btn);
-    btn.onclick = () => { if (buyUpgrade(u.id, buyMode)) { sfx.buy(); update(); } };
+    btn.onclick = () => { if (buyUpgrade(u.id, buyMode)) { sfx.buy(); update(); } else denied(btn); };
     rows.push(() => {
       const owned = G.s.upg[u.id] || 0;
       const maxed = owned >= u.max;
-      row.querySelector('.lvl').textContent = u.max === 1 ? '' : ` Lv ${owned}`;
-      row.querySelector('.eff').textContent = effect(u.id);
+      setText(row.querySelector('.lvl'), u.max === 1 ? '' : ` Lv ${owned}`);
+      setText(row.querySelector('.eff'), effect(u.id));
       const b = bulkCost((l) => upgCost(u, l), owned, u.max, G.s.cash, buyMode);
-      btn.innerHTML = maxed ? 'MAX' : `Buy${b.n > 1 ? ' x' + b.n : ''}<small>💵 ${fmt(b.total)}</small>`;
-      btn.classList.toggle('no', maxed || b.total > G.s.cash);
+      const capped = TRIP_UPGRADES.includes(u.id) && G.st.tripCapped;
+      setHTML(btn, maxed ? 'MAX' : capped ? 'MAX<small>fastest trip</small>' : `Buy${b.n > 1 ? ' x' + b.n : ''}<small>${cashTag(b.total)}</small>`);
+      btn.classList.toggle('no', maxed || capped || b.total > G.s.cash);
     });
     return row;
   };
@@ -1533,18 +1869,18 @@ function panelItems() {
     const tune = el('button', 'buy alt', '');
     col.append(btn, tune);
     row.appendChild(col);
-    btn.onclick = () => { if (buyTool(t.id, buyMode)) { sfx.buy(); update(); } };
-    tune.onclick = () => { if (tuneTool(t.id)) { sfx.buy(); update(); } };
+    btn.onclick = () => { if (buyTool(t.id, buyMode)) { sfx.buy(); update(); } else denied(btn); };
+    tune.onclick = () => { if (tuneTool(t.id)) { sfx.buy(); update(); } else denied(tune, (G.s.tools[t.id] || 0) ? null : `Buy a ${t.name} first`); };
     rows.push(() => {
       const n = G.s.tools[t.id] || 0, tl = G.s.tune[t.id] || 0;
-      row.querySelector('.lvl').textContent = ` x${n}`;
+      setText(row.querySelector('.lvl'), ` x${n}`);
       const next = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500].find((m) => m > n);
-      row.querySelector('.eff').textContent = `${fmt(G.st.toolRates[t.id])}/s total${next ? ` · x2 at ${next}` : ''}`;
+      setText(row.querySelector('.eff'), `${fmt(G.st.toolRates[t.id])}/s total${next ? ` · x2 at ${next}` : ''}`);
       const b = bulkCost((l) => toolCost(t, l), n, Infinity, G.s.cash, buyMode);
-      btn.innerHTML = `Buy${b.n > 1 ? ' x' + b.n : ''}<small>💵 ${fmt(b.total)}</small>`;
+      setHTML(btn, `Buy${b.n > 1 ? ' x' + b.n : ''}<small>${cashTag(b.total)}</small>`);
       btn.classList.toggle('no', b.total > G.s.cash);
       const tc = tuneCost(t, tl);
-      tune.innerHTML = tl >= TUNE_MAX ? 'Tuned MAX' : `Tune-up ${tl}/${TUNE_MAX} 💵${fmt(tc)}`;
+      setHTML(tune, tl >= TUNE_MAX ? 'Tuned MAX' : `Tune-up ${tl}/${TUNE_MAX} ${cashTag(tc)}`);
       tune.classList.toggle('no', tl >= TUNE_MAX || !n || G.s.cash < tc);
     });
     root.appendChild(row);
@@ -1555,30 +1891,44 @@ function panelItems() {
 
 function panelMaps() {
   const root = el('div');
-  const s = G.s;
-  const list = [];
-  const top = s.unlockedMax;
-  const mkRow = (i) => {
-    const def = mapDef(i), locked = i > s.unlockedMax;
-    const row = el('div', 'row' + (locked ? ' locked' : ''));
-    const m = locked ? null : mapState(i);
-    const pct = locked ? 0 : Math.min(100, mapProgress(i) * 100);
-    row.innerHTML = `<div class="ic">${locked ? '🔒' : '🗺️'}</div><div class="info"><b>${def.name}<span class="lvl"> #${i + 1}</span></b>` +
-      (locked ? `<small>Pick 98% of the previous map to unlock</small><small>${fmt(def.target)} potatoes · cash x${fmt(def.value)}</small>`
-        : `<small>${pct.toFixed(1)}% picked of ${fmt(def.target)}${m.clears ? ` · cleared ${m.clears}x` : ''}</small><small>Cash x${fmt(def.value)} · 🏠 ${HOUSE_STEPS[houseTier(i)]}</small>`) + '</div>';
-    if (!locked) {
-      const b = el('button', 'buy', i === s.map ? 'Here' : 'Go');
-      b.classList.toggle('no', i === s.map);
-      b.onclick = () => { if (i !== s.map) { if (setMap(i)) { toast(`Now picking at ${def.name}`); closeSheet(); } else toast('Finish hauling first'); } };
-      row.appendChild(b);
-    }
-    return row;
-  };
   root.appendChild(el('div', 'note', 'Maps never run out. Each one pays more per potato, and your farmhouse gets a little nicer on every new farm.'));
-  list.push(mkRow(top + 1));
-  for (let i = top, n = 0; i >= 0 && n < 40; i--, n++) list.push(mkRow(i));
-  list.forEach((r) => root.appendChild(r));
-  return { el: root };
+  const list = el('div');
+  root.appendChild(list);
+  let builtKey = '', progress = [];
+  const build = () => {
+    const s = G.s;
+    list.innerHTML = '';
+    progress = [];
+    const mkRow = (i) => {
+      const def = mapDef(i), locked = i > s.unlockedMax;
+      const row = el('div', 'row' + (locked ? ' locked' : ''));
+      row.innerHTML = `<div class="ic">${px(locked ? 'lock' : 'maps', 'lg')}</div><div class="info"><b>${def.name}<span class="lvl"> #${i + 1}</span></b>` +
+        (locked ? `<small>Pick 98% of the previous map to unlock</small><small>${fmt(def.target)} potatoes · cash x${fmt(def.value)}</small>`
+          : `<small class="prog"></small><small>Cash x${fmt(def.value)} · ${px('house')} ${HOUSE_STEPS[houseTier(i)]}</small>`) + '</div>';
+      if (!locked) {
+        progress.push([i, row.querySelector('.prog')]);
+        const b = el('button', 'buy', i === s.map ? 'Here' : 'Go');
+        b.classList.toggle('no', i === s.map);
+        b.onclick = () => {
+          if (i === s.map) return;
+          if (setMap(i)) { toast(`Now picking at ${def.name}`); closeSheet(); } else denied(b, null);
+        };
+        row.appendChild(b);
+      }
+      return row;
+    };
+    list.appendChild(mkRow(s.unlockedMax + 1));
+    for (let i = s.unlockedMax, n = 0; i >= 0 && n < 40; i--, n++) list.appendChild(mkRow(i));
+  };
+  const update = () => {
+    const key = `${G.s.unlockedMax}|${G.s.map}`;
+    if (key !== builtKey) { builtKey = key; build(); }
+    for (const [i, e] of progress) {
+      const m = mapState(i);
+      setText(e, `${Math.min(100, mapProgress(i) * 100).toFixed(1)}% picked of ${fmt(mapDef(i).target)}${m.clears ? ` · cleared ${m.clears}x` : ''}`);
+    }
+  };
+  return { el: root, update };
 }
 
 function panelSkills() {
@@ -1586,21 +1936,26 @@ function panelSkills() {
   const rows = [];
   root.appendChild(el('div', 'note', `Spend coins here. Every hand dig has a ${COIN_CHANCE * 100}% chance to turn up a hidden coin (worth ${coinValue(G.s.map)} on this map). Daily challenges pay coins too.`));
   BRANCHES.forEach((br) => {
-    root.appendChild(el('div', 'branch', `${br.icon} ${br.name}`));
+    root.appendChild(el('div', 'branch', `${px(br.icon)} ${br.name}`));
     SKILLS.filter((s) => s.b === br.id).forEach((sk) => {
       const row = el('div', 'row');
       const indent = sk.req ? '↳ ' : '';
       row.innerHTML = `<div class="info"><b>${indent}${sk.name}<span class="lvl"></span></b><small>${sk.desc}</small><small class="req"></small></div>`;
       const btn = el('button', 'buy coin', '');
       row.appendChild(btn);
-      btn.onclick = () => { if (buySkill(sk.id)) { sfx.buy(); update(); } };
+      btn.onclick = () => {
+        if (buySkill(sk.id)) { sfx.buy(); update(); return; }
+        const st = skillState(sk.id);
+        denied(btn, !st.unlocked ? `Learn ${SKILLS.find((x) => x.id === sk.req).name} first` : st.maxed ? null : 'Not enough coins. Find hidden coins while digging by hand.');
+      };
       rows.push(() => {
         const st = skillState(sk.id);
         row.classList.toggle('locked', !st.unlocked);
-        row.querySelector('.lvl').textContent = ` ${st.l}/${sk.max}`;
-        row.querySelector('.req').textContent = st.unlocked ? '' : `Needs ${SKILLS.find((x) => x.id === sk.req).name}`;
-        btn.innerHTML = st.maxed ? 'MAX' : `Learn<small>🪙 ${fmt(st.cost)}</small>`;
-        btn.classList.toggle('no', st.maxed || !st.unlocked || G.s.coins < st.cost);
+        const capped = TRIP_UPGRADES.includes(sk.id) && G.st.tripCapped;
+        setText(row.querySelector('.lvl'), ` ${st.l}/${sk.max}`);
+        setText(row.querySelector('.req'), st.unlocked ? '' : `Needs ${SKILLS.find((x) => x.id === sk.req).name}`);
+        setHTML(btn, st.maxed || capped ? 'MAX' : `Learn<small>${coinTag(st.cost)}</small>`);
+        btn.classList.toggle('no', st.maxed || capped || !st.unlocked || G.s.coins < st.cost);
       });
       root.appendChild(row);
     });
@@ -1615,24 +1970,24 @@ function panelDaily() {
   root.appendChild(head);
   const rows = G.s.daily.tasks.map((t, i) => {
     const row = el('div', 'row task');
-    row.innerHTML = `<div class="ic">📋</div><div class="info"><b></b><div class="bar"><i></i><em></em></div></div>`;
+    row.innerHTML = `<div class="ic">${px('daily', 'lg')}</div><div class="info"><b></b><div class="bar"><i></i><em></em></div></div>`;
     const btn = el('button', 'buy coin', '');
     row.appendChild(btn);
     btn.onclick = () => { const r = claimDaily(i); if (r) { sfx.coin(); toast(`+${r} coins`); save(); update(); } };
     root.appendChild(row);
     return () => {
       const tk = G.s.daily.tasks[i];
-      row.querySelector('b').textContent = tk.text;
+      setText(row.querySelector('b'), tk.text);
       row.querySelector('i').style.width = (tk.prog / tk.target) * 100 + '%';
-      row.querySelector('em').textContent = `${fmt(Math.floor(tk.prog))} / ${fmt(tk.target)}`;
+      setText(row.querySelector('em'), `${fmt(Math.floor(tk.prog))} / ${fmt(tk.target)}`);
       const done = tk.prog >= tk.target;
-      btn.innerHTML = tk.claimed ? 'Done ✔' : `Claim<small>🪙 ${dailyReward(tk)}</small>`;
+      setHTML(btn, tk.claimed ? `Done ${px('check')}` : `Claim<small>${coinTag(dailyReward(tk))}</small>`);
       btn.classList.toggle('no', tk.claimed || !done);
     };
   });
   const update = () => {
     const now = new Date(), end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    head.textContent = `New challenges in ${fmtTime((end - now) / 1000)}. Streak: ${G.s.daily.streak} day${G.s.daily.streak === 1 ? '' : 's'} (bonus coins on every claim).`;
+    setText(head, `New challenges in ${fmtTime((end - now) / 1000)}. Streak: ${G.s.daily.streak} day${G.s.daily.streak === 1 ? '' : 's'} (bonus coins on every claim).`);
     rows.forEach((f) => f());
   };
   return { el: root, update };
@@ -1689,9 +2044,9 @@ function buildCreator({ onDone, doneText, first = false } = {}) {
       const b = el('button', kind, '');
       if (kind === 'sw') b.style.background = o;
       b.onclick = () => {
-        if (!isUnlocked(key, val)) { toast(`🔒 Unlocks at ${fmt(unlockAt(key, val))} potatoes picked`); return; }
+        if (!isUnlocked(key, val)) { toast(`Unlocks at ${fmt(unlockAt(key, val))} potatoes picked`, 'lock'); return; }
         if (key === 'body') setBody(val); else G.s.look[key] = val;
-        refresh(); redraw(); save();
+        refresh(); redraw(); updateMeIcon(); save();
       };
       wrap.appendChild(b);
       return { b, val, o };
@@ -1700,7 +2055,7 @@ function buildCreator({ onDone, doneText, first = false } = {}) {
       const locked = !isUnlocked(key, val);
       b.classList.toggle('on', G.s.look[key] === val);
       b.classList.toggle('locked', locked);
-      if (kind === 'chip') b.innerHTML = `${locked ? '🔒 ' : ''}${o}${locked ? `<small>${fmt(unlockAt(key, val))} 🥔</small>` : ''}`;
+      if (kind === 'chip') b.innerHTML = `${locked ? px('lock') : ''}${o}${locked ? `<small>${px('potato')}${fmt(unlockAt(key, val))}</small>` : ''}`;
     });
     refreshers.push(refresh);
     refresh();
@@ -1708,9 +2063,15 @@ function buildCreator({ onDone, doneText, first = false } = {}) {
   }
   if (first) root.appendChild(el('div', 'note', 'More hair styles, hats, colours and clothes unlock as you pick more potatoes.'));
   else {
-    const nx = nextUnlock();
-    root.appendChild(el('div', 'note', `Look unlocks: ${unlockedCount()} of ${UNLOCKS.length}.` +
-      (nx ? ` Next: ${unlockName(nx.key)} at ${fmt(nx.at)} potatoes picked.` : ' You have unlocked everything!')));
+    const note = el('div', 'note');
+    const setNote = () => {
+      const nx = nextUnlock();
+      setText(note, `Look unlocks: ${unlockedCount()} of ${UNLOCKS.length}.` +
+        (nx ? ` Next: ${unlockName(nx.key)} at ${fmt(nx.at)} potatoes picked.` : ' You have unlocked everything!'));
+    };
+    setNote();
+    refreshers.push(setNote);
+    root.appendChild(note);
   }
   if (onDone) {
     const d = el('button', 'big', doneText || 'Done');
@@ -1719,6 +2080,7 @@ function buildCreator({ onDone, doneText, first = false } = {}) {
     root.appendChild(d);
   }
   redraw();
+  root.refresh = () => { refreshers.forEach((f) => f()); redraw(); };
   return root;
 }
 
@@ -1738,16 +2100,27 @@ function toggleFullscreen() {
 }
 function updateMuteButton() {
   const b = $('mute');
-  if (b) b.textContent = G.s.settings.muted ? '🔇' : '🔊';
+  if (!b) return;
+  b.innerHTML = px(G.s.settings.muted ? 'muted' : 'sound');
+  b.setAttribute('aria-label', G.s.settings.muted ? 'Unmute' : 'Mute');
 }
 function toggleMute() {
   unlockAudio();
   G.s.settings.muted = !G.s.settings.muted;
   applyVolumes(); updateMuteButton(); save();
 }
+let settingsQueued = false;
 function openSettings() {
-  const card = $('modalcard');
-  card.innerHTML = '<h3>⚙️ Settings</h3>';
+  if (settingsQueued) return;
+  settingsQueued = true;
+  modalQueue.push((card, close) => buildSettings(card, () => { settingsQueued = false; save(); close(); }));
+  showNextModal();
+}
+let fsButton = null;
+const fsLabel = () => `${px('fullscreen')} ${fsEl() ? 'Exit fullscreen' : 'Fullscreen mode'}`;
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { if (fsButton) fsButton.innerHTML = fsLabel(); });
+function buildSettings(card, done) {
+  card.innerHTML = `<h3>${px('gear')} Settings</h3>`;
   const st = G.s.settings;
   const slider = (label, key) => {
     const row = el('div', 'setting', `<span>${label}</span>`);
@@ -1761,26 +2134,29 @@ function openSettings() {
   };
   slider('Master', 'master'); slider('Music', 'music'); slider('Effects', 'sfx');
   const mute = el('button', 'chip', '');
-  const label = () => { mute.textContent = st.muted ? '🔇 Sound is muted (tap to unmute)' : '🔊 Mute all sound'; };
+  const label = () => { mute.innerHTML = st.muted ? `${px('muted')} Sound is muted (tap to unmute)` : `${px('sound')} Mute all sound`; };
   mute.onclick = () => { toggleMute(); label(); };
   label();
-  const fs = el('button', 'chip', fsEl() ? '⤡ Exit fullscreen' : '⤢ Fullscreen mode');
-  fs.onclick = () => { toggleFullscreen(); setTimeout(() => { fs.textContent = fsEl() ? '⤡ Exit fullscreen' : '⤢ Fullscreen mode'; }, 300); };
+  const fs = el('button', 'chip', fsLabel());
+  fsButton = fs;
+  fs.onclick = () => toggleFullscreen();
   card.append(mute, fs);
   if (!fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
   const close = el('button', 'big', 'Close');
-  close.onclick = () => { $('modal').hidden = true; save(); };
+  close.onclick = done;
   card.appendChild(close);
-  $('modal').hidden = false;
 }
 
 function panelMe() {
   const root = el('div');
-  root.appendChild(buildCreator());
+  const creator = buildCreator();
+  root.appendChild(creator);
+  let seen = unlockedCount();
+  const update = () => { const n = unlockedCount(); if (n !== seen) { seen = n; creator.refresh(); } };
   const stats = el('div', 'note');
   stats.innerHTML = `Digs by hand: ${fmt(G.s.taps)} · Trips: ${fmt(G.s.trips)} · Lucky digs: ${fmt(G.s.crits)} · Hidden coins found: ${fmt(G.s.coinsFound)}<br>Cash per potato here: ${fmt(valuePerPotato())}`;
   root.appendChild(stats);
-  const set = el('button', 'chip', '⚙️ Sound & fullscreen settings');
+  const set = el('button', 'chip', `${px('gear')} Sound & fullscreen settings`);
   set.onclick = openSettings;
   root.appendChild(set);
   const danger = el('div', 'danger');
@@ -1792,21 +2168,23 @@ function panelMe() {
   danger.append(el('div', 'note', 'Danger zone'), rb);
   root.appendChild(danger);
   root.appendChild(el('div', 'note', `${GAME.name}: ${GAME.tagline}.<br>&copy; ${GAME.year} ${GAME.studio}. All rights reserved.`));
-  return { el: root };
+  return { el: root, update };
 }
 
 
-return {toast,modal,updateHud,initTabs,closeSheet,openTab,buildCreator,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,openSettings};
+return {toast,releaseModals,modal,updateHud,updateMeIcon,initTabs,closeSheet,openTab,buildCreator,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,openSettings};
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
 const { W, H, GRID, DOOR, HOME, TOOLS, mapDef, UNLOCKS, unlockName } = M_data;
 
-const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, } = M_state;
+const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, } = M_state;
 
 const { renderMapBg, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } = M_sprites;
 
-const { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton } = M_ui;
+const { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals } = M_ui;
+
+const { px, hydrateIcons } = M_icons;
 
 const { sfx, unlockAudio } = M_audio;
 
@@ -1827,11 +2205,11 @@ const floaters = [];
 const pops = [];
 const actors = {};            // one hopping icon per owned item type
 let bg = null, bgMap = -1;
-let time = 0, digT = 0, visAcc = 0, lastHint = 0;
+let time = 0, digT = 0, visAcc = 0, lastHint = 0, lastClearToast = -99;
 
 const plotCenter = (i) => ({ x: GRID.x + (i % GRID.cols) * GRID.tile + GRID.tile / 2, y: GRID.y + Math.floor(i / GRID.cols) * GRID.tile + 8 });
 
-function floater(x, y, text, color = '#fff', life = 0.9) { floaters.push({ x, y, text, color, life, max: life }); }
+function floater(x, y, text, color = '#fff', life = 0.9, coin = false) { floaters.push({ x, y, text, color, life, max: life, coin }); }
 function popPotatoes(x, y, n) {
   for (let i = 0; i < n; i++) pops.push({ x, y, vx: (Math.random() - 0.5) * 50, vy: -40 - Math.random() * 40, life: 0.6 });
 }
@@ -1860,11 +2238,14 @@ on((type, d) => {
   } else if (type === 'mapunlock') {
     sfx.unlock(); save();
     const tier = houseTier(d.map), grew = tier > houseTier(d.map - 1);
-    modal(`<h3>🗺 New map unlocked!</h3><p><b>${mapDef(d.map).name}</b> is open. Potatoes there pay more.</p>` +
-      (grew ? `<p>🏠 Your farmhouse there has a new upgrade: <b>${HOUSE_STEPS[tier]}</b>.</p>` : '') +
+    modal(`<h3>${px('maps')} New map unlocked!</h3><p><b>${mapDef(d.map).name}</b> is open. Potatoes there pay more.</p>` +
+      (grew ? `<p>${px('house')} Your farmhouse there has a new upgrade: <b>${HOUSE_STEPS[tier]}</b>.</p>` : '') +
       `<p>Open the <b>Maps</b> tab to head over.</p>`, 'Nice!');
   } else if (type === 'mapclear') {
-    toast(`Map fully harvested! It regrows with a +10% cash bonus.`);
+    if (time - lastClearToast > 5) {
+      lastClearToast = time;
+      toast(d.clears <= CLEAR_BONUS_MAX ? 'Map fully harvested! It regrows with +10% cash per potato.' : 'Map fully harvested! It regrows.');
+    }
   } else if (type === 'daily') {
     toast('New daily challenges are ready!');
   }
@@ -1876,7 +2257,7 @@ function checkLookUnlocks() {
   if (n <= G.s.lookUnlocks) return;
   const fresh = UNLOCKS.slice(G.s.lookUnlocks, n).map((u) => unlockName(u.key));
   G.s.lookUnlocks = n;
-  toast(`👕 New look unlocked: ${fresh.join(', ')}. Try it in the Me tab.`);
+  toast(`New look unlocked: ${fresh.join(', ')}. Try it in the Me tab.`, 'star');
   sfx.unlock();
   save();
 }
@@ -1911,6 +2292,7 @@ function render() {
     ctx.globalAlpha = clamp(f.life / (f.max * 0.5), 0, 1);
     ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.strokeText(f.text, f.x, f.y);
     ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
+    if (f.coin) drawCoin(ctx, f.x + ctx.measureText(f.text).width / 2 + 5, f.y - 3);
   }
   ctx.globalAlpha = 1;
 }
@@ -1976,20 +2358,23 @@ canvas.addEventListener('pointerdown', (e) => {
     const i = pickGrown(p);
     const pc = digPlot(i);
     const at = pc || p;
-    floater(at.x, at.y - 6, res.crit ? `x${fmt(res.got)}!` : `+${fmt(res.got)}`, res.crit ? '#ffd84a' : '#fff');
+    floater(at.x, at.y - 6, res.crit ? `+${fmt(res.got)}!` : `+${fmt(res.got)}`, res.crit ? '#ffd84a' : '#fff');
     res.crit ? sfx.crit() : sfx.dig();
     if (res.coin) {
       pops.push({ x: at.x, y: at.y - 4, vx: 0, vy: -55, life: 0.9, coin: true });
-      floater(at.x, at.y - 18, `+${res.coin} 🪙`, '#ffd84a', 1.6);
-      toast(`🪙 Hidden coin! +${res.coin} for the skill tree`);
+      floater(at.x, at.y - 18, `+${res.coin}`, '#ffd84a', 1.6, true);
+      toast(`Hidden coin! +${res.coin} for the skill tree`, 'coin');
       sfx.coin(); save();
     }
   } else if (res.r === 'full') {
     sfx.full();
     const h = $('haul'); h.classList.remove('shake'); void h.offsetWidth; h.classList.add('shake');
     if (time - lastHint > 2) { lastHint = time; toast('Basket full! Haul it to the storehouse.'); }
+  } else if (res.r === 'hauling') {
+    if (time - lastHint > 2) { lastHint = time; toast('Your farmer is hauling. Dig again when they get back.'); }
   }
 });
+$('haul').addEventListener('animationend', (e) => { if (e.animationName === 'shake') $('haul').classList.remove('shake'); });
 $('haul').addEventListener('click', () => { unlockAudio(); if (!startHaul()) toast(G.haul ? 'Already on the way' : 'Nothing to haul yet'); });
 
 // ---------- boot ----------
@@ -2005,13 +2390,16 @@ function frame(ts) {
 
 function startGame() {
   $('title').classList.add('hide');
+  releaseModals();
   if (G.s.taps === 0) setTimeout(() => toast('Tap the field to dig potatoes. Fill your basket, then haul!'), 400);
 }
 
 function boot() {
   const had = load();
-  const off = had ? applyOffline() : null;
   ensureDaily();
+  const off = had ? applyOffline() : null;
+  hydrateIcons();
+  updateMeIcon();
   initTabs();
   save();
   requestAnimationFrame(frame);
@@ -2036,26 +2424,57 @@ function boot() {
       $('title').classList.add('hide');
     } else {
       startGame();
-      if (off) {
-        modal(`<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p><p>Your items picked <b>${fmt(Math.floor(off.amt))}</b> potatoes${off.hauled ? ` and earned <b>💵 ${fmt(off.cash)}</b>` : ' (they are waiting in your basket)'}.</p>`, 'Great');
-      }
+      if (off) welcomeBack(off);
     }
   };
+
+  // ---------- persistence (registered only after the save is loaded) ----------
+  setInterval(save, 10000);
+  setInterval(() => submitScore(String(G.s.seed), G.s.name, G.s.total), 60000);
+  setInterval(ensureDaily, 30000);
+  setInterval(checkLookUnlocks, 1000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { save(); return; }
+    // Back from the background without a reload: pay out the time away.
+    const back = applyOffline();
+    if (back) welcomeBack(back);
+  });
+  window.addEventListener('pagehide', save);
+
+  // Only one tab may own the save. A newer tab takes over; older ones stop saving.
+  if ('BroadcastChannel' in window) {
+    const bc = new BroadcastChannel('spudillion');
+    const me = Math.random().toString(36).slice(2);
+    bc.onmessage = (e) => {
+      if (e.data && e.data.hello && e.data.from !== me) {
+        save();
+        stopSaving();
+        bc.close();
+        modal('<h3>Playing in another tab</h3><p>Spudillion was opened in another tab or window. This one has stopped so your progress is not overwritten.</p>', 'Reload here', () => location.reload());
+        releaseModals();
+      }
+    };
+    bc.postMessage({ hello: true, from: me });
+  }
 }
 
-// ---------- persistence ----------
-setInterval(save, 10000);
-setInterval(() => submitScore(String(G.s.seed), G.s.name, G.s.total), 60000);
-setInterval(ensureDaily, 30000);
-setInterval(checkLookUnlocks, 1000);
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
-window.addEventListener('pagehide', save);
+function welcomeBack(off) {
+  modal(`<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p><p>Your items picked <b>${fmt(Math.floor(off.amt))}</b> potatoes${off.hauled ? ` and earned <b>${px('cash')}${fmt(off.cash)}</b>` : ' (they are waiting in your basket)'}.</p>`, 'Great');
+}
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache is optional */ });
 }
 
-boot();
+// Build guard: if the browser handed us an old page with new code (or the reverse),
+// reload once so every file comes from the same version.
+const BUILD = '4';
+let stale = false;
+if (window.SPUD_BUILD !== BUILD) {
+  try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }
+}
+if (stale) location.reload();
+else boot();
 
 return {};
 })();

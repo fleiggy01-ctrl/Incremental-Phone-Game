@@ -2,15 +2,16 @@
 import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS,
-} from './data.js';
+} from './data.js?v=4';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount,
-} from './state.js';
-import { fmt, fmtTime } from './util.js';
-import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js';
-import { loadBoard } from './leaderboard.js';
-import { sfx, applyVolumes, unlockAudio } from './audio.js';
+} from './state.js?v=4';
+import { fmt, fmtTime } from './util.js?v=4';
+import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=4';
+import { loadBoard } from './leaderboard.js?v=4';
+import { px, portraitURL } from './icons.js?v=4';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -20,48 +21,105 @@ let current = null;   // { tab, panel }
 let tickHandle = 0;
 
 // ---------- toasts / modal ----------
-export function toast(msg) {
+export function toast(msg, icon) {
   const t = el('div', 'toast');
-  t.textContent = msg;
+  if (icon) t.innerHTML = px(icon);
+  t.appendChild(document.createTextNode(msg));
   $('toasts').appendChild(t);
   while ($('toasts').children.length > 3) $('toasts').firstChild.remove();
   setTimeout(() => t.remove(), 2600);
 }
-export function modal(html, buttonText = 'OK', onClose) {
+// Writes only when the content changes. Panels refresh 4x a second; rewriting a button's
+// contents while a finger is on it makes phones drop the tap.
+const setHTML = (e, html) => { if (e._html !== html) { e._html = html; e.innerHTML = html; } };
+const setText = (e, txt) => { if (e._txt !== txt) { e._txt = txt; e.textContent = txt; } };
+
+// Modals are queued: one shows at a time, and none show before the player presses Play.
+const modalQueue = [];
+let modalOpen = false, modalsHeld = true, modalOpenedAt = 0;
+// A popup can open on the finger-down of a field tap; the click that follows the
+// finger-up must not land on the popup's button and close it straight away.
+document.addEventListener('click', (e) => {
+  if (modalOpen && performance.now() - modalOpenedAt < 400 && e.target.closest && e.target.closest('#modal')) {
+    e.stopPropagation(); e.preventDefault();
+  }
+}, true);
+function showNextModal() {
+  if (modalOpen || modalsHeld || !modalQueue.length) return;
+  modalOpen = true;
+  modalOpenedAt = performance.now();
   const card = $('modalcard');
-  card.innerHTML = html;
-  const b = el('button', 'big', buttonText);
-  b.onclick = () => { $('modal').hidden = true; if (onClose) onClose(); };
-  card.appendChild(b);
+  card.innerHTML = '';
+  modalQueue.shift()(card, closeModal);
   $('modal').hidden = false;
+}
+function closeModal() {
+  $('modal').hidden = true;
+  modalOpen = false;
+  showNextModal();
+}
+export function releaseModals() { modalsHeld = false; showNextModal(); }
+export function modal(html, buttonText = 'OK', onClose) {
+  modalQueue.push((card, close) => {
+    card.innerHTML = html;
+    const b = el('button', 'big', buttonText);
+    b.onclick = () => { close(); if (onClose) onClose(); };
+    card.appendChild(b);
+  });
+  showNextModal();
 }
 
 // ---------- HUD ----------
-let lastHud = '';
 export function updateHud() {
   const s = G.s, st = G.st;
   const def = mapDef(s.map), pct = Math.min(100, mapProgress(s.map) * 100);
-  const key = [Math.floor(s.cash), s.coins, Math.floor(s.total), s.map, pct.toFixed(1), Math.floor(s.carried), st.capacity, !!G.haul].join('|');
-  if (key === lastHud && !G.haul) return;
-  lastHud = key;
-  $('cash').textContent = fmt(s.cash);
-  $('coins').textContent = fmt(s.coins);
-  $('total').textContent = fmt(Math.floor(s.total));
-  $('mapname').textContent = def.name;
-  $('mapfill').style.width = pct + '%';
+  setText($('cash'), fmt(s.cash));
+  setText($('coins'), fmt(s.coins));
+  setText($('total'), fmt(Math.floor(s.total)));
+  setText($('mapname'), def.name);
+  const pctTxt = pct.toFixed(1);
+  if ($('mapfill')._w !== pctTxt) { $('mapfill')._w = pctTxt; $('mapfill').style.width = pctTxt + '%'; }
   const clears = mapState(s.map).clears;
-  $('mappct').textContent = `${pct.toFixed(1)}%${clears ? ` · cleared ${clears}x` : ''}`;
+  setText($('mappct'), `${pctTxt}%${clears ? ` · cleared ${clears}x` : ''}`);
   const h = $('haul'), carried = Math.floor(s.carried);
   h.classList.toggle('busy', !!G.haul);
   h.classList.toggle('ready', !G.haul && s.carried >= st.capacity - 1e-6);
+  let fill;
   if (G.haul) {
-    $('haulfill').style.width = (G.haul.t / G.haul.dur) * 100 + '%';
-    $('haultext').textContent = G.haul.t < G.haul.dur / 2 ? '🚶 Walking to the storehouse…' : '🚶 Heading back…';
+    fill = (G.haul.t / G.haul.dur) * 100;
+    setHaulIcon('walk');
+    setText($('haultext'), G.haul.t < G.haul.dur / 2 ? 'Walking to the storehouse…' : 'Heading back…');
   } else {
-    $('haulfill').style.width = Math.min(100, (s.carried / st.capacity) * 100) + '%';
-    $('haultext').textContent = s.carried <= 0 ? `🧺 Basket empty (0/${st.capacity})`
-      : `🧺 Haul to storehouse  ${carried}/${st.capacity}  (+${fmt(s.carriedCash)})`;
+    fill = Math.min(100, (s.carried / st.capacity) * 100);
+    setHaulIcon('basket');
+    setText($('haultext'), s.carried <= 0 ? `Basket empty (0/${fmt(st.capacity)})`
+      : `Haul to storehouse  ${fmt(carried)}/${fmt(st.capacity)}  (+$${fmt(s.carriedCash)})`);
   }
+  const fw = fill.toFixed(0);
+  if ($('haulfill')._w !== fw) { $('haulfill')._w = fw; $('haulfill').style.width = fw + '%'; }
+}
+
+let haulIcon = 'basket';
+function setHaulIcon(name) {
+  if (haulIcon === name) return;
+  haulIcon = name;
+  $('haulicon').innerHTML = px(name);
+}
+const TRIP_UPGRADES = ['boots', 'conveyor', 'c2'];
+// Feedback when a purchase can't happen, so a tap never looks ignored.
+let lastDenied = 0;
+function denied(btn, msg = 'Not enough cash yet') {
+  btn.classList.remove('nope'); void btn.offsetWidth; btn.classList.add('nope');
+  sfx.full();
+  if (msg && Date.now() - lastDenied > 1200) { lastDenied = Date.now(); toast(msg); }
+}
+const cashTag = (n) => `${px('cash')}${fmt(n)}`;
+const coinTag = (n) => `${px('coin')}${fmt(n)}`;
+
+// The Me tab shows the player's own farmer.
+export function updateMeIcon() {
+  const e = $('meicon');
+  if (e) e.innerHTML = `<img class="px i" src="${portraitURL(G.s.look)}" alt="">`;
 }
 
 // ---------- panels ----------
@@ -121,19 +179,20 @@ function panelUpgrades() {
   };
   const mk = (u) => {
     const row = el('div', 'row');
-    const icons = { grip: '✊', lucky: '🍀', value: '📈', basket: '🧺', boots: '👢', conveyor: '🛝', hauler: '🧑‍🌾' };
-    row.innerHTML = `<div class="ic">${icons[u.id]}</div><div class="info"><b>${u.name}<span class="lvl"></span></b><small>${u.desc}</small><small class="eff"></small></div>`;
+    const icons = { grip: 'hand', lucky: 'clover', value: 'chart', basket: 'basket', boots: 'boots', conveyor: 'chute', hauler: 'cart' };
+    row.innerHTML = `<div class="ic">${px(icons[u.id], 'lg')}</div><div class="info"><b>${u.name}<span class="lvl"></span></b><small>${u.desc}</small><small class="eff"></small></div>`;
     const btn = el('button', 'buy', '');
     row.appendChild(btn);
-    btn.onclick = () => { if (buyUpgrade(u.id, buyMode)) { sfx.buy(); update(); } };
+    btn.onclick = () => { if (buyUpgrade(u.id, buyMode)) { sfx.buy(); update(); } else denied(btn); };
     rows.push(() => {
       const owned = G.s.upg[u.id] || 0;
       const maxed = owned >= u.max;
-      row.querySelector('.lvl').textContent = u.max === 1 ? '' : ` Lv ${owned}`;
-      row.querySelector('.eff').textContent = effect(u.id);
+      setText(row.querySelector('.lvl'), u.max === 1 ? '' : ` Lv ${owned}`);
+      setText(row.querySelector('.eff'), effect(u.id));
       const b = bulkCost((l) => upgCost(u, l), owned, u.max, G.s.cash, buyMode);
-      btn.innerHTML = maxed ? 'MAX' : `Buy${b.n > 1 ? ' x' + b.n : ''}<small>💵 ${fmt(b.total)}</small>`;
-      btn.classList.toggle('no', maxed || b.total > G.s.cash);
+      const capped = TRIP_UPGRADES.includes(u.id) && G.st.tripCapped;
+      setHTML(btn, maxed ? 'MAX' : capped ? 'MAX<small>fastest trip</small>' : `Buy${b.n > 1 ? ' x' + b.n : ''}<small>${cashTag(b.total)}</small>`);
+      btn.classList.toggle('no', maxed || capped || b.total > G.s.cash);
     });
     return row;
   };
@@ -166,18 +225,18 @@ function panelItems() {
     const tune = el('button', 'buy alt', '');
     col.append(btn, tune);
     row.appendChild(col);
-    btn.onclick = () => { if (buyTool(t.id, buyMode)) { sfx.buy(); update(); } };
-    tune.onclick = () => { if (tuneTool(t.id)) { sfx.buy(); update(); } };
+    btn.onclick = () => { if (buyTool(t.id, buyMode)) { sfx.buy(); update(); } else denied(btn); };
+    tune.onclick = () => { if (tuneTool(t.id)) { sfx.buy(); update(); } else denied(tune, (G.s.tools[t.id] || 0) ? null : `Buy a ${t.name} first`); };
     rows.push(() => {
       const n = G.s.tools[t.id] || 0, tl = G.s.tune[t.id] || 0;
-      row.querySelector('.lvl').textContent = ` x${n}`;
+      setText(row.querySelector('.lvl'), ` x${n}`);
       const next = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500].find((m) => m > n);
-      row.querySelector('.eff').textContent = `${fmt(G.st.toolRates[t.id])}/s total${next ? ` · x2 at ${next}` : ''}`;
+      setText(row.querySelector('.eff'), `${fmt(G.st.toolRates[t.id])}/s total${next ? ` · x2 at ${next}` : ''}`);
       const b = bulkCost((l) => toolCost(t, l), n, Infinity, G.s.cash, buyMode);
-      btn.innerHTML = `Buy${b.n > 1 ? ' x' + b.n : ''}<small>💵 ${fmt(b.total)}</small>`;
+      setHTML(btn, `Buy${b.n > 1 ? ' x' + b.n : ''}<small>${cashTag(b.total)}</small>`);
       btn.classList.toggle('no', b.total > G.s.cash);
       const tc = tuneCost(t, tl);
-      tune.innerHTML = tl >= TUNE_MAX ? 'Tuned MAX' : `Tune-up ${tl}/${TUNE_MAX} 💵${fmt(tc)}`;
+      setHTML(tune, tl >= TUNE_MAX ? 'Tuned MAX' : `Tune-up ${tl}/${TUNE_MAX} ${cashTag(tc)}`);
       tune.classList.toggle('no', tl >= TUNE_MAX || !n || G.s.cash < tc);
     });
     root.appendChild(row);
@@ -188,30 +247,44 @@ function panelItems() {
 
 function panelMaps() {
   const root = el('div');
-  const s = G.s;
-  const list = [];
-  const top = s.unlockedMax;
-  const mkRow = (i) => {
-    const def = mapDef(i), locked = i > s.unlockedMax;
-    const row = el('div', 'row' + (locked ? ' locked' : ''));
-    const m = locked ? null : mapState(i);
-    const pct = locked ? 0 : Math.min(100, mapProgress(i) * 100);
-    row.innerHTML = `<div class="ic">${locked ? '🔒' : '🗺️'}</div><div class="info"><b>${def.name}<span class="lvl"> #${i + 1}</span></b>` +
-      (locked ? `<small>Pick 98% of the previous map to unlock</small><small>${fmt(def.target)} potatoes · cash x${fmt(def.value)}</small>`
-        : `<small>${pct.toFixed(1)}% picked of ${fmt(def.target)}${m.clears ? ` · cleared ${m.clears}x` : ''}</small><small>Cash x${fmt(def.value)} · 🏠 ${HOUSE_STEPS[houseTier(i)]}</small>`) + '</div>';
-    if (!locked) {
-      const b = el('button', 'buy', i === s.map ? 'Here' : 'Go');
-      b.classList.toggle('no', i === s.map);
-      b.onclick = () => { if (i !== s.map) { if (setMap(i)) { toast(`Now picking at ${def.name}`); closeSheet(); } else toast('Finish hauling first'); } };
-      row.appendChild(b);
-    }
-    return row;
-  };
   root.appendChild(el('div', 'note', 'Maps never run out. Each one pays more per potato, and your farmhouse gets a little nicer on every new farm.'));
-  list.push(mkRow(top + 1));
-  for (let i = top, n = 0; i >= 0 && n < 40; i--, n++) list.push(mkRow(i));
-  list.forEach((r) => root.appendChild(r));
-  return { el: root };
+  const list = el('div');
+  root.appendChild(list);
+  let builtKey = '', progress = [];
+  const build = () => {
+    const s = G.s;
+    list.innerHTML = '';
+    progress = [];
+    const mkRow = (i) => {
+      const def = mapDef(i), locked = i > s.unlockedMax;
+      const row = el('div', 'row' + (locked ? ' locked' : ''));
+      row.innerHTML = `<div class="ic">${px(locked ? 'lock' : 'maps', 'lg')}</div><div class="info"><b>${def.name}<span class="lvl"> #${i + 1}</span></b>` +
+        (locked ? `<small>Pick 98% of the previous map to unlock</small><small>${fmt(def.target)} potatoes · cash x${fmt(def.value)}</small>`
+          : `<small class="prog"></small><small>Cash x${fmt(def.value)} · ${px('house')} ${HOUSE_STEPS[houseTier(i)]}</small>`) + '</div>';
+      if (!locked) {
+        progress.push([i, row.querySelector('.prog')]);
+        const b = el('button', 'buy', i === s.map ? 'Here' : 'Go');
+        b.classList.toggle('no', i === s.map);
+        b.onclick = () => {
+          if (i === s.map) return;
+          if (setMap(i)) { toast(`Now picking at ${def.name}`); closeSheet(); } else denied(b, null);
+        };
+        row.appendChild(b);
+      }
+      return row;
+    };
+    list.appendChild(mkRow(s.unlockedMax + 1));
+    for (let i = s.unlockedMax, n = 0; i >= 0 && n < 40; i--, n++) list.appendChild(mkRow(i));
+  };
+  const update = () => {
+    const key = `${G.s.unlockedMax}|${G.s.map}`;
+    if (key !== builtKey) { builtKey = key; build(); }
+    for (const [i, e] of progress) {
+      const m = mapState(i);
+      setText(e, `${Math.min(100, mapProgress(i) * 100).toFixed(1)}% picked of ${fmt(mapDef(i).target)}${m.clears ? ` · cleared ${m.clears}x` : ''}`);
+    }
+  };
+  return { el: root, update };
 }
 
 function panelSkills() {
@@ -219,21 +292,26 @@ function panelSkills() {
   const rows = [];
   root.appendChild(el('div', 'note', `Spend coins here. Every hand dig has a ${COIN_CHANCE * 100}% chance to turn up a hidden coin (worth ${coinValue(G.s.map)} on this map). Daily challenges pay coins too.`));
   BRANCHES.forEach((br) => {
-    root.appendChild(el('div', 'branch', `${br.icon} ${br.name}`));
+    root.appendChild(el('div', 'branch', `${px(br.icon)} ${br.name}`));
     SKILLS.filter((s) => s.b === br.id).forEach((sk) => {
       const row = el('div', 'row');
       const indent = sk.req ? '↳ ' : '';
       row.innerHTML = `<div class="info"><b>${indent}${sk.name}<span class="lvl"></span></b><small>${sk.desc}</small><small class="req"></small></div>`;
       const btn = el('button', 'buy coin', '');
       row.appendChild(btn);
-      btn.onclick = () => { if (buySkill(sk.id)) { sfx.buy(); update(); } };
+      btn.onclick = () => {
+        if (buySkill(sk.id)) { sfx.buy(); update(); return; }
+        const st = skillState(sk.id);
+        denied(btn, !st.unlocked ? `Learn ${SKILLS.find((x) => x.id === sk.req).name} first` : st.maxed ? null : 'Not enough coins. Find hidden coins while digging by hand.');
+      };
       rows.push(() => {
         const st = skillState(sk.id);
         row.classList.toggle('locked', !st.unlocked);
-        row.querySelector('.lvl').textContent = ` ${st.l}/${sk.max}`;
-        row.querySelector('.req').textContent = st.unlocked ? '' : `Needs ${SKILLS.find((x) => x.id === sk.req).name}`;
-        btn.innerHTML = st.maxed ? 'MAX' : `Learn<small>🪙 ${fmt(st.cost)}</small>`;
-        btn.classList.toggle('no', st.maxed || !st.unlocked || G.s.coins < st.cost);
+        const capped = TRIP_UPGRADES.includes(sk.id) && G.st.tripCapped;
+        setText(row.querySelector('.lvl'), ` ${st.l}/${sk.max}`);
+        setText(row.querySelector('.req'), st.unlocked ? '' : `Needs ${SKILLS.find((x) => x.id === sk.req).name}`);
+        setHTML(btn, st.maxed || capped ? 'MAX' : `Learn<small>${coinTag(st.cost)}</small>`);
+        btn.classList.toggle('no', st.maxed || capped || !st.unlocked || G.s.coins < st.cost);
       });
       root.appendChild(row);
     });
@@ -248,24 +326,24 @@ function panelDaily() {
   root.appendChild(head);
   const rows = G.s.daily.tasks.map((t, i) => {
     const row = el('div', 'row task');
-    row.innerHTML = `<div class="ic">📋</div><div class="info"><b></b><div class="bar"><i></i><em></em></div></div>`;
+    row.innerHTML = `<div class="ic">${px('daily', 'lg')}</div><div class="info"><b></b><div class="bar"><i></i><em></em></div></div>`;
     const btn = el('button', 'buy coin', '');
     row.appendChild(btn);
     btn.onclick = () => { const r = claimDaily(i); if (r) { sfx.coin(); toast(`+${r} coins`); save(); update(); } };
     root.appendChild(row);
     return () => {
       const tk = G.s.daily.tasks[i];
-      row.querySelector('b').textContent = tk.text;
+      setText(row.querySelector('b'), tk.text);
       row.querySelector('i').style.width = (tk.prog / tk.target) * 100 + '%';
-      row.querySelector('em').textContent = `${fmt(Math.floor(tk.prog))} / ${fmt(tk.target)}`;
+      setText(row.querySelector('em'), `${fmt(Math.floor(tk.prog))} / ${fmt(tk.target)}`);
       const done = tk.prog >= tk.target;
-      btn.innerHTML = tk.claimed ? 'Done ✔' : `Claim<small>🪙 ${dailyReward(tk)}</small>`;
+      setHTML(btn, tk.claimed ? `Done ${px('check')}` : `Claim<small>${coinTag(dailyReward(tk))}</small>`);
       btn.classList.toggle('no', tk.claimed || !done);
     };
   });
   const update = () => {
     const now = new Date(), end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    head.textContent = `New challenges in ${fmtTime((end - now) / 1000)}. Streak: ${G.s.daily.streak} day${G.s.daily.streak === 1 ? '' : 's'} (bonus coins on every claim).`;
+    setText(head, `New challenges in ${fmtTime((end - now) / 1000)}. Streak: ${G.s.daily.streak} day${G.s.daily.streak === 1 ? '' : 's'} (bonus coins on every claim).`);
     rows.forEach((f) => f());
   };
   return { el: root, update };
@@ -322,9 +400,9 @@ export function buildCreator({ onDone, doneText, first = false } = {}) {
       const b = el('button', kind, '');
       if (kind === 'sw') b.style.background = o;
       b.onclick = () => {
-        if (!isUnlocked(key, val)) { toast(`🔒 Unlocks at ${fmt(unlockAt(key, val))} potatoes picked`); return; }
+        if (!isUnlocked(key, val)) { toast(`Unlocks at ${fmt(unlockAt(key, val))} potatoes picked`, 'lock'); return; }
         if (key === 'body') setBody(val); else G.s.look[key] = val;
-        refresh(); redraw(); save();
+        refresh(); redraw(); updateMeIcon(); save();
       };
       wrap.appendChild(b);
       return { b, val, o };
@@ -333,7 +411,7 @@ export function buildCreator({ onDone, doneText, first = false } = {}) {
       const locked = !isUnlocked(key, val);
       b.classList.toggle('on', G.s.look[key] === val);
       b.classList.toggle('locked', locked);
-      if (kind === 'chip') b.innerHTML = `${locked ? '🔒 ' : ''}${o}${locked ? `<small>${fmt(unlockAt(key, val))} 🥔</small>` : ''}`;
+      if (kind === 'chip') b.innerHTML = `${locked ? px('lock') : ''}${o}${locked ? `<small>${px('potato')}${fmt(unlockAt(key, val))}</small>` : ''}`;
     });
     refreshers.push(refresh);
     refresh();
@@ -341,9 +419,15 @@ export function buildCreator({ onDone, doneText, first = false } = {}) {
   }
   if (first) root.appendChild(el('div', 'note', 'More hair styles, hats, colours and clothes unlock as you pick more potatoes.'));
   else {
-    const nx = nextUnlock();
-    root.appendChild(el('div', 'note', `Look unlocks: ${unlockedCount()} of ${UNLOCKS.length}.` +
-      (nx ? ` Next: ${unlockName(nx.key)} at ${fmt(nx.at)} potatoes picked.` : ' You have unlocked everything!')));
+    const note = el('div', 'note');
+    const setNote = () => {
+      const nx = nextUnlock();
+      setText(note, `Look unlocks: ${unlockedCount()} of ${UNLOCKS.length}.` +
+        (nx ? ` Next: ${unlockName(nx.key)} at ${fmt(nx.at)} potatoes picked.` : ' You have unlocked everything!'));
+    };
+    setNote();
+    refreshers.push(setNote);
+    root.appendChild(note);
   }
   if (onDone) {
     const d = el('button', 'big', doneText || 'Done');
@@ -352,6 +436,7 @@ export function buildCreator({ onDone, doneText, first = false } = {}) {
     root.appendChild(d);
   }
   redraw();
+  root.refresh = () => { refreshers.forEach((f) => f()); redraw(); };
   return root;
 }
 
@@ -371,16 +456,27 @@ export function toggleFullscreen() {
 }
 export function updateMuteButton() {
   const b = $('mute');
-  if (b) b.textContent = G.s.settings.muted ? '🔇' : '🔊';
+  if (!b) return;
+  b.innerHTML = px(G.s.settings.muted ? 'muted' : 'sound');
+  b.setAttribute('aria-label', G.s.settings.muted ? 'Unmute' : 'Mute');
 }
 export function toggleMute() {
   unlockAudio();
   G.s.settings.muted = !G.s.settings.muted;
   applyVolumes(); updateMuteButton(); save();
 }
+let settingsQueued = false;
 export function openSettings() {
-  const card = $('modalcard');
-  card.innerHTML = '<h3>⚙️ Settings</h3>';
+  if (settingsQueued) return;
+  settingsQueued = true;
+  modalQueue.push((card, close) => buildSettings(card, () => { settingsQueued = false; save(); close(); }));
+  showNextModal();
+}
+let fsButton = null;
+const fsLabel = () => `${px('fullscreen')} ${fsEl() ? 'Exit fullscreen' : 'Fullscreen mode'}`;
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { if (fsButton) fsButton.innerHTML = fsLabel(); });
+function buildSettings(card, done) {
+  card.innerHTML = `<h3>${px('gear')} Settings</h3>`;
   const st = G.s.settings;
   const slider = (label, key) => {
     const row = el('div', 'setting', `<span>${label}</span>`);
@@ -394,26 +490,29 @@ export function openSettings() {
   };
   slider('Master', 'master'); slider('Music', 'music'); slider('Effects', 'sfx');
   const mute = el('button', 'chip', '');
-  const label = () => { mute.textContent = st.muted ? '🔇 Sound is muted (tap to unmute)' : '🔊 Mute all sound'; };
+  const label = () => { mute.innerHTML = st.muted ? `${px('muted')} Sound is muted (tap to unmute)` : `${px('sound')} Mute all sound`; };
   mute.onclick = () => { toggleMute(); label(); };
   label();
-  const fs = el('button', 'chip', fsEl() ? '⤡ Exit fullscreen' : '⤢ Fullscreen mode');
-  fs.onclick = () => { toggleFullscreen(); setTimeout(() => { fs.textContent = fsEl() ? '⤡ Exit fullscreen' : '⤢ Fullscreen mode'; }, 300); };
+  const fs = el('button', 'chip', fsLabel());
+  fsButton = fs;
+  fs.onclick = () => toggleFullscreen();
   card.append(mute, fs);
   if (!fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
   const close = el('button', 'big', 'Close');
-  close.onclick = () => { $('modal').hidden = true; save(); };
+  close.onclick = done;
   card.appendChild(close);
-  $('modal').hidden = false;
 }
 
 function panelMe() {
   const root = el('div');
-  root.appendChild(buildCreator());
+  const creator = buildCreator();
+  root.appendChild(creator);
+  let seen = unlockedCount();
+  const update = () => { const n = unlockedCount(); if (n !== seen) { seen = n; creator.refresh(); } };
   const stats = el('div', 'note');
   stats.innerHTML = `Digs by hand: ${fmt(G.s.taps)} · Trips: ${fmt(G.s.trips)} · Lucky digs: ${fmt(G.s.crits)} · Hidden coins found: ${fmt(G.s.coinsFound)}<br>Cash per potato here: ${fmt(valuePerPotato())}`;
   root.appendChild(stats);
-  const set = el('button', 'chip', '⚙️ Sound & fullscreen settings');
+  const set = el('button', 'chip', `${px('gear')} Sound & fullscreen settings`);
   set.onclick = openSettings;
   root.appendChild(set);
   const danger = el('div', 'danger');
@@ -425,6 +524,6 @@ function panelMe() {
   danger.append(el('div', 'note', 'Danger zone'), rb);
   root.appendChild(danger);
   root.appendChild(el('div', 'note', `${GAME.name}: ${GAME.tagline}.<br>&copy; ${GAME.year} ${GAME.studio}. All rights reserved.`));
-  return { el: root };
+  return { el: root, update };
 }
 
