@@ -1,8 +1,8 @@
 // Headless economy check: a simple bot plays and we print when each map unlocks.
 import assert from 'node:assert/strict';
-import * as D from '../js/data.js?v=17';
-import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=17';
-import { creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN } from '../js/state.js?v=17';
+import * as D from '../js/data.js?v=18';
+import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=18';
+import { creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN } from '../js/state.js?v=18';
 
 // data sanity
 for (let i = 0; i < 300; i++) {

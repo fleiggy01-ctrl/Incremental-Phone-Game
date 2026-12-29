@@ -279,10 +279,10 @@ canvas.shopic { width: 44px; height: 66px; flex: none; image-rendering: pixelate
       <h1 class="title-logo"><img id="logo-img" class="pxart" alt="Spudillion"></h1>
       <div class="title-tag"><img id="tag-img" class="pxart" alt="From humble spud to potato empire"></div>
       <button id="play" class="title-play" type="button" aria-label="Play"><img id="play-img" class="pxart" alt=""></button>
-      <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2025 Busted Plugger Studios. All rights reserved."></div>
+      <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '17';</script>
+  <script>window.SPUD_BUILD = '18';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -347,7 +347,7 @@ const GAME = {
   name: 'Spudillion',
   tagline: 'From humble spud to potato empire',
   studio: 'Busted Plugger Studios',
-  year: 2025,
+  year: 2026,
   version: '1.0.0',
   privacyUrl: 'https://bustedpluggerstudios.com/spudillion/privacy.html',
   website: 'https://bustedpluggerstudios.com',
@@ -4260,7 +4260,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '17';
+const BUILD = '18';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

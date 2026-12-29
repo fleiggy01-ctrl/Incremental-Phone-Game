@@ -6,12 +6,12 @@
 //   collection MANUAL_ONLY, diagnostics off, ad tracking off.
 // - AdMob: non-personalised ads only (npa), Google's consent form where the law requires it, and an
 //   ad only ever plays after the player taps "Watch an ad".
-import { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId } from './data.js?v=17';
+import { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId } from './data.js?v=18';
 import {
   G, grantProducts, ownsProduct, creditCoinPurchase, firstDiscountAvailable, markFirstUsed,
   adsLeftToday, creditAdReward,
-} from './state.js?v=17';
-import { isNative } from './native.js?v=17';
+} from './state.js?v=18';
+import { isNative } from './native.js?v=18';
 
 // RevenueCat public SDK key. "test_" keys use RevenueCat's Test Store (no real money).
 // Before release, replace with the Google Play key from RevenueCat (starts with "goog_").
