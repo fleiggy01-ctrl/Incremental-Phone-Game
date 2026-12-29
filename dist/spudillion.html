@@ -265,7 +265,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 22px; background: var
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2025 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '9';</script>
+  <script>window.SPUD_BUILD = '10';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -332,7 +332,9 @@ const GAME = {
   studio: 'Busted Plugger Studios',
   year: 2025,
   version: '1.0.0',
-  privacyUrl: 'https://fleiggy01-ctrl.github.io/Spudillion/privacy.html',
+  privacyUrl: 'https://bustedpluggerstudios.com/Spudillion/privacy.html',
+  website: 'https://bustedpluggerstudios.com',
+  contactEmail: 'hello@bustedpluggerstudios.com',
 };
 
 // ---- Canvas layout (pixel-art resolution, scaled up with CSS) ----
@@ -3275,7 +3277,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '9';
+const BUILD = '10';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

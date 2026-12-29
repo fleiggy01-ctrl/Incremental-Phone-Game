@@ -5,8 +5,9 @@ Everything the Play Console asks for, plus how to build and sign the app.
 ## 0. Your to-do list
 
 - [ ] Create a RevenueCat account (in-app purchases), then its Google Play service account credentials
-- [ ] Register the domain (suggested `bustedpluggerstudios.com` at Porkbun)
-- [ ] Send the public contact email for `privacy.html` and the Play Console
+- [x] Register `bustedpluggerstudios.com`
+- [ ] Create the GitHub repo `fleiggy01-ctrl.github.io` (studio website), add the DNS records, and verify the domain on GitHub
+- [ ] Set up email forwarding for `hello@bustedpluggerstudios.com` (or tell Kiro a different contact address)
 - [ ] Say yes/no to generating the upload signing key as GitHub secrets
 - [ ] Decide ad rewards, coin packs, premium outfits, and whether they ship before or after v1
 - [ ] Turn on Play Games Services Saved Games (cloud saves)
@@ -17,7 +18,7 @@ Target audience is **13+** (ads and purchases are planned).
 ## 1. Before the first upload (decisions only you can make)
 
 - **Package name:** `com.bustedpluggerstudios.spudillion`. It is permanent once the first build is uploaded. To change it, edit `appId` in `capacitor.config.json` and `namespace` / `applicationId` in `android/app/build.gradle` first.
-- **Contact email:** Play shows it on the listing. Replace `CONTACT_EMAIL` in `privacy.html` (two places) with it.
+- **Contact email:** `hello@bustedpluggerstudios.com` (set up forwarding to your inbox at the domain registrar). Play shows it on the listing. **Website:** `https://bustedpluggerstudios.com` (Play also uses it to find `app-ads.txt` once ads ship).
 - **Developer account:** personal accounts created after November 13, 2023 must run a closed test with at least 12 testers, opted in for 14 days in a row, before production is unlocked ([Google's rule](https://support.google.com/googleplay/android-developer/answer/14151465)). Plan two weeks for this.
 
 ## 2. Signing
@@ -86,7 +87,9 @@ Made by Busted Plugger Studios.
 | Feature graphic | `store/feature-graphic.png` | 1024 x 500 |
 | Phone screenshots | `store/screenshot-00-title.png` to `screenshot-05-skills.png` | 2 to 8, 9:16, 1080 x 1920 |
 
-**Privacy policy URL:** `https://fleiggy01-ctrl.github.io/Spudillion/privacy.html`
+**Privacy policy URL:** `https://bustedpluggerstudios.com/Spudillion/privacy.html`
+
+**Website:** `https://bustedpluggerstudios.com` · **Email:** `hello@bustedpluggerstudios.com`
 
 ## 5. App content forms (Play Console → Policy → App content)
 
