@@ -130,6 +130,8 @@ canvas.ic { width: 30px; height: 30px; }
 .buy.coin { background: var(--gold); }
 .buy.alt { margin-top: 4px; min-width: 0; padding: 3px 6px 5px; font-size: 11px; background: var(--blue); }
 .buy.alt .px { width: 12px; height: 12px; vertical-align: -2px; }
+.buy.gold { background: var(--gold-d); }
+.row.replant { box-shadow: inset 0 0 0 2px var(--outline), inset 0 0 0 4px var(--gold); }
 .buy.no { background: #a89070; color: #f0e0c0; }
 .nope { animation: nope .25s; }
 @keyframes nope { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }

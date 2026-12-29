@@ -143,6 +143,8 @@ canvas.ic { width: 30px; height: 30px; }
 .buy.coin { background: var(--gold); }
 .buy.alt { margin-top: 4px; min-width: 0; padding: 3px 6px 5px; font-size: 11px; background: var(--blue); }
 .buy.alt .px { width: 12px; height: 12px; vertical-align: -2px; }
+.buy.gold { background: var(--gold-d); }
+.row.replant { box-shadow: inset 0 0 0 2px var(--outline), inset 0 0 0 4px var(--gold); }
 .buy.no { background: #a89070; color: #f0e0c0; }
 .nope { animation: nope .25s; }
 @keyframes nope { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
@@ -648,6 +650,8 @@ const SAVE_KEY = 'spudillion_save_v1';
 const OFFLINE_CAP_SEC = 8 * 3600;
 const TRIP_MIN = 0.35;          // fastest possible round trip, in seconds
 const CLEAR_BONUS_MAX = 10;     // regrow bonus stops at +100% (10 clears)
+const SEED_BONUS = 0.1;         // Replant: each Seed Potato adds +10% to hands, tools and basket
+const REPLANT_AT = 11;          // map index: reaching farm 12 unlocks Replant
 const TRIP_UPGRADES = new Set(['boots', 'conveyor', 'c2']);
 
 function newState() {
@@ -659,6 +663,8 @@ function newState() {
     lastSeen: Date.now(),
     cash: 0, coins: 0,
     total: 0,            // lifetime potatoes picked (leaderboard score)
+    runTotal: 0,         // potatoes picked since the last Replant
+    seeds: 0, replants: 0, bestMap: 0,
     delivered: 0, trips: 0, taps: 0, crits: 0, coinsFound: 0, lookUnlocks: 0,
     carried: 0, carriedCash: 0,
     map: 0, unlockedMax: 0,
@@ -688,10 +694,11 @@ function toolMilestoneMult(n) { let m = 1; for (const t of MILESTONES) if (n >= 
 function recalc() {
   const s = G.s, st = G.st;
   const sk = (id) => lvl(s.skills, id), up = (id) => lvl(s.upg, id);
-  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1'));
+  st.seedMult = 1 + SEED_BONUS * (s.seeds || 0);
+  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult;
   st.critChance = Math.min(0.75, 0.03 + 0.02 * up('lucky') + 0.03 * sk('h2'));
   st.critMult = 5 + sk('h3');
-  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')));
+  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult);
   const rawTrip = 5 * Math.pow(0.9, up('boots')) * Math.pow(0.85, up('conveyor')) * Math.pow(0.94, sk('c2'));
   st.trip = Math.max(TRIP_MIN, rawTrip);
   st.tripCapped = rawTrip <= TRIP_MIN;
@@ -707,7 +714,7 @@ function recalc() {
     if (t.id === 'pitchfork') spec = 1 + 0.5 * sk('t3');
     else if (t.id === 'vacuum') spec = 1 + 0.5 * sk('t4');
     else if (idx >= 2) spec = 1 + 0.25 * sk('t5');
-    const r = n * t.rate * toolMilestoneMult(n) * Math.pow(2, lvl(s.tune, t.id)) * common * spec;
+    const r = n * t.rate * toolMilestoneMult(n) * Math.pow(2, lvl(s.tune, t.id)) * common * spec * st.seedMult;
     st.toolRates[t.id] = r;
     st.toolRate += r;
   });
@@ -737,6 +744,7 @@ function pick(n) {
     s.carried += amt;
     s.carriedCash += amt * valuePerPotato();
     s.total += amt;
+    s.runTotal += amt;
     m.picked += amt;
     got += amt;
     checkMap();
@@ -915,6 +923,26 @@ function setMap(i) {
   return true;
 }
 
+// ---------- Replant (prestige) ----------
+// Start again in the Home Garden for Seed Potatoes. Each one makes hand digs, tools and the
+// basket SEED_BONUS stronger, forever. Skill Coins, skills, looks, purchases, daily streak and
+// lifetime potatoes are kept; cash, upgrades, tools, tune-ups and farms are not.
+const seedsFor = (runTotal) => Math.floor(Math.sqrt(Math.max(0, runTotal) / 1e12));
+const replantReady = () => G.s.unlockedMax >= REPLANT_AT && seedsFor(G.s.runTotal) >= 1;
+function replant() {
+  if (!replantReady()) return 0;
+  const s = G.s, gain = seedsFor(s.runTotal);
+  s.bestMap = Math.max(s.bestMap, s.unlockedMax);
+  s.seeds += gain;
+  s.replants++;
+  Object.assign(s, { cash: 0, carried: 0, carriedCash: 0, map: 0, unlockedMax: 0, maps: {}, upg: {}, tools: {}, tune: {}, runTotal: 0 });
+  G.haul = null;
+  recalc();
+  mapState(0);
+  emit('replant', { gain });
+  return gain;
+}
+
 // ---------- daily challenges ----------
 function prevDay(key) {
   const [y, m, d] = key.split('-').map(Number);
@@ -981,7 +1009,7 @@ function applyOffline(now = Date.now()) {
     checkMap();
   }
   if (!(amt > 0)) return null;
-  s.cash += cash; s.total += amt; s.delivered += amt; s.trips += Math.floor(amt / cap);
+  s.cash += cash; s.total += amt; s.runTotal += amt; s.delivered += amt; s.trips += Math.floor(amt / cap);
   return { elapsed, amt, cash, hauled: true };
 }
 
@@ -1002,10 +1030,13 @@ const levels = (o) => {
 // Repairs anything in a loaded save that could break the game (bad numbers, out-of-range maps).
 function validate() {
   const s = G.s, base = newState();
-  for (const k of ['cash', 'coins', 'total', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks'])
+  for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap'])
     s[k] = Math.max(0, num(s[k]));
   for (const k of ['seed', 'created', 'lastSeen']) s[k] = num(s[k], base[k]);
   s.unlockedMax = Math.max(0, Math.floor(num(s.unlockedMax)));
+  s.seeds = Math.floor(s.seeds); s.replants = Math.floor(s.replants);
+  s.bestMap = Math.max(Math.floor(s.bestMap), s.unlockedMax);
+  s.runTotal = Math.min(s.runTotal, s.total);
   s.map = Math.min(s.unlockedMax, Math.max(0, Math.floor(num(s.map))));
   s.upg = levels(s.upg); s.tools = levels(s.tools); s.tune = levels(s.tune); s.skills = levels(s.skills);
   const maps = {};
@@ -1116,13 +1147,14 @@ function migrate(p) {
   // coins were renamed Skill Coins: refresh the stored challenge text
   for (const t of Array.isArray(s.daily.tasks) ? s.daily.tasks : []) if (t && t.id === 'coin') t.text = `Find ${t.target} hidden Skill Coin${t.target === 1 ? '' : 's'} while digging`;
   if (p.lookUnlocks === undefined) s.lookUnlocks = unlockedCount();
+  if (p.runTotal === undefined) s.runTotal = num(p.total); // saves from before Replant: this is their first run
 }
 function resetSave() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
   G.s = newState(); G.haul = null; recalc(); mapState(0); G.ready = true;
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,newState,G,on,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,creditAdReward,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,seedsFor,replantReady,replant,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,creditAdReward,resetSave};
 })();
 const M_native = (() => {
 // Android app integration (Capacitor). Everything here is a no-op in a normal browser.
@@ -3130,7 +3162,7 @@ const M_ui = (() => {
 // DOM side: HUD, tabs, panels, character creator, modals.
 const { GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS: O, TUNE_MAX, COIN_CHANCE, MILESTONES, mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, } = M_data;
 
-const { G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress, claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday, } = M_state;
+const { G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress, claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday, replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, } = M_state;
 
 const { fmt, fmtTime } = M_util;
 
@@ -3438,8 +3470,42 @@ function panelItems() {
   return { el: root, update };
 }
 
+// Replant (prestige): start again for Seed Potatoes.
+const seedX = (n) => fmt(1 + n * SEED_BONUS);
+function replantCard() {
+  const box = el('div', 'row replant');
+  box.innerHTML = `<div class="ic">${px('potato', 'lg')}</div><div class="info"><b>Replant<span class="lvl"></span></b><small class="what"></small><small class="have"></small></div>`;
+  const btn = el('button', 'buy gold', '');
+  box.appendChild(btn);
+  btn.onclick = () => {
+    if (!replantReady()) { denied(btn, G.s.unlockedMax < REPLANT_AT ? `Reach farm ${REPLANT_AT + 1} first` : 'Pick a few more potatoes first'); return; }
+    const gain = seedsFor(G.s.runTotal), after = G.s.seeds + gain;
+    unlockAudio();
+    choice(`<h3>${px('potato')} Replant?</h3>`
+      + `<p>Start again in the Home Garden with <b>${fmt(gain)} Seed Potato${gain === 1 ? '' : 'es'}</b>. You'll have ${fmt(after)} in all: hand digs, tools and your basket become <b>x${seedX(after)}</b> as strong, forever.</p>`
+      + `<p><b>You keep:</b> Skill Coins, skills, looks, purchases, daily challenges and total potatoes picked.<br><b>You lose:</b> cash, upgrades, tools, tune-ups and farms.</p>`,
+      [{ text: 'Replant now', onClick: () => {
+        const got = replant();
+        if (got) { closeSheet(); sfx.unlock(); buzz('heavy'); save(); toast(`Replanted! +${fmt(got)} Seed Potatoes. Hands, tools and basket are now x${seedX(G.s.seeds)} as strong.`, 'potato'); }
+      } }, { text: 'Not yet', onClick: () => {}, alt: true }]);
+  };
+  const update = () => {
+    const s = G.s, gain = seedsFor(s.runTotal), ready = replantReady();
+    setText(box.querySelector('.lvl'), s.replants ? ` x${s.replants}` : '');
+    setText(box.querySelector('.what'), s.unlockedMax < REPLANT_AT
+      ? `Reach farm ${REPLANT_AT + 1} to start again with Seed Potatoes. Each makes hand digs, tools and your basket +${SEED_BONUS * 100}% stronger, forever.`
+      : `Start again in the Home Garden for ${fmt(gain)} Seed Potato${gain === 1 ? '' : 'es'}. Going further first earns more.`);
+    setText(box.querySelector('.have'), s.seeds ? `You have ${fmt(s.seeds)} Seed Potatoes: hands, tools and basket x${seedX(s.seeds)}.` : '');
+    setHTML(btn, ready ? `Replant<small>+${fmt(gain)} seeds</small>` : `${px('lock')}<small>Farm ${REPLANT_AT + 1}</small>`);
+    btn.classList.toggle('no', !ready);
+  };
+  return { el: box, update };
+}
+
 function panelMaps() {
   const root = el('div');
+  const rp = replantCard();
+  root.appendChild(rp.el);
   root.appendChild(el('div', 'note', 'Maps never run out. Each one pays more per potato, and your farmhouse gets a little nicer on every new farm.'));
   const list = el('div');
   root.appendChild(list);
@@ -3470,6 +3536,7 @@ function panelMaps() {
     for (let i = s.unlockedMax, n = 0; i >= 0 && n < 40; i--, n++) list.appendChild(mkRow(i));
   };
   const update = () => {
+    rp.update();
     const key = `${G.s.unlockedMax}|${G.s.map}`;
     if (key !== builtKey) { builtKey = key; build(); }
     for (const [i, e] of progress) {

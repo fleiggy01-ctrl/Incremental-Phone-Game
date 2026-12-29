@@ -22,7 +22,8 @@ const only = process.argv[3];
 const PROFILES = {
   casual:   { sessions: [[8, 3], [13, 4], [20, 5]], tapsPerSec: 2, haulDelay: 3, shop: 'random', shopEvery: 45, skills: true, dailies: true },
   regular:  { sessions: [[7, 10], [12, 15], [18, 10], [21, 20]], tapsPerSec: 3.5, haulDelay: 1.5, shop: 'cheapest', shopEvery: 20, skills: true, dailies: true },
-  hardcore: { sessions: [[7, 30], [10, 3], [12, 20], [15, 3], [19, 90], [23, 3]], tapsPerSec: 6, haulDelay: 0.3, shop: 'smart', shopEvery: 5, skills: true, dailies: true },
+  hardcore: { sessions: [[7, 30], [10, 3], [12, 20], [15, 3], [19, 90], [23, 3]], tapsPerSec: 6, haulDelay: 0.3, shop: 'smart', shopEvery: 5, skills: true, dailies: true, replant: true },
+  'hardcore-no-replant': { sessions: [[7, 30], [10, 3], [12, 20], [15, 3], [19, 90], [23, 3]], tapsPerSec: 6, haulDelay: 0.3, shop: 'smart', shopEvery: 5, skills: true, dailies: true },
   idler:    { sessions: [[8, 2], [20, 2]], tapsPerSec: 0.5, haulDelay: 10, shop: 'cheapest', shopEvery: 30, skills: true, dailies: false },
 };
 
@@ -91,6 +92,7 @@ function play(name, p) {
   const ev = {}; const mark = (k, played) => { if (!(k in ev)) ev[k] = played; };
   const daily = [];
   let tapTry = 0, tapOk = 0, tapFail = {};
+  const replants = []; let bestRun = 0;
   let played = 0, stall = 0, maxStall = 0, stallTotal = 0, coinsDaily = 0, coinsDug = 0, offlineCash = 0;
   const dt = 0.1;
   for (let day = 0; day < DAYS; day++) {
@@ -117,6 +119,11 @@ function play(name, p) {
         shopT += dt;
         if (shopT >= p.shopEvery) {
           shopT = 0;
+          // replant once progress stalls (10 min with nothing bought) and it adds at least half the seeds owned
+          if (p.replant && S.replantReady() && t - lastBuyT >= 600 && S.seedsFor(G.s.runTotal) >= Math.max(1, G.s.seeds / 2)) {
+            const got = S.replant(); replants.push(`day ${day + 1}: +${got} (farm ${bestRun})`); bestRun = 0; lastBuyT = t;
+          }
+          bestRun = Math.max(bestRun, G.s.unlockedMax + 1);
           if (shopVisit(p, rnd) > 0) { lastBuyT = t; stall = 0; }
           else { stall = t - lastBuyT; maxStall = Math.max(maxStall, stall); }
         }
@@ -145,6 +152,7 @@ function play(name, p) {
   console.log('  minutes played on each map: ' + maps.map(([m, v], i) => `${m - 1}:${((v - (i ? maps[i - 1][1] : 0)) / 60).toFixed(0)}`).join(' ') + ` ${G.s.unlockedMax + 1}:(still on it)`);
   const maxed = D.SKILLS.every((sk) => (G.s.skills[sk.id] || 0) >= sk.max || (sk.id === 'c2' || sk.id === 'c1'));
   console.log(`  skill tree: ${Object.values(G.s.skills).reduce((a, b) => a + b, 0)}/${D.SKILLS.reduce((a, s) => a + s.max, 0)} levels${maxed ? ' (everything buyable is maxed)' : ''}; trip time ${G.st.trip.toFixed(2)} s`);
+  if (replants.length) console.log(`  replants (${replants.length}): ${replants.join(', ')}; seeds ${fmt(G.s.seeds)}, best farm ever ${Math.max(G.s.bestMap, G.s.unlockedMax) + 1}`);
   console.log(`  Skill Coins: ${coinsDug} from digging, ${coinsDaily} from dailies. Longest wait with nothing to buy: ${(maxStall / 60).toFixed(1)} min. Offline cash: $${fmt(offlineCash)}`);
   return { name, ev, daily, maxStall };
 }

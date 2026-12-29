@@ -9,6 +9,8 @@ export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
 export const TRIP_MIN = 0.35;          // fastest possible round trip, in seconds
 export const CLEAR_BONUS_MAX = 10;     // regrow bonus stops at +100% (10 clears)
+export const SEED_BONUS = 0.1;         // Replant: each Seed Potato adds +10% to hands, tools and basket
+export const REPLANT_AT = 11;          // map index: reaching farm 12 unlocks Replant
 const TRIP_UPGRADES = new Set(['boots', 'conveyor', 'c2']);
 
 export function newState() {
@@ -20,6 +22,8 @@ export function newState() {
     lastSeen: Date.now(),
     cash: 0, coins: 0,
     total: 0,            // lifetime potatoes picked (leaderboard score)
+    runTotal: 0,         // potatoes picked since the last Replant
+    seeds: 0, replants: 0, bestMap: 0,
     delivered: 0, trips: 0, taps: 0, crits: 0, coinsFound: 0, lookUnlocks: 0,
     carried: 0, carriedCash: 0,
     map: 0, unlockedMax: 0,
@@ -49,10 +53,11 @@ export function toolMilestoneMult(n) { let m = 1; for (const t of MILESTONES) if
 export function recalc() {
   const s = G.s, st = G.st;
   const sk = (id) => lvl(s.skills, id), up = (id) => lvl(s.upg, id);
-  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1'));
+  st.seedMult = 1 + SEED_BONUS * (s.seeds || 0);
+  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult;
   st.critChance = Math.min(0.75, 0.03 + 0.02 * up('lucky') + 0.03 * sk('h2'));
   st.critMult = 5 + sk('h3');
-  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')));
+  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult);
   const rawTrip = 5 * Math.pow(0.9, up('boots')) * Math.pow(0.85, up('conveyor')) * Math.pow(0.94, sk('c2'));
   st.trip = Math.max(TRIP_MIN, rawTrip);
   st.tripCapped = rawTrip <= TRIP_MIN;
@@ -68,7 +73,7 @@ export function recalc() {
     if (t.id === 'pitchfork') spec = 1 + 0.5 * sk('t3');
     else if (t.id === 'vacuum') spec = 1 + 0.5 * sk('t4');
     else if (idx >= 2) spec = 1 + 0.25 * sk('t5');
-    const r = n * t.rate * toolMilestoneMult(n) * Math.pow(2, lvl(s.tune, t.id)) * common * spec;
+    const r = n * t.rate * toolMilestoneMult(n) * Math.pow(2, lvl(s.tune, t.id)) * common * spec * st.seedMult;
     st.toolRates[t.id] = r;
     st.toolRate += r;
   });
@@ -98,6 +103,7 @@ export function pick(n) {
     s.carried += amt;
     s.carriedCash += amt * valuePerPotato();
     s.total += amt;
+    s.runTotal += amt;
     m.picked += amt;
     got += amt;
     checkMap();
@@ -276,6 +282,26 @@ export function setMap(i) {
   return true;
 }
 
+// ---------- Replant (prestige) ----------
+// Start again in the Home Garden for Seed Potatoes. Each one makes hand digs, tools and the
+// basket SEED_BONUS stronger, forever. Skill Coins, skills, looks, purchases, daily streak and
+// lifetime potatoes are kept; cash, upgrades, tools, tune-ups and farms are not.
+export const seedsFor = (runTotal) => Math.floor(Math.sqrt(Math.max(0, runTotal) / 1e12));
+export const replantReady = () => G.s.unlockedMax >= REPLANT_AT && seedsFor(G.s.runTotal) >= 1;
+export function replant() {
+  if (!replantReady()) return 0;
+  const s = G.s, gain = seedsFor(s.runTotal);
+  s.bestMap = Math.max(s.bestMap, s.unlockedMax);
+  s.seeds += gain;
+  s.replants++;
+  Object.assign(s, { cash: 0, carried: 0, carriedCash: 0, map: 0, unlockedMax: 0, maps: {}, upg: {}, tools: {}, tune: {}, runTotal: 0 });
+  G.haul = null;
+  recalc();
+  mapState(0);
+  emit('replant', { gain });
+  return gain;
+}
+
 // ---------- daily challenges ----------
 function prevDay(key) {
   const [y, m, d] = key.split('-').map(Number);
@@ -342,7 +368,7 @@ export function applyOffline(now = Date.now()) {
     checkMap();
   }
   if (!(amt > 0)) return null;
-  s.cash += cash; s.total += amt; s.delivered += amt; s.trips += Math.floor(amt / cap);
+  s.cash += cash; s.total += amt; s.runTotal += amt; s.delivered += amt; s.trips += Math.floor(amt / cap);
   return { elapsed, amt, cash, hauled: true };
 }
 
@@ -363,10 +389,13 @@ const levels = (o) => {
 // Repairs anything in a loaded save that could break the game (bad numbers, out-of-range maps).
 function validate() {
   const s = G.s, base = newState();
-  for (const k of ['cash', 'coins', 'total', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks'])
+  for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap'])
     s[k] = Math.max(0, num(s[k]));
   for (const k of ['seed', 'created', 'lastSeen']) s[k] = num(s[k], base[k]);
   s.unlockedMax = Math.max(0, Math.floor(num(s.unlockedMax)));
+  s.seeds = Math.floor(s.seeds); s.replants = Math.floor(s.replants);
+  s.bestMap = Math.max(Math.floor(s.bestMap), s.unlockedMax);
+  s.runTotal = Math.min(s.runTotal, s.total);
   s.map = Math.min(s.unlockedMax, Math.max(0, Math.floor(num(s.map))));
   s.upg = levels(s.upg); s.tools = levels(s.tools); s.tune = levels(s.tune); s.skills = levels(s.skills);
   const maps = {};
@@ -477,6 +506,7 @@ function migrate(p) {
   // coins were renamed Skill Coins: refresh the stored challenge text
   for (const t of Array.isArray(s.daily.tasks) ? s.daily.tasks : []) if (t && t.id === 'coin') t.text = `Find ${t.target} hidden Skill Coin${t.target === 1 ? '' : 's'} while digging`;
   if (p.lookUnlocks === undefined) s.lookUnlocks = unlockedCount();
+  if (p.runTotal === undefined) s.runTotal = num(p.total); // saves from before Replant: this is their first run
 }
 export function resetSave() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }

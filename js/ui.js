@@ -6,6 +6,7 @@ import {
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
+  replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT,
 } from './state.js?v=19';
 import { fmt, fmtTime } from './util.js?v=19';
 import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=19';
@@ -305,8 +306,42 @@ function panelItems() {
   return { el: root, update };
 }
 
+// Replant (prestige): start again for Seed Potatoes.
+const seedX = (n) => fmt(1 + n * SEED_BONUS);
+function replantCard() {
+  const box = el('div', 'row replant');
+  box.innerHTML = `<div class="ic">${px('potato', 'lg')}</div><div class="info"><b>Replant<span class="lvl"></span></b><small class="what"></small><small class="have"></small></div>`;
+  const btn = el('button', 'buy gold', '');
+  box.appendChild(btn);
+  btn.onclick = () => {
+    if (!replantReady()) { denied(btn, G.s.unlockedMax < REPLANT_AT ? `Reach farm ${REPLANT_AT + 1} first` : 'Pick a few more potatoes first'); return; }
+    const gain = seedsFor(G.s.runTotal), after = G.s.seeds + gain;
+    unlockAudio();
+    choice(`<h3>${px('potato')} Replant?</h3>`
+      + `<p>Start again in the Home Garden with <b>${fmt(gain)} Seed Potato${gain === 1 ? '' : 'es'}</b>. You'll have ${fmt(after)} in all: hand digs, tools and your basket become <b>x${seedX(after)}</b> as strong, forever.</p>`
+      + `<p><b>You keep:</b> Skill Coins, skills, looks, purchases, daily challenges and total potatoes picked.<br><b>You lose:</b> cash, upgrades, tools, tune-ups and farms.</p>`,
+      [{ text: 'Replant now', onClick: () => {
+        const got = replant();
+        if (got) { closeSheet(); sfx.unlock(); buzz('heavy'); save(); toast(`Replanted! +${fmt(got)} Seed Potatoes. Hands, tools and basket are now x${seedX(G.s.seeds)} as strong.`, 'potato'); }
+      } }, { text: 'Not yet', onClick: () => {}, alt: true }]);
+  };
+  const update = () => {
+    const s = G.s, gain = seedsFor(s.runTotal), ready = replantReady();
+    setText(box.querySelector('.lvl'), s.replants ? ` x${s.replants}` : '');
+    setText(box.querySelector('.what'), s.unlockedMax < REPLANT_AT
+      ? `Reach farm ${REPLANT_AT + 1} to start again with Seed Potatoes. Each makes hand digs, tools and your basket +${SEED_BONUS * 100}% stronger, forever.`
+      : `Start again in the Home Garden for ${fmt(gain)} Seed Potato${gain === 1 ? '' : 'es'}. Going further first earns more.`);
+    setText(box.querySelector('.have'), s.seeds ? `You have ${fmt(s.seeds)} Seed Potatoes: hands, tools and basket x${seedX(s.seeds)}.` : '');
+    setHTML(btn, ready ? `Replant<small>+${fmt(gain)} seeds</small>` : `${px('lock')}<small>Farm ${REPLANT_AT + 1}</small>`);
+    btn.classList.toggle('no', !ready);
+  };
+  return { el: box, update };
+}
+
 function panelMaps() {
   const root = el('div');
+  const rp = replantCard();
+  root.appendChild(rp.el);
   root.appendChild(el('div', 'note', 'Maps never run out. Each one pays more per potato, and your farmhouse gets a little nicer on every new farm.'));
   const list = el('div');
   root.appendChild(list);
@@ -337,6 +372,7 @@ function panelMaps() {
     for (let i = s.unlockedMax, n = 0; i >= 0 && n < 40; i--, n++) list.appendChild(mkRow(i));
   };
   const update = () => {
+    rp.update();
     const key = `${G.s.unlockedMax}|${G.s.map}`;
     if (key !== builtKey) { builtKey = key; build(); }
     for (const [i, e] of progress) {
