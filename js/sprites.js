@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE } from './data.js?v=6';
-import { rng } from './util.js?v=6';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE } from './data.js?v=7';
+import { rng } from './util.js?v=7';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -271,7 +271,7 @@ export const HOUSE_STEPS = [
 ];
 export const houseTier = (map) => Math.min(map, HOUSE_STEPS.length - 1);
 
-function drawHouse(c, p, tier) {
+export function drawHouse(c, p, tier) {
   const has = (n) => tier >= n;
   const trim = '#f0e8d8';
   rect(c, 'rgba(0,0,0,.2)', 134, 48, 54, 4);

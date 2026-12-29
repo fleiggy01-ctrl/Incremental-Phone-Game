@@ -31,6 +31,7 @@ After changing anything in `js/`, `css/` or `index.html`:
 - Top-100 scoreboard by total potatoes picked.
 - Farm life: a few cows, sheep and chickens graze (in the pasture below the field when the screen has room), and birds occasionally fly between the farm's tree and the edge of the screen. Only taps on the potato field dig.
 - Tips and messages can be closed with their X.
+- Animated title screen: sky, clouds, hills, the farmhouse (nicer as you unlock farms), your farmer and a small herd of sheep, chickens and cows.
 
 ## Scoreboard
 There is no server in this repo, so by default the other 99 pickers are simulated rivals. To use a real shared board, set `LEADERBOARD.apiUrl` in `js/leaderboard.js` (contract documented there).
@@ -39,4 +40,4 @@ There is no server in this repo, so by default the other 99 pickers are simulate
     node test/sim.mjs 120    # headless bot plays 120 minutes, prints map unlock times
 
 ## Layout
-`js/data.js` content and map generator, `js/state.js` rules, `js/sprites.js` pixel art, `js/icons.js` UI icons, `js/life.js` animals and birds, `js/audio.js` sound and music, `js/ui.js` panels, `js/main.js` loop and input.
+`js/data.js` content and map generator, `js/state.js` rules, `js/sprites.js` pixel art, `js/icons.js` UI icons, `js/life.js` animals and birds, `js/title.js` title scene, `js/audio.js` sound and music, `js/ui.js` panels, `js/main.js` loop and input.
