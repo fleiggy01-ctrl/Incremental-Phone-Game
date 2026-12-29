@@ -2,7 +2,7 @@
 import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem,
-  seasonWindow, productAvailable, DAILY_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
+  seasonWindow, productAvailable, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
 } from './data.js?v=19';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
@@ -796,7 +796,7 @@ function panelShop({ focus } = {}) {
   // today's offers (AEST day): one theme and one cosmetic, then they rotate at midnight
   const timer = el('div', 'note daily-timer');
   rows.push(() => setText(timer, `A new farm theme and item arrive in ${fmtCountdown(dailyEnds(shopNow()) - shopNow())} (midnight AEST).`));
-  section('Today only', 'star', [...DAILY_THEMES, ...DAILY_ITEMS], 'Farmer item', null, timer);
+  section('Today only', 'star', [...ROTATING_THEMES, ...DAILY_ITEMS], 'Farmer item', null, timer);
 
   // free coins
   root.appendChild(el('div', 'branch', `${px('coin')} Free Skill Coins`));
@@ -834,7 +834,7 @@ function panelShop({ focus } = {}) {
   }
 
   // cosmetics
-  section('Seasonal packs', 'star', SHOP.seasons, 'Farm theme + outfit', 'Seasonal packs come to the shop two weeks before each holiday: Easter, Halloween, Summer (from 17 November) and Christmas.');
+  section('Seasonal packs', 'star', [...SHOP.seasons, ...DATED_THEMES], 'Farm theme + outfit', 'Seasonal packs and holiday themes come to the shop two weeks before their day: Lunar New Year, Easter, the Winter Solstice (21 June), Halloween, Summer (from 17 November) and Christmas.');
   section('Farm themes', 'star', SHOP.themes, 'Farm theme');
   section('Full outfits', 'star', SHOP.outfits, 'Full outfit');
   section('Farmer items', 'star', SHOP.items, 'Wear it with any outfit');

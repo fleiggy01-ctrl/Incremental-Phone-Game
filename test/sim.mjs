@@ -72,7 +72,18 @@ console.log('look unlocks:', D.UNLOCKS.length, 'first at', D.UNLOCKS[0].at, 'las
   assert.equal(D.dailyEnds(before), day0);
   const seenT = new Set(), seenI = new Set();
   for (let d = 0; d < 28; d++) { const t = after + d * 86400e3; seenT.add(D.dailyTheme(t).id); seenI.add(D.dailyItem(t).id); }
-  assert.equal(seenT.size, 14); assert.equal(seenI.size, 28);
+  assert.equal(seenT.size, 12, 'the 12 undated themes rotate'); assert.equal(seenI.size, 28);
+  assert.ok(![...seenT].includes('dtheme_lunar') && ![...seenT].includes('dtheme_solstice'), 'dated themes are not in the rotation');
+  // Lunar New Year 2027 is 6 Feb: on sale 23 Jan 00:00 AEST to the end of 7 Feb
+  const aestMid = (y, m, d) => Date.UTC(y, m - 1, d) - 10 * 3600e3;
+  assert.equal(D.productAvailable('dtheme_lunar', aestMid(2027, 1, 23) - 1), false);
+  assert.equal(D.productAvailable('dtheme_lunar', aestMid(2027, 1, 23)), true);
+  assert.equal(D.productAvailable('dtheme_lunar', aestMid(2027, 2, 8) - 1), true, 'still on sale the day after');
+  assert.equal(D.productAvailable('dtheme_lunar', aestMid(2027, 2, 8)), false);
+  // Winter Solstice 21 June: 7 June to the end of 22 June
+  assert.equal(D.productAvailable('dtheme_solstice', aestMid(2027, 6, 7)), true);
+  assert.equal(D.productAvailable('dtheme_solstice', aestMid(2027, 6, 23)), false);
+  assert.equal(D.productAvailable('dtheme_solstice', aestMid(2027, 6, 6)), false);
   const today = D.dailyItem(after).id;
   assert.equal(D.productAvailable(today, after), true); assert.equal(D.productAvailable(today, after + 86400e3), false, 'gone the next day');
   for (const p of [...D.DAILY_THEMES, ...D.DAILY_ITEMS]) for (const g of p.grants) {

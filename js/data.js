@@ -214,6 +214,20 @@ export const DAILY_THEMES = [
   { theme: 'blossom', name: 'Cherry Blossom Farm', desc: 'Cherry trees, tulips and drifting petals, with lambs and bunnies.' },
   { theme: 'robots', name: 'Robot Farm', desc: 'Gears, solar panels and drones, with robot cows and hens.' },
 ].map((t) => ({ ...t, id: `dtheme_${t.theme}`, grants: [`theme:${t.theme}`], price: 'A$9.99' }));
+// Themes tied to a real date skip the daily rotation: they're on sale from 14 days before the date
+// until the end of the day after it (AEST), every year.
+// Lunar New Year (first day of the first lunar month), 2026-2050:
+const LUNAR_NEW_YEAR = {
+  2026: [2, 17], 2027: [2, 6], 2028: [1, 26], 2029: [2, 13], 2030: [2, 3], 2031: [1, 23], 2032: [2, 11], 2033: [1, 31], 2034: [2, 19],
+  2035: [2, 8], 2036: [1, 28], 2037: [2, 15], 2038: [2, 4], 2039: [1, 24], 2040: [2, 12], 2041: [2, 1], 2042: [1, 22], 2043: [2, 10],
+  2044: [1, 30], 2045: [2, 17], 2046: [2, 6], 2047: [1, 26], 2048: [2, 14], 2049: [2, 2], 2050: [1, 23],
+};
+export const THEME_DATES = {
+  dtheme_lunar: (y) => LUNAR_NEW_YEAR[y] || null,
+  dtheme_solstice: () => [6, 21], // winter solstice in Australia
+};
+export const DATED_THEMES = DAILY_THEMES.filter((t) => THEME_DATES[t.id]);
+const ROTATION = DAILY_THEMES.filter((t) => !THEME_DATES[t.id]);
 const DAILY_HAT_NAMES = {
   dragonhat: 'Dragon dance hat', earmuffs: 'Fluffy earmuffs', sharkhood: 'Shark hood', dinohood: 'Dino hood', captain: "Captain's cap",
   fairyband: 'Fairy headband', acorn: 'Acorn cap', safari: 'Safari hat', propeller: 'Propeller beanie', rainhat: 'Rain hat',
@@ -227,10 +241,11 @@ const DAILY_HAIR = [13, 14, 15, 16, 17, 18, 19].map((i) => ({ id: `ditem_hair_${
 const EXTRA_OR_HAIR = DAILY_EXTRAS.flatMap((e, i) => [e, DAILY_HAIR[i]]);
 export const DAILY_ITEMS = DAILY_HATS.flatMap((h, i) => [h, EXTRA_OR_HAIR[i]]).map((it) => ({ ...it, price: 'A$2.99' }));
 // What's on sale on a given AEST day, and when today's offer ends.
-export const dailyTheme = (now = Date.now()) => DAILY_THEMES[((aestDay(now) % DAILY_THEMES.length) + DAILY_THEMES.length) % DAILY_THEMES.length];
+export const dailyTheme = (now = Date.now()) => ROTATION[((aestDay(now) % ROTATION.length) + ROTATION.length) % ROTATION.length];
+export const ROTATING_THEMES = ROTATION;
 export const dailyItem = (now = Date.now()) => DAILY_ITEMS[((aestDay(now) % DAILY_ITEMS.length) + DAILY_ITEMS.length) % DAILY_ITEMS.length];
 export function dailyEnds(now = Date.now()) { const t = aest(now); return aestMidnight(t.y, t.m, t.d + 1); }
-const DAILY_IDS = new Set([...DAILY_THEMES, ...DAILY_ITEMS].map((p) => p.id));
+const DAILY_IDS = new Set([...ROTATION, ...DAILY_ITEMS].map((p) => p.id));
 export const isDaily = (id) => DAILY_IDS.has(id);
 
 // ---- Shop ----
@@ -286,6 +301,9 @@ const SEASON_DAYS = {
   season_summer: (y) => [aestMidnight(y, 11, 17), aestMidnight(y + 1, 1, 1)],   // Australian summer, into the new year
   season_easter: (y) => { const [m, d] = easterDate(y); return [aestMidnight(y, m, d - 14), aestMidnight(y, m, d + 2)]; }, // to the end of Easter Monday
 };
+for (const [id, dateOf] of Object.entries(THEME_DATES)) {
+  SEASON_DAYS[id] = (y) => { const md = dateOf(y); return md ? [aestMidnight(y, md[0], md[1] - 14), aestMidnight(y, md[0], md[1] + 2)] : [0, 0]; };
+}
 export function seasonWindow(id, now = Date.now()) {
   const f = SEASON_DAYS[id];
   if (!f) return null;
