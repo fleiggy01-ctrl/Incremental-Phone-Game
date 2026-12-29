@@ -2,19 +2,19 @@
 import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP,
-} from './data.js?v=18';
+} from './data.js?v=19';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
-} from './state.js?v=18';
-import { fmt, fmtTime } from './util.js?v=18';
-import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=18';
-import { loadBoard } from './leaderboard.js?v=18';
-import { px, portraitURL } from './icons.js?v=18';
-import { isNative, buzz, applySystemBars } from './native.js?v=18';
-import { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId } from './shop.js?v=18';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=18';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=18';
+} from './state.js?v=19';
+import { fmt, fmtTime } from './util.js?v=19';
+import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=19';
+import { loadBoard } from './leaderboard.js?v=19';
+import { px, portraitURL } from './icons.js?v=19';
+import { isNative, buzz, applySystemBars } from './native.js?v=19';
+import { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId } from './shop.js?v=19';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=19';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=19';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -408,6 +408,7 @@ function panelRanks() {
 }
 
 // ---------- character creator ----------
+const DYED_HATS = new Set(['straw', 'cap', 'beanie', 'bandana', 'cowboy', 'sunhat', 'tophat']);
 // first: only body (male/female), skin tone and name. Otherwise every option is shown, with locked ones greyed out.
 export function buildCreator({ onDone, doneText, first = false } = {}) {
   const root = el('div', 'creator');
@@ -431,7 +432,7 @@ export function buildCreator({ onDone, doneText, first = false } = {}) {
 
   const groups = [
     ['Farmer', 'body', O.body, 'chip'], ['Skin tone', 'skin', O.skin, 'sw'], ['Hair style', 'hair', O.hair, 'chip'],
-    ['Hair colour', 'hairColor', O.hairColor, 'sw'], ['Hat', 'hat', O.hat, 'chip'], ['Hat, scarf & braid ties', 'hatColor', O.hatColor, 'sw'],
+    ['Hair colour', 'hairColor', O.hairColor, 'sw'], ['Hat', 'hat', O.hat, 'chip'], ['Accent colour: hat band, scarf, bow tie & braid ties', 'hatColor', O.hatColor, 'sw'],
     ['Shirt', 'shirt', O.shirt, 'sw'], ['Shirt pattern', 'pattern', O.pattern, 'chip'], ['Overalls', 'overalls', O.overalls, 'sw'],
     ['Overalls length', 'length', O.length, 'chip'], ['Extras', 'extra', O.extra, 'chip'],
     ['Full outfit (replaces hat, shirt and overalls)', 'outfit', O.outfit, 'chip'], ['Farm theme', 'theme', O.theme, 'chip'],
@@ -441,6 +442,8 @@ export function buildCreator({ onDone, doneText, first = false } = {}) {
   for (const [label, key, opts, kind] of groups) {
     if (first && key !== 'body' && key !== 'skin') continue;
     root.appendChild(el('label', '', label));
+    // the accent colour only shows on some hats and extras: say so when nothing worn uses it
+    const hint = key === 'hatColor' ? root.appendChild(el('div', 'note hint')) : null;
     const wrap = el('div', 'opts');
     const btns = opts.map((o, i) => {
       const val = kind === 'sw' ? i : o;
@@ -453,19 +456,27 @@ export function buildCreator({ onDone, doneText, first = false } = {}) {
           toast(`Unlocks at ${fmt(unlockAt(key, val))} potatoes picked`, 'lock'); return;
         }
         if (key === 'body') setBody(val); else G.s.look[key] = val;
-        refresh(); redraw(); updateMeIcon(); save();
+        refreshers.forEach((f) => f()); redraw(); updateMeIcon(); save();
       };
       wrap.appendChild(b);
       return { b, val, o };
     });
-    const refresh = () => btns.forEach(({ b, val, o }) => {
+    const refresh = () => {
+      if (hint) {
+        const lk = G.s.look;
+        const used = lk.outfit === 'none' && (DYED_HATS.has(lk.hat) || ['scarf', 'bowtie'].includes(lk.extra) || lk.hair === 'braids');
+        setText(hint, used ? '' : 'Nothing you are wearing uses this colour. Try a cap, beanie, bandana, scarf, bow tie or braids.');
+        hint.hidden = used;
+      }
+      btns.forEach(({ b, val, o }) => {
       const locked = !isUnlocked(key, val);
       b.classList.toggle('on', G.s.look[key] === val);
       b.classList.toggle('locked', locked);
       const premium = PREMIUM.has(lookKey(key, val));
       b.classList.toggle('premium', premium);
       if (kind === 'chip') b.innerHTML = `${locked ? px('lock') : ''}${chipText(o)}${locked ? (premium ? '<small>Shop</small>' : `<small>${px('potato')}${fmt(unlockAt(key, val))}</small>`) : ''}`;
-    });
+      });
+    };
     refreshers.push(refresh);
     refresh();
     root.appendChild(wrap);
@@ -562,7 +573,11 @@ function buildSettings(card, done) {
     fsButton = fs;
     fs.onclick = () => toggleFullscreen();
   }
-  card.append(mute, vib, fs);
+  const bat = el('button', 'chip', '');
+  const batLabel = () => { bat.innerHTML = `${px('star')} Battery saver: ${st.battery ? 'on (30 fps)' : 'off'}`; };
+  bat.onclick = () => { st.battery = !st.battery; batLabel(); save(); };
+  batLabel();
+  card.append(mute, vib, fs, bat);
   if (!isNative && !fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
   if (isNative && cloud.available) card.appendChild(cloudSection());
   if (isNative) {

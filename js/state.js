@@ -2,8 +2,8 @@
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId,
-} from './data.js?v=18';
-import { rng, dayKey } from './util.js?v=18';
+} from './data.js?v=19';
+import { rng, dayKey } from './util.js?v=19';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -27,7 +27,7 @@ export function newState() {
     upg: {}, tools: {}, tune: {}, skills: {},
     look: { ...DEFAULT_LOOK },
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
-    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true },
+    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false },
     seenIntro: false,
   };
 }
@@ -383,6 +383,7 @@ function validate() {
   st.muted = !!st.muted;
   st.haptics = st.haptics !== false;
   st.immersive = st.immersive !== false;
+  st.battery = st.battery === true;
   const d = s.daily;
   if (!Array.isArray(d.tasks)) d.tasks = [];
   d.tasks = d.tasks.filter((t) => t && typeof t.id === 'string' && Number.isFinite(+t.target) && +t.target > 0);
