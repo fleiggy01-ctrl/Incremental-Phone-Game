@@ -105,7 +105,7 @@ Every day at 00:00 AEST (UTC+10, all year) the shop swaps in one farm theme (A$4
 ## Rewarded ads (all optional, all share the 10-a-day cap)
 
 - 2 Skill Coins (Shop > Coins).
-- Cash x2 for 2 hours, stacking to 8 hours (Shop > Coins).
+- Cash x2 for 4 hours, stacking to 8 hours (Shop > Coins).
 - Double the cash earned while away (Welcome back popup).
 - +60 seconds on a Golden Rush, once per rush (button over the field).
 
@@ -115,3 +115,9 @@ Every day at 00:00 AEST (UTC+10, all year) the shop swaps in one farm theme (A$4
 - 29 achievements pay one-time Skill Coins. They can be linked to Google Play Games achievements once Play Games Services is set up.
 - Reinstalls: the first time the store history is read on a fresh install, old coin pack and Spud Jar orders are recorded, not credited again.
 
+
+## Value of Skill Coins (reviewed against AdVenture Capitalist, Idle Miner Tycoon, Egg, Inc.)
+
+- Early on, A$4.99 (100 coins) gives about x4 idle income, close to AdVenture Capitalist's value per dollar.
+- Free coins are deliberately generous (daily challenges, achievements, hidden coins): a casual player earns about a pack's worth a day. Coin packs are a helpful extra; most income is meant to come from cosmetics, themes, the Starter Pack and the Spud Jar. (Owner's choice: keep the game friendly.)
+- Legend skills cost 5% more per level and multiply by 1.05 per level, so a pack always buys a real boost late in the game.

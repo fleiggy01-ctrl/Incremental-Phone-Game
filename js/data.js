@@ -77,10 +77,10 @@ export const SKILLS = [
   { id: 'f2', b: 'luck',  name: 'Golden Spuds',    desc: '+10% cash per potato',         max: 10, base: 3, growth: 1.6,  req: 'f1' },
   { id: 'f3', b: 'luck',  name: 'Offline Dreams',  desc: 'Offline tools work 15 points harder (base 50%)',        max: 5,  base: 4, growth: 1.7,  req: 'f1' },
   // Legend: opens after the first Replant, no level cap. Somewhere to spend Skill Coins once the tree is full.
-  { id: 'L1', b: 'legend', name: 'Legendary Hands',  desc: '+10% hand dig power per level',  max: Infinity, base: 15, growth: 1.12, replant: true },
-  { id: 'L2', b: 'legend', name: 'Legendary Tools',  desc: '+10% power for all tools per level', max: Infinity, base: 15, growth: 1.12, replant: true },
-  { id: 'L3', b: 'legend', name: 'Legendary Basket', desc: '+10% basket size per level',     max: Infinity, base: 15, growth: 1.12, replant: true },
-  { id: 'L4', b: 'legend', name: 'Legendary Market', desc: '+10% cash per potato per level', max: Infinity, base: 15, growth: 1.12, replant: true },
+  { id: 'L1', b: 'legend', name: 'Legendary Hands',  desc: 'Hand dig power x1.05 per level',     max: Infinity, base: 15, growth: 1.05, replant: true },
+  { id: 'L2', b: 'legend', name: 'Legendary Tools',  desc: 'All tools x1.05 per level',          max: Infinity, base: 15, growth: 1.05, replant: true },
+  { id: 'L3', b: 'legend', name: 'Legendary Basket', desc: 'Basket size x1.05 per level',        max: Infinity, base: 15, growth: 1.05, replant: true },
+  { id: 'L4', b: 'legend', name: 'Legendary Market', desc: 'Cash per potato x1.05 per level',    max: Infinity, base: 15, growth: 1.05, replant: true },
   { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% Skill Coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
 ];
 export const skillCost = (s, lvl) => Math.min(1e300, Math.ceil(s.base * Math.pow(s.growth, lvl)));
@@ -302,7 +302,7 @@ export const SHOP = {
   ],
   adCoins: 2,       // coins per rewarded ad
   adsPerDay: 10,    // daily cap on all rewarded ads together
-  boost: { mult: 2, hours: 2, maxHours: 8 }, // ad: double cash for 2 hours (stacks to 8)
+  boost: { mult: 2, hours: 4, maxHours: 8 }, // ad: double cash for 4 hours (stacks to 8)
   rushAdSec: 60,    // ad: add 60 s to a Golden Rush, once per rush
 };
 export const firstId = (packId) => packId + '_first';
