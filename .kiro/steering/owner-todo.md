@@ -4,7 +4,9 @@ These are things only the owner (fleiggy01-ctrl) can do. At the start of a sessi
 
 ## Open
 - [ ] Create a RevenueCat account (free; for in-app purchases of skill coins and premium farmer outfits). Then set up the Google Play service account credentials RevenueCat needs.
-- [ ] Studio site repo is `fleiggy01-ctrl/Spudillion-Webpage` (PR #1 there has the site). Owner: merge it, turn on Pages (main, root), verify the domain in GitHub account settings, add DNS records (A x4 and AAAA x4 for @, CNAME www -> fleiggy01-ctrl.github.io), then Enforce HTTPS.
+- [x] Studio site merged in `fleiggy01-ctrl/Spudillion-Webpage`; Pages is on with custom domain bustedpluggerstudios.com.
+- [ ] DNS at Porkbun still has the parking defaults (ALIAS -> uixie.porkbun.com and wildcard CNAME *). Owner: delete those, add A x4 + AAAA x4 for @ and CNAME www -> fleiggy01-ctrl.github.io, keep the MX/SPF email-forwarding records, add the GitHub verification TXT, then Enforce HTTPS. Check with dns.google before saying it's live.
+- [ ] After the site loads: merge Spudillion PR #9 (privacy link points to bustedpluggerstudios.com/spudillion/privacy.html).
 - [ ] Set up email forwarding for support@bustedpluggerstudios.com at the registrar (used in privacy.html, the website and the Play Console), or give a different address.
 - [ ] When AdMob is set up: add app-ads.txt (with the AdMob publisher ID) to the root of the Spudillion-Webpage repo.
 - [ ] Decide on creating the Play upload signing key (Kiro offered to generate it and store it as GitHub Actions secrets, with a backup copy for the owner).
