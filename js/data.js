@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt } from './util.js?v=12';
+import { rng, hsl, fmt } from './util.js?v=14';
 
 export const GAME = {
   name: 'Spudillion',
@@ -68,15 +68,16 @@ export const SKILLS = [
   { id: 'f1', b: 'luck',  name: 'Market Savvy',    desc: '+15% cash per potato',         max: 10, base: 2, growth: 1.55 },
   { id: 'f2', b: 'luck',  name: 'Golden Spuds',    desc: '+10% cash per potato',         max: 10, base: 3, growth: 1.6,  req: 'f1' },
   { id: 'f3', b: 'luck',  name: 'Offline Dreams',  desc: 'Offline tools work 15 points harder (base 50%)',        max: 5,  base: 4, growth: 1.7,  req: 'f1' },
-  { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
+  { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% Skill Coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
 ];
 export const skillCost = (s, lvl) => Math.ceil(s.base * Math.pow(s.growth, lvl));
 
 // ---- Look options for the character creator ----
 // Colours are referenced by index so saves stay valid when new ones are appended.
 const SKIN = ['#fbd5b5', '#f0b98d', '#d99a6c', '#b57448', '#8a5532', '#5e3a22'];
-const HAIRC = ['#2a1a10', '#5a3a1e', '#a0662b', '#e0b050', '#c8501e', '#8d8d8d', '#3a6ea5', '#b04fa0', '#eeeeee', '#ff8ab0', '#3aa860'];
-export const HAIR_NAMES = ['Black', 'Brown', 'Auburn', 'Blonde', 'Ginger', 'Silver', 'Blue', 'Purple', 'White', 'Pink', 'Green'];
+// (the last two hair colours are shop-only)
+const HAIRC = ['#2a1a10', '#5a3a1e', '#a0662b', '#e0b050', '#c8501e', '#8d8d8d', '#3a6ea5', '#b04fa0', '#eeeeee', '#ff8ab0', '#3aa860', '#5a3ab8', '#ff4a1a'];
+export const HAIR_NAMES = ['Black', 'Brown', 'Auburn', 'Blonde', 'Ginger', 'Silver', 'Blue', 'Purple', 'White', 'Pink', 'Green', 'Galaxy', 'Flame'];
 const CLOTH = ['#3b6fb5', '#2e8b57', '#c0392b', '#e0a030', '#7b4fb0', '#d86aa0', '#3a3a3a', '#e8e0d0', '#ffd84a', '#40c0c0', '#ff7a3a', '#1f2f5f', '#9ad04a', '#8a5a34'];
 export const DYE_NAMES = ['Blue', 'Green', 'Red', 'Mustard', 'Purple', 'Pink', 'Charcoal', 'Cream', 'Gold', 'Teal', 'Orange', 'Navy', 'Lime', 'Brown'];
 export const LOOK_OPTS = {
@@ -84,24 +85,27 @@ export const LOOK_OPTS = {
   skin: SKIN,
   hair: ['short', 'long', 'ponytail', 'bun', 'curly', 'braids', 'mohawk', 'bald'],
   hairColor: HAIRC,
-  hat: ['none', 'straw', 'cap', 'beanie', 'bandana', 'cowboy', 'sunhat', 'tophat', 'crown'],
+  hat: ['none', 'straw', 'cap', 'beanie', 'bandana', 'cowboy', 'sunhat', 'tophat', 'crown', 'pirate', 'chef', 'wizard', 'flowercrown'],
   hatColor: CLOTH,
   shirt: CLOTH,
   pattern: ['plain', 'plaid', 'stripes'],
   overalls: CLOTH,
   length: ['long', 'short'],
-  extra: ['none', 'scarf', 'glasses', 'freckles', 'shades'],
+  extra: ['none', 'scarf', 'glasses', 'freckles', 'shades', 'bowtie', 'eyepatch'],
+  // shop-only: a full outfit replaces hat, shirt and overalls; a theme decorates the farm
+  outfit: ['none', 'astronaut', 'knight', 'beekeeper', 'santa', 'bunny', 'witch', 'beach'],
+  theme: ['none', 'christmas', 'easter', 'halloween', 'summer'],
 };
 // The default outfit for each body. Body and skin tone are always free.
 export const BODY_DEFAULTS = {
-  male:   { hair: 'short', hairColor: 1, hat: 'straw', hatColor: 3, shirt: 2, pattern: 'plain', overalls: 0, length: 'long', extra: 'none' },
-  female: { hair: 'long',  hairColor: 1, hat: 'straw', hatColor: 3, shirt: 2, pattern: 'plain', overalls: 0, length: 'long', extra: 'none' },
+  male:   { hair: 'short', hairColor: 1, hat: 'straw', hatColor: 3, shirt: 2, pattern: 'plain', overalls: 0, length: 'long', extra: 'none', outfit: 'none', theme: 'none' },
+  female: { hair: 'long',  hairColor: 1, hat: 'straw', hatColor: 3, shirt: 2, pattern: 'plain', overalls: 0, length: 'long', extra: 'none', outfit: 'none', theme: 'none' },
 };
 export const DEFAULT_LOOK = { body: 'male', skin: 1, ...BODY_DEFAULTS.male };
 
 // Look slots that share an unlock. Dyes unlock a colour for shirt, overalls and hat at once.
-export const SLOT_KEY = { hair: 'hair', hairColor: 'hairColor', hat: 'hat', hatColor: 'dye', shirt: 'dye', overalls: 'dye', pattern: 'pattern', length: 'length', extra: 'extra' };
-const FREE = new Set(['hair:short', 'hair:long', 'hairColor:1', 'hat:none', 'hat:straw', 'dye:0', 'dye:2', 'dye:3', 'pattern:plain', 'length:long', 'extra:none']);
+export const SLOT_KEY = { hair: 'hair', hairColor: 'hairColor', hat: 'hat', hatColor: 'dye', shirt: 'dye', overalls: 'dye', pattern: 'pattern', length: 'length', extra: 'extra', outfit: 'outfit', theme: 'theme' };
+const FREE = new Set(['hair:short', 'hair:long', 'hairColor:1', 'hat:none', 'hat:straw', 'dye:0', 'dye:2', 'dye:3', 'pattern:plain', 'length:long', 'extra:none', 'outfit:none', 'theme:none']);
 // Everything else unlocks in this order as total potatoes picked grows.
 const UNLOCK_ORDER = [
   'hairColor:0', 'dye:1', 'hat:cap', 'hair:ponytail', 'length:short', 'dye:6', 'hairColor:3', 'extra:scarf', 'hair:bun',
@@ -118,6 +122,7 @@ export const lookKey = (slot, val) => `${SLOT_KEY[slot]}:${val}`;
 export const unlockAt = (slot, val) => {
   if (slot === 'body' || slot === 'skin') return 0;
   const k = lookKey(slot, val);
+  if (PREMIUM.has(k)) return Infinity; // shop-only: never unlocked by picking potatoes
   return FREE.has(k) ? 0 : UNLOCK_AT.get(k) ?? Infinity;
 };
 export function unlockName(key) {
@@ -127,13 +132,59 @@ export function unlockName(key) {
     case 'dye': return `${DYE_NAMES[v]} clothing dye`;
     case 'hairColor': return `${HAIR_NAMES[v]} hair colour`;
     case 'hair': return `${cap(v)} hair style`;
-    case 'hat': return { cap: 'Cap', beanie: 'Beanie', bandana: 'Bandana', cowboy: 'Cowboy hat', sunhat: 'Sun hat', tophat: 'Top hat', crown: 'Potato crown' }[v];
+    case 'hat': return { cap: 'Cap', beanie: 'Beanie', bandana: 'Bandana', cowboy: 'Cowboy hat', sunhat: 'Sun hat', tophat: 'Top hat', crown: 'Potato crown',
+      pirate: 'Pirate hat', chef: "Chef's hat", wizard: 'Wizard hat', flowercrown: 'Flower crown' }[v];
     case 'pattern': return `${cap(v)} shirt`;
     case 'length': return 'Short overalls';
-    case 'extra': return { scarf: 'Scarf', glasses: 'Glasses', freckles: 'Freckles', shades: 'Sunglasses' }[v];
+    case 'extra': return { scarf: 'Scarf', glasses: 'Glasses', freckles: 'Freckles', shades: 'Sunglasses', bowtie: 'Bow tie', eyepatch: 'Eye patch' }[v];
+    case 'outfit': return { astronaut: 'Astronaut outfit', knight: 'Knight armour', beekeeper: 'Beekeeper suit', santa: 'Santa suit', bunny: 'Easter bunny suit', witch: 'Witch costume', beach: 'Beach outfit' }[v];
+    case 'theme': return { christmas: 'Snowy Christmas farm', easter: 'Easter egg farm', halloween: 'Halloween farm', summer: 'Summer sunflower farm' }[v];
     default: return key;
   }
 }
+
+// ---- Shop ----
+// Prices are the Australian list prices set in the Play Console; the game shows Google's own
+// localized price string when it has one. Coin packs: 100 coins per A$4.99, plus a bonus on
+// bigger packs. The first purchase of each pack uses its "_first" product at 10% off.
+// Cosmetics bought here can't be unlocked any other way, and outfit/seasonal pieces aren't sold alone.
+export const SHOP = {
+  coinPacks: [
+    { id: 'coins_100', coins: 100, bonus: 0, price: 'A$4.99', firstPrice: 'A$4.49' },
+    { id: 'coins_210', coins: 210, bonus: 5, price: 'A$9.99', firstPrice: 'A$8.99' },
+    { id: 'coins_440', coins: 440, bonus: 10, price: 'A$19.99', firstPrice: 'A$17.99' },
+    { id: 'coins_600', coins: 600, bonus: 20, price: 'A$24.99', firstPrice: 'A$22.49' },
+    { id: 'coins_1500', coins: 1500, bonus: 50, price: 'A$49.99', firstPrice: 'A$44.99' },
+  ],
+  seasons: [
+    { id: 'season_christmas', name: 'Christmas', desc: 'A snowy farm with twinkling lights, plus a Santa suit.', grants: ['outfit:santa', 'theme:christmas'], price: 'A$9.99' },
+    { id: 'season_easter', name: 'Easter', desc: 'Painted eggs and spring flowers, plus an Easter bunny suit.', grants: ['outfit:bunny', 'theme:easter'], price: 'A$9.99' },
+    { id: 'season_halloween', name: 'Halloween', desc: 'Jack-o\'-lanterns, bats and a spooky dusk, plus a witch costume.', grants: ['outfit:witch', 'theme:halloween'], price: 'A$9.99' },
+    { id: 'season_summer', name: 'Summer', desc: 'Sunflowers and butterflies, plus a beach outfit.', grants: ['outfit:beach', 'theme:summer'], price: 'A$9.99' },
+  ],
+  outfits: [
+    { id: 'outfit_astronaut', name: 'Astronaut', desc: 'Space suit and bubble helmet.', grants: ['outfit:astronaut'], price: 'A$9.99' },
+    { id: 'outfit_knight', name: 'Knight', desc: 'Shining armour and a plumed helm.', grants: ['outfit:knight'], price: 'A$9.99' },
+    { id: 'outfit_beekeeper', name: 'Beekeeper', desc: 'Suit, veiled hat and a friendly bee.', grants: ['outfit:beekeeper'], price: 'A$9.99' },
+  ],
+  items: [
+    { id: 'item_hat_pirate', name: 'Pirate hat', grants: ['hat:pirate'], price: 'A$2.99' },
+    { id: 'item_hat_chef', name: "Chef's hat", grants: ['hat:chef'], price: 'A$2.99' },
+    { id: 'item_hat_wizard', name: 'Wizard hat', grants: ['hat:wizard'], price: 'A$2.99' },
+    { id: 'item_hat_flowercrown', name: 'Flower crown', grants: ['hat:flowercrown'], price: 'A$2.99' },
+    { id: 'item_hair_galaxy', name: 'Galaxy hair colour', grants: ['hairColor:11'], price: 'A$2.99' },
+    { id: 'item_hair_flame', name: 'Flame hair colour', grants: ['hairColor:12'], price: 'A$2.99' },
+    { id: 'item_bowtie', name: 'Bow tie', grants: ['extra:bowtie'], price: 'A$2.99' },
+    { id: 'item_eyepatch', name: 'Eye patch', grants: ['extra:eyepatch'], price: 'A$2.99' },
+  ],
+  adCoins: 2,       // coins per rewarded ad
+  adsPerDay: 10,    // daily cap on rewarded ads
+};
+export const firstId = (packId) => packId + '_first';
+export const COSMETIC_PRODUCTS = [...SHOP.seasons, ...SHOP.outfits, ...SHOP.items];
+// look key ('hat:pirate') -> product that grants it
+export const PREMIUM = new Map(COSMETIC_PRODUCTS.flatMap((p) => p.grants.map((g) => [g, p.id])));
+export const ALL_PRODUCT_IDS = [...SHOP.coinPacks.flatMap((p) => [p.id, firstId(p.id)]), ...COSMETIC_PRODUCTS.map((p) => p.id)];
 
 // ---- Hidden coins: a flat 1% chance on every hand dig. Nothing changes the chance. ----
 export const COIN_CHANCE = 0.01;
@@ -215,5 +266,5 @@ export const DAILY_TEMPLATES = [
   { id: 'trips',   text: (n) => `Make ${n} trips to the storehouse`,     target: () => 8 },
   { id: 'crit',    text: (n) => `Land ${n} lucky digs`,                  target: () => 6 },
   { id: 'buy',     text: (n) => `Buy ${n} upgrades or tools`,            target: () => 5 },
-  { id: 'coin',    text: (n) => `Find ${n} hidden coins while digging`,    target: () => 2 },
+  { id: 'coin',    text: (n) => `Find ${n} hidden Skill Coins while digging`,    target: () => 2 },
 ];

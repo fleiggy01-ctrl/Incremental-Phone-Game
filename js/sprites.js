@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE } from './data.js?v=12';
-import { rng } from './util.js?v=12';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE } from './data.js?v=14';
+import { rng } from './util.js?v=14';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -29,15 +29,19 @@ function buildPlayer(look, frame, carry) {
   const ov = O.overalls[look.overalls], ovD = shade(ov, -0.25);
   const acc = O.hatColor[look.hatColor], accD = shade(acc, -0.25);
   const eye = '#2a1a12';
-  const hat = look.hat, hs = look.hair;
+  const outfit = look.outfit && look.outfit !== 'none' ? look.outfit : null;
+  const hat = outfit ? 'outfit' : look.hat, hs = look.hair;
+  const tx = fem ? 5 : 4, tw = fem ? 6 : 8, ax = fem ? [3, 11] : [2, 12];
+  const legs = [[4, frame === 1 ? 1 : 0], [9, frame === 3 ? 1 : 0]];
 
   // --- back hair (behind the body) ---
   if (hs === 'long') { R(hair, 2, 5, 12, 10); R(hairD, 2, 14, 12, 1); }
   if (hs === 'braids') { R(hair, 1, 7, 2, 8); R(hair, 13, 7, 2, 8); R(acc, 1, 14, 2, 1); R(acc, 13, 14, 2, 1); }
   if (hs === 'ponytail') { R(hair, 13, 3, 2, 3); R(hair, 14, 5, 2, 7); R(hairD, 14, 11, 2, 1); }
 
+  if (outfit) drawOutfitBody(R, outfit, { tx, tw, ax, legs, skin, fem });
+  else {
   // --- legs and shoes ---
-  const legs = [[4, frame === 1 ? 1 : 0], [9, frame === 3 ? 1 : 0]];
   R(ov, 4, 18, 8, 2);
   for (const [lx, lift] of legs) {
     R(look.length === 'short' ? skin : ov, lx, 20, 3, 2 - lift);
@@ -47,7 +51,6 @@ function buildPlayer(look, frame, carry) {
   if (look.length === 'short') { R(ovD, 4, 19, 3, 1); R(ovD, 9, 19, 3, 1); }
 
   // --- torso and arms ---
-  const tx = fem ? 5 : 4, tw = fem ? 6 : 8, ax = fem ? [3, 11] : [2, 12];
   R(shirt, tx, 12, tw, 6);
   R(shirt, ax[0], 12, 2, 5); R(shirt, ax[1], 12, 2, 5);
   R(shirtD, ax[0], 16, 2, 1); R(shirtD, ax[1], 16, 2, 1);
@@ -65,6 +68,7 @@ function buildPlayer(look, frame, carry) {
   R('#f1c40f', bx, 14, 1, 1); R('#f1c40f', bx + bw - 1, 14, 1, 1);
   R(ovD, 7, 16, 2, 1);
   R(ovD, 7, 19, 2, 1);
+  }
 
   // --- head: neck, face, ears ---
   R(skinD, 7, 11, 2, 1);
@@ -111,6 +115,8 @@ function buildPlayer(look, frame, carry) {
   }
   if (look.extra === 'shades') { R('#111', 4, 7, 3, 2); R('#111', 9, 7, 3, 2); R('#111', 7, 7, 2, 1); R('#5a6a8a', 4, 7, 1, 1); R('#5a6a8a', 9, 7, 1, 1); }
   if (look.extra === 'scarf') { R(acc, 4, 11, 8, 2); R(accD, 4, 12, 8, 1); R(acc, 10, 13, 2, 3); }
+  if (look.extra === 'bowtie') { R(acc, 5, 12, 2, 2); R(acc, 9, 12, 2, 2); R(accD, 7, 12, 2, 2); R(shade(acc, 0.35), 5, 12, 1, 1); R(shade(acc, 0.35), 9, 12, 1, 1); }
+  if (look.extra === 'eyepatch') { R('#111', 3, 5, 10, 1); R('#111', 9, 6, 3, 3); R('#3a3a3a', 10, 7, 1, 1); }
 
   // --- hats ---
   switch (hat) {
@@ -132,6 +138,23 @@ function buildPlayer(look, frame, carry) {
       R('#ff6a8a', 10, 0, 2, 2); R('#ffd84a', 10, 0, 1, 1); break;
     case 'tophat':
       R('#222222', 4, -5, 8, 8); R('#444444', 5, -5, 1, 7); R(acc, 4, 1, 8, 1); R('#222222', 1, 3, 14, 2); break;
+    case 'pirate':
+      R('#222222', 1, 2, 14, 2); R('#222222', 4, -1, 8, 3); R('#222222', 2, 1, 12, 1); R('#ffd84a', 1, 3, 14, 1);
+      R('#ffffff', 7, 0, 2, 1); R('#ffffff', 7, 1, 1, 1); R('#ffffff', 8, 1, 1, 1); break;
+    case 'chef':
+      R('#ffffff', 3, -5, 10, 3); R('#ffffff', 4, -6, 8, 1); R('#ffffff', 4, -2, 8, 4); R('#e4e4e4', 4, 1, 8, 2);
+      R('#e4e4e4', 6, -5, 1, 3); R('#e4e4e4', 9, -5, 1, 3); break;
+    case 'wizard': {
+      const b = '#3a3ab8', bd = '#2a2a88';
+      R(b, 1, 3, 14, 1); R(bd, 2, 4, 12, 1);
+      R(b, 4, 1, 8, 2); R(b, 5, -1, 6, 2); R(b, 6, -3, 4, 2); R(b, 7, -5, 2, 2); R(b, 8, -6, 2, 1);
+      R('#ffd84a', 6, 1, 1, 1); R('#ffd84a', 9, -1, 1, 1); R('#ffd84a', 7, -3, 1, 1); R('#fff3a0', 10, 2, 1, 1); break;
+    }
+    case 'flowercrown':
+      R('#3f9a3a', 3, 2, 10, 1);
+      for (const [x, col] of [[3, '#ff6a9a'], [5, '#ffd84a'], [7, '#ffffff'], [9, '#ffd84a'], [11, '#ff6a9a']]) { R(col, x, 1, 2, 2); }
+      R('#c8a020', 4, 1, 1, 1); R('#c8a020', 8, 1, 1, 1); R('#c8a020', 12, 1, 1, 1); break;
+    case 'outfit': drawOutfitHead(R, outfit, { skin, hair }); break;
     case 'crown':
       R('#ffd84a', 4, 0, 8, 3); R('#ffd84a', 4, -2, 1, 2); R('#ffd84a', 7, -2, 2, 2); R('#ffd84a', 11, -2, 1, 2);
       R('#c8a020', 4, 2, 8, 1); R('#e03a3a', 7, 1, 2, 1); R('#3a8ae0', 5, 1, 1, 1); R('#3a8ae0', 10, 1, 1, 1); break;
@@ -162,11 +185,98 @@ function buildPlayer(look, frame, carry) {
   return cv;
 }
 
+// ---------- shop outfits ----------
+// A full outfit replaces hat, shirt and overalls. Body coordinates as in buildPlayer.
+const OUTFITS = {
+  astronaut: { main: '#eef2f6', dark: '#b8c4d0', legs: '#eef2f6', shoes: '#8a96a4', hands: '#b8c4d0' },
+  knight:    { main: '#b8c0c8', dark: '#7a8290', legs: '#b8c0c8', shoes: '#5a626e', hands: '#7a8290' },
+  beekeeper: { main: '#f4f0e0', dark: '#cfc6a8', legs: '#f4f0e0', shoes: '#e8e0c8', hands: '#c89a58' },
+  santa:     { main: '#d02828', dark: '#981818', legs: '#d02828', shoes: '#222222', hands: '#222222' },
+  bunny:     { main: '#f8f4f6', dark: '#d8c8d0', legs: '#f8f4f6', shoes: '#f8f4f6', hands: '#f8f4f6' },
+  witch:     { main: '#3a2858', dark: '#24183a', legs: '#3a2858', shoes: '#1a1a24', hands: null, robe: true },
+  beach:     { main: '#20b0b0', dark: '#168888', legs: null, shoes: '#ff6a3a', hands: null, shorts: '#e0c080' },
+};
+function drawOutfitBody(R, id, { tx, tw, ax, legs, skin }) {
+  const o = OUTFITS[id];
+  // legs and feet
+  R(o.shorts || o.main, 4, 18, 8, 2);
+  for (const [lx, lift] of legs) {
+    if (o.robe) continue;
+    R(o.legs || skin, lx, 20, 3, 2 - lift);
+    if (id === 'beach') { R(skin, lx, 22 - lift, 3, 1); R(o.shoes, lx, 23 - lift, 3, 1); }
+    else { R(o.shoes, lx, 22 - lift, 3, 2); }
+  }
+  if (o.robe) { R(o.main, 3, 18, 10, 4); R(o.dark, 3, 21, 10, 1); R(o.shoes, 4, 22, 3, 2); R(o.shoes, 9, 22, 3, 2); R(o.shoes, 3, 23, 1, 1); R(o.shoes, 12, 23, 1, 1); }
+  // torso and arms
+  R(o.main, tx, 12, tw, 6);
+  R(o.main, ax[0], 12, 2, 5); R(o.main, ax[1], 12, 2, 5);
+  R(o.dark, ax[0], 16, 2, 1); R(o.dark, ax[1], 16, 2, 1);
+  R(o.hands || skin, ax[0], 17, 2, 2); R(o.hands || skin, ax[1], 17, 2, 2);
+  switch (id) {
+    case 'astronaut':
+      R('#3a70b0', 6, 13, 4, 3); R('#e04a3a', 6, 13, 1, 1); R('#ffd84a', 9, 13, 1, 1); R('#6ab8f0', 7, 14, 2, 1);
+      R('#8a96a4', 4, 17, 8, 1); R('#8a96a4', 4, 19, 8, 1); break;
+    case 'knight':
+      R('#e0e6ec', tx + 1, 13, 2, 3); R('#7a8290', 7, 12, 2, 5); R('#6a4428', 4, 17, 8, 1); R('#ffd84a', 7, 17, 2, 1);
+      R('#e0e6ec', 5, 20, 1, 1); R('#e0e6ec', 10, 20, 1, 1); break;
+    case 'beekeeper':
+      R('#cfc6a8', 7, 12, 1, 6); R('#c89a58', 4, 17, 8, 1); break;
+    case 'santa':
+      R('#ffffff', 7, 12, 2, 6); R('#ffffff', tx, 17, tw, 1); R('#ffffff', ax[0], 16, 2, 1); R('#ffffff', ax[1], 16, 2, 1);
+      R('#222222', 4, 15, 8, 1); R('#ffd84a', 7, 15, 2, 1); R('#ffffff', 4, 19, 8, 1); break;
+    case 'bunny':
+      R('#ffd0dc', 6, 13, 4, 4); R('#d8c8d0', 4, 19, 8, 1); break;
+    case 'witch':
+      R('#8a4ad0', tx, 15, tw, 1); R('#ffd84a', 7, 15, 2, 1); R('#24183a', tx, 12, tw, 1); break;
+    case 'beach':
+      for (const [x, y, col] of [[tx, 13, '#ff6a9a'], [tx + 3, 15, '#ffd84a'], [tx + tw - 2, 13, '#ff6a9a'], [ax[0], 14, '#ffd84a'], [ax[1] + 1, 13, '#ff6a9a'], [tx + 2, 13, '#ffffff']]) R(col, x, y, 1, 1);
+      R('#168888', 7, 12, 2, 1); R('#c8a060', 7, 18, 2, 2); break;
+    default: break;
+  }
+}
+function drawOutfitHead(R, id, { skin }) {
+  switch (id) {
+    case 'astronaut': {
+      const ring = '#dfe6ee';
+      R('rgba(150,205,255,0.30)', 3, 0, 10, 12);
+      R(ring, 4, -1, 8, 1); R(ring, 2, 0, 2, 1); R(ring, 12, 0, 2, 1); R(ring, 1, 1, 1, 10); R(ring, 14, 1, 1, 10);
+      R(ring, 2, 11, 1, 1); R(ring, 13, 11, 1, 1); R('#8a96a4', 3, 11, 10, 1);
+      R('#ffffff', 4, 1, 2, 1); R('#ffffff', 3, 2, 1, 2); break;
+    }
+    case 'knight':
+      R('#b8c0c8', 3, 0, 10, 12); R('#b8c0c8', 4, -1, 8, 1); R('#e0e6ec', 4, 0, 3, 1); R('#7a8290', 3, 11, 10, 1);
+      R('#2a1a10', 4, 6, 8, 1); R('#7a8290', 4, 7, 8, 1);
+      R('#2a1a10', 6, 9, 1, 1); R('#2a1a10', 8, 9, 1, 1); R('#2a1a10', 10, 9, 1, 1);
+      R('#d03030', 7, -4, 2, 3); R('#ff6a6a', 7, -4, 1, 1); break;
+    case 'beekeeper':
+      R('#e8dcb0', 4, -1, 8, 4); R('#d8c890', 0, 3, 16, 1);
+      for (let y = 4; y < 12; y++) for (let x = 3; x < 13; x++) if ((x + y) % 2 === 0) R('rgba(40,40,40,0.45)', x, y, 1, 1);
+      R('#ffd84a', 14, 8, 2, 2); R('#2a1a10', 14, 9, 2, 1); R('#ffffff', 14, 7, 1, 1); break;
+    case 'santa':
+      R('#d02828', 4, -1, 8, 3); R('#d02828', 10, -2, 3, 2); R('#d02828', 12, -1, 2, 2); R('#ffffff', 13, 0, 2, 2);
+      R('#ffffff', 3, 2, 10, 2); R('#e8e8e8', 3, 3, 10, 1);
+      R('#f4f4f4', 3, 9, 10, 3); R('#f4f4f4', 4, 12, 8, 1); R('#e0e0e0', 5, 9, 6, 1); break;
+    case 'bunny':
+      R('#f8f4f6', 4, -6, 2, 8); R('#f8f4f6', 10, -6, 2, 8); R('#ffb0c8', 5, -5, 1, 5); R('#ffb0c8', 10, -5, 1, 5);
+      R('#f8f4f6', 3, 1, 10, 2); R('#ff8aa8', 7, 9, 2, 1); break;
+    case 'witch': {
+      const h = '#1a1a24';
+      R(h, 0, 3, 16, 1); R(h, 1, 4, 14, 1);
+      R(h, 4, 1, 8, 2); R(h, 5, -1, 6, 2); R(h, 6, -3, 4, 2); R(h, 7, -4, 3, 1); R(h, 8, -5, 3, 1); R(h, 10, -6, 2, 1);
+      R('#8a4ad0', 4, 2, 8, 1); R('#ffd84a', 7, 2, 2, 1); break;
+    }
+    case 'beach':
+      R('#f0e070', 4, -1, 8, 4); R('#d8c858', 2, 3, 12, 1); R('#ff6a3a', 4, 2, 8, 1);
+      R('#111111', 4, 7, 3, 2); R('#111111', 9, 7, 3, 2); R('#111111', 7, 7, 2, 1); R('#5a6a8a', 4, 7, 1, 1); R('#5a6a8a', 9, 7, 1, 1); break;
+    default: break;
+  }
+}
+
 // Draws the farmer with the top-left of the 16x24 body at (px, py).
 export function drawPlayer(c, look, px, py, o = {}) {
   const { frame = 0, carry = 0, facing = 1, dig = 0 } = o;
   const carryN = carry > 0 ? Math.min(3, 1 + Math.floor(carry * 3)) : 0;
-  const key = `${look.body}|${look.skin}|${look.hair}|${look.hairColor}|${look.hat}|${look.hatColor}|${look.shirt}|${look.pattern}|${look.overalls}|${look.length}|${look.extra}|${frame}|${carryN}`;
+  const key = `${look.body}|${look.skin}|${look.hair}|${look.hairColor}|${look.hat}|${look.hatColor}|${look.shirt}|${look.pattern}|${look.overalls}|${look.length}|${look.extra}|${look.outfit}|${frame}|${carryN}`;
   let cv = playerCache.get(key);
   if (!cv) {
     if (playerCache.size > 150) playerCache.clear();

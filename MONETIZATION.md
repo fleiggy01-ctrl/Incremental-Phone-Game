@@ -1,0 +1,90 @@
+# Shop and ads setup
+
+The game code is done (`js/shop.js`, `js/state.js` ledger, shop panel in `js/ui.js`). This file is the
+setup you do in the Google Play Console, RevenueCat and AdMob, and what to switch before release.
+
+## What is sold
+
+Product titles in the Play Console should say **Skill Coins** (e.g. "100 Skill Coins"), matching the game.
+
+| Product ID | Type in Play Console | Price (AUD) | Gives |
+|---|---|---|---|
+| `coins_100` | Consumable | A$4.99 | 100 Skill Coins |
+| `coins_210` | Consumable | A$9.99 | 210 Skill Coins (+5%) |
+| `coins_440` | Consumable | A$19.99 | 440 Skill Coins (+10%) |
+| `coins_600` | Consumable | A$24.99 | 600 Skill Coins (+20%) |
+| `coins_1500` | Consumable | A$49.99 | 1,500 Skill Coins (+50%) |
+| `coins_100_first` | Consumable | A$4.49 | 100 Skill Coins, first purchase only |
+| `coins_210_first` | Consumable | A$8.99 | 210 Skill Coins, first purchase only |
+| `coins_440_first` | Consumable | A$17.99 | 440 Skill Coins, first purchase only |
+| `coins_600_first` | Consumable | A$22.49 | 600 Skill Coins, first purchase only |
+| `coins_1500_first` | Consumable | A$44.99 | 1,500 Skill Coins, first purchase only |
+| `season_christmas` | Non-consumable | A$9.99 | Snowy farm theme + Santa suit |
+| `season_easter` | Non-consumable | A$9.99 | Easter egg farm theme + bunny suit |
+| `season_halloween` | Non-consumable | A$9.99 | Halloween farm theme + witch costume |
+| `season_summer` | Non-consumable | A$9.99 | Sunflower farm theme + beach outfit |
+| `outfit_astronaut` | Non-consumable | A$9.99 | Astronaut outfit |
+| `outfit_knight` | Non-consumable | A$9.99 | Knight armour |
+| `outfit_beekeeper` | Non-consumable | A$9.99 | Beekeeper suit |
+| `item_hat_pirate` | Non-consumable | A$2.99 | Pirate hat |
+| `item_hat_chef` | Non-consumable | A$2.99 | Chef's hat |
+| `item_hat_wizard` | Non-consumable | A$2.99 | Wizard hat |
+| `item_hat_flowercrown` | Non-consumable | A$2.99 | Flower crown |
+| `item_hair_galaxy` | Non-consumable | A$2.99 | Galaxy hair colour |
+| `item_hair_flame` | Non-consumable | A$2.99 | Flame hair colour |
+| `item_bowtie` | Non-consumable | A$2.99 | Bow tie |
+| `item_eyepatch` | Non-consumable | A$2.99 | Eye patch |
+
+The IDs are fixed in `js/data.js` (`SHOP`). Shop cosmetics can never be unlocked by picking potatoes, and
+outfit/seasonal pieces are not sold separately.
+
+**First-purchase discount:** each pack has a `_first` product at 10% off. The game offers it until that
+pack has been bought once (any price), then offers the normal product. This is remembered on the device
+and in RevenueCat's records for that install.
+
+**Rewarded ads:** 2 Skill Coins per ad, up to 10 per day (`SHOP.adCoins`, `SHOP.adsPerDay` in `js/data.js`).
+
+## 1. Google Play Console
+
+Products can only be created after a build with the billing permission has been uploaded (any testing track).
+1. Upload the signed `.aab` to **Internal testing**.
+2. **Monetize → Products → In-app products**: create each product above with the exact ID, set the
+   Australian price, and let Play convert other countries (or set them yourself). Activate each one.
+3. **Setup → License testing**: add your Google account so test purchases are free.
+
+## 2. RevenueCat
+
+1. **Test Store (now):** the key in `js/shop.js` (`test_...`) uses RevenueCat's Test Store. In the dashboard,
+   create the same product IDs in the Test Store so the shop works before Play is set up.
+2. **Google Play app:** add an Android app with package `com.bustedpluggerstudios.spudillion`, then upload
+   the Google Play service account key ([RevenueCat guide](https://www.revenuecat.com/docs/service-credentials/creating-play-service-credentials)).
+3. **Products:** import the Play products.
+4. **Entitlements:** create one entitlement per non-consumable, **with the same identifier as the product**
+   (e.g. entitlement `season_christmas` attached to product `season_christmas`). The game checks
+   entitlements and transactions by these IDs. Skill Coin packs need no entitlement.
+5. **Offering (optional):** a `default` offering with the Skill Coin packs is useful for RevenueCat's dashboards,
+   but the game loads products by ID, so the shop works without one.
+6. Copy the **Google Play public SDK key** (starts with `goog_`).
+
+Privacy settings in code (keep them): anonymous App User ID only, no customer attributes,
+`deviceIdentifierCollectionMode: MANUAL_ONLY`, `diagnosticsEnabled: false`, `adTrackingEnabled: false`.
+
+## 3. AdMob
+
+1. Create an AdMob account, add the Android app, and create a **Rewarded** ad unit (reward: `2` × `Skill Coins`; partner bidding off).
+2. **Privacy & messaging**: create a GDPR (European) consent message for the app; the game shows it automatically where required.
+3. Put `app-ads.txt` (AdMob shows its contents) at https://bustedpluggerstudios.com/app-ads.txt
+   (root of the `Spudillion-Webpage` repo), and set the developer website in the Play listing to
+   `https://bustedpluggerstudios.com`.
+
+Privacy settings in code (keep them): ads only after the player taps, `npa: true` (non-personalised),
+and the advertising ID permission is removed in `AndroidManifest.xml`.
+
+## 4. Before release
+
+- [ ] `js/shop.js`: replace `REVENUECAT_API_KEY` with the `goog_` key.
+- [ ] `js/shop.js`: replace `ADMOB_REWARDED_UNIT` with your rewarded unit ID and set `ADS_TESTING = false`.
+- [ ] `android/app/src/main/AndroidManifest.xml`: replace the test `APPLICATION_ID` with your AdMob app ID.
+- [ ] Bump `versionCode`, run `node tools/bump.mjs`, build the signed `.aab`.
+- [ ] Test every purchase with a license tester account on the internal track, including Restore purchases on a second device.
+- [ ] Update the Play Console **Data safety** and **Ads** answers (see STORE.md).

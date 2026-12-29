@@ -1,7 +1,7 @@
 // Headless economy check: a simple bot plays and we print when each map unlocks.
 import assert from 'node:assert/strict';
-import * as D from '../js/data.js?v=12';
-import { setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN } from '../js/state.js?v=12';
+import * as D from '../js/data.js?v=14';
+import { creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN } from '../js/state.js?v=14';
 
 // data sanity
 for (let i = 0; i < 300; i++) {
@@ -13,7 +13,8 @@ assert.notEqual(D.mapDef(40).name, D.mapDef(41).name);
 // every look option is either free or in the unlock list exactly once
 const keys = new Set();
 for (const slot of Object.keys(D.SLOT_KEY)) D.LOOK_OPTS[slot].forEach((o, i) => keys.add(D.lookKey(slot, typeof D.DEFAULT_LOOK[slot] === 'number' ? i : o)));
-for (const k of keys) assert.ok(D.FREE_KEYS.has(k) !== D.UNLOCKS.some((u) => u.key === k), `unlock entry for ${k}`);
+for (const k of keys) assert.equal([D.FREE_KEYS.has(k), D.UNLOCKS.some((u) => u.key === k), D.PREMIUM.has(k)].filter(Boolean).length, 1, `exactly one way to get ${k}`);
+for (const k of D.PREMIUM.keys()) assert.equal(D.unlockAt(...k.split(':')), Infinity, `${k} is shop-only`);
 assert.equal(new Set(D.UNLOCKS.map((u) => u.key)).size, D.UNLOCKS.length, 'no duplicate unlocks');
 for (const u of D.UNLOCKS) assert.ok(D.unlockName(u.key), `name for ${u.key}`);
 console.log('look unlocks:', D.UNLOCKS.length, 'first at', D.UNLOCKS[0].at, 'last at', D.UNLOCKS.at(-1).at);
@@ -68,6 +69,29 @@ globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v
   G.s = newState(); G.s.cash = 1e30; G.s.upg.boots = 20; G.s.upg.conveyor = 6; recalc();
   assert.equal(G.st.trip, TRIP_MIN); assert.ok(G.st.tripCapped);
   assert.equal(buyUpgrade('conveyor'), false, 'no buying past the trip cap');
+}
+{
+  // shop ledger: coin packs credit once per Google order, first-purchase discount once per pack,
+  // cosmetics owned forever (and survive Reset progress), ads capped per day
+  store.clear(); G.ready = true; G.s = newState(); recalc(); loadIap();
+  assert.equal(D.SHOP.coinPacks.map((p) => p.coins).join(','), '100,210,440,600,1500');
+  assert.equal(creditCoinPurchase('coins_210_first', 'GPA.1'), 210);
+  assert.equal(creditCoinPurchase('coins_210_first', 'GPA.1'), 0, 'same order never credited twice');
+  assert.equal(G.s.coins, 210);
+  assert.equal(firstDiscountAvailable('coins_210'), false); assert.equal(firstDiscountAvailable('coins_100'), true);
+  assert.equal(creditCoinPurchase('item_hat_pirate', 'GPA.2'), 0, 'cosmetics are not coins');
+  assert.equal(isUnlocked('hat', 'pirate'), false);
+  grantProducts(['item_hat_pirate', 'season_christmas']);
+  assert.ok(isUnlocked('hat', 'pirate') && isUnlocked('outfit', 'santa') && isUnlocked('theme', 'christmas'));
+  assert.equal(isUnlocked('outfit', 'astronaut'), false, 'other outfits stay locked');
+  G.s.total = 1e15; assert.equal(isUnlocked('outfit', 'knight'), false, 'potatoes never unlock shop items');
+  // a fresh save keeps the ledger
+  G.s = newState(); recalc(); loadIap();
+  assert.ok(ownsProduct('season_christmas')); assert.equal(creditCoinPurchase('coins_210_first', 'GPA.1'), 0);
+  for (let i = 0; i < D.SHOP.adsPerDay; i++) assert.equal(creditAdReward(), D.SHOP.adCoins);
+  assert.equal(adsLeftToday(), 0); assert.equal(creditAdReward(), 0, 'daily ad cap');
+  assert.equal(G.s.coins, D.SHOP.adsPerDay * D.SHOP.adCoins);
+  store.clear();
 }
 console.log('rule checks passed');
 

@@ -218,13 +218,27 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 22px; background: var
 .fullscreen { position: absolute; inset: 0; z-index: 35; overflow-y: auto; padding: 18px 16px; background: var(--parch);
   box-shadow: inset 0 0 0 4px var(--outline), inset 0 0 0 9px var(--wood), inset 0 0 0 11px var(--wood-d); }
 .fullscreen h2 { margin: 6px 0 12px; text-align: center; }
+
+/* Shop */
+.stat.tappable { cursor: pointer; position: relative; padding-right: 24px; }
+.stat.tappable::after { content: '+'; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; line-height: 15px; text-align: center;
+  background: var(--green); color: var(--cream); font-size: 14px; clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); text-shadow: 1px 1px 0 var(--outline); }
+canvas.shopic { width: 44px; height: 66px; flex: none; image-rendering: pixelated; }
+.shop .row { min-height: 72px; }
+.shop > .chip { width: 100%; margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.shopnote { background: var(--gold-l); padding: 8px; clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--gold-d); color: var(--ink); }
+.row.flash { animation: flash 1.2s 2; }
+@keyframes flash { 50% { box-shadow: inset 0 0 0 3px var(--gold), inset 0 -3px 0 2px var(--parch-d); } }
+.chip.premium.locked { background: var(--gold-l); color: var(--ink); opacity: .9; }
+.sw.premium.locked { filter: none; }
+.note.about { user-select: text; -webkit-user-select: text; word-break: break-all; }
 </style>
 </head>
 <body>
   <div id="app">
     <header id="hud">
       <div class="stat" title="Cash"><span data-icon="cash"></span><b id="cash">0</b></div>
-      <div class="stat" title="Coins (skill tree)"><span data-icon="coin"></span><b id="coins">0</b></div>
+      <div class="stat" title="Skill Coins (skill tree)"><span data-icon="coin"></span><b id="coins">0</b></div>
       <div class="stat" title="Total potatoes picked"><span data-icon="potato"></span><b id="total">0</b></div>
       <button id="mute" class="hudbtn" type="button" aria-label="Mute"><span data-icon="sound"></span></button>
       <button id="settings" class="hudbtn" type="button" aria-label="Settings"><span data-icon="gear"></span></button>
@@ -265,7 +279,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 22px; background: var
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2025 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '12';</script>
+  <script>window.SPUD_BUILD = '14';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -393,15 +407,16 @@ const SKILLS = [
   { id: 'f1', b: 'luck',  name: 'Market Savvy',    desc: '+15% cash per potato',         max: 10, base: 2, growth: 1.55 },
   { id: 'f2', b: 'luck',  name: 'Golden Spuds',    desc: '+10% cash per potato',         max: 10, base: 3, growth: 1.6,  req: 'f1' },
   { id: 'f3', b: 'luck',  name: 'Offline Dreams',  desc: 'Offline tools work 15 points harder (base 50%)',        max: 5,  base: 4, growth: 1.7,  req: 'f1' },
-  { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
+  { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% Skill Coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
 ];
 const skillCost = (s, lvl) => Math.ceil(s.base * Math.pow(s.growth, lvl));
 
 // ---- Look options for the character creator ----
 // Colours are referenced by index so saves stay valid when new ones are appended.
 const SKIN = ['#fbd5b5', '#f0b98d', '#d99a6c', '#b57448', '#8a5532', '#5e3a22'];
-const HAIRC = ['#2a1a10', '#5a3a1e', '#a0662b', '#e0b050', '#c8501e', '#8d8d8d', '#3a6ea5', '#b04fa0', '#eeeeee', '#ff8ab0', '#3aa860'];
-const HAIR_NAMES = ['Black', 'Brown', 'Auburn', 'Blonde', 'Ginger', 'Silver', 'Blue', 'Purple', 'White', 'Pink', 'Green'];
+// (the last two hair colours are shop-only)
+const HAIRC = ['#2a1a10', '#5a3a1e', '#a0662b', '#e0b050', '#c8501e', '#8d8d8d', '#3a6ea5', '#b04fa0', '#eeeeee', '#ff8ab0', '#3aa860', '#5a3ab8', '#ff4a1a'];
+const HAIR_NAMES = ['Black', 'Brown', 'Auburn', 'Blonde', 'Ginger', 'Silver', 'Blue', 'Purple', 'White', 'Pink', 'Green', 'Galaxy', 'Flame'];
 const CLOTH = ['#3b6fb5', '#2e8b57', '#c0392b', '#e0a030', '#7b4fb0', '#d86aa0', '#3a3a3a', '#e8e0d0', '#ffd84a', '#40c0c0', '#ff7a3a', '#1f2f5f', '#9ad04a', '#8a5a34'];
 const DYE_NAMES = ['Blue', 'Green', 'Red', 'Mustard', 'Purple', 'Pink', 'Charcoal', 'Cream', 'Gold', 'Teal', 'Orange', 'Navy', 'Lime', 'Brown'];
 const LOOK_OPTS = {
@@ -409,24 +424,27 @@ const LOOK_OPTS = {
   skin: SKIN,
   hair: ['short', 'long', 'ponytail', 'bun', 'curly', 'braids', 'mohawk', 'bald'],
   hairColor: HAIRC,
-  hat: ['none', 'straw', 'cap', 'beanie', 'bandana', 'cowboy', 'sunhat', 'tophat', 'crown'],
+  hat: ['none', 'straw', 'cap', 'beanie', 'bandana', 'cowboy', 'sunhat', 'tophat', 'crown', 'pirate', 'chef', 'wizard', 'flowercrown'],
   hatColor: CLOTH,
   shirt: CLOTH,
   pattern: ['plain', 'plaid', 'stripes'],
   overalls: CLOTH,
   length: ['long', 'short'],
-  extra: ['none', 'scarf', 'glasses', 'freckles', 'shades'],
+  extra: ['none', 'scarf', 'glasses', 'freckles', 'shades', 'bowtie', 'eyepatch'],
+  // shop-only: a full outfit replaces hat, shirt and overalls; a theme decorates the farm
+  outfit: ['none', 'astronaut', 'knight', 'beekeeper', 'santa', 'bunny', 'witch', 'beach'],
+  theme: ['none', 'christmas', 'easter', 'halloween', 'summer'],
 };
 // The default outfit for each body. Body and skin tone are always free.
 const BODY_DEFAULTS = {
-  male:   { hair: 'short', hairColor: 1, hat: 'straw', hatColor: 3, shirt: 2, pattern: 'plain', overalls: 0, length: 'long', extra: 'none' },
-  female: { hair: 'long',  hairColor: 1, hat: 'straw', hatColor: 3, shirt: 2, pattern: 'plain', overalls: 0, length: 'long', extra: 'none' },
+  male:   { hair: 'short', hairColor: 1, hat: 'straw', hatColor: 3, shirt: 2, pattern: 'plain', overalls: 0, length: 'long', extra: 'none', outfit: 'none', theme: 'none' },
+  female: { hair: 'long',  hairColor: 1, hat: 'straw', hatColor: 3, shirt: 2, pattern: 'plain', overalls: 0, length: 'long', extra: 'none', outfit: 'none', theme: 'none' },
 };
 const DEFAULT_LOOK = { body: 'male', skin: 1, ...BODY_DEFAULTS.male };
 
 // Look slots that share an unlock. Dyes unlock a colour for shirt, overalls and hat at once.
-const SLOT_KEY = { hair: 'hair', hairColor: 'hairColor', hat: 'hat', hatColor: 'dye', shirt: 'dye', overalls: 'dye', pattern: 'pattern', length: 'length', extra: 'extra' };
-const FREE = new Set(['hair:short', 'hair:long', 'hairColor:1', 'hat:none', 'hat:straw', 'dye:0', 'dye:2', 'dye:3', 'pattern:plain', 'length:long', 'extra:none']);
+const SLOT_KEY = { hair: 'hair', hairColor: 'hairColor', hat: 'hat', hatColor: 'dye', shirt: 'dye', overalls: 'dye', pattern: 'pattern', length: 'length', extra: 'extra', outfit: 'outfit', theme: 'theme' };
+const FREE = new Set(['hair:short', 'hair:long', 'hairColor:1', 'hat:none', 'hat:straw', 'dye:0', 'dye:2', 'dye:3', 'pattern:plain', 'length:long', 'extra:none', 'outfit:none', 'theme:none']);
 // Everything else unlocks in this order as total potatoes picked grows.
 const UNLOCK_ORDER = [
   'hairColor:0', 'dye:1', 'hat:cap', 'hair:ponytail', 'length:short', 'dye:6', 'hairColor:3', 'extra:scarf', 'hair:bun',
@@ -443,6 +461,7 @@ const lookKey = (slot, val) => `${SLOT_KEY[slot]}:${val}`;
 const unlockAt = (slot, val) => {
   if (slot === 'body' || slot === 'skin') return 0;
   const k = lookKey(slot, val);
+  if (PREMIUM.has(k)) return Infinity; // shop-only: never unlocked by picking potatoes
   return FREE.has(k) ? 0 : UNLOCK_AT.get(k) ?? Infinity;
 };
 function unlockName(key) {
@@ -452,13 +471,59 @@ function unlockName(key) {
     case 'dye': return `${DYE_NAMES[v]} clothing dye`;
     case 'hairColor': return `${HAIR_NAMES[v]} hair colour`;
     case 'hair': return `${cap(v)} hair style`;
-    case 'hat': return { cap: 'Cap', beanie: 'Beanie', bandana: 'Bandana', cowboy: 'Cowboy hat', sunhat: 'Sun hat', tophat: 'Top hat', crown: 'Potato crown' }[v];
+    case 'hat': return { cap: 'Cap', beanie: 'Beanie', bandana: 'Bandana', cowboy: 'Cowboy hat', sunhat: 'Sun hat', tophat: 'Top hat', crown: 'Potato crown',
+      pirate: 'Pirate hat', chef: "Chef's hat", wizard: 'Wizard hat', flowercrown: 'Flower crown' }[v];
     case 'pattern': return `${cap(v)} shirt`;
     case 'length': return 'Short overalls';
-    case 'extra': return { scarf: 'Scarf', glasses: 'Glasses', freckles: 'Freckles', shades: 'Sunglasses' }[v];
+    case 'extra': return { scarf: 'Scarf', glasses: 'Glasses', freckles: 'Freckles', shades: 'Sunglasses', bowtie: 'Bow tie', eyepatch: 'Eye patch' }[v];
+    case 'outfit': return { astronaut: 'Astronaut outfit', knight: 'Knight armour', beekeeper: 'Beekeeper suit', santa: 'Santa suit', bunny: 'Easter bunny suit', witch: 'Witch costume', beach: 'Beach outfit' }[v];
+    case 'theme': return { christmas: 'Snowy Christmas farm', easter: 'Easter egg farm', halloween: 'Halloween farm', summer: 'Summer sunflower farm' }[v];
     default: return key;
   }
 }
+
+// ---- Shop ----
+// Prices are the Australian list prices set in the Play Console; the game shows Google's own
+// localized price string when it has one. Coin packs: 100 coins per A$4.99, plus a bonus on
+// bigger packs. The first purchase of each pack uses its "_first" product at 10% off.
+// Cosmetics bought here can't be unlocked any other way, and outfit/seasonal pieces aren't sold alone.
+const SHOP = {
+  coinPacks: [
+    { id: 'coins_100', coins: 100, bonus: 0, price: 'A$4.99', firstPrice: 'A$4.49' },
+    { id: 'coins_210', coins: 210, bonus: 5, price: 'A$9.99', firstPrice: 'A$8.99' },
+    { id: 'coins_440', coins: 440, bonus: 10, price: 'A$19.99', firstPrice: 'A$17.99' },
+    { id: 'coins_600', coins: 600, bonus: 20, price: 'A$24.99', firstPrice: 'A$22.49' },
+    { id: 'coins_1500', coins: 1500, bonus: 50, price: 'A$49.99', firstPrice: 'A$44.99' },
+  ],
+  seasons: [
+    { id: 'season_christmas', name: 'Christmas', desc: 'A snowy farm with twinkling lights, plus a Santa suit.', grants: ['outfit:santa', 'theme:christmas'], price: 'A$9.99' },
+    { id: 'season_easter', name: 'Easter', desc: 'Painted eggs and spring flowers, plus an Easter bunny suit.', grants: ['outfit:bunny', 'theme:easter'], price: 'A$9.99' },
+    { id: 'season_halloween', name: 'Halloween', desc: 'Jack-o\'-lanterns, bats and a spooky dusk, plus a witch costume.', grants: ['outfit:witch', 'theme:halloween'], price: 'A$9.99' },
+    { id: 'season_summer', name: 'Summer', desc: 'Sunflowers and butterflies, plus a beach outfit.', grants: ['outfit:beach', 'theme:summer'], price: 'A$9.99' },
+  ],
+  outfits: [
+    { id: 'outfit_astronaut', name: 'Astronaut', desc: 'Space suit and bubble helmet.', grants: ['outfit:astronaut'], price: 'A$9.99' },
+    { id: 'outfit_knight', name: 'Knight', desc: 'Shining armour and a plumed helm.', grants: ['outfit:knight'], price: 'A$9.99' },
+    { id: 'outfit_beekeeper', name: 'Beekeeper', desc: 'Suit, veiled hat and a friendly bee.', grants: ['outfit:beekeeper'], price: 'A$9.99' },
+  ],
+  items: [
+    { id: 'item_hat_pirate', name: 'Pirate hat', grants: ['hat:pirate'], price: 'A$2.99' },
+    { id: 'item_hat_chef', name: "Chef's hat", grants: ['hat:chef'], price: 'A$2.99' },
+    { id: 'item_hat_wizard', name: 'Wizard hat', grants: ['hat:wizard'], price: 'A$2.99' },
+    { id: 'item_hat_flowercrown', name: 'Flower crown', grants: ['hat:flowercrown'], price: 'A$2.99' },
+    { id: 'item_hair_galaxy', name: 'Galaxy hair colour', grants: ['hairColor:11'], price: 'A$2.99' },
+    { id: 'item_hair_flame', name: 'Flame hair colour', grants: ['hairColor:12'], price: 'A$2.99' },
+    { id: 'item_bowtie', name: 'Bow tie', grants: ['extra:bowtie'], price: 'A$2.99' },
+    { id: 'item_eyepatch', name: 'Eye patch', grants: ['extra:eyepatch'], price: 'A$2.99' },
+  ],
+  adCoins: 2,       // coins per rewarded ad
+  adsPerDay: 10,    // daily cap on rewarded ads
+};
+const firstId = (packId) => packId + '_first';
+const COSMETIC_PRODUCTS = [...SHOP.seasons, ...SHOP.outfits, ...SHOP.items];
+// look key ('hat:pirate') -> product that grants it
+const PREMIUM = new Map(COSMETIC_PRODUCTS.flatMap((p) => p.grants.map((g) => [g, p.id])));
+const ALL_PRODUCT_IDS = [...SHOP.coinPacks.flatMap((p) => [p.id, firstId(p.id)]), ...COSMETIC_PRODUCTS.map((p) => p.id)];
 
 // ---- Hidden coins: a flat 1% chance on every hand dig. Nothing changes the chance. ----
 const COIN_CHANCE = 0.01;
@@ -540,14 +605,14 @@ const DAILY_TEMPLATES = [
   { id: 'trips',   text: (n) => `Make ${n} trips to the storehouse`,     target: () => 8 },
   { id: 'crit',    text: (n) => `Land ${n} lucky digs`,                  target: () => 6 },
   { id: 'buy',     text: (n) => `Buy ${n} upgrades or tools`,            target: () => 5 },
-  { id: 'coin',    text: (n) => `Find ${n} hidden coins while digging`,    target: () => 2 },
+  { id: 'coin',    text: (n) => `Find ${n} hidden Skill Coins while digging`,    target: () => 2 },
 ];
 
-return {GAME,W,H,GRID,DOOR,HOME,TOOLS,MILESTONES,TUNE_MAX,UPGRADES,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,COIN_CHANCE,coinValue,DECOR_SIZE,mapTarget,mapValue,mapDef,DAILY_TEMPLATES};
+return {GAME,W,H,GRID,DOOR,HOME,TOOLS,MILESTONES,TUNE_MAX,UPGRADES,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,SHOP,firstId,COSMETIC_PRODUCTS,PREMIUM,ALL_PRODUCT_IDS,COIN_CHANCE,coinValue,DECOR_SIZE,mapTarget,mapValue,mapDef,DAILY_TEMPLATES};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
-const { TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, } = M_data;
+const { TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, } = M_data;
 
 const { rng, dayKey } = M_util;
 
@@ -721,7 +786,11 @@ function tick(dt) {
 }
 
 // ---------- look unlocks ----------
-const isUnlocked = (slot, val) => G.s.total >= unlockAt(slot, val);
+function isUnlocked(slot, val) {
+  const product = PREMIUM.get(lookKey(slot, val));
+  if (product) return ownsProduct(product); // shop-only looks: owned or not
+  return G.s.total >= unlockAt(slot, val);
+}
 const unlockedCount = () => UNLOCKS.filter((u) => G.s.total >= u.at).length;
 const nextUnlock = () => UNLOCKS.find((u) => G.s.total < u.at) || null;
 
@@ -950,19 +1019,74 @@ function load() {
       try { localStorage.setItem(SAVE_KEY + '_bak', raw); } catch (e) { /* ignore */ }
     }
   }
+  loadIap();
   sanitizeLook();
   recalc();
   mapState(G.s.map);
   G.ready = true;
   return !!raw;
 }
+// ---------- purchases ledger ----------
+// Kept apart from the game save so "Reset all progress" keeps bought cosmetics and never lets a
+// coin purchase be credited twice. Holds no personal data: product ids and Google order ids only.
+const IAP_KEY = 'spudillion_iap_v1';
+G.iap = { owned: [], credited: [], firstUsed: [], ads: { day: '', count: 0 } };
+function loadIap() {
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem(IAP_KEY) || 'null'); } catch (e) { p = null; }
+  const arr = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(-500) : []);
+  G.iap = {
+    owned: arr(p && p.owned), credited: arr(p && p.credited), firstUsed: arr(p && p.firstUsed),
+    ads: p && p.ads && typeof p.ads.day === 'string' ? { day: p.ads.day, count: Math.max(0, Math.floor(num(p.ads.count))) } : { day: '', count: 0 },
+  };
+}
+function saveIap() { try { localStorage.setItem(IAP_KEY, JSON.stringify(G.iap)); } catch (e) { /* ignore */ } }
+const ownsProduct = (id) => G.iap.owned.includes(id);
+// Mark cosmetics as owned (from a purchase or from the store's records). Returns true if anything was new.
+function grantProducts(ids) {
+  let changed = false;
+  for (const id of ids) if (!G.iap.owned.includes(id)) { G.iap.owned.push(id); changed = true; }
+  if (changed) saveIap();
+  return changed;
+}
+// Coin pack bought: credit it once per Google transaction. Returns the coins added (0 if already credited).
+function creditCoinPurchase(productId, transactionId) {
+  const pack = SHOP.coinPacks.find((p) => p.id === productId || firstId(p.id) === productId);
+  if (!pack || !transactionId || G.iap.credited.includes(transactionId)) return 0;
+  G.iap.credited.push(transactionId);
+  if (G.iap.credited.length > 500) G.iap.credited.splice(0, G.iap.credited.length - 500);
+  if (productId === firstId(pack.id) && !G.iap.firstUsed.includes(pack.id)) G.iap.firstUsed.push(pack.id);
+  G.s.coins += pack.coins;
+  saveIap(); save();
+  return pack.coins;
+}
+// The 10%-off first purchase is offered once per pack.
+const firstDiscountAvailable = (packId) => !G.iap.firstUsed.includes(packId);
+function markFirstUsed(packId) { if (!G.iap.firstUsed.includes(packId)) { G.iap.firstUsed.push(packId); saveIap(); } }
+// Rewarded ads: SHOP.adsPerDay per local day, SHOP.adCoins each.
+function adsLeftToday() {
+  const today = dayKey();
+  return G.iap.ads.day === today ? Math.max(0, SHOP.adsPerDay - G.iap.ads.count) : SHOP.adsPerDay;
+}
+function creditAdReward() {
+  if (adsLeftToday() <= 0) return 0;
+  const today = dayKey();
+  if (G.iap.ads.day !== today) G.iap.ads = { day: today, count: 0 };
+  G.iap.ads.count++;
+  G.s.coins += SHOP.adCoins;
+  saveIap(); save();
+  return SHOP.adCoins;
+}
+
 // Older saves: secret locations were replaced by hidden coins, and sound on/off by volume settings.
 function migrate(p) {
   const s = G.s;
   if (p.settings && p.settings.sound === false && p.settings.muted === undefined) s.settings.muted = true;
   delete s.settings.sound;
   if (s.maps && typeof s.maps === 'object') for (const k of Object.keys(s.maps)) if (s.maps[k]) delete s.maps[k].secrets;
-  for (const t of Array.isArray(s.daily.tasks) ? s.daily.tasks : []) if (t && t.id === 'secret') { t.id = 'coin'; t.text = 'Find 1 hidden coin while digging'; }
+  for (const t of Array.isArray(s.daily.tasks) ? s.daily.tasks : []) if (t && t.id === 'secret') { t.id = 'coin'; t.text = 'Find 1 hidden Skill Coin while digging'; }
+  // coins were renamed Skill Coins: refresh the stored challenge text
+  for (const t of Array.isArray(s.daily.tasks) ? s.daily.tasks : []) if (t && t.id === 'coin') t.text = `Find ${t.target} hidden Skill Coin${t.target === 1 ? '' : 's'} while digging`;
   if (p.lookUnlocks === undefined) s.lookUnlocks = unlockedCount();
 }
 function resetSave() {
@@ -970,7 +1094,7 @@ function resetSave() {
   G.s = newState(); G.haul = null; recalc(); mapState(0); G.ready = true;
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,newState,G,on,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,load,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,newState,G,on,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,creditAdReward,resetSave};
 })();
 const M_native = (() => {
 // Android app integration (Capacitor). Everything here is a no-op in a normal browser.
@@ -1057,15 +1181,19 @@ function buildPlayer(look, frame, carry) {
   const ov = O.overalls[look.overalls], ovD = shade(ov, -0.25);
   const acc = O.hatColor[look.hatColor], accD = shade(acc, -0.25);
   const eye = '#2a1a12';
-  const hat = look.hat, hs = look.hair;
+  const outfit = look.outfit && look.outfit !== 'none' ? look.outfit : null;
+  const hat = outfit ? 'outfit' : look.hat, hs = look.hair;
+  const tx = fem ? 5 : 4, tw = fem ? 6 : 8, ax = fem ? [3, 11] : [2, 12];
+  const legs = [[4, frame === 1 ? 1 : 0], [9, frame === 3 ? 1 : 0]];
 
   // --- back hair (behind the body) ---
   if (hs === 'long') { R(hair, 2, 5, 12, 10); R(hairD, 2, 14, 12, 1); }
   if (hs === 'braids') { R(hair, 1, 7, 2, 8); R(hair, 13, 7, 2, 8); R(acc, 1, 14, 2, 1); R(acc, 13, 14, 2, 1); }
   if (hs === 'ponytail') { R(hair, 13, 3, 2, 3); R(hair, 14, 5, 2, 7); R(hairD, 14, 11, 2, 1); }
 
+  if (outfit) drawOutfitBody(R, outfit, { tx, tw, ax, legs, skin, fem });
+  else {
   // --- legs and shoes ---
-  const legs = [[4, frame === 1 ? 1 : 0], [9, frame === 3 ? 1 : 0]];
   R(ov, 4, 18, 8, 2);
   for (const [lx, lift] of legs) {
     R(look.length === 'short' ? skin : ov, lx, 20, 3, 2 - lift);
@@ -1075,7 +1203,6 @@ function buildPlayer(look, frame, carry) {
   if (look.length === 'short') { R(ovD, 4, 19, 3, 1); R(ovD, 9, 19, 3, 1); }
 
   // --- torso and arms ---
-  const tx = fem ? 5 : 4, tw = fem ? 6 : 8, ax = fem ? [3, 11] : [2, 12];
   R(shirt, tx, 12, tw, 6);
   R(shirt, ax[0], 12, 2, 5); R(shirt, ax[1], 12, 2, 5);
   R(shirtD, ax[0], 16, 2, 1); R(shirtD, ax[1], 16, 2, 1);
@@ -1093,6 +1220,7 @@ function buildPlayer(look, frame, carry) {
   R('#f1c40f', bx, 14, 1, 1); R('#f1c40f', bx + bw - 1, 14, 1, 1);
   R(ovD, 7, 16, 2, 1);
   R(ovD, 7, 19, 2, 1);
+  }
 
   // --- head: neck, face, ears ---
   R(skinD, 7, 11, 2, 1);
@@ -1139,6 +1267,8 @@ function buildPlayer(look, frame, carry) {
   }
   if (look.extra === 'shades') { R('#111', 4, 7, 3, 2); R('#111', 9, 7, 3, 2); R('#111', 7, 7, 2, 1); R('#5a6a8a', 4, 7, 1, 1); R('#5a6a8a', 9, 7, 1, 1); }
   if (look.extra === 'scarf') { R(acc, 4, 11, 8, 2); R(accD, 4, 12, 8, 1); R(acc, 10, 13, 2, 3); }
+  if (look.extra === 'bowtie') { R(acc, 5, 12, 2, 2); R(acc, 9, 12, 2, 2); R(accD, 7, 12, 2, 2); R(shade(acc, 0.35), 5, 12, 1, 1); R(shade(acc, 0.35), 9, 12, 1, 1); }
+  if (look.extra === 'eyepatch') { R('#111', 3, 5, 10, 1); R('#111', 9, 6, 3, 3); R('#3a3a3a', 10, 7, 1, 1); }
 
   // --- hats ---
   switch (hat) {
@@ -1160,6 +1290,23 @@ function buildPlayer(look, frame, carry) {
       R('#ff6a8a', 10, 0, 2, 2); R('#ffd84a', 10, 0, 1, 1); break;
     case 'tophat':
       R('#222222', 4, -5, 8, 8); R('#444444', 5, -5, 1, 7); R(acc, 4, 1, 8, 1); R('#222222', 1, 3, 14, 2); break;
+    case 'pirate':
+      R('#222222', 1, 2, 14, 2); R('#222222', 4, -1, 8, 3); R('#222222', 2, 1, 12, 1); R('#ffd84a', 1, 3, 14, 1);
+      R('#ffffff', 7, 0, 2, 1); R('#ffffff', 7, 1, 1, 1); R('#ffffff', 8, 1, 1, 1); break;
+    case 'chef':
+      R('#ffffff', 3, -5, 10, 3); R('#ffffff', 4, -6, 8, 1); R('#ffffff', 4, -2, 8, 4); R('#e4e4e4', 4, 1, 8, 2);
+      R('#e4e4e4', 6, -5, 1, 3); R('#e4e4e4', 9, -5, 1, 3); break;
+    case 'wizard': {
+      const b = '#3a3ab8', bd = '#2a2a88';
+      R(b, 1, 3, 14, 1); R(bd, 2, 4, 12, 1);
+      R(b, 4, 1, 8, 2); R(b, 5, -1, 6, 2); R(b, 6, -3, 4, 2); R(b, 7, -5, 2, 2); R(b, 8, -6, 2, 1);
+      R('#ffd84a', 6, 1, 1, 1); R('#ffd84a', 9, -1, 1, 1); R('#ffd84a', 7, -3, 1, 1); R('#fff3a0', 10, 2, 1, 1); break;
+    }
+    case 'flowercrown':
+      R('#3f9a3a', 3, 2, 10, 1);
+      for (const [x, col] of [[3, '#ff6a9a'], [5, '#ffd84a'], [7, '#ffffff'], [9, '#ffd84a'], [11, '#ff6a9a']]) { R(col, x, 1, 2, 2); }
+      R('#c8a020', 4, 1, 1, 1); R('#c8a020', 8, 1, 1, 1); R('#c8a020', 12, 1, 1, 1); break;
+    case 'outfit': drawOutfitHead(R, outfit, { skin, hair }); break;
     case 'crown':
       R('#ffd84a', 4, 0, 8, 3); R('#ffd84a', 4, -2, 1, 2); R('#ffd84a', 7, -2, 2, 2); R('#ffd84a', 11, -2, 1, 2);
       R('#c8a020', 4, 2, 8, 1); R('#e03a3a', 7, 1, 2, 1); R('#3a8ae0', 5, 1, 1, 1); R('#3a8ae0', 10, 1, 1, 1); break;
@@ -1190,11 +1337,98 @@ function buildPlayer(look, frame, carry) {
   return cv;
 }
 
+// ---------- shop outfits ----------
+// A full outfit replaces hat, shirt and overalls. Body coordinates as in buildPlayer.
+const OUTFITS = {
+  astronaut: { main: '#eef2f6', dark: '#b8c4d0', legs: '#eef2f6', shoes: '#8a96a4', hands: '#b8c4d0' },
+  knight:    { main: '#b8c0c8', dark: '#7a8290', legs: '#b8c0c8', shoes: '#5a626e', hands: '#7a8290' },
+  beekeeper: { main: '#f4f0e0', dark: '#cfc6a8', legs: '#f4f0e0', shoes: '#e8e0c8', hands: '#c89a58' },
+  santa:     { main: '#d02828', dark: '#981818', legs: '#d02828', shoes: '#222222', hands: '#222222' },
+  bunny:     { main: '#f8f4f6', dark: '#d8c8d0', legs: '#f8f4f6', shoes: '#f8f4f6', hands: '#f8f4f6' },
+  witch:     { main: '#3a2858', dark: '#24183a', legs: '#3a2858', shoes: '#1a1a24', hands: null, robe: true },
+  beach:     { main: '#20b0b0', dark: '#168888', legs: null, shoes: '#ff6a3a', hands: null, shorts: '#e0c080' },
+};
+function drawOutfitBody(R, id, { tx, tw, ax, legs, skin }) {
+  const o = OUTFITS[id];
+  // legs and feet
+  R(o.shorts || o.main, 4, 18, 8, 2);
+  for (const [lx, lift] of legs) {
+    if (o.robe) continue;
+    R(o.legs || skin, lx, 20, 3, 2 - lift);
+    if (id === 'beach') { R(skin, lx, 22 - lift, 3, 1); R(o.shoes, lx, 23 - lift, 3, 1); }
+    else { R(o.shoes, lx, 22 - lift, 3, 2); }
+  }
+  if (o.robe) { R(o.main, 3, 18, 10, 4); R(o.dark, 3, 21, 10, 1); R(o.shoes, 4, 22, 3, 2); R(o.shoes, 9, 22, 3, 2); R(o.shoes, 3, 23, 1, 1); R(o.shoes, 12, 23, 1, 1); }
+  // torso and arms
+  R(o.main, tx, 12, tw, 6);
+  R(o.main, ax[0], 12, 2, 5); R(o.main, ax[1], 12, 2, 5);
+  R(o.dark, ax[0], 16, 2, 1); R(o.dark, ax[1], 16, 2, 1);
+  R(o.hands || skin, ax[0], 17, 2, 2); R(o.hands || skin, ax[1], 17, 2, 2);
+  switch (id) {
+    case 'astronaut':
+      R('#3a70b0', 6, 13, 4, 3); R('#e04a3a', 6, 13, 1, 1); R('#ffd84a', 9, 13, 1, 1); R('#6ab8f0', 7, 14, 2, 1);
+      R('#8a96a4', 4, 17, 8, 1); R('#8a96a4', 4, 19, 8, 1); break;
+    case 'knight':
+      R('#e0e6ec', tx + 1, 13, 2, 3); R('#7a8290', 7, 12, 2, 5); R('#6a4428', 4, 17, 8, 1); R('#ffd84a', 7, 17, 2, 1);
+      R('#e0e6ec', 5, 20, 1, 1); R('#e0e6ec', 10, 20, 1, 1); break;
+    case 'beekeeper':
+      R('#cfc6a8', 7, 12, 1, 6); R('#c89a58', 4, 17, 8, 1); break;
+    case 'santa':
+      R('#ffffff', 7, 12, 2, 6); R('#ffffff', tx, 17, tw, 1); R('#ffffff', ax[0], 16, 2, 1); R('#ffffff', ax[1], 16, 2, 1);
+      R('#222222', 4, 15, 8, 1); R('#ffd84a', 7, 15, 2, 1); R('#ffffff', 4, 19, 8, 1); break;
+    case 'bunny':
+      R('#ffd0dc', 6, 13, 4, 4); R('#d8c8d0', 4, 19, 8, 1); break;
+    case 'witch':
+      R('#8a4ad0', tx, 15, tw, 1); R('#ffd84a', 7, 15, 2, 1); R('#24183a', tx, 12, tw, 1); break;
+    case 'beach':
+      for (const [x, y, col] of [[tx, 13, '#ff6a9a'], [tx + 3, 15, '#ffd84a'], [tx + tw - 2, 13, '#ff6a9a'], [ax[0], 14, '#ffd84a'], [ax[1] + 1, 13, '#ff6a9a'], [tx + 2, 13, '#ffffff']]) R(col, x, y, 1, 1);
+      R('#168888', 7, 12, 2, 1); R('#c8a060', 7, 18, 2, 2); break;
+    default: break;
+  }
+}
+function drawOutfitHead(R, id, { skin }) {
+  switch (id) {
+    case 'astronaut': {
+      const ring = '#dfe6ee';
+      R('rgba(150,205,255,0.30)', 3, 0, 10, 12);
+      R(ring, 4, -1, 8, 1); R(ring, 2, 0, 2, 1); R(ring, 12, 0, 2, 1); R(ring, 1, 1, 1, 10); R(ring, 14, 1, 1, 10);
+      R(ring, 2, 11, 1, 1); R(ring, 13, 11, 1, 1); R('#8a96a4', 3, 11, 10, 1);
+      R('#ffffff', 4, 1, 2, 1); R('#ffffff', 3, 2, 1, 2); break;
+    }
+    case 'knight':
+      R('#b8c0c8', 3, 0, 10, 12); R('#b8c0c8', 4, -1, 8, 1); R('#e0e6ec', 4, 0, 3, 1); R('#7a8290', 3, 11, 10, 1);
+      R('#2a1a10', 4, 6, 8, 1); R('#7a8290', 4, 7, 8, 1);
+      R('#2a1a10', 6, 9, 1, 1); R('#2a1a10', 8, 9, 1, 1); R('#2a1a10', 10, 9, 1, 1);
+      R('#d03030', 7, -4, 2, 3); R('#ff6a6a', 7, -4, 1, 1); break;
+    case 'beekeeper':
+      R('#e8dcb0', 4, -1, 8, 4); R('#d8c890', 0, 3, 16, 1);
+      for (let y = 4; y < 12; y++) for (let x = 3; x < 13; x++) if ((x + y) % 2 === 0) R('rgba(40,40,40,0.45)', x, y, 1, 1);
+      R('#ffd84a', 14, 8, 2, 2); R('#2a1a10', 14, 9, 2, 1); R('#ffffff', 14, 7, 1, 1); break;
+    case 'santa':
+      R('#d02828', 4, -1, 8, 3); R('#d02828', 10, -2, 3, 2); R('#d02828', 12, -1, 2, 2); R('#ffffff', 13, 0, 2, 2);
+      R('#ffffff', 3, 2, 10, 2); R('#e8e8e8', 3, 3, 10, 1);
+      R('#f4f4f4', 3, 9, 10, 3); R('#f4f4f4', 4, 12, 8, 1); R('#e0e0e0', 5, 9, 6, 1); break;
+    case 'bunny':
+      R('#f8f4f6', 4, -6, 2, 8); R('#f8f4f6', 10, -6, 2, 8); R('#ffb0c8', 5, -5, 1, 5); R('#ffb0c8', 10, -5, 1, 5);
+      R('#f8f4f6', 3, 1, 10, 2); R('#ff8aa8', 7, 9, 2, 1); break;
+    case 'witch': {
+      const h = '#1a1a24';
+      R(h, 0, 3, 16, 1); R(h, 1, 4, 14, 1);
+      R(h, 4, 1, 8, 2); R(h, 5, -1, 6, 2); R(h, 6, -3, 4, 2); R(h, 7, -4, 3, 1); R(h, 8, -5, 3, 1); R(h, 10, -6, 2, 1);
+      R('#8a4ad0', 4, 2, 8, 1); R('#ffd84a', 7, 2, 2, 1); break;
+    }
+    case 'beach':
+      R('#f0e070', 4, -1, 8, 4); R('#d8c858', 2, 3, 12, 1); R('#ff6a3a', 4, 2, 8, 1);
+      R('#111111', 4, 7, 3, 2); R('#111111', 9, 7, 3, 2); R('#111111', 7, 7, 2, 1); R('#5a6a8a', 4, 7, 1, 1); R('#5a6a8a', 9, 7, 1, 1); break;
+    default: break;
+  }
+}
+
 // Draws the farmer with the top-left of the 16x24 body at (px, py).
 function drawPlayer(c, look, px, py, o = {}) {
   const { frame = 0, carry = 0, facing = 1, dig = 0 } = o;
   const carryN = carry > 0 ? Math.min(3, 1 + Math.floor(carry * 3)) : 0;
-  const key = `${look.body}|${look.skin}|${look.hair}|${look.hairColor}|${look.hat}|${look.hatColor}|${look.shirt}|${look.pattern}|${look.overalls}|${look.length}|${look.extra}|${frame}|${carryN}`;
+  const key = `${look.body}|${look.skin}|${look.hair}|${look.hairColor}|${look.hat}|${look.hatColor}|${look.shirt}|${look.pattern}|${look.overalls}|${look.length}|${look.extra}|${look.outfit}|${frame}|${carryN}`;
   let cv = playerCache.get(key);
   if (!cv) {
     if (playerCache.size > 150) playerCache.clear();
@@ -2091,6 +2325,372 @@ function creditCanvas(lines) {
 
 return {logoCanvas,signCanvas,buttonCanvas,creditCanvas};
 })();
+const M_themes = (() => {
+// Seasonal farm themes from the shop: decorations drawn over the farm in game coordinates.
+// back: on the ground (under animals and the farmer). front: in the air and an overall tint.
+const { rng } = M_util;
+
+
+let key = '', items = [], flakes = [], flyers = [];
+
+// Pick free spots: inside the visible area, outside the field, house, farmer and decor boxes.
+function spots(r, n, bounds, blocked, size) {
+  const out = [];
+  for (let tries = 0; out.length < n && tries < n * 40; tries++) {
+    const x = bounds.x0 + r() * (bounds.x1 - bounds.x0), y = bounds.y0 + r() * (bounds.y1 - bounds.y0);
+    const box = { x0: x - size, y0: y - size, x1: x + size, y1: y + size };
+    if (blocked.some((b) => !(box.x1 < b.x0 || box.x0 > b.x1 || box.y1 < b.y0 || box.y0 > b.y1))) continue;
+    if (out.some((o) => Math.abs(o.x - x) < size * 2 && Math.abs(o.y - y) < size * 2)) continue;
+    out.push({ x: Math.round(x), y: Math.round(y), k: r() });
+  }
+  return out;
+}
+
+// bounds: visible game area { x0, x1, y0, y1 }; blocked: boxes to keep clear
+function setupTheme(theme, seed, bounds, blocked) {
+  const k = `${theme}|${seed}|${Math.round(bounds.x0)}|${Math.round(bounds.y1)}`;
+  if (k === key) return;
+  key = k;
+  const r = rng(`${seed}-theme-${theme}`);
+  items = []; flakes = []; flyers = [];
+  if (theme === 'christmas') {
+    items = spots(r, 22, bounds, blocked, 4).map((s) => ({ ...s, kind: 'snow' }));
+    const tree = spots(r, 1, { ...bounds, y0: 8, y1: 56 }, blocked, 9)[0];
+    if (tree) items.push({ ...tree, kind: 'pine' });
+    for (let i = 0; i < 46; i++) flakes.push({ x: bounds.x0 + r() * (bounds.x1 - bounds.x0), y: bounds.y0 + r() * (bounds.y1 - bounds.y0), v: 6 + r() * 8, d: r() * 6 });
+  } else if (theme === 'easter') {
+    items = [...spots(r, 26, bounds, blocked, 3).map((s) => ({ ...s, kind: 'egg' })), ...spots(r, 26, bounds, blocked, 2).map((s) => ({ ...s, kind: 'bloom' }))];
+  } else if (theme === 'halloween') {
+    items = spots(r, 8, bounds, blocked, 5).map((s) => ({ ...s, kind: 'pumpkin' }));
+    for (let i = 0; i < 3; i++) flyers.push({ cx: 150 + r() * 30, cy: 6 + r() * 14, rx: 14 + r() * 18, ry: 4 + r() * 5, sp: 0.8 + r() * 0.6, ph: r() * 6, kind: 'bat' });
+  } else if (theme === 'summer') {
+    items = [...spots(r, 20, bounds, blocked, 4).map((s) => ({ ...s, kind: 'sunflower' })), ...spots(r, 16, bounds, blocked, 2).map((s) => ({ ...s, kind: 'daisy' }))];
+    for (let i = 0; i < 4; i++) flyers.push({ cx: bounds.x0 + r() * (bounds.x1 - bounds.x0), cy: 10 + r() * 40, rx: 10 + r() * 20, ry: 6 + r() * 8, sp: 0.4 + r() * 0.4, ph: r() * 6, kind: 'butterfly', col: ['#ff7aa0', '#7ec8f0', '#ffd84a', '#c88af0'][i] });
+  }
+}
+
+const EGG = ['#ff9ac0', '#9ad0ff', '#ffe07a', '#b8f0a0', '#d8b0ff'];
+function drawThemeBack(c, theme, time) {
+  if (!theme || theme === 'none') return;
+  const R = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
+  if (theme === 'christmas') {
+    // snow on the farmhouse roof and along the fence top
+    for (let row = 0; row < 4; row++) { const inset = Math.round((13 - row) * 1.1); R('#ffffff', 130 + inset, 8 + row, 60 - inset * 2, 1); }
+    R('#f4f8ff', 129, 21, 62, 1);
+  }
+  for (const it of items) {
+    const { x, y, k } = it;
+    switch (it.kind) {
+      case 'snow': R('#ffffff', x - 3, y, 7, 2); R('#ffffff', x - 2, y - 1, 5, 1); R('#dfe8f4', x - 3, y + 2, 7, 1); break;
+      case 'pine':
+        R('#2e7a2a', x - 1, y - 14, 3, 2); R('#2e7a2a', x - 3, y - 12, 7, 3); R('#2e7a2a', x - 5, y - 9, 11, 4); R('#2e7a2a', x - 7, y - 5, 15, 4);
+        R('#ffffff', x - 1, y - 14, 3, 1); R('#ffffff', x - 4, y - 9, 3, 1); R('#ffffff', x + 2, y - 5, 4, 1);
+        R('#6b4423', x - 1, y - 1, 3, 3); R('#ffd84a', x, y - 16, 1, 2);
+        for (const [dx, dy, col] of [[-2, -11, '#e04040'], [2, -8, '#4a8ae0'], [-4, -4, '#ffd84a'], [4, -3, '#e04040'], [0, -6, '#ffd84a']]) R(col, x + dx, y + dy, 1, 1);
+        break;
+      case 'egg': {
+        const col = EGG[Math.floor(k * EGG.length)];
+        R('#2a1a10', x - 2, y - 6, 5, 1); R('#2a1a10', x - 3, y - 5, 7, 5); R('#2a1a10', x - 2, y, 5, 1);
+        R(col, x - 1, y - 5, 3, 1); R(col, x - 2, y - 4, 5, 4); R(col, x - 1, y, 3, 1);
+        R('#ffffff', x - 2, y - 3, 5, 1); R(EGG[(Math.floor(k * EGG.length) + 2) % EGG.length], x - 2, y - 1, 5, 1); R('rgba(0,0,0,0.15)', x - 2, y + 1, 5, 1);
+        break;
+      }
+      case 'bloom': R('#3f9a3a', x, y - 1, 1, 3); R(k < 0.5 ? '#ffb0d0' : '#d8b0ff', x - 1, y - 3, 3, 2); R('#ffe07a', x, y - 3, 1, 1); break;
+      case 'pumpkin': {
+        R('#3f7a2a', x, y - 7, 1, 2);
+        R('#e8781a', x - 3, y - 5, 7, 5); R('#e8781a', x - 4, y - 4, 9, 3); R('#b8560e', x - 1, y - 5, 1, 5); R('#b8560e', x + 1, y - 5, 1, 5);
+        const glow = 0.75 + 0.25 * Math.sin(time * 6 + k * 10);
+        R(`rgba(255,220,80,${glow.toFixed(2)})`, x - 2, y - 4, 1, 1); R(`rgba(255,220,80,${glow.toFixed(2)})`, x + 2, y - 4, 1, 1);
+        R(`rgba(255,220,80,${glow.toFixed(2)})`, x - 2, y - 2, 5, 1);
+        break;
+      }
+      case 'daisy': R('#ffffff', x - 1, y - 2, 3, 1); R('#ffffff', x, y - 3, 1, 3); R('#ffd23a', x, y - 2, 1, 1); break;
+      case 'sunflower':
+        R('#3f9a3a', x, y - 8, 1, 8); R('#3f9a3a', x - 2, y - 4, 2, 1); R('#3f9a3a', x + 1, y - 5, 2, 1);
+        R('#ffd23a', x - 2, y - 12, 5, 5); R('#ffd23a', x - 3, y - 11, 7, 3); R('#6a4020', x - 1, y - 11, 3, 3);
+        break;
+      default: break;
+    }
+  }
+}
+
+function drawThemeFront(c, theme, time, dt, bounds) {
+  if (!theme || theme === 'none') return;
+  const R = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
+  if (theme === 'christmas') {
+    // twinkling lights along the eave
+    const cols = ['#e04040', '#40c040', '#ffd84a', '#4a8ae0'];
+    for (let i = 0, x = 131; x < 190; x += 4, i++) {
+      const on = Math.floor(time * 2 + i) % 3 !== 0;
+      R(on ? cols[i % 4] : '#5a5a5a', x, 22, 1, 1);
+    }
+    for (const f of flakes) {
+      f.y += f.v * dt; f.x += Math.sin(time + f.d) * 4 * dt;
+      if (f.y > bounds.y1) { f.y = bounds.y0 - 2; f.x = bounds.x0 + Math.random() * (bounds.x1 - bounds.x0); }
+      R('#ffffff', f.x, f.y, 1, 1);
+    }
+  } else if (theme === 'halloween') {
+    c.fillStyle = 'rgba(70,24,100,0.20)';
+    c.fillRect(bounds.x0, bounds.y0, bounds.x1 - bounds.x0, bounds.y1 - bounds.y0);
+    for (const b of flyers) {
+      const t = time * b.sp + b.ph, x = b.cx + Math.cos(t) * b.rx, y = b.cy + Math.sin(t * 2) * b.ry, up = Math.floor(time * 10 + b.ph) % 2;
+      R('#1a1420', x - 1, y, 3, 2);
+      if (up) { R('#1a1420', x - 4, y - 1, 3, 1); R('#1a1420', x + 2, y - 1, 3, 1); } else { R('#1a1420', x - 4, y + 1, 3, 1); R('#1a1420', x + 2, y + 1, 3, 1); }
+    }
+  } else if (theme === 'summer') {
+    c.fillStyle = 'rgba(255,200,90,0.07)';
+    c.fillRect(bounds.x0, bounds.y0, bounds.x1 - bounds.x0, bounds.y1 - bounds.y0);
+    for (const b of flyers) {
+      const t = time * b.sp + b.ph, x = b.cx + Math.cos(t) * b.rx, y = b.cy + Math.sin(t * 1.7) * b.ry, open = Math.floor(time * 8 + b.ph) % 2;
+      R('#2a1a10', x, y, 1, 2);
+      if (open) { R(b.col, x - 2, y - 1, 2, 2); R(b.col, x + 1, y - 1, 2, 2); } else { R(b.col, x - 1, y - 1, 1, 2); R(b.col, x + 1, y - 1, 1, 2); }
+    }
+  }
+}
+
+return {setupTheme,drawThemeBack,drawThemeFront};
+})();
+const M_shop = (() => {
+// Shop: in-app purchases through RevenueCat (Google Play Billing underneath) and opt-in rewarded ads
+// through AdMob. Both only exist in the Android app; in a browser the shop shows but nothing is for sale.
+//
+// Privacy choices (keep these when changing this file):
+// - RevenueCat: anonymous App User ID only (never logIn), no customer attributes, device identifier
+//   collection MANUAL_ONLY, diagnostics off, ad tracking off.
+// - AdMob: non-personalised ads only (npa), Google's consent form where the law requires it, and an
+//   ad only ever plays after the player taps "Watch an ad".
+const { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId } = M_data;
+
+const { G, grantProducts, ownsProduct, creditCoinPurchase, firstDiscountAvailable, markFirstUsed, adsLeftToday, creditAdReward, } = M_state;
+
+const { isNative } = M_native;
+
+
+// RevenueCat public SDK key. "test_" keys use RevenueCat's Test Store (no real money).
+// Before release, replace with the Google Play key from RevenueCat (starts with "goog_").
+const REVENUECAT_API_KEY = 'test_xsybQFMuTTTwDRuEHuKMRHgpoPN';
+// AdMob rewarded ad unit. This is Google's public test unit; replace with your own before release
+// (and replace the test App ID in android/app/src/main/AndroidManifest.xml).
+const ADMOB_REWARDED_UNIT = 'ca-app-pub-3940256099942544/5224354917';
+const ADS_TESTING = true;
+
+const P = () => (isNative && window.Capacitor && window.Capacitor.Plugins) || {};
+const listeners = new Set();
+const onShopChange = (fn) => listeners.add(fn);
+const changed = () => listeners.forEach((fn) => { try { fn(); } catch (e) { /* ignore */ } });
+
+const shop = {
+  available: false,        // RevenueCat configured and reachable
+  products: new Map(),     // productId -> store product (with localized priceString)
+  busy: false,             // a purchase or restore is running
+  adReady: false,
+  adBusy: false,
+  consentOk: false,
+};
+
+const COIN_IDS = new Set(SHOP.coinPacks.flatMap((p) => [p.id, firstId(p.id)]));
+const COSMETIC_IDS = new Set(COSMETIC_PRODUCTS.map((p) => p.id));
+
+// RevenueCat error codes (PURCHASES_ERROR_CODE); native rejections carry them as strings.
+const ERR = { CANCELLED: '1', STORE_PROBLEM: '2', NOT_ALLOWED: '3', UNAVAILABLE: '5', ALREADY_OWNED: '6', NETWORK: '10', PENDING: '20', CONFIG: '23' };
+const errCode = (e) => String((e && (e.code ?? (e.data && e.data.code))) ?? '');
+function purchaseErrorMessage(e) {
+  switch (errCode(e)) {
+    case ERR.CANCELLED: return null; // the player backed out: say nothing
+    case ERR.PENDING: return 'Payment pending. Your purchase arrives as soon as Google Play confirms it.';
+    case ERR.NETWORK: return 'No connection. Check your internet and try again.';
+    case ERR.NOT_ALLOWED: return 'Purchases are turned off on this device or account.';
+    case ERR.UNAVAILABLE: return 'That item is not available right now.';
+    case ERR.ALREADY_OWNED: return 'You already own this. Tap Restore purchases to bring it back.';
+    case ERR.STORE_PROBLEM: return 'Google Play had a problem. Please try again in a moment.';
+    case ERR.CONFIG: return 'The shop is not set up yet.';
+    default: return 'Something went wrong. You have not been charged.';
+  }
+}
+
+// ---------- customer info ----------
+// Cosmetics: owned if the store reports them (entitlement or transaction with the same id).
+// Coins: each transaction is credited once (the ledger remembers the order id).
+function applyCustomerInfo(info) {
+  if (!info) return [];
+  const owned = [];
+  const active = (info.entitlements && info.entitlements.active) || {};
+  for (const id of Object.keys(active)) if (COSMETIC_IDS.has(id)) owned.push(id);
+  const txs = Array.isArray(info.nonSubscriptionTransactions) ? info.nonSubscriptionTransactions : [];
+  const credited = [];
+  for (const tx of txs) {
+    const id = tx.productIdentifier;
+    if (COSMETIC_IDS.has(id)) owned.push(id);
+    else if (COIN_IDS.has(id)) {
+      const coins = creditCoinPurchase(id, tx.transactionIdentifier);
+      if (coins) credited.push(coins);
+      // any purchase of a pack (discounted or not) uses up its first-purchase discount
+      const pack = SHOP.coinPacks.find((p) => p.id === id || firstId(p.id) === id);
+      if (pack) markFirstUsed(pack.id);
+    }
+  }
+  grantProducts(owned);
+  return credited;
+}
+
+// ---------- setup ----------
+async function initShop() {
+  const { Purchases } = P();
+  if (!Purchases) return;
+  try {
+    await Purchases.configure({
+      apiKey: REVENUECAT_API_KEY,
+      appUserID: null,                              // anonymous: no account, no personal id
+      diagnosticsEnabled: false,
+      adTrackingEnabled: false,
+      deviceIdentifierCollectionMode: 'MANUAL_ONLY',
+    });
+    await Purchases.addCustomerInfoUpdateListener((info) => {
+      // fires after purchases complete elsewhere (e.g. a pending payment that went through)
+      const got = applyCustomerInfo(info);
+      if (got.length) shopToast(`Purchase complete: +${got.reduce((a, b) => a + b, 0)} Skill Coins`);
+      changed();
+    });
+    const { products } = await Purchases.getProducts({ productIdentifiers: ALL_PRODUCT_IDS, type: 'NON_SUBSCRIPTION' });
+    shop.products = new Map((products || []).map((p) => [p.identifier, p]));
+    const { customerInfo } = await Purchases.getCustomerInfo();
+    applyCustomerInfo(customerInfo);
+    shop.available = true;
+  } catch (e) {
+    shop.available = false; // offline or misconfigured: the shop says so; the game is unaffected
+  }
+  changed();
+}
+
+let shopToast = () => {};
+const setShopToast = (fn) => { shopToast = fn; };
+
+// Localized price from Google Play, or the list price as a fallback.
+const priceOf = (id, fallback) => (shop.products.get(id) && shop.products.get(id).priceString) || fallback;
+
+// ---------- buying ----------
+// Returns { ok, coins?, owned?, message? }
+async function buy(productId) {
+  const { Purchases } = P();
+  if (!Purchases || !shop.available) return { ok: false, message: isNative ? 'The shop is offline. Check your connection and reopen it.' : 'Purchases are available in the Android app.' };
+  if (COSMETIC_IDS.has(productId) && ownsProduct(productId)) return { ok: true, owned: true };
+  const product = shop.products.get(productId);
+  if (!product) return { ok: false, message: purchaseErrorMessage({ code: ERR.UNAVAILABLE }) };
+  if (shop.busy) return { ok: false, message: null };
+  shop.busy = true; changed();
+  try {
+    const res = await Purchases.purchaseStoreProduct({ product });
+    let coins = 0;
+    if (COIN_IDS.has(productId)) {
+      // credit by Google's order id; if it is missing, the matching transaction in customerInfo credits it
+      const txId = res.transaction && res.transaction.transactionIdentifier;
+      if (txId) coins = creditCoinPurchase(productId, txId);
+      const pack = SHOP.coinPacks.find((p) => p.id === productId || firstId(p.id) === productId);
+      if (pack) markFirstUsed(pack.id);
+    } else {
+      grantProducts([productId]);
+    }
+    coins += applyCustomerInfo(res.customerInfo).reduce((a, b) => a + b, 0);
+    return { ok: true, coins };
+  } catch (e) {
+    return { ok: false, message: purchaseErrorMessage(e) };
+  } finally {
+    shop.busy = false; changed();
+  }
+}
+
+// The coin pack product to sell now: the 10%-off one if this pack's discount is unused and on sale.
+function coinPackProduct(pack) {
+  const first = firstId(pack.id);
+  if (firstDiscountAvailable(pack.id) && (!isNative || shop.products.has(first))) return { id: first, discounted: true };
+  return { id: pack.id, discounted: false };
+}
+
+async function restorePurchases() {
+  const { Purchases } = P();
+  if (!Purchases || !shop.available) return { ok: false, message: 'Purchases are available in the Android app.' };
+  if (shop.busy) return { ok: false, message: null };
+  shop.busy = true; changed();
+  try {
+    const before = G.iap.owned.length;
+    const { customerInfo } = await Purchases.restorePurchases();
+    applyCustomerInfo(customerInfo);
+    const n = G.iap.owned.length - before;
+    return { ok: true, message: n > 0 ? `Restored ${n} item${n === 1 ? '' : 's'}.` : 'Everything you own is already here.' };
+  } catch (e) {
+    return { ok: false, message: purchaseErrorMessage(e) || 'Restore was cancelled.' };
+  } finally {
+    shop.busy = false; changed();
+  }
+}
+
+// ---------- rewarded ads ----------
+async function initAds() {
+  const { AdMob } = P();
+  if (!AdMob) return;
+  try {
+    await AdMob.initialize({ initializeForTesting: ADS_TESTING });
+    // Ask for consent only where Google's consent rules apply (EEA, UK, Switzerland and similar).
+    let info = await AdMob.requestConsentInfo({ tagForUnderAgeOfConsent: false });
+    if (info && info.isConsentFormAvailable && info.status === 'REQUIRED') info = await AdMob.showConsentForm();
+    shop.consentOk = !!(info && info.canRequestAds);
+    if (shop.consentOk) await loadAd();
+  } catch (e) {
+    shop.consentOk = false;
+  }
+  changed();
+}
+async function loadAd() {
+  const { AdMob } = P();
+  if (!AdMob || shop.adReady) return;
+  try {
+    await AdMob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_UNIT, isTesting: ADS_TESTING, npa: true, immersiveMode: !!G.s.settings.immersive });
+    shop.adReady = true;
+  } catch (e) {
+    shop.adReady = false;
+  }
+  changed();
+}
+// Only ever called from the player's tap on "Watch an ad".
+async function watchAd() {
+  const { AdMob } = P();
+  if (!AdMob) return { ok: false, message: 'Ads are available in the Android app.' };
+  if (adsLeftToday() <= 0) return { ok: false, message: 'That is all the ads for today. Come back tomorrow!' };
+  if (!shop.consentOk) return { ok: false, message: 'Ads are not available right now.' };
+  if (!shop.adReady) { await loadAd(); if (!shop.adReady) return { ok: false, message: 'No ad is ready yet. Try again in a moment.' }; }
+  if (shop.adBusy) return { ok: false, message: null };
+  shop.adBusy = true; changed();
+  try {
+    const reward = await AdMob.showRewardVideoAd();
+    shop.adReady = false;
+    if (!reward) return { ok: false, message: 'Watch the whole ad to earn Skill Coins.' };
+    const coins = creditAdReward();
+    return { ok: coins > 0, coins };
+  } catch (e) {
+    shop.adReady = false;
+    return { ok: false, message: 'The ad could not play. Try again in a moment.' };
+  } finally {
+    shop.adBusy = false; changed();
+    loadAd(); // get the next one ready
+  }
+}
+
+// The random RevenueCat ID for this copy of the game, for support emails (e.g. data deletion).
+async function supportId() {
+  const { Purchases } = P();
+  if (!Purchases || !shop.available) return null;
+  try { const r = await Purchases.getAppUserID(); return (r && r.appUserID) || null; } catch (e) { return null; }
+}
+
+// Google's privacy options form, for players who want to change their ad consent.
+async function adPrivacyOptions() {
+  const { AdMob } = P();
+  if (!AdMob) return false;
+  try { await AdMob.showPrivacyOptionsForm(); return true; } catch (e) { return false; }
+}
+
+return {REVENUECAT_API_KEY,ADMOB_REWARDED_UNIT,ADS_TESTING,onShopChange,shop,purchaseErrorMessage,initShop,setShopToast,priceOf,buy,coinPackProduct,restorePurchases,initAds,watchAd,supportId,adPrivacyOptions};
+})();
 const M_leaderboard = (() => {
 // Top-100 "total potatoes picked" scoreboard.
 //
@@ -2314,9 +2914,9 @@ return {unlockAudio,applyVolumes,suspendAudio,resumeAudio,sfx};
 })();
 const M_ui = (() => {
 // DOM side: HUD, tabs, panels, character creator, modals.
-const { GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS: O, TUNE_MAX, COIN_CHANCE, mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, } = M_data;
+const { GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS: O, TUNE_MAX, COIN_CHANCE, mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, } = M_data;
 
-const { G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress, claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, } = M_state;
+const { G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress, claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday, } = M_state;
 
 const { fmt, fmtTime } = M_util;
 
@@ -2327,6 +2927,8 @@ const { loadBoard } = M_leaderboard;
 const { px, portraitURL } = M_icons;
 
 const { isNative, buzz, applySystemBars } = M_native;
+
+const { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId } = M_shop;
 
 const { sfx, applyVolumes, unlockAudio } = M_audio;
 
@@ -2462,7 +3064,7 @@ function updateMeIcon() {
 }
 
 // ---------- panels ----------
-const TITLES = { upgrades: 'Upgrades', items: 'Tools', maps: 'Maps', skills: 'Skill Tree', daily: 'Daily Challenges', ranks: 'Top 100 Pickers', me: 'My Farmer' };
+const TITLES = { shop: 'Shop', upgrades: 'Upgrades', items: 'Tools', maps: 'Maps', skills: 'Skill Tree', daily: 'Daily Challenges', ranks: 'Top 100 Pickers', me: 'My Farmer' };
 
 function initTabs() {
   document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
@@ -2474,10 +3076,10 @@ function closeSheet() {
   clearInterval(tickHandle);
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.remove('on'));
 }
-function openTab(tab) {
-  if (current && current.tab === tab) { closeSheet(); return; }
-  const builders = { upgrades: panelUpgrades, items: panelItems, maps: panelMaps, skills: panelSkills, daily: panelDaily, ranks: panelRanks, me: panelMe };
-  const panel = builders[tab]();
+function openTab(tab, opts = {}) {
+  if (current && current.tab === tab && !opts.focus) { closeSheet(); return; }
+  const builders = { shop: panelShop, upgrades: panelUpgrades, items: panelItems, maps: panelMaps, skills: panelSkills, daily: panelDaily, ranks: panelRanks, me: panelMe };
+  const panel = builders[tab](opts);
   current = { tab, panel };
   $('sheettitle').textContent = TITLES[tab];
   const body = $('sheetbody');
@@ -2488,7 +3090,9 @@ function openTab(tab) {
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   clearInterval(tickHandle);
   if (panel.update) { panel.update(); tickHandle = setInterval(panel.update, 250); }
+  if (panel.focus) requestAnimationFrame(panel.focus);
 }
+const openShop = (focus) => openTab('shop', { focus });
 
 function buyModeBar(onChange) {
   const bar = el('div', 'seg');
@@ -2629,7 +3233,10 @@ function panelMaps() {
 function panelSkills() {
   const root = el('div');
   const rows = [];
-  root.appendChild(el('div', 'note', `Spend coins here. Every hand dig has a ${COIN_CHANCE * 100}% chance to turn up a hidden coin (worth ${coinValue(G.s.map)} on this map). Daily challenges pay coins too.`));
+  const toShop = el('button', 'chip', `${px('coin')} Get more Skill Coins in the Shop`);
+  toShop.onclick = () => openShop();
+  root.appendChild(toShop);
+  root.appendChild(el('div', 'note', `Spend Skill Coins here. Every hand dig has a ${COIN_CHANCE * 100}% chance to turn up a hidden Skill Coin (worth ${coinValue(G.s.map)} on this map). Daily challenges pay Skill Coins too.`));
   BRANCHES.forEach((br) => {
     root.appendChild(el('div', 'branch', `${px(br.icon)} ${br.name}`));
     SKILLS.filter((s) => s.b === br.id).forEach((sk) => {
@@ -2641,7 +3248,7 @@ function panelSkills() {
       btn.onclick = () => {
         if (buySkill(sk.id)) { sfx.buy(); update(); return; }
         const st = skillState(sk.id);
-        denied(btn, !st.unlocked ? `Learn ${SKILLS.find((x) => x.id === sk.req).name} first` : st.maxed ? null : 'Not enough coins. Find hidden coins while digging by hand.');
+        denied(btn, !st.unlocked ? `Learn ${SKILLS.find((x) => x.id === sk.req).name} first` : st.maxed ? null : 'Not enough Skill Coins. Find hidden Skill Coins while digging by hand.');
       };
       rows.push(() => {
         const st = skillState(sk.id);
@@ -2668,7 +3275,7 @@ function panelDaily() {
     row.innerHTML = `<div class="ic">${px('daily', 'lg')}</div><div class="info"><b></b><div class="bar"><i></i><em></em></div></div>`;
     const btn = el('button', 'buy coin', '');
     row.appendChild(btn);
-    btn.onclick = () => { const r = claimDaily(i); if (r) { sfx.coin(); buzz('medium'); toast(`+${r} coins`); save(); update(); } };
+    btn.onclick = () => { const r = claimDaily(i); if (r) { sfx.coin(); buzz('medium'); toast(`+${r} Skill Coins`); save(); update(); } };
     root.appendChild(row);
     return () => {
       const tk = G.s.daily.tasks[i];
@@ -2682,7 +3289,7 @@ function panelDaily() {
   });
   const update = () => {
     const now = new Date(), end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    setText(head, `New challenges in ${fmtTime((end - now) / 1000)}. Streak: ${G.s.daily.streak} day${G.s.daily.streak === 1 ? '' : 's'} (bonus coins on every claim).`);
+    setText(head, `New challenges in ${fmtTime((end - now) / 1000)}. Streak: ${G.s.daily.streak} day${G.s.daily.streak === 1 ? '' : 's'} (bonus Skill Coins on every claim).`);
     rows.forEach((f) => f());
   };
   return { el: root, update };
@@ -2728,7 +3335,9 @@ function buildCreator({ onDone, doneText, first = false } = {}) {
     ['Hair colour', 'hairColor', O.hairColor, 'sw'], ['Hat', 'hat', O.hat, 'chip'], ['Hat, scarf & braid ties', 'hatColor', O.hatColor, 'sw'],
     ['Shirt', 'shirt', O.shirt, 'sw'], ['Shirt pattern', 'pattern', O.pattern, 'chip'], ['Overalls', 'overalls', O.overalls, 'sw'],
     ['Overalls length', 'length', O.length, 'chip'], ['Extras', 'extra', O.extra, 'chip'],
+    ['Full outfit (replaces hat, shirt and overalls)', 'outfit', O.outfit, 'chip'], ['Farm theme', 'theme', O.theme, 'chip'],
   ];
+  const chipText = (o) => ({ flowercrown: 'flower crown', none: 'none', bowtie: 'bow tie', eyepatch: 'eye patch', beach: 'beach' }[o] || o);
   const refreshers = [];
   for (const [label, key, opts, kind] of groups) {
     if (first && key !== 'body' && key !== 'skin') continue;
@@ -2739,7 +3348,11 @@ function buildCreator({ onDone, doneText, first = false } = {}) {
       const b = el('button', kind, '');
       if (kind === 'sw') b.style.background = o;
       b.onclick = () => {
-        if (!isUnlocked(key, val)) { toast(`Unlocks at ${fmt(unlockAt(key, val))} potatoes picked`, 'lock'); return; }
+        if (!isUnlocked(key, val)) {
+          const product = PREMIUM.get(lookKey(key, val));
+          if (product) { openShop(product); return; } // shop-only look: show it in the shop
+          toast(`Unlocks at ${fmt(unlockAt(key, val))} potatoes picked`, 'lock'); return;
+        }
         if (key === 'body') setBody(val); else G.s.look[key] = val;
         refresh(); redraw(); updateMeIcon(); save();
       };
@@ -2750,7 +3363,9 @@ function buildCreator({ onDone, doneText, first = false } = {}) {
       const locked = !isUnlocked(key, val);
       b.classList.toggle('on', G.s.look[key] === val);
       b.classList.toggle('locked', locked);
-      if (kind === 'chip') b.innerHTML = `${locked ? px('lock') : ''}${o}${locked ? `<small>${px('potato')}${fmt(unlockAt(key, val))}</small>` : ''}`;
+      const premium = PREMIUM.has(lookKey(key, val));
+      b.classList.toggle('premium', premium);
+      if (kind === 'chip') b.innerHTML = `${locked ? px('lock') : ''}${chipText(o)}${locked ? (premium ? '<small>Shop</small>' : `<small>${px('potato')}${fmt(unlockAt(key, val))}</small>`) : ''}`;
     });
     refreshers.push(refresh);
     refresh();
@@ -2850,10 +3465,130 @@ function buildSettings(card, done) {
   }
   card.append(mute, vib, fs);
   if (!isNative && !fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
+  if (isNative) {
+    const sid = el('div', 'note about');
+    card.appendChild(sid);
+    supportId().then((id) => { if (id) sid.textContent = `Purchase support ID (include it if you email us): ${id}`; });
+  }
   card.appendChild(el('div', 'note about', `${GAME.name} v${GAME.version} · &copy; ${GAME.year} ${GAME.studio}<br><a href="${GAME.privacyUrl}" target="_blank" rel="noopener">Privacy policy</a>`));
   const close = el('button', 'big', 'Close');
   close.onclick = done;
   card.appendChild(close);
+}
+
+// ---------- shop ----------
+function shopPreview(grants) {
+  const cv = el('canvas', 'ic shopic');
+  cv.width = 22; cv.height = 33;
+  const c = cv.getContext('2d');
+  const look = { ...G.s.look };
+  for (const g of grants) { const [slot, v] = g.split(':'); look[slot] = /^\d+$/.test(v) ? +v : v; }
+  if (grants.some((g) => g.startsWith('hat:') || g.startsWith('hairColor:') || g.startsWith('extra:'))) look.outfit = 'none';
+  drawPlayer(c, look, 3, 6, {});
+  return cv;
+}
+function panelShop({ focus } = {}) {
+  const root = el('div', 'shop');
+  const rows = [];
+  if (!isNative) root.appendChild(el('div', 'note shopnote', 'The shop opens in the Android app. Everything here can only be bought there.'));
+  const status = el('div', 'note');
+  root.appendChild(status);
+
+  const act = async (fn, btn) => {
+    unlockAudio();
+    const res = await fn();
+    if (res.ok) {
+      sfx.coin(); buzz('heavy');
+      if (res.coins) toast(`+${fmt(res.coins)} Skill Coins!`, 'coin');
+      else if (res.owned) toast('You already own this.', 'check');
+      else if (res.message) toast(res.message, 'check');
+      else toast('Thank you! It is yours to wear in the Me tab.', 'star');
+      updateMeIcon();
+    } else if (res.message) denied(btn, res.message);
+    update();
+  };
+
+  // free coins
+  root.appendChild(el('div', 'branch', `${px('coin')} Free Skill Coins`));
+  {
+    const row = el('div', 'row');
+    row.innerHTML = `<div class="ic">${px('coin', 'lg')}</div><div class="info"><b>Watch an ad for ${SHOP.adCoins} Skill Coins</b><small class="ads"></small></div>`;
+    const btn = el('button', 'buy coin', '');
+    btn.onclick = () => act(watchAd, btn);
+    row.appendChild(btn);
+    root.appendChild(row);
+    rows.push(() => {
+      const left = adsLeftToday();
+      setText(row.querySelector('.ads'), `Only plays when you tap. ${left} left today.`);
+      setHTML(btn, shop.adBusy ? '…' : `Watch<small>+${SHOP.adCoins} ${px('coin')}</small>`);
+      btn.classList.toggle('no', !isNative || left <= 0 || shop.adBusy);
+    });
+  }
+
+  // coin packs
+  root.appendChild(el('div', 'branch', `${px('coin')} Skill Coin packs`));
+  for (const pack of SHOP.coinPacks) {
+    const row = el('div', 'row');
+    row.innerHTML = `<div class="ic">${px('coin', 'lg')}</div><div class="info"><b>${pack.coins.toLocaleString('en-AU')} Skill Coins${pack.bonus ? ` <span class="lvl">+${pack.bonus}% bonus</span>` : ''}</b><small class="deal"></small></div>`;
+    const btn = el('button', 'buy', '');
+    row.appendChild(btn);
+    root.appendChild(row);
+    btn.onclick = () => act(() => buy(coinPackProduct(pack).id), btn);
+    rows.push(() => {
+      const p = coinPackProduct(pack);
+      const price = priceOf(p.id, p.discounted ? pack.firstPrice : pack.price);
+      setText(row.querySelector('.deal'), p.discounted ? `First purchase 10% off (normally ${priceOf(pack.id, pack.price)})` : 'For skills in the Skill Tree');
+      setHTML(btn, shop.busy ? '…' : `Buy<small>${price}</small>`);
+      btn.classList.toggle('no', !isNative || shop.busy);
+    });
+  }
+
+  // cosmetics
+  const section = (title, icon, list, kindLabel) => {
+    root.appendChild(el('div', 'branch', `${px(icon)} ${title}`));
+    for (const item of list) {
+      const row = el('div', 'row');
+      row.dataset.product = item.id;
+      row.appendChild(shopPreview(item.grants));
+      const info = el('div', 'info', `<b>${item.name}</b><small>${item.desc || kindLabel}</small><small>Shop only: can't be unlocked by picking</small>`);
+      row.appendChild(info);
+      const btn = el('button', 'buy', '');
+      row.appendChild(btn);
+      root.appendChild(row);
+      btn.onclick = () => {
+        if (ownsProduct(item.id)) { closeSheet(); openTab('me'); return; }
+        act(() => buy(item.id), btn);
+      };
+      rows.push(() => {
+        const owned = ownsProduct(item.id);
+        setHTML(btn, owned ? `Owned ${px('check')}<small>Wear it</small>` : shop.busy ? '…' : `Buy<small>${priceOf(item.id, item.price)}</small>`);
+        btn.classList.toggle('no', !owned && (!isNative || shop.busy));
+        btn.classList.toggle('coin', owned);
+      });
+    }
+  };
+  section('Seasonal themes', 'star', SHOP.seasons, 'Farm theme + outfit');
+  section('Full outfits', 'star', SHOP.outfits, 'Full outfit');
+  section('Farmer items', 'star', SHOP.items, 'Wear it with any outfit');
+
+  // restore + small print
+  const restore = el('button', 'chip', `${px('check')} Restore purchases`);
+  restore.onclick = () => act(restorePurchases, restore);
+  root.appendChild(restore);
+  if (isNative) {
+    const privacy = el('button', 'chip', `${px('gear')} Ad privacy choices`);
+    privacy.onclick = async () => { if (!(await adPrivacyOptions())) toast('No ad privacy choices are needed where you are.'); };
+    root.appendChild(privacy);
+  }
+  root.appendChild(el('div', 'note', 'Payments are handled by Google Play. Skill Coins and items are tied to this game and can\'t be exchanged for money. Outfits and themes come back with Restore purchases on a new phone; Skill Coins are saved with your game.'));
+
+  const update = () => {
+    setText(status, isNative ? (shop.available ? `You have ${fmt(G.s.coins)} Skill Coins.` : 'Connecting to Google Play… If this stays, check your internet connection.') : '');
+    rows.forEach((f) => f());
+  };
+  onShopChange(() => { if (current && current.tab === 'shop') update(); });
+  const focusFn = focus ? () => { const r = root.querySelector(`[data-product="${focus}"]`); if (r) { r.scrollIntoView({ block: 'center' }); r.classList.add('flash'); } } : null;
+  return { el: root, update, focus: focusFn };
 }
 
 function panelMe() {
@@ -2863,7 +3598,7 @@ function panelMe() {
   let seen = unlockedCount();
   const update = () => { const n = unlockedCount(); if (n !== seen) { seen = n; creator.refresh(); } };
   const stats = el('div', 'note');
-  stats.innerHTML = `Digs by hand: ${fmt(G.s.taps)} · Trips: ${fmt(G.s.trips)} · Lucky digs: ${fmt(G.s.crits)} · Hidden coins found: ${fmt(G.s.coinsFound)}<br>Cash per potato here: ${fmt(valuePerPotato())}`;
+  stats.innerHTML = `Digs by hand: ${fmt(G.s.taps)} · Trips: ${fmt(G.s.trips)} · Lucky digs: ${fmt(G.s.crits)} · Hidden Skill Coins found: ${fmt(G.s.coinsFound)}<br>Cash per potato here: ${fmt(valuePerPotato())}`;
   root.appendChild(stats);
   const set = el('button', 'chip', `${px('gear')} Settings: sound, vibration, fullscreen`);
   set.onclick = openSettings;
@@ -2872,7 +3607,7 @@ function panelMe() {
   danger.style.marginTop = '12px';
   const rb = el('button', 'chip', 'Reset all progress');
   rb.onclick = () => {
-    if (confirm('Delete your save and start over? This cannot be undone.')) { resetSave(); save(); location.reload(); }
+    if (confirm('Delete your save and start over? This cannot be undone. Bought outfits, items and themes stay; Skill Coins and progress are lost.')) { resetSave(); save(); location.reload(); }
   };
   danger.append(el('div', 'note', 'Danger zone'), rb);
   root.appendChild(danger);
@@ -2881,7 +3616,7 @@ function panelMe() {
 }
 
 
-return {toast,backPressed,releaseModals,modal,updateHud,updateMeIcon,initTabs,closeSheet,openTab,buildCreator,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,openSettings};
+return {toast,backPressed,releaseModals,modal,updateHud,updateMeIcon,initTabs,closeSheet,openTab,openShop,buildCreator,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,openSettings};
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
@@ -2897,13 +3632,17 @@ const { startTitle, stopTitle } = M_title;
 
 const { logoCanvas, signCanvas, buttonCanvas, creditCanvas } = M_pixelfont;
 
-const { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed } = M_ui;
+const { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop } = M_ui;
 
 const { px, hydrateIcons } = M_icons;
 
 const { sfx, unlockAudio, suspendAudio, resumeAudio } = M_audio;
 
 const { isNative, initNative, buzz } = M_native;
+
+const { initShop, initAds, setShopToast } = M_shop;
+
+const { setupTheme, drawThemeBack, drawThemeFront } = M_themes;
 
 const { submitScore } = M_leaderboard;
 
@@ -3025,6 +3764,9 @@ function render() {
   ctx.save();
   ctx.translate(view.ox, view.oy);
   ctx.drawImage(bg, 0, 0);
+  const theme = s.look.theme;
+  const bounds = { x0: -view.ox, x1: view.cw - view.ox, y0: -view.oy, y1: view.ch - view.oy };
+  if (theme && theme !== 'none') { setupTheme(theme, def.seed, bounds, scenery(def)); drawThemeBack(ctx, theme, time); }
   drawAnimals(ctx);
 
   // plots
@@ -3043,6 +3785,7 @@ function render() {
   // farmer, then birds overhead
   drawFarmer();
   drawBirds(ctx);
+  if (theme && theme !== 'none') drawThemeFront(ctx, theme, time, dtLast, bounds);
 
   // effects
   for (const p of pops) p.coin ? drawCoin(ctx, p.x, p.y) : drawPotato(ctx, Math.round(p.x), Math.round(p.y));
@@ -3131,7 +3874,7 @@ canvas.addEventListener('pointerdown', (e) => {
     if (res.coin) {
       pops.push({ x: at.x, y: at.y - 4, vx: 0, vy: -55, life: 0.9, coin: true });
       floater(at.x, at.y - 18, `+${res.coin}`, '#ffd84a', 1.6, true);
-      toast(`Hidden coin! +${res.coin} for the skill tree`, 'coin');
+      toast(`Hidden Skill Coin! +${res.coin} for the skill tree`, 'coin');
       sfx.coin(); buzz('heavy'); save();
     }
   } else if (res.r === 'full') {
@@ -3179,6 +3922,12 @@ function boot() {
   drawTitleArt();
   window.addEventListener('resize', sizeTitleArt);
   $('mute').onclick = toggleMute;
+  // the coin counter opens the shop
+  const coinStat = $('coins').closest('.stat');
+  coinStat.classList.add('tappable');
+  coinStat.setAttribute('role', 'button');
+  coinStat.setAttribute('aria-label', 'Skill Coins: open the shop');
+  coinStat.onclick = () => { unlockAudio(); openShop(); };
   $('settings').onclick = () => { unlockAudio(); openSettings(); };
   updateMuteButton();
   $('play').onclick = () => {
@@ -3210,6 +3959,10 @@ function boot() {
     if (back) welcomeBack(back);
   });
   window.addEventListener('pagehide', save);
+
+  // Android app: purchases and opt-in rewarded ads (nothing happens in a browser)
+  setShopToast((m) => toast(m, 'coin'));
+  if (isNative) { initShop(); initAds(); }
 
   // Android app: back button closes popups and panels; save and go quiet in the background.
   initNative({
@@ -3279,7 +4032,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '12';
+const BUILD = '14';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

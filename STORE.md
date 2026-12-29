@@ -9,9 +9,11 @@ Everything the Play Console asks for, plus how to build and sign the app.
 - [x] Studio website live at https://bustedpluggerstudios.com
 - [x] Email forwarding for `support@bustedpluggerstudios.com`
 - [ ] Say yes/no to generating the upload signing key as GitHub secrets
-- [ ] Decide ad rewards, coin packs, premium outfits, and whether they ship before or after v1
+- [x] Shop decided and built (see MONETIZATION.md): Skill Coin packs, seasonal themes, outfits, items, opt-in ads, all before v1
+- [ ] Set up products in Play Console, RevenueCat and AdMob (MONETIZATION.md), then switch the test keys
 - [ ] Turn on Play Games Services Saved Games (cloud saves)
-- [ ] Line up 12+ closed testers if your account needs the 14-day test
+- [ ] From 4 Jan: register the business name on your ABN, request a free D-U-N-S number, then open an organisation Play Console account
+- [ ] Line up 12+ closed testers if you use a personal account instead
 
 Target audience is **13+** (ads and purchases are planned).
 
@@ -64,16 +66,17 @@ Spudillion is a relaxing pixel-art idle game about one very important job: pulli
 Tap the field to dig, fill your basket and haul it to the storehouse. Spend your earnings on stronger hands, bigger baskets and faster boots, then put your feet up while pitchforks, spud vacuums, tractors, drones and even a quantum digger pick for you.
 
 FEATURES
-• Tap-to-dig farming with lucky digs and hidden coins in the soil
+• Tap-to-dig farming with lucky digs and hidden Skill Coins in the soil
 • Six tools that pick on their own, with milestone bonuses and tune-ups
-• A skill tree with four branches: Hands, Tools, Hauling and Fortune
+• A skill tree with four branches (Hands, Tools, Hauling and Fortune), unlocked with Skill Coins
 • Endless farms: clear 98% of a field to unlock the next one, each paying more per potato
 • A farmhouse that gets a little nicer on every new farm
 • Dress up your farmer: unlock hair styles, hats, colours and outfits as you pick
 • Daily challenges with streak bonuses
 • Keep earning while you're away
 • Cows, sheep and chickens wander the farm; birds drift by
-• Original relaxing music, works fully offline, no ads, no accounts
+• Original relaxing music, plays offline, no accounts
+• Optional: seasonal themes (Christmas, Easter, Halloween, Summer), outfits and Skill Coin packs in the Shop, and ads only when you choose to watch one for Skill Coins
 
 Made by Busted Plugger Studios.
 ```
@@ -93,10 +96,19 @@ Made by Busted Plugger Studios.
 
 ## 5. App content forms (Play Console → Policy → App content)
 
-- **Ads:** No, the app contains no ads.
-- **Data safety:** "Does your app collect or share any of the required user data types?" → **No**. The app has no internet permission and keeps progress only on the device. Data is not encrypted in transit (there is none) and players can delete it with Me → Reset all progress or by uninstalling.
-- **Content rating (IARC questionnaire):** category Game. Answer No to violence, fear, sexuality, language, controlled substances, gambling, user interaction / chat, sharing location, and digital purchases. Expected rating: Everyone / PEGI 3.
-- **Target audience:** 13 and over (ads and purchases are planned). When ads and purchases ship, the Ads, Data safety and content rating answers above change; update them in the same release.
+- **Ads:** **Yes**, the app contains ads (opt-in rewarded ads only; the listing will show "Contains ads").
+- **In-app purchases:** yes (the listing will show "In-app purchases").
+- **Data safety** (based on [Google's AdMob disclosure](https://developers.google.com/admob/android/privacy/play-data-disclosure) and RevenueCat's purchase records):
+  - Does the app collect or share user data? **Yes.**
+  - **Location → Approximate location** (IP address): collected and shared by the ads SDK; purposes Advertising, Analytics, Fraud prevention. Not optional for showing an ad.
+  - **App activity → App interactions**: collected and shared by the ads SDK; Advertising, Analytics, Fraud prevention.
+  - **App info and performance → Diagnostics**: collected and shared by the ads SDK; Analytics, Fraud prevention.
+  - **Device or other IDs**: collected and shared by the ads SDK (app set ID; the advertising ID permission is removed); Advertising, Fraud prevention.
+  - **Financial info → Purchase history**: collected (RevenueCat, as our service provider, for purchase verification); purpose App functionality. Not shared.
+  - Data is encrypted in transit: **Yes**. Users can request deletion: **Yes** (support@bustedpluggerstudios.com, with the purchase support ID from Settings).
+  - Data processed only by service providers acting on our behalf does not count as "shared"; the ads SDK's data does count as shared.
+- **Content rating (IARC):** category Game. No violence, fear, sexuality, language or drugs. Answer **Yes** to "digital purchases"; no gambling, no chat, no location sharing. Expected: Everyone / PEGI 3, with an "In-app purchases" notice.
+- **Target audience:** 13 and over.
 - **Government apps, financial features, health, news:** No.
 
 ## 6. Release path
