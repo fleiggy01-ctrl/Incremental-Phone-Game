@@ -7,7 +7,8 @@ import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon
 import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme } from './life.js?v=19';
 import { startTitle, stopTitle } from './title.js?v=19';
 import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js?v=19';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice } from './ui.js?v=19';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts } from './ui.js?v=19';
+import { initAlerts } from './alerts.js?v=19';
 import { px, hydrateIcons } from './icons.js?v=19';
 import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=19';
 import { isNative, initNative, buzz } from './native.js?v=19';
@@ -301,6 +302,7 @@ function startGame() {
 function boot() {
   const had = load();
   ensureDaily();
+  initAlerts();
   const off = had ? applyOffline() : null;
   layout();
   hydrateIcons();
@@ -343,6 +345,8 @@ function boot() {
   setInterval(save, 10000);
   setInterval(() => submitScore(String(G.s.seed), G.s.name, G.s.total), 60000);
   setInterval(ensureDaily, 30000);
+  setInterval(updateAlerts, 1000);
+  updateAlerts();
   setInterval(checkLookUnlocks, 1000);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { save(); return; }
