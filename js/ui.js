@@ -3,22 +3,22 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=21';
+} from './data.js?v=22';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
-} from './state.js?v=21';
-import { fmt, fmtTime, fmtCountdown } from './util.js?v=21';
-import { drawThemeSample } from './themes.js?v=21';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=21';
-import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites.js?v=21';
-import { loadBoard } from './leaderboard.js?v=21';
-import { px, portraitURL } from './icons.js?v=21';
-import { isNative, buzz, applySystemBars } from './native.js?v=21';
-import { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow } from './shop.js?v=21';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=21';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=21';
+} from './state.js?v=22';
+import { fmt, fmtTime, fmtCountdown } from './util.js?v=22';
+import { drawThemeSample } from './themes.js?v=22';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=22';
+import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites.js?v=22';
+import { loadBoard } from './leaderboard.js?v=22';
+import { px, portraitURL } from './icons.js?v=22';
+import { isNative, buzz, applySystemBars } from './native.js?v=22';
+import { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow } from './shop.js?v=22';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=22';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=22';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -265,7 +265,7 @@ function panelUpgrades() {
       case 'grip': return `${fmt(st.handPower)} ${st.handPower === 1 ? 'potato' : 'potatoes'} per dig`;
       case 'lucky': return `${Math.round(st.critChance * 100)}% lucky dig chance, pays x${st.critMult}`;
       case 'value': return `x${st.valueMult.toFixed(2)} cash per potato`;
-      case 'basket': return `Basket holds ${st.capacity}`;
+      case 'basket': return `Basket holds ${fmt(st.capacity)}`;
       case 'boots': case 'conveyor': return `Round trip ${st.trip.toFixed(2)}s`;
       case 'hauler': return s.upg.hauler ? 'Active' : 'Not hired';
       default: return '';
