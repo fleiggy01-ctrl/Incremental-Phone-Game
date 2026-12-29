@@ -24,6 +24,7 @@ After changing anything in `js/`, `css/` or `index.html`:
 - Tap to dig, fill the basket, haul it to the storehouse. Upgrades shrink trip time and enlarge the basket.
 - Six tools that pick on their own (Pitchfork, Vacuum, Tractor, Drone, Harvester, Quantum Digger) with milestone doublers and tune-ups. Hand upgrades for dig power, lucky digs and cash value.
 - Maps: 98% picked unlocks the next one. Six hand-tuned maps, then an endless seeded generator. The farmhouse gains one small improvement on each new farm (13 steps, from patched shack to gilded roof).
+- Homing Instinct (20-coin skill): the farmer hauls a full basket to the farmhouse automatically.
 - Hidden coins: every hand dig has a flat 1% chance to turn one up (one roll per dig, however many potatoes it yields; nothing raises the chance). Coins buy nodes in the 15-node skill tree.
 - Daily challenges (seeded per day, streak bonus), offline earnings, autosave.
 - Character creator: start with male or female and a skin tone. 41 hair styles, hair colours, hats, clothing dyes, shirt patterns, short overalls and extras unlock as total potatoes picked grows (50 up to 810 billion).
