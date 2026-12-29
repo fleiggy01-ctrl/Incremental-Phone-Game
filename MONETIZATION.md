@@ -73,7 +73,7 @@ Privacy settings in code (keep them): anonymous App User ID only, no customer at
 
 1. Create an AdMob account, add the Android app, and create a **Rewarded** ad unit (reward: `2` × `Skill Coins`; partner bidding off).
 2. **Privacy & messaging**: create a GDPR (European) consent message for the app; the game shows it automatically where required.
-3. Put `app-ads.txt` (AdMob shows its contents) at https://bustedpluggerstudios.com/app-ads.txt
+3. Put `app-ads.txt` (AdMob shows its contents) at https://bustedpluggerstudios.com/app-ads.txt (done: `google.com, pub-3604225147039574, DIRECT, f08c47fec0942fa0`)
    (root of the `Spudillion-Webpage` repo), and set the developer website in the Play listing to
    `https://bustedpluggerstudios.com`.
 
@@ -83,8 +83,8 @@ and the advertising ID permission is removed in `AndroidManifest.xml`.
 ## 4. Before release
 
 - [ ] `js/shop.js`: replace `REVENUECAT_API_KEY` with the `goog_` key.
-- [ ] `js/shop.js`: replace `ADMOB_REWARDED_UNIT` with your rewarded unit ID and set `ADS_TESTING = false`.
-- [ ] `android/app/src/main/AndroidManifest.xml`: replace the test `APPLICATION_ID` with your AdMob app ID.
+- [x] `js/shop.js`: rewarded unit `ca-app-pub-3604225147039574/7081712693` set and `ADS_TESTING = false`. Add your own phone under AdMob **Settings → Test devices** before trying ads on it.
+- [x] `android/app/src/main/AndroidManifest.xml`: AdMob app ID set (`ca-app-pub-3604225147039574~6026605141`).
 - [ ] Bump `versionCode`, run `node tools/bump.mjs`, build the signed `.aab`.
 - [ ] Test every purchase with a license tester account on the internal track, including Restore purchases on a second device.
 - [ ] Update the Play Console **Data safety** and **Ads** answers (see STORE.md).

@@ -185,6 +185,9 @@ canvas.ic { width: 30px; height: 30px; }
 .card p .px { width: 14px; height: 14px; }
 .card .big { margin-top: 12px; }
 .big { background: var(--green); color: var(--cream); padding: 12px 30px 14px; font-size: 20px; text-shadow: 2px 2px 0 var(--outline); }
+.big.alt { background: var(--wood); }
+.big.wide { display: block; width: 100%; padding-left: 10px; padding-right: 10px; }
+.cloudbox { margin-top: 8px; }
 .setting { display: flex; align-items: center; gap: 10px; margin: 12px 4px; text-align: left; }
 .setting span { width: 64px; }
 .setting output { width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
@@ -279,7 +282,7 @@ canvas.shopic { width: 44px; height: 66px; flex: none; image-rendering: pixelate
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2025 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '14';</script>
+  <script>window.SPUD_BUILD = '17';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -2469,10 +2472,11 @@ const { isNative } = M_native;
 // RevenueCat public SDK key. "test_" keys use RevenueCat's Test Store (no real money).
 // Before release, replace with the Google Play key from RevenueCat (starts with "goog_").
 const REVENUECAT_API_KEY = 'test_xsybQFMuTTTwDRuEHuKMRHgpoPN';
-// AdMob rewarded ad unit. This is Google's public test unit; replace with your own before release
-// (and replace the test App ID in android/app/src/main/AndroidManifest.xml).
-const ADMOB_REWARDED_UNIT = 'ca-app-pub-3940256099942544/5224354917';
-const ADS_TESTING = true;
+// AdMob rewarded ad unit "Spudillion Rewarded Coins" (App ID is in android/app/src/main/AndroidManifest.xml).
+// Real ads: never tap ads on your own phone unless it is added under AdMob Settings > Test devices.
+// To go back to Google's test ads, set ADS_TESTING = true.
+const ADMOB_REWARDED_UNIT = 'ca-app-pub-3604225147039574/7081712693';
+const ADS_TESTING = false;
 
 const P = () => (isNative && window.Capacitor && window.Capacitor.Plugins) || {};
 const listeners = new Set();
@@ -2690,6 +2694,168 @@ async function adPrivacyOptions() {
 }
 
 return {REVENUECAT_API_KEY,ADMOB_REWARDED_UNIT,ADS_TESTING,onShopChange,shop,purchaseErrorMessage,initShop,setShopToast,priceOf,buy,coinPackProduct,restorePurchases,initAds,watchAd,supportId,adPrivacyOptions};
+})();
+const M_cloud = (() => {
+// Cloud saves through Google Play Games (Android app only).
+// The save is kept in the player's own Play Games account; it never reaches the studio.
+// Everything here is a no-op in a browser or until Play Games is set up in the app.
+const { G, save, stopSaving, SAVE_KEY, IAP_KEY } = M_state;
+
+const { isNative } = M_native;
+
+
+const C = typeof window !== 'undefined' ? window.Capacitor : null;
+const plugin = () => (isNative && C.Plugins && C.Plugins.PlayGamesSaves) || null;
+
+const UPLOAD_EVERY_MS = 3 * 60 * 1000;
+const RESTORED_FLAG = 'spudillion_cloud_restored';
+
+const cloud = {
+  available: false,  // Play Games is set up in this build
+  signedIn: false,
+  busy: false,
+  lastUpload: 0,     // ms timestamp of the last successful upload this session
+  error: '',
+  pending: false,    // waiting for the player to pick a save: nothing is uploaded meanwhile
+};
+let lastSent = '';
+let ask = null;       // ui hook: ask(info, onCloud, onDevice)
+let notify = null;    // ui hook: notify(message)
+const listeners = [];
+const onCloudChange = (fn) => listeners.push(fn);
+const changed = () => { for (const fn of listeners) fn(); };
+
+// ---------- payload ----------
+function cloudPayload() {
+  return JSON.stringify({ v: 1, at: Date.now(), save: G.s, iap: G.iap });
+}
+// Same content apart from timestamps: no need to upload again.
+const fingerprint = () => JSON.stringify({ ...G.s, lastSeen: 0 }) + JSON.stringify(G.iap);
+
+function parseCloud(text) {
+  let p = null;
+  try { p = JSON.parse(text); } catch (e) { return null; }
+  if (!p || typeof p !== 'object' || !p.save || typeof p.save !== 'object') return null;
+  const total = Number(p.save.total);
+  return { at: Number(p.at) || 0, save: p.save, iap: p.iap && typeof p.iap === 'object' ? p.iap : null, total: Number.isFinite(total) ? total : 0 };
+}
+
+// Purchases are never lost by picking an older save: owned items and the list of
+// credited Google orders from both sides are combined.
+function mergeIap(a, b) {
+  const arr = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+  const union = (x, y) => [...new Set([...arr(x), ...arr(y)])].slice(-500);
+  const adsOf = (o) => (o && o.ads && typeof o.ads.day === 'string' ? o.ads : { day: '', count: 0 });
+  const aa = adsOf(a), ba = adsOf(b);
+  const ads = aa.day === ba.day ? { day: aa.day, count: Math.max(+aa.count || 0, +ba.count || 0) } : (aa.day > ba.day ? aa : ba);
+  return {
+    owned: union(a && a.owned, b && b.owned),
+    credited: union(a && a.credited, b && b.credited),
+    firstUsed: union(a && a.firstUsed, b && b.firstUsed),
+    ads,
+  };
+}
+
+// What to do with a cloud save found at launch.
+//  'restore' - this phone has no game yet: load the cloud save straight away
+//  'ask'     - the cloud save is further along than this phone: let the player choose
+//  'keep'    - this phone is up to date (or ahead): keep it and upload it later
+function decide(cloudSave, hadLocalSave) {
+  if (!cloudSave) return 'keep';
+  if (!hadLocalSave || (G.s.total === 0 && !G.s.seenIntro)) return cloudSave.total > 0 ? 'restore' : 'keep';
+  return cloudSave.total > G.s.total ? 'ask' : 'keep';
+}
+
+// Writes the cloud save over this phone's save, then restarts the game on it.
+function applyCloud(cloudSave) {
+  const iap = mergeIap(G.iap, cloudSave.iap);
+  stopSaving();
+  try {
+    localStorage.setItem(SAVE_KEY + '_bak', JSON.stringify(G.s));
+    localStorage.setItem(SAVE_KEY, JSON.stringify(cloudSave.save));
+    localStorage.setItem(IAP_KEY, JSON.stringify(iap));
+    sessionStorage.setItem(RESTORED_FLAG, '1');
+  } catch (e) { /* storage blocked: nothing we can do */ }
+  location.reload();
+}
+
+// ---------- talking to Play Games ----------
+async function refreshStatus() {
+  const p = plugin();
+  if (!p) return;
+  try {
+    const r = await p.status();
+    cloud.available = !!r.available;
+    cloud.signedIn = !!r.signedIn;
+  } catch (e) { cloud.available = false; cloud.signedIn = false; }
+  changed();
+}
+
+async function uploadNow(force = false) {
+  const p = plugin();
+  if (!p || !cloud.signedIn || cloud.pending || cloud.busy || !G.ready) return false;
+  const fp = fingerprint();
+  if (!force && fp === lastSent) return true;
+  cloud.busy = true; changed();
+  try {
+    save();
+    await p.save({ data: cloudPayload(), description: `${G.s.name}: ${Math.floor(G.s.total).toLocaleString('en')} potatoes`, progress: Math.floor(G.s.total) });
+    lastSent = fp;
+    cloud.lastUpload = Date.now();
+    cloud.error = '';
+    return true;
+  } catch (e) {
+    cloud.error = 'Could not reach Google Play Games. Will try again later.';
+    return false;
+  } finally { cloud.busy = false; changed(); }
+}
+
+async function checkCloud(hadLocalSave) {
+  const p = plugin();
+  if (!p || !cloud.signedIn) return;
+  let r;
+  try { r = await p.load(); } catch (e) { cloud.error = 'Could not reach Google Play Games.'; changed(); return; }
+  const cs = r && r.found ? parseCloud(r.data) : null;
+  const what = decide(cs, hadLocalSave);
+  if (what === 'restore') { applyCloud(cs); return; }
+  if (what === 'ask' && ask) {
+    cloud.pending = true; changed();
+    ask({ cloudTotal: cs.total, cloudAt: cs.at || r.modified || 0, deviceTotal: G.s.total },
+      () => applyCloud(cs),
+      () => { cloud.pending = false; uploadNow(true); });
+    return;
+  }
+  uploadNow();
+}
+
+// Called from the Settings button.
+async function signInCloud() {
+  const p = plugin();
+  if (!p) return false;
+  try { const r = await p.signIn(); cloud.signedIn = !!r.signedIn; } catch (e) { cloud.signedIn = false; }
+  changed();
+  if (cloud.signedIn) await checkCloud(true);
+  return cloud.signedIn;
+}
+
+// hooks: { ask(info, useCloud, keepDevice), notify(message) }
+async function initCloud(hadLocalSave, hooks = {}) {
+  ask = hooks.ask || null;
+  notify = hooks.notify || null;
+  try {
+    if (sessionStorage.getItem(RESTORED_FLAG)) {
+      sessionStorage.removeItem(RESTORED_FLAG);
+      if (notify) notify('Cloud save loaded from Google Play Games.');
+    }
+  } catch (e) { /* ignore */ }
+  if (!plugin()) return;
+  await refreshStatus();
+  if (!cloud.available) return;
+  setInterval(() => uploadNow(), UPLOAD_EVERY_MS);
+  await checkCloud(hadLocalSave);
+}
+
+return {cloud,onCloudChange,cloudPayload,parseCloud,mergeIap,decide,applyCloud,uploadNow,signInCloud,initCloud};
 })();
 const M_leaderboard = (() => {
 // Top-100 "total potatoes picked" scoreboard.
@@ -2932,6 +3098,8 @@ const { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopCh
 
 const { sfx, applyVolumes, unlockAudio } = M_audio;
 
+const { cloud, signInCloud, uploadNow, onCloudChange } = M_cloud;
+
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -2941,8 +3109,9 @@ let current = null;   // { tab, panel }
 let tickHandle = 0;
 
 // ---------- toasts / modal ----------
-// Messages at the top of the farm. Every one can be closed with its X (or a tap);
-// tips (opts.tip) stay up longer so there is time to read them.
+// Messages at the top of the farm. Every one can be closed with its X (or a tap).
+// Each stays up just long enough to read: 1.5 s plus 45 ms per character, between 2 and 5.5 s.
+const readTime = (msg) => Math.min(5500, Math.max(2000, 1500 + 45 * String(msg).length));
 function toast(msg, icon, opts = {}) {
   const t = el('div', 'toast' + (opts.tip ? ' tip' : ''));
   if (icon) t.innerHTML = px(icon);
@@ -2955,7 +3124,7 @@ function toast(msg, icon, opts = {}) {
   t.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); close(); });
   $('toasts').appendChild(t);
   while ($('toasts').children.length > 3) $('toasts').firstChild.remove();
-  const life = opts.tip ? 8000 : 2600;
+  const life = readTime(msg);
   t.style.animationDuration = life + 'ms';
   setTimeout(close, life);
 }
@@ -3006,6 +3175,21 @@ function modal(html, buttonText = 'OK', onClose) {
     const b = el('button', 'big', buttonText);
     b.onclick = () => { close(); if (onClose) onClose(); };
     card.appendChild(b);
+  });
+  showNextModal();
+}
+
+// A popup with several answers. The back button does nothing here: the player has to pick.
+// buttons: [{ text, onClick, alt }] (alt = secondary styling)
+function choice(html, buttons) {
+  modalQueue.push((card, close) => {
+    card.innerHTML = html;
+    for (const bt of buttons) {
+      const b = el('button', bt.alt ? 'big wide alt' : 'big wide', bt.text);
+      b.onclick = () => { close(); bt.onClick(); };
+      card.appendChild(b);
+    }
+    modalBack = () => {};
   });
   showNextModal();
 }
@@ -3465,6 +3649,7 @@ function buildSettings(card, done) {
   }
   card.append(mute, vib, fs);
   if (!isNative && !fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
+  if (isNative && cloud.available) card.appendChild(cloudSection());
   if (isNative) {
     const sid = el('div', 'note about');
     card.appendChild(sid);
@@ -3474,6 +3659,36 @@ function buildSettings(card, done) {
   const close = el('button', 'big', 'Close');
   close.onclick = done;
   card.appendChild(close);
+}
+
+// Cloud save status and buttons (Android app with Play Games set up).
+function cloudSection() {
+  const box = el('div', 'cloudbox');
+  const note = el('div', 'note');
+  const btn = el('button', 'chip', '');
+  box.append(note, btn);
+  const ago = (t) => { const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : `${fmtTime(s)} ago`; };
+  const draw = () => {
+    if (!box.isConnected && box._drawn) return;
+    box._drawn = true;
+    if (!cloud.signedIn) {
+      note.textContent = 'Cloud save: off. Sign in to Google Play Games to keep your farm safe and carry it to a new phone.';
+      btn.innerHTML = `${px('check')} Sign in to Google Play Games`;
+      btn.onclick = async () => { btn.disabled = true; const ok = await signInCloud(); btn.disabled = false; if (!ok) toast('Google Play Games sign-in did not finish.', 'close'); draw(); };
+    } else {
+      note.textContent = cloud.pending ? 'Cloud save: waiting for you to pick which save to keep.'
+        : cloud.busy ? 'Cloud save: saving...'
+        : cloud.error ? `Cloud save: ${cloud.error}`
+        : cloud.lastUpload ? `Cloud save: on. Last saved ${ago(cloud.lastUpload)}.`
+        : 'Cloud save: on. Saves every few minutes and when you leave the game.';
+      btn.innerHTML = `${px('check')} Save to cloud now`;
+      btn.disabled = cloud.busy || cloud.pending;
+      btn.onclick = async () => { btn.disabled = true; const ok = await uploadNow(true); toast(ok ? 'Saved to Google Play Games.' : 'Could not save to the cloud. Try again later.', ok ? 'check' : 'close'); draw(); };
+    }
+  };
+  draw();
+  onCloudChange(draw);
+  return box;
 }
 
 // ---------- shop ----------
@@ -3607,7 +3822,7 @@ function panelMe() {
   danger.style.marginTop = '12px';
   const rb = el('button', 'chip', 'Reset all progress');
   rb.onclick = () => {
-    if (confirm('Delete your save and start over? This cannot be undone. Bought outfits, items and themes stay; Skill Coins and progress are lost.')) { resetSave(); save(); location.reload(); }
+    if (confirm('Delete your save and start over? This cannot be undone. Bought outfits, items and themes stay; Skill Coins and progress are lost, and your cloud save is replaced too.')) { resetSave(); save(); location.reload(); }
   };
   danger.append(el('div', 'note', 'Danger zone'), rb);
   root.appendChild(danger);
@@ -3616,7 +3831,7 @@ function panelMe() {
 }
 
 
-return {toast,backPressed,releaseModals,modal,updateHud,updateMeIcon,initTabs,closeSheet,openTab,openShop,buildCreator,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,openSettings};
+return {readTime,toast,backPressed,releaseModals,modal,choice,updateHud,updateMeIcon,initTabs,closeSheet,openTab,openShop,buildCreator,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,openSettings};
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
@@ -3632,7 +3847,7 @@ const { startTitle, stopTitle } = M_title;
 
 const { logoCanvas, signCanvas, buttonCanvas, creditCanvas } = M_pixelfont;
 
-const { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop } = M_ui;
+const { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice } = M_ui;
 
 const { px, hydrateIcons } = M_icons;
 
@@ -3641,6 +3856,8 @@ const { sfx, unlockAudio, suspendAudio, resumeAudio } = M_audio;
 const { isNative, initNative, buzz } = M_native;
 
 const { initShop, initAds, setShopToast } = M_shop;
+
+const { initCloud, uploadNow } = M_cloud;
 
 const { setupTheme, drawThemeBack, drawThemeFront } = M_themes;
 
@@ -3964,13 +4181,24 @@ function boot() {
   setShopToast((m) => toast(m, 'coin'));
   if (isNative) { initShop(); initAds(); }
 
+  // Android app: cloud save through Google Play Games (does nothing until it is set up)
+  initCloud(had, {
+    notify: (m) => modal(`<h3>${px('check')} Cloud save loaded</h3><p>${m}</p>`, 'Great!'),
+    ask: (info, useCloud, keepDevice) => choice(
+      `<h3>Which farm do you want?</h3><p>Google Play Games has a save that is further along than this phone.</p>`
+      + `<p><b>Cloud save:</b> ${fmt(info.cloudTotal)} potatoes picked${info.cloudAt ? `, saved ${new Date(info.cloudAt).toLocaleDateString()}` : ''}<br>`
+      + `<b>This phone:</b> ${fmt(info.deviceTotal)} potatoes picked</p>`
+      + `<p class="note">The one you don't pick is replaced. Bought outfits, items and themes are kept either way.</p>`,
+      [{ text: 'Use cloud save', onClick: useCloud }, { text: 'Keep this phone\'s save', onClick: keepDevice, alt: true }]),
+  });
+
   // Android app: back button closes popups and panels; save and go quiet in the background.
   initNative({
     onBack: () => {
       if (document.querySelector('.fullscreen')) return true; // first-run creator: stay put
       return backPressed();
     },
-    onPause: () => { save(); suspendAudio(); },
+    onPause: () => { save(); uploadNow(); suspendAudio(); },
     onResume: () => {
       resumeAudio();
       const back = applyOffline();
@@ -4032,7 +4260,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '14';
+const BUILD = '17';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

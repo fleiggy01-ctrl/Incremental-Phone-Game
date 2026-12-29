@@ -4,14 +4,15 @@ Everything the Play Console asks for, plus how to build and sign the app.
 
 ## 0. Your to-do list
 
-- [ ] Create a RevenueCat account (in-app purchases), then its Google Play service account credentials
+- [x] Create a RevenueCat account
+- [ ] Connect RevenueCat to the Play Console app (after 4 Jan), then send Kiro the `goog_` key
 - [x] Register `bustedpluggerstudios.com`
 - [x] Studio website live at https://bustedpluggerstudios.com
 - [x] Email forwarding for `support@bustedpluggerstudios.com`
 - [ ] Say yes/no to generating the upload signing key as GitHub secrets
 - [x] Shop decided and built (see MONETIZATION.md): Skill Coin packs, seasonal themes, outfits, items, opt-in ads, all before v1
 - [ ] Set up products in Play Console, RevenueCat and AdMob (MONETIZATION.md), then switch the test keys
-- [ ] Turn on Play Games Services Saved Games (cloud saves)
+- [ ] Set up Play Games Services with Saved Games turned on, then send Kiro the Play Games project ID (see section 7). The code is built and waits for it.
 - [ ] From 4 Jan: register the business name on your ABN, request a free D-U-N-S number, then open an organisation Play Console account
 - [ ] Line up 12+ closed testers if you use a personal account instead
 
@@ -105,6 +106,7 @@ Made by Busted Plugger Studios.
   - **App info and performance → Diagnostics**: collected and shared by the ads SDK; Analytics, Fraud prevention.
   - **Device or other IDs**: collected and shared by the ads SDK (app set ID; the advertising ID permission is removed); Advertising, Fraud prevention.
   - **Financial info → Purchase history**: collected (RevenueCat, as our service provider, for purchase verification); purpose App functionality. Not shared.
+  - **Google Play Games (cloud saves)**, from [Google's Play Games Services disclosure](https://developer.android.com/games/pgs/data-collection): the SDK collects gamer identity (Play Games name and avatar), analytics and diagnostics automatically, and stores Saved Games progress. Declare **App activity → Other actions / In-app activity** and **App info and performance → Diagnostics** (purposes App functionality, Analytics), and the save itself under **App activity → Other user-generated content** (farmer name typed by the player), optional. Users delete it from their Play Games profile. The studio never receives any of it.
   - Data is encrypted in transit: **Yes**. Users can request deletion: **Yes** (support@bustedpluggerstudios.com, with the purchase support ID from Settings).
   - Data processed only by service providers acting on our behalf does not count as "shared"; the ads SDK's data does count as shared.
 - **Content rating (IARC):** category Game. No violence, fear, sexuality, language or drugs. Answer **Yes** to "digital purchases"; no gambling, no chat, no location sharing. Expected: Everyone / PEGI 3, with an "In-app purchases" notice.
@@ -116,3 +118,24 @@ Made by Busted Plugger Studios.
 1. Upload the signed `.aab` to **Testing → Closed testing**, add at least 12 testers by email list, and share the opt-in link.
 2. Keep them opted in for 14 days. Fix anything they report and upload new builds (with higher `versionCode`) as needed.
 3. Apply for production access in the Console, then promote the build to **Production**.
+
+## 7. Cloud saves (Google Play Games)
+
+The app saves the game to the player's Google Play Games account (Saved Games) every 3 minutes when something changed, when the app goes to the background, and when the player taps **Settings → Save to cloud now**. At launch it reads the cloud save:
+
+- New phone (no game yet): the cloud save loads automatically, with a "Cloud save loaded" popup.
+- Cloud save further along (more potatoes picked) than the phone: the player picks **Use cloud save** or **Keep this phone's save**. The back button can't dismiss this popup by accident.
+- Phone up to date or ahead: the phone's save is kept and uploaded.
+- Bought items and credited coin orders from both saves are combined, so picking either save never loses a purchase or credits a coin pack twice.
+- If two phones upload at the same time, Google keeps the save with more potatoes picked.
+
+Cloud saves stay switched off until the project ID is set, so test builds work without it.
+
+**Owner setup (after the Play Console account exists):**
+
+1. Play Console → your app → **Grow users → Play Games Services → Setup and management → Configuration**. Choose "No, my game doesn't use Google APIs" and create the project.
+2. Under **Credentials**, add an **Android** credential for package `com.bustedpluggerstudios.spudillion`. It asks for an OAuth consent screen (app name Spudillion, support email support@bustedpluggerstudios.com, privacy policy https://bustedpluggerstudios.com/spudillion/privacy.html) and the SHA-1 fingerprint of the **app signing key** (Play Console → Test and release → App integrity). Add a second Android credential with the upload key's SHA-1 for testing sideloaded builds.
+3. Under **Properties** (or the game details page), turn **Saved games** on.
+4. Add yourself and testers under **Testers**, then **Publish** the Play Games configuration when releasing.
+5. Send Kiro the **Project ID** shown on the Configuration page (a long number). It goes in `android/app/src/main/res/values/strings.xml` as `game_services_project_id`.
+

@@ -3,15 +3,19 @@
 These are things only the owner (fleiggy01-ctrl) can do. At the start of a session, briefly remind them of any items still open, and move items to "Done" when they confirm.
 
 ## Open
-- [ ] Create a RevenueCat account (free; for in-app purchases of Skill Coins and premium farmer outfits). Then set up the Google Play service account credentials RevenueCat needs.
+- [x] RevenueCat account created (owner confirmed).
+- [ ] RevenueCat: after the Play Console app exists, connect it (Google Play service account credentials) and send Kiro the `goog_` public API key.
 - [x] Studio site merged in `fleiggy01-ctrl/Spudillion-Webpage`; Pages is on with custom domain bustedpluggerstudios.com.
 - [x] DNS points to GitHub Pages; site live at https://bustedpluggerstudios.com (www redirects). Verification TXT present.
 - [x] Spudillion PR #9 merged (privacy link points to bustedpluggerstudios.com/spudillion/privacy.html).
-- [ ] Tick Enforce HTTPS in Spudillion-Webpage Settings -> Pages (Kiro gets 403 on that API), if not already done.
-- [ ] AdMob: owner is creating the account and rewarded unit (reward 2 x "Skill Coins", partner bidding off). Owner to send the App ID, the ad unit ID and the app-ads.txt line; then add app-ads.txt (with the AdMob publisher ID) to the root of the Spudillion-Webpage repo.
+- [x] Enforce HTTPS ticked on Spudillion-Webpage Pages (owner confirmed).
+- [x] AdMob App ID received and set in the manifest: ca-app-pub-3604225147039574~6026605141 (publisher pub-3604225147039574). app-ads.txt added to Spudillion-Webpage.
+- [x] AdMob rewarded unit set (ca-app-pub-3604225147039574/7081712693), ADS_TESTING=false: real ads.
+- [x] AdMob Privacy & messaging published for Europe and US states (owner confirmed).
+- [ ] AdMob: add the owner's phone under Settings > Test devices (never tap real ads on it otherwise).
 - [ ] Decide on creating the Play upload signing key (Kiro offered to generate it and store it as GitHub Actions secrets, with a backup copy for the owner).
 - [x] Monetization decided and built (MONETIZATION.md). Remaining owner setup: Play Console products, RevenueCat dashboard (products, one entitlement per cosmetic with the same id, Play service credentials), AdMob account + rewarded unit + consent message, app-ads.txt. Then swap test keys (REVENUECAT_API_KEY, ADMOB_REWARDED_UNIT, ADS_TESTING, manifest APPLICATION_ID).
-- [ ] Set up Play Games Services Saved Games in the Play Console (cloud saves, needed before purchases go live).
+- [ ] Set up Play Games Services in the Play Console with Saved Games on (steps in STORE.md section 7), then send Kiro the Play Games project ID. Cloud-save code is built (PlayGamesSavesPlugin + js/cloud.js) and stays off while `game_services_project_id` is 0.
 - [ ] From 4 Jan 2027 (ABR registration was down over the holidays): register "Busted Plugger Studios" as a business name on the owner's ABN, then request a free D-U-N-S number (Dun & Bradstreet via Equifax in Australia; can take up to ~30 days; avoid paid services). Then create an **organisation** Play Console account (legal name/address must match D&B exactly). Organisation accounts generally skip the 12-tester/14-day closed test (per Google community/dev sources, not Google's own rules page).
 - [ ] If a personal Play account is used instead: recruit 12+ testers for the 14-day closed test.
 - [ ] Payments profile: ask an accountant about GST registration (if not GST-registered, Google may charge 10% GST on its service fee). Trader declaration for the EU shows a public address/phone: use a business address.
@@ -23,5 +27,6 @@ These are things only the owner (fleiggy01-ctrl) can do. At the start of a sessi
 - Contact email: support@bustedpluggerstudios.com.
 - The game must NOT be playable on bustedpluggerstudios.com. The studio site is a normal project repo (Spudillion-Webpage) with its own custom domain, so the game's github.io Pages site is not served under the domain; it can stay on as a test link. Never give the user-site repo (fleiggy01-ctrl.github.io) this custom domain. The privacy policy lives on the studio site at /spudillion/privacy.html; keep it in sync with privacy.html in this repo.
 - Domain: bustedpluggerstudios.com (registered). Studio site at the root; the game is served at /Spudillion/ via the user-site custom domain.
+- Cloud saves: Google Play Games Saved Games via our own small native plugin (no third-party Capacitor plugin). Conflicts keep the save with more potatoes picked; at launch the player chooses when the cloud is further along. Purchases ledger is merged, never replaced.
 - Target audience: 13+ (ads and purchases are planned).
 - Package name: com.bustedpluggerstudios.spudillion.

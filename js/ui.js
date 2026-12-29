@@ -2,18 +2,19 @@
 import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP,
-} from './data.js?v=14';
+} from './data.js?v=17';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
-} from './state.js?v=14';
-import { fmt, fmtTime } from './util.js?v=14';
-import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=14';
-import { loadBoard } from './leaderboard.js?v=14';
-import { px, portraitURL } from './icons.js?v=14';
-import { isNative, buzz, applySystemBars } from './native.js?v=14';
-import { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId } from './shop.js?v=14';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=14';
+} from './state.js?v=17';
+import { fmt, fmtTime } from './util.js?v=17';
+import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=17';
+import { loadBoard } from './leaderboard.js?v=17';
+import { px, portraitURL } from './icons.js?v=17';
+import { isNative, buzz, applySystemBars } from './native.js?v=17';
+import { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId } from './shop.js?v=17';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=17';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=17';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -23,8 +24,9 @@ let current = null;   // { tab, panel }
 let tickHandle = 0;
 
 // ---------- toasts / modal ----------
-// Messages at the top of the farm. Every one can be closed with its X (or a tap);
-// tips (opts.tip) stay up longer so there is time to read them.
+// Messages at the top of the farm. Every one can be closed with its X (or a tap).
+// Each stays up just long enough to read: 1.5 s plus 45 ms per character, between 2 and 5.5 s.
+export const readTime = (msg) => Math.min(5500, Math.max(2000, 1500 + 45 * String(msg).length));
 export function toast(msg, icon, opts = {}) {
   const t = el('div', 'toast' + (opts.tip ? ' tip' : ''));
   if (icon) t.innerHTML = px(icon);
@@ -37,7 +39,7 @@ export function toast(msg, icon, opts = {}) {
   t.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); close(); });
   $('toasts').appendChild(t);
   while ($('toasts').children.length > 3) $('toasts').firstChild.remove();
-  const life = opts.tip ? 8000 : 2600;
+  const life = readTime(msg);
   t.style.animationDuration = life + 'ms';
   setTimeout(close, life);
 }
@@ -88,6 +90,21 @@ export function modal(html, buttonText = 'OK', onClose) {
     const b = el('button', 'big', buttonText);
     b.onclick = () => { close(); if (onClose) onClose(); };
     card.appendChild(b);
+  });
+  showNextModal();
+}
+
+// A popup with several answers. The back button does nothing here: the player has to pick.
+// buttons: [{ text, onClick, alt }] (alt = secondary styling)
+export function choice(html, buttons) {
+  modalQueue.push((card, close) => {
+    card.innerHTML = html;
+    for (const bt of buttons) {
+      const b = el('button', bt.alt ? 'big wide alt' : 'big wide', bt.text);
+      b.onclick = () => { close(); bt.onClick(); };
+      card.appendChild(b);
+    }
+    modalBack = () => {};
   });
   showNextModal();
 }
@@ -547,6 +564,7 @@ function buildSettings(card, done) {
   }
   card.append(mute, vib, fs);
   if (!isNative && !fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
+  if (isNative && cloud.available) card.appendChild(cloudSection());
   if (isNative) {
     const sid = el('div', 'note about');
     card.appendChild(sid);
@@ -556,6 +574,36 @@ function buildSettings(card, done) {
   const close = el('button', 'big', 'Close');
   close.onclick = done;
   card.appendChild(close);
+}
+
+// Cloud save status and buttons (Android app with Play Games set up).
+function cloudSection() {
+  const box = el('div', 'cloudbox');
+  const note = el('div', 'note');
+  const btn = el('button', 'chip', '');
+  box.append(note, btn);
+  const ago = (t) => { const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : `${fmtTime(s)} ago`; };
+  const draw = () => {
+    if (!box.isConnected && box._drawn) return;
+    box._drawn = true;
+    if (!cloud.signedIn) {
+      note.textContent = 'Cloud save: off. Sign in to Google Play Games to keep your farm safe and carry it to a new phone.';
+      btn.innerHTML = `${px('check')} Sign in to Google Play Games`;
+      btn.onclick = async () => { btn.disabled = true; const ok = await signInCloud(); btn.disabled = false; if (!ok) toast('Google Play Games sign-in did not finish.', 'close'); draw(); };
+    } else {
+      note.textContent = cloud.pending ? 'Cloud save: waiting for you to pick which save to keep.'
+        : cloud.busy ? 'Cloud save: saving...'
+        : cloud.error ? `Cloud save: ${cloud.error}`
+        : cloud.lastUpload ? `Cloud save: on. Last saved ${ago(cloud.lastUpload)}.`
+        : 'Cloud save: on. Saves every few minutes and when you leave the game.';
+      btn.innerHTML = `${px('check')} Save to cloud now`;
+      btn.disabled = cloud.busy || cloud.pending;
+      btn.onclick = async () => { btn.disabled = true; const ok = await uploadNow(true); toast(ok ? 'Saved to Google Play Games.' : 'Could not save to the cloud. Try again later.', ok ? 'check' : 'close'); draw(); };
+    }
+  };
+  draw();
+  onCloudChange(draw);
+  return box;
 }
 
 // ---------- shop ----------
@@ -689,7 +737,7 @@ function panelMe() {
   danger.style.marginTop = '12px';
   const rb = el('button', 'chip', 'Reset all progress');
   rb.onclick = () => {
-    if (confirm('Delete your save and start over? This cannot be undone. Bought outfits, items and themes stay; Skill Coins and progress are lost.')) { resetSave(); save(); location.reload(); }
+    if (confirm('Delete your save and start over? This cannot be undone. Bought outfits, items and themes stay; Skill Coins and progress are lost, and your cloud save is replaced too.')) { resetSave(); save(); location.reload(); }
   };
   danger.append(el('div', 'note', 'Danger zone'), rb);
   root.appendChild(danger);
