@@ -1,10 +1,10 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, mapDef } from './data.js';
+import { W, H, GRID, DOOR, HOME, TOOLS, mapDef, UNLOCKS, unlockName } from './data.js';
 import {
-  G, on, load, save, tick, tap, tapSecret, startHaul, ensureDaily, applyOffline, mapState, isFull,
+  G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount,
 } from './state.js';
-import { renderMapBg, drawPlayer, drawPlot, drawPotato, drawIcon, drawDecor, drawOpenedSecret, drawSparkle } from './sprites.js';
-import { initTabs, updateHud, toast, modal, buildCreator } from './ui.js';
+import { renderMapBg, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton } from './ui.js';
 import { sfx, unlockAudio } from './audio.js';
 import { submitScore } from './leaderboard.js';
 import { fmt, fmtTime, clamp } from './util.js';
@@ -51,26 +51,28 @@ on((type, d) => {
   if (type === 'deliver') {
     floater(DOOR.x, DOOR.y - 14, `+$${fmt(d.cash)}`, '#8fe070', 1.4);
     sfx.deliver();
-  } else if (type === 'secret') {
-    floater(d.x, d.y - 4, `+${d.coins} 🪙`, '#ffd84a', 1.8);
-    toast(`Secret found! +${d.coins} coins for the skill tree`);
-    sfx.secret(); save();
   } else if (type === 'mapunlock') {
     sfx.unlock(); save();
-    modal(`<h3>🗺️ New map unlocked!</h3><p><b>${mapDef(d.map).name}</b> is open. Potatoes there pay more.</p><p>Open the <b>Maps</b> tab to head over.</p>`, 'Nice!');
+    const tier = houseTier(d.map), grew = tier > houseTier(d.map - 1);
+    modal(`<h3>🗺 New map unlocked!</h3><p><b>${mapDef(d.map).name}</b> is open. Potatoes there pay more.</p>` +
+      (grew ? `<p>🏠 Your farmhouse there has a new upgrade: <b>${HOUSE_STEPS[tier]}</b>.</p>` : '') +
+      `<p>Open the <b>Maps</b> tab to head over.</p>`, 'Nice!');
   } else if (type === 'mapclear') {
     toast(`Map fully harvested! It regrows with a +10% cash bonus.`);
   } else if (type === 'daily') {
     toast('New daily challenges are ready!');
-  } else if (type === 'mapchange') {
-    announceSecrets();
   }
 });
 
-function announceSecrets() {
-  const m = mapState(G.s.map);
-  const left = m.secrets.filter((f) => !f).length;
-  if (left) setTimeout(() => toast(`✨ ${left} secret${left > 1 ? 's' : ''} hidden in this yard. Watch for glints.`), 600);
+// Toast when total potatoes picked crosses a look-unlock threshold.
+function checkLookUnlocks() {
+  const n = unlockedCount();
+  if (n <= G.s.lookUnlocks) return;
+  const fresh = UNLOCKS.slice(G.s.lookUnlocks, n).map((u) => unlockName(u.key));
+  G.s.lookUnlocks = n;
+  toast(`👕 New look unlocked: ${fresh.join(', ')}. Try it in the Me tab.`);
+  sfx.unlock();
+  save();
 }
 
 // ---------- rendering ----------
@@ -81,15 +83,6 @@ function render() {
 
   // plots
   for (let i = 0; i < N; i++) { const p = plotCenter(i); drawPlot(ctx, p.x, p.y, plots[i].g, def.pal, time); }
-
-  // secrets
-  const m = mapState(s.map);
-  def.secrets.forEach((o, i) => {
-    if (m.secrets[i]) { drawOpenedSecret(ctx, o, def.pal); return; }
-    drawDecor(ctx, o.type, o.x, o.y, def.pal);
-    const t = (time + i * 4.5) % 9;
-    if (t < 0.7) drawSparkle(ctx, o.x + o.w / 2 + 2, o.y + o.h / 2 - 2, t / 0.7);
-  });
 
   // item actors
   TOOLS.forEach((t, idx) => {
@@ -105,7 +98,7 @@ function render() {
   drawFarmer();
 
   // effects
-  for (const p of pops) drawPotato(ctx, Math.round(p.x), Math.round(p.y));
+  for (const p of pops) p.coin ? drawCoin(ctx, p.x, p.y) : drawPotato(ctx, Math.round(p.x), Math.round(p.y));
   ctx.font = 'bold 9px monospace';
   ctx.textAlign = 'center';
   for (const f of floaters) {
@@ -119,7 +112,7 @@ function render() {
 function drawFarmer() {
   const s = G.s;
   const carry = s.carried > 0 ? s.carried / G.st.capacity : 0;
-  const fx = HOME.x - 6, fy = 40, tx = DOOR.x - 6, ty = 36;
+  const fx = HOME.x - 8, fy = 36, tx = DOOR.x - 8, ty = 28;
   if (G.haul) {
     const p = G.haul.t / G.haul.dur;
     const out = p < 0.5, k = out ? p * 2 : (p - 0.5) * 2;
@@ -171,7 +164,6 @@ canvas.addEventListener('pointerdown', (e) => {
   unlockAudio();
   const p = toGame(e);
   if (p.x < 0 || p.y < 0 || p.x > W || p.y > H) return;
-  if (p.y < GRID.y - 6) { tapSecret(p.x, p.y); return; }
   const res = tap();
   if (res.r === 'ok') {
     digT = 0.12;
@@ -180,6 +172,12 @@ canvas.addEventListener('pointerdown', (e) => {
     const at = pc || p;
     floater(at.x, at.y - 6, res.crit ? `x${fmt(res.got)}!` : `+${fmt(res.got)}`, res.crit ? '#ffd84a' : '#fff');
     res.crit ? sfx.crit() : sfx.dig();
+    if (res.coin) {
+      pops.push({ x: at.x, y: at.y - 4, vx: 0, vy: -55, life: 0.9, coin: true });
+      floater(at.x, at.y - 18, `+${res.coin} 🪙`, '#ffd84a', 1.6);
+      toast(`🪙 Hidden coin! +${res.coin} for the skill tree`);
+      sfx.coin(); save();
+    }
   } else if (res.r === 'full') {
     sfx.full();
     const h = $('haul'); h.classList.remove('shake'); void h.offsetWidth; h.classList.add('shake');
@@ -201,7 +199,6 @@ function frame(ts) {
 
 function startGame() {
   $('title').classList.add('hide');
-  announceSecrets();
   if (G.s.taps === 0) setTimeout(() => toast('Tap the field to dig potatoes. Fill your basket, then haul!'), 400);
 }
 
@@ -216,8 +213,11 @@ function boot() {
   // title screen
   const tf = $('titlefarmer').getContext('2d');
   tf.imageSmoothingEnabled = false;
-  tf.scale(8, 8);
-  drawPlayer(tf, G.s.look, 0, 2, {});
+  tf.scale(5, 5);
+  drawPlayer(tf, G.s.look, 3, 6, {});
+  $('mute').onclick = toggleMute;
+  $('settings').onclick = () => { unlockAudio(); openSettings(); };
+  updateMuteButton();
   $('play').onclick = () => {
     unlockAudio();
     if (!G.s.seenIntro) {
@@ -225,7 +225,7 @@ function boot() {
       scr.className = 'fullscreen';
       const h = document.createElement('h2');
       h.textContent = 'Create your farmer';
-      scr.append(h, buildCreator({ doneText: 'Start picking!', onDone: () => { G.s.seenIntro = true; save(); scr.remove(); startGame(); } }));
+      scr.append(h, buildCreator({ first: true, doneText: 'Start picking!', onDone: () => { G.s.seenIntro = true; save(); scr.remove(); startGame(); } }));
       $('app').appendChild(scr);
       $('title').classList.add('hide');
     } else {
@@ -241,6 +241,7 @@ function boot() {
 setInterval(save, 10000);
 setInterval(() => submitScore(String(G.s.seed), G.s.name, G.s.total), 60000);
 setInterval(ensureDaily, 30000);
+setInterval(checkLookUnlocks, 1000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 window.addEventListener('pagehide', save);
 

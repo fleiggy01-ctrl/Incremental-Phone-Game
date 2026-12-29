@@ -18,10 +18,11 @@ After changing anything in `js/` or `css/`, rebuild the single file with `node t
 ## Features
 - Tap to dig, fill the basket, haul it to the storehouse. Upgrades shrink trip time and enlarge the basket.
 - Six auto-pickers (Pitchfork, Vacuum, Tractor, Drone, Harvester, Quantum Digger) with milestone doublers and tune-ups. Hand upgrades for dig power, lucky digs and cash value.
-- Maps: 98% picked unlocks the next one. Six hand-tuned maps, then an endless seeded generator (names, palettes, layouts, scaling).
-- Two secret spots per map (watch for glints in the yard) pay coins for the 15-node skill tree (Hands, Items, Hauling, Fortune).
+- Maps: 98% picked unlocks the next one. Six hand-tuned maps, then an endless seeded generator. The farmhouse gains one small improvement on each new farm (13 steps, from patched shack to gilded roof).
+- Hidden coins: every hand dig has a flat 1% chance to turn one up (one roll per dig, however many potatoes it yields; nothing raises the chance). Coins buy nodes in the 15-node skill tree.
 - Daily challenges (seeded per day, streak bonus), offline earnings, autosave.
-- Character creator: body, skin, hair style and colour, hat and colour, shirt, overalls colour and length.
+- Character creator: start with male or female and a skin tone. 41 hair styles, hair colours, hats, clothing dyes, shirt patterns, short overalls and extras unlock as total potatoes picked grows (50 up to 810 billion).
+- Original procedural background music (common chord progressions, random pentatonic melody), master/music/effects volume, a mute button and a fullscreen toggle.
 - Top-100 scoreboard by total potatoes picked.
 
 ## Scoreboard

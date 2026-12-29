@@ -1,7 +1,7 @@
 // Game state and all rules. No DOM access here so it can be tested in Node.
 import {
-  TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, SECRETS_PER_MAP, DAILY_TEMPLATES,
-  mapDef, secretCoins, upgCost, toolCost, tuneCost, skillCost,
+  TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
+  mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt,
 } from './data.js';
 import { rng, dayKey } from './util.js';
 
@@ -17,14 +17,14 @@ export function newState() {
     lastSeen: Date.now(),
     cash: 0, coins: 0,
     total: 0,            // lifetime potatoes picked (leaderboard score)
-    delivered: 0, trips: 0, taps: 0, crits: 0,
+    delivered: 0, trips: 0, taps: 0, crits: 0, coinsFound: 0, lookUnlocks: 0,
     carried: 0, carriedCash: 0,
     map: 0, unlockedMax: 0,
     maps: {},
     upg: {}, tools: {}, tune: {}, skills: {},
     look: { ...DEFAULT_LOOK },
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
-    settings: { sound: true },
+    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8 },
     seenIntro: false,
   };
 }
@@ -52,7 +52,7 @@ export function recalc() {
   st.trip = Math.max(0.35, 5 * Math.pow(0.9, up('boots')) * Math.pow(0.85, up('conveyor')) * Math.pow(0.94, sk('c2')));
   st.dual = sk('c3') > 0;
   st.hauler = up('hauler') > 0;
-  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1'));
+  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2'));
   const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2'));
   st.toolRates = {};
   st.toolRate = 0;
@@ -70,7 +70,7 @@ export function recalc() {
 
 export function mapState(i) {
   const s = G.s;
-  if (!s.maps[i]) s.maps[i] = { picked: 0, clears: 0, secrets: Array(SECRETS_PER_MAP).fill(false) };
+  if (!s.maps[i]) s.maps[i] = { picked: 0, clears: 0 };
   return s.maps[i];
 }
 export const mapProgress = (i) => mapState(i).picked / mapDef(i).target;
@@ -118,7 +118,15 @@ export function tap() {
   s.taps++;
   dailyAdd('taps', 1);
   if (crit) { s.crits++; dailyAdd('crit', 1); }
-  return { r: 'ok', got, crit };
+  // Hidden coin: one roll per dig, regardless of how many potatoes it turned up.
+  let coin = 0;
+  if (got > 0 && Math.random() < COIN_CHANCE) {
+    coin = coinValue(s.map);
+    s.coins += coin;
+    s.coinsFound++;
+    dailyAdd('coin', 1);
+  }
+  return { r: 'ok', got, crit, coin };
 }
 
 export function startHaul() {
@@ -152,24 +160,29 @@ export function tick(dt) {
   s.lastSeen = Date.now();
 }
 
-// ---------- secrets ----------
-export function tapSecret(x, y) {
-  const def = mapDef(G.s.map), m = mapState(G.s.map);
-  for (let i = 0; i < def.secrets.length; i++) {
-    const o = def.secrets[i];
-    if (m.secrets[i]) continue;
-    if (x >= o.x - 5 && x <= o.x + o.w + 5 && y >= o.y - 5 && y <= o.y + o.h + 5) {
-      m.secrets[i] = true;
-      const coins = Math.ceil(secretCoins(G.s.map) * (1 + 0.25 * lvl(G.s.skills, 'f2')));
-      G.s.coins += coins;
-      dailyAdd('secret', 1);
-      emit('secret', { coins, idx: i, x: o.x + o.w / 2, y: o.y });
-      return true;
-    }
-  }
-  return false;
+// ---------- look unlocks ----------
+export const isUnlocked = (slot, val) => G.s.total >= unlockAt(slot, val);
+export const unlockedCount = () => UNLOCKS.filter((u) => G.s.total >= u.at).length;
+export const nextUnlock = () => UNLOCKS.find((u) => G.s.total < u.at) || null;
+
+// Pick a body. Swaps hair to that body's default only if the current hair is a default one.
+export function setBody(body) {
+  const look = G.s.look;
+  if (look.hair === BODY_DEFAULTS[look.body].hair) look.hair = BODY_DEFAULTS[body].hair;
+  look.body = body;
 }
-export const secretsFound = (i) => mapState(i).secrets.filter(Boolean).length;
+// Puts anything the player has not unlocked (or that no longer exists) back to the default.
+function sanitizeLook() {
+  const look = G.s.look, def = BODY_DEFAULTS[look.body] ? look.body : 'male';
+  look.body = def;
+  if (!(look.skin >= 0 && look.skin < LOOK_OPTS.skin.length)) look.skin = DEFAULT_LOOK.skin;
+  for (const slot of Object.keys(BODY_DEFAULTS.male)) {
+    const opts = LOOK_OPTS[slot];
+    const v = look[slot];
+    const valid = typeof v === 'number' ? v >= 0 && v < opts.length : opts.includes(v);
+    if (!valid || !isUnlocked(slot, v)) look[slot] = BODY_DEFAULTS[def][slot];
+  }
+}
 
 // ---------- purchases ----------
 export const BUY_MODES = [1, 10, 'max'];
@@ -254,10 +267,8 @@ export function ensureDaily() {
   if (s.daily.day === key) return false;
   const old = s.daily;
   const streak = old.day === prevDay(key) && old.tasks.some((t) => t.claimed) ? old.streak : 0;
-  let hasSecret = false;
-  for (let i = 0; i <= s.unlockedMax; i++) if (mapState(i).secrets.some((f) => !f)) hasSecret = true;
   const r = rng(`daily-${key}-${s.seed}`);
-  const pool = DAILY_TEMPLATES.filter((t) => !t.needsSecret || hasSecret);
+  const pool = DAILY_TEMPLATES.slice();
   const tasks = [];
   while (tasks.length < 3 && pool.length) {
     const t = pool.splice(Math.floor(r() * pool.length), 1)[0];
@@ -323,11 +334,22 @@ export function load() {
     try {
       const p = JSON.parse(raw);
       G.s = { ...base, ...p, look: { ...base.look, ...p.look }, settings: { ...base.settings, ...p.settings }, daily: { ...base.daily, ...p.daily } };
+      migrate(p);
     } catch (e) { G.s = base; }
   } else G.s = base;
+  sanitizeLook();
   recalc();
   mapState(G.s.map);
   return !!raw;
+}
+// Older saves: secret locations were replaced by hidden coins, and sound on/off by volume settings.
+function migrate(p) {
+  const s = G.s;
+  if (p.settings && p.settings.sound === false && p.settings.muted === undefined) s.settings.muted = true;
+  delete s.settings.sound;
+  for (const k of Object.keys(s.maps)) delete s.maps[k].secrets;
+  for (const t of s.daily.tasks) if (t.id === 'secret') { t.id = 'coin'; t.text = 'Find 1 hidden coin while digging'; }
+  if (p.lookUnlocks === undefined) s.lookUnlocks = unlockedCount();
 }
 export function resetSave() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
