@@ -93,3 +93,12 @@ and the advertising ID permission is removed in `AndroidManifest.xml`.
 - [ ] Bump `versionCode`, run `node tools/bump.mjs`, build the signed `.aab`.
 - [ ] Test every purchase with a license tester account on the internal track, including Restore purchases on a second device.
 - [ ] Update the Play Console **Data safety** and **Ads** answers (see STORE.md).
+
+## Daily shop (limited time)
+
+Every day at 00:00 AEST (UTC+10, all year) the shop swaps in one farm theme (A$9.99) and one cosmetic (A$2.99) under **Today only**, with a countdown. The rotation is fixed: 14 themes (`dtheme_*`) repeat every 14 days and 28 cosmetics (`ditem_*`: 14 hats, 7 face extras, 7 hair colours) every 28 days. Anything bought is kept forever and comes back with Restore purchases.
+
+- The game uses RevenueCat's server time (`customerInfo.requestDate`) for the rotation once the shop is online, and checks the offer again right before payment, so changing the phone's clock doesn't unlock other days' items.
+- Every theme and cosmetic is made for all ages: friendly animals, nothing scary or violent, and no brand names (Shark Splash, Dino Days, Lunar New Year, Sweet Treats).
+- **Setup:** `node tools/products.mjs` writes `store/play-products.csv` with all 70 products (coin packs, seasonal packs, themes, outfits, items and the daily shop) for the Play Console's in-app product import. Keep every product active all year; the game decides what shows. Create one RevenueCat entitlement per cosmetic with the same ID (60). If the Play Console's import screen asks for a different layout, the CSV still has every ID, name and price to copy from.
+

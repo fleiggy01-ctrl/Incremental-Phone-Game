@@ -63,6 +63,30 @@ console.log('look unlocks:', D.UNLOCKS.length, 'first at', D.UNLOCKS[0].at, 'las
   console.log('replant rules: ok,', gain, 'seeds for 1e20 potatoes');
 }
 
+// daily shop: rotates at 00:00 AEST, every offer appears once per cycle, only on its day
+{
+  const day0 = Date.UTC(2027, 0, 5, 14, 0, 0); // 00:00 AEST on 6 Jan 2027
+  const before = day0 - 1000, after = day0 + 1000;
+  assert.notEqual(D.dailyTheme(before).id, D.dailyTheme(after).id, 'new theme at midnight AEST');
+  assert.notEqual(D.dailyItem(before).id, D.dailyItem(after).id, 'new item at midnight AEST');
+  assert.equal(D.dailyEnds(before), day0);
+  const seenT = new Set(), seenI = new Set();
+  for (let d = 0; d < 28; d++) { const t = after + d * 86400e3; seenT.add(D.dailyTheme(t).id); seenI.add(D.dailyItem(t).id); }
+  assert.equal(seenT.size, 14); assert.equal(seenI.size, 28);
+  const today = D.dailyItem(after).id;
+  assert.equal(D.productAvailable(today, after), true); assert.equal(D.productAvailable(today, after + 86400e3), false, 'gone the next day');
+  for (const p of [...D.DAILY_THEMES, ...D.DAILY_ITEMS]) for (const g of p.grants) {
+    const [slot, v] = g.split(':'); const val = /^\d+$/.test(v) ? +v : v;
+    assert.ok(typeof D.DEFAULT_LOOK[slot] === 'number' ? val < D.LOOK_OPTS[slot].length : D.LOOK_OPTS[slot].includes(val), `${g} is a real look option`);
+    assert.equal(D.PREMIUM.get(D.lookKey(slot, val)), p.id, `${g} only from ${p.id}`);
+  }
+  // seasonal windows (AEST)
+  assert.equal(D.productAvailable('season_christmas', Date.UTC(2026, 11, 10, 13, 59)), false);
+  assert.equal(D.productAvailable('season_christmas', Date.UTC(2026, 11, 10, 14, 0)), true);
+  assert.equal(D.productAvailable('season_christmas', Date.UTC(2026, 11, 25, 14, 0)), false);
+  console.log('daily shop and seasonal windows: ok');
+}
+
 // hidden coins: ~1% per hand dig, independent of potatoes per dig
 {
   G.s = newState(); recalc(); G.s.upg.grip = 50; recalc();

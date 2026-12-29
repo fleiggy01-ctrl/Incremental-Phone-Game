@@ -6,7 +6,7 @@
 //   collection MANUAL_ONLY, diagnostics off, ad tracking off.
 // - AdMob: non-personalised ads only (npa), Google's consent form where the law requires it, and an
 //   ad only ever plays after the player taps "Watch an ad".
-import { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId } from './data.js?v=19';
+import { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId, productAvailable, isDaily, seasonWindow } from './data.js?v=19';
 import {
   G, grantProducts, ownsProduct, creditCoinPurchase, firstDiscountAvailable, markFirstUsed,
   adsLeftToday, creditAdReward,
@@ -36,6 +36,17 @@ export const shop = {
   consentOk: false,
 };
 
+// ---------- shop clock ----------
+// Daily and seasonal offers follow RevenueCat's server time (customerInfo.requestDate) once the shop
+// has spoken to it, so changing the phone's clock doesn't change what is on sale.
+let clockOffset = 0;
+function syncClock(info) {
+  const t = info && Date.parse(info.requestDate);
+  if (Number.isFinite(t)) clockOffset = t - Date.now();
+}
+export const shopNow = () => Date.now() + clockOffset;
+const timed = (id) => isDaily(id) || !!seasonWindow(id);
+
 const COIN_IDS = new Set(SHOP.coinPacks.flatMap((p) => [p.id, firstId(p.id)]));
 const COSMETIC_IDS = new Set(COSMETIC_PRODUCTS.map((p) => p.id));
 
@@ -61,6 +72,7 @@ export function purchaseErrorMessage(e) {
 // Coins: each transaction is credited once (the ledger remembers the order id).
 function applyCustomerInfo(info) {
   if (!info) return [];
+  syncClock(info);
   const owned = [];
   const active = (info.entitlements && info.entitlements.active) || {};
   for (const id of Object.keys(active)) if (COSMETIC_IDS.has(id)) owned.push(id);
@@ -127,6 +139,11 @@ export async function buy(productId) {
   if (shop.busy) return { ok: false, message: null };
   shop.busy = true; changed();
   try {
+    if (timed(productId)) {
+      // check the offer against the server's clock right before paying
+      try { const { customerInfo } = await Purchases.getCustomerInfo(); syncClock(customerInfo); } catch (e) { /* use the last known time */ }
+      if (!productAvailable(productId, shopNow())) return { ok: false, message: 'That offer has ended. Have a look at what is in the shop today.' };
+    }
     const res = await Purchases.purchaseStoreProduct({ product });
     let coins = 0;
     if (COIN_IDS.has(productId)) {

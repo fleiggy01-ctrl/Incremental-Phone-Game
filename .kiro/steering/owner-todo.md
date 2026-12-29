@@ -13,6 +13,7 @@ These are things only the owner (fleiggy01-ctrl) can do. At the start of a sessi
 - [x] AdMob rewarded unit set (ca-app-pub-3604225147039574/7081712693), ADS_TESTING=false: real ads.
 - [x] AdMob Privacy & messaging published for Europe and US states (owner confirmed).
 - [ ] AdMob: add the owner's phone under Settings > Test devices (never tap real ads on it otherwise).
+- [ ] When the Play Console is ready: import `store/play-products.csv` (70 in-app products, all kept active all year) and create one RevenueCat entitlement per cosmetic with the same ID (60). Includes theme_space/castle/bees, 14 `dtheme_*` and 28 `ditem_*` daily shop products.
 - [ ] Decide on creating the Play upload signing key (Kiro offered to generate it and store it as GitHub Actions secrets, with a backup copy for the owner).
 - [x] Monetization decided and built (MONETIZATION.md). Remaining owner setup: Play Console products, RevenueCat dashboard (products, one entitlement per cosmetic with the same id, Play service credentials), AdMob account + rewarded unit + consent message, app-ads.txt. Then swap test keys (REVENUECAT_API_KEY, ADMOB_REWARDED_UNIT, ADS_TESTING, manifest APPLICATION_ID).
 - [ ] Set up Play Games Services in the Play Console with Saved Games on (steps in STORE.md section 7), then send Kiro the Play Games project ID. Cloud-save code is built (PlayGamesSavesPlugin + js/cloud.js) and stays off while `game_services_project_id` is 0.
@@ -28,5 +29,6 @@ These are things only the owner (fleiggy01-ctrl) can do. At the start of a sessi
 - The game must NOT be playable on bustedpluggerstudios.com. The studio site is a normal project repo (Spudillion-Webpage) with its own custom domain, so the game's github.io Pages site is not served under the domain; it can stay on as a test link. Never give the user-site repo (fleiggy01-ctrl.github.io) this custom domain. The privacy policy lives on the studio site at /spudillion/privacy.html; keep it in sync with privacy.html in this repo.
 - Domain: bustedpluggerstudios.com (registered). Studio site at the root; the game is served at /Spudillion/ via the user-site custom domain.
 - Cloud saves: Google Play Games Saved Games via our own small native plugin (no third-party Capacitor plugin). Conflicts keep the save with more potatoes picked; at launch the player chooses when the cloud is further along. Purchases ledger is merged, never replaced.
+- Prestige: 100 tiers (one per Replant), reward = 10 families x 10 materials. Daily shop: 1 theme (A$9.99) + 1 cosmetic (A$2.99) per AEST day, fixed rotation of 14 themes / 28 cosmetics, server time from RevenueCat requestDate. Seasonal packs on sale 14 days before their holiday to its end (Summer 17 Nov-31 Dec). All content suitable for all ages; avoid trademarks (Shark Week, Jurassic, Candy Land).
 - Target audience: 13+ (ads and purchases are planned).
 - Package name: com.bustedpluggerstudios.spudillion.

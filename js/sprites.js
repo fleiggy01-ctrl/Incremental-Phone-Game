@@ -85,7 +85,7 @@ function drawAura(body, level) {
 
 const lum = (hex) => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
 // Hats with an open top or a low band: a bun or mohawk still shows above them.
-const LOW_HATS = new Set(['cap', 'bandana', 'flowercrown', 'crown', 'straw', 'sunhat']);
+const LOW_HATS = new Set(['cap', 'bandana', 'flowercrown', 'crown', 'straw', 'sunhat', 'earmuffs', 'fairyband', 'visor', 'captain']);
 
 function buildPlayer(look, frame, carry) {
   const cv = document.createElement('canvas');
@@ -212,6 +212,19 @@ function buildPlayer(look, frame, carry) {
   if (look.extra === 'scarf') { R(acc, 4, 11, 8, 2); R(accD, 4, 12, 8, 1); R(acc, 10, 13, 2, 3); }
   if (look.extra === 'bowtie') { R(acc, 5, 12, 2, 2); R(acc, 9, 12, 2, 2); R(accD, 7, 12, 2, 2); R(shade(acc, 0.35), 5, 12, 1, 1); R(shade(acc, 0.35), 9, 12, 1, 1); }
   if (look.extra === 'eyepatch') { R('#111', 3, 5, 10, 1); R('#111', 9, 6, 3, 3); R('#3a3a3a', 10, 7, 1, 1); }
+  // daily shop extras
+  switch (look.extra) {
+    case 'hearts': for (const x of [4, 9]) { R('#ff4a8a', x, 6, 1, 1); R('#ff4a8a', x + 2, 6, 1, 1); R('#ff4a8a', x, 7, 3, 1); R('#ff4a8a', x + 1, 8, 1, 1); } R('#ff4a8a', 7, 7, 2, 1); R('#ffc0d8', 4, 7, 1, 1); R('#ffc0d8', 9, 7, 1, 1); break;
+    case 'stars': for (const x of [4, 9]) { R('#ffd84a', x + 1, 6, 1, 1); R('#ffd84a', x, 7, 3, 1); R('#ffd84a', x, 8, 1, 1); R('#ffd84a', x + 2, 8, 1, 1); } R('#ffd84a', 7, 7, 2, 1); break;
+    case 'monocle': R('#e0b020', 9, 6, 3, 1); R('#e0b020', 9, 9, 3, 1); R('#e0b020', 9, 7, 1, 2); R('#e0b020', 11, 7, 1, 2); R('#e0b020', 11, 10, 1, 1); R('#e0b020', 12, 11, 1, 2); break;
+    case 'moustache': R('#4a2e1a', 5, 9, 6, 1); R('#4a2e1a', 4, 10, 2, 1); R('#4a2e1a', 10, 10, 2, 1); R('#6a4428', 6, 9, 1, 1); break;
+    case 'facepaint': R('#3aa0ff', 4, 8, 1, 3); R('#3aa0ff', 3, 9, 3, 1); R('#ff6a9a', 10, 9, 1, 1); R('#ff6a9a', 12, 9, 1, 1); R('#ff6a9a', 10, 10, 3, 1); R('#ff6a9a', 11, 11, 1, 1); break;
+    case 'snorkel':
+      R('#3aa0ff', 4, 6, 8, 1); R('#3aa0ff', 4, 9, 8, 1); R('#3aa0ff', 3, 6, 1, 4); R('#3aa0ff', 12, 6, 1, 4);
+      R('rgba(190,240,255,0.55)', 4, 7, 8, 2); R('#ffffff', 5, 7, 1, 1); R('#ff8a2a', 13, 2, 1, 7); R('#ff8a2a', 12, 9, 1, 1); break;
+    case 'headphones': R('#2a2a2a', 3, 0, 10, 1); R('#2a2a2a', 2, 1, 1, 4); R('#2a2a2a', 13, 1, 1, 4); R('#e03a3a', 1, 5, 2, 4); R('#e03a3a', 13, 5, 2, 4); R('#ff8a8a', 1, 5, 1, 1); R('#ff8a8a', 13, 5, 1, 1); break;
+    default: break;
+  }
 
   // --- hats ---
   switch (hat) {
@@ -249,6 +262,39 @@ function buildPlayer(look, frame, carry) {
       R('#3f9a3a', 3, 2, 10, 1);
       for (const [x, col] of [[3, '#ff6a9a'], [5, '#ffd84a'], [7, '#ffffff'], [9, '#ffd84a'], [11, '#ff6a9a']]) { R(col, x, 1, 2, 2); }
       R('#c8a020', 4, 1, 1, 1); R('#c8a020', 8, 1, 1, 1); R('#c8a020', 12, 1, 1, 1); break;
+    // ---- daily shop hats ----
+    case 'dragonhat':
+      R('#d82a2a', 3, -1, 10, 4); R('#d82a2a', 4, -2, 8, 1); R('#ffd84a', 3, 2, 10, 1);
+      R('#ffffff', 5, -1, 2, 2); R('#ffffff', 9, -1, 2, 2); R('#2a1a10', 6, 0, 1, 1); R('#2a1a10', 10, 0, 1, 1);
+      R('#ffd84a', 4, -4, 1, 2); R('#ffd84a', 11, -4, 1, 2); R('#ffd84a', 2, 3, 1, 3); R('#ffd84a', 13, 3, 1, 3); break;
+    case 'earmuffs': R('#8a8a9a', 4, -1, 8, 1); R('#8a8a9a', 3, 0, 1, 2); R('#8a8a9a', 12, 0, 1, 2); R('#ff8ab0', 1, 4, 3, 4); R('#ff8ab0', 12, 4, 3, 4); R('#ffc0d8', 2, 4, 1, 2); R('#ffc0d8', 13, 4, 1, 2); break;
+    case 'sharkhood':
+      R('#7a8a9a', 2, -1, 12, 5); R('#7a8a9a', 2, 4, 2, 6); R('#7a8a9a', 12, 4, 2, 6); R('#7a8a9a', 7, -5, 3, 4); R('#7a8a9a', 8, -6, 2, 1);
+      R('#c8d4e0', 4, 3, 8, 1); for (let x = 4; x < 12; x += 2) R('#ffffff', x, 4, 1, 1); R('#1a1a1a', 4, 1, 1, 1); R('#1a1a1a', 11, 1, 1, 1); break;
+    case 'dinohood':
+      R('#5ac05a', 2, -1, 12, 5); R('#5ac05a', 2, 4, 2, 5); R('#5ac05a', 12, 4, 2, 5);
+      R('#ffd84a', 4, -3, 2, 2); R('#ffd84a', 7, -4, 2, 3); R('#ffd84a', 10, -3, 2, 2);
+      for (let x = 4; x < 12; x += 2) R('#ffffff', x, 4, 1, 1); R('#1a1a1a', 5, 1, 1, 1); R('#1a1a1a', 10, 1, 1, 1); break;
+    case 'captain': R('#ffffff', 3, -1, 10, 2); R('#1f2f5f', 3, 1, 10, 2); R('#1a1a1a', 2, 3, 12, 1); R('#ffd84a', 7, 1, 2, 1); break;
+    case 'fairyband': R('#c8a0ff', 3, 2, 10, 1); R('#c8a0ff', 5, -2, 1, 4); R('#c8a0ff', 10, -2, 1, 4); R('#ffe07a', 5, -3, 1, 1); R('#ffe07a', 10, -3, 1, 1); R('#ffffff', 4, -3, 1, 1); R('#ffffff', 11, -4, 1, 1); break;
+    case 'acorn':
+      R('#8a5a2a', 3, -1, 10, 4); for (let x = 4; x < 12; x += 2) { R('#a87a44', x, 0, 1, 1); R('#a87a44', x + 1, 1, 1, 1); }
+      R('#5a3a1a', 7, -3, 2, 2); R('#6a4220', 2, 3, 12, 1); break;
+    case 'safari': R('#d8c89a', 4, -2, 8, 5); R('#d8c89a', 3, -1, 10, 4); R('#b8a878', 1, 3, 14, 1); R('#8a6a3a', 3, 2, 10, 1); R('#ece0b8', 5, -2, 3, 1); break;
+    case 'propeller': {
+      const cols = ['#ff5a5a', '#ffd84a', '#5ad05a', '#3aa0ff', '#9a5aff'];
+      for (let i = 0; i < 10; i++) R(cols[Math.floor(i / 2)], 3 + i, 0, 1, 4);
+      R('#ffd84a', 4, -1, 8, 1); R('#8a8a8a', 7, -3, 2, 2); R('#e04040', 4, -3, 3, 1); R('#3a6ad0', 9, -3, 3, 1); break;
+    }
+    case 'rainhat': R('#ffd23a', 4, -1, 8, 4); R('#ffd23a', 1, 3, 14, 2); R('#e8b020', 1, 4, 14, 1); R('#ffe880', 5, -1, 3, 1); break;
+    case 'visor': R('#ffffff', 3, 2, 10, 1); R('#3aa0ff', 2, 3, 12, 1); R('#2a7ad0', 3, 4, 10, 1); break;
+    case 'nightcap':
+      R('#3a4ab0', 3, 0, 10, 4); R('#3a4ab0', 5, -2, 7, 2); R('#3a4ab0', 10, -3, 4, 2); R('#3a4ab0', 13, -2, 2, 3);
+      R('#ffffff', 14, 0, 2, 2); R('#ffffff', 3, 3, 10, 1); R('#ffd84a', 6, 0, 1, 1); R('#ffd84a', 9, 1, 1, 1); R('#ffd84a', 8, -1, 1, 1); break;
+    case 'bunnyears': R('#f4f0f2', 3, 2, 10, 1); R('#f4f0f2', 4, -5, 2, 7); R('#f4f0f2', 10, -5, 2, 7); R('#ffb0c8', 5, -4, 1, 5); R('#ffb0c8', 10, -4, 1, 5); break;
+    case 'robohelm':
+      R('#b8c4d0', 3, -1, 10, 5); R('#d8e0ea', 4, -1, 3, 1); R('#3a4450', 3, 2, 10, 1); R('#7ae0ff', 4, 2, 8, 1);
+      R('#8a96a4', 7, -4, 1, 3); R('#ff5a5a', 7, -5, 1, 1); R('#5a6470', 3, 3, 1, 1); R('#5a6470', 12, 3, 1, 1); break;
     case 'outfit': drawOutfitHead(R, outfit, { skin, hair }); break;
     case 'crown':
       R('#ffd84a', 4, 0, 8, 3); R('#ffd84a', 4, -2, 1, 2); R('#ffd84a', 7, -2, 2, 2); R('#ffd84a', 11, -2, 1, 2);
@@ -272,7 +318,8 @@ function buildPlayer(look, frame, carry) {
   if (halo >= 0) {
     const M = (x, y, w, h, l) => R(matColor(halo, x, y, l), x, y, w, h);
     // sits two pixels above whatever is on the head
-    const top = { none: 0, straw: -1, cap: -1, beanie: -3, bandana: 0, cowboy: -3, sunhat: -1, tophat: -5, crown: -2, pirate: -1, chef: -6, wizard: -6, flowercrown: 1, outfit: -4 }[hat] ?? -1;
+    const top = { none: 0, straw: -1, cap: -1, beanie: -3, bandana: 0, cowboy: -3, sunhat: -1, tophat: -5, crown: -2, pirate: -1, chef: -6, wizard: -6, flowercrown: 1, outfit: -4,
+      dragonhat: -4, earmuffs: -1, sharkhood: -6, dinohood: -4, captain: -1, fairyband: -4, acorn: -3, safari: -2, propeller: -3, rainhat: -1, visor: 2, nightcap: -3, bunnyears: -5, robohelm: -5 }[hat] ?? -1;
     const hy = Math.min(top, hs === 'mohawk' && hat === 'none' ? -3 : hs === 'bun' && hat === 'none' ? -2 : top) - 4;
     M(5, hy, 6, 1); M(4, hy + 1, 1, 1); M(11, hy + 1, 1, 1); M(5, hy + 2, 6, 1); M(6, hy, 2, 1, true);
   }
