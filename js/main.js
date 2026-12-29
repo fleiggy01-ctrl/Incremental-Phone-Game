@@ -1,18 +1,18 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, mapDef, UNLOCKS, unlockName } from './data.js?v=11';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, mapDef, UNLOCKS, unlockName } from './data.js?v=12';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
-} from './state.js?v=11';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=11';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } from './life.js?v=11';
-import { startTitle, stopTitle } from './title.js?v=11';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js?v=11';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed } from './ui.js?v=11';
-import { px, hydrateIcons } from './icons.js?v=11';
-import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=11';
-import { isNative, initNative, buzz } from './native.js?v=11';
-import { submitScore } from './leaderboard.js?v=11';
-import { fmt, fmtTime, clamp } from './util.js?v=11';
+} from './state.js?v=12';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=12';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } from './life.js?v=12';
+import { startTitle, stopTitle } from './title.js?v=12';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js?v=12';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed } from './ui.js?v=12';
+import { px, hydrateIcons } from './icons.js?v=12';
+import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=12';
+import { isNative, initNative, buzz } from './native.js?v=12';
+import { submitScore } from './leaderboard.js?v=12';
+import { fmt, fmtTime, clamp } from './util.js?v=12';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -351,7 +351,7 @@ const titleArt = {};
 function drawTitleArt() {
   const set = (id, cv) => { const img = $(id); img.src = cv.toDataURL(); titleArt[id] = cv; };
   set('logo-img', logoCanvas('Spudillion'));
-  set('tag-img', signCanvas(['From humble spud', 'to potato empire'], { ropes: false }));
+  set('tag-img', signCanvas(['From humble spud', 'to potato empire']));
   set('play-img', buttonCanvas('Play'));
   set('legal-img', creditCanvas([`© ${GAME.year} Busted Plugger Studios`, 'All rights reserved']));
   const press = buttonCanvas('Play', true).toDataURL(), rest = $('play-img').src;
@@ -383,7 +383,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '11';
+const BUILD = '12';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

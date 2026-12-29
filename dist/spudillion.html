@@ -265,7 +265,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 22px; background: var
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2025 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '11';</script>
+  <script>window.SPUD_BUILD = '12';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -2025,8 +2025,9 @@ function logoCanvas(text = 'Spudillion') {
   return cv;
 }
 
-// ---- cream letters on a wooden board (optionally hanging from two ropes) ----
-function signCanvas(lines, { ropes = true } = {}) {
+// ---- cream letters on a wooden board ----
+// Ropes only make sense when the board hangs from something, so they are off by default.
+function signCanvas(lines, { ropes = false } = {}) {
   const masks = lines.map((l) => lineMask(l, 1, 1));
   const tw = Math.max(...masks.map((m) => m.w)), LH = 9;
   const W = tw + 16, H = masks.length * LH + 9, top = ropes ? 4 : 0;
@@ -3246,7 +3247,7 @@ const titleArt = {};
 function drawTitleArt() {
   const set = (id, cv) => { const img = $(id); img.src = cv.toDataURL(); titleArt[id] = cv; };
   set('logo-img', logoCanvas('Spudillion'));
-  set('tag-img', signCanvas(['From humble spud', 'to potato empire'], { ropes: false }));
+  set('tag-img', signCanvas(['From humble spud', 'to potato empire']));
   set('play-img', buttonCanvas('Play'));
   set('legal-img', creditCanvas([`© ${GAME.year} Busted Plugger Studios`, 'All rights reserved']));
   const press = buttonCanvas('Play', true).toDataURL(), rest = $('play-img').src;
@@ -3278,7 +3279,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '11';
+const BUILD = '12';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }
