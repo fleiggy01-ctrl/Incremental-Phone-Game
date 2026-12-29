@@ -12,7 +12,8 @@ Everything the Play Console asks for, plus how to build and sign the app.
 - [x] Shop decided and built (see MONETIZATION.md): coin packs, seasonal themes, outfits, items, opt-in ads, all before v1
 - [ ] Set up products in Play Console, RevenueCat and AdMob (MONETIZATION.md), then switch the test keys
 - [ ] Turn on Play Games Services Saved Games (cloud saves)
-- [ ] Line up 12+ closed testers if your account needs the 14-day test
+- [ ] From 4 Jan: register the business name on your ABN, request a free D-U-N-S number, then open an organisation Play Console account
+- [ ] Line up 12+ closed testers if you use a personal account instead
 
 Target audience is **13+** (ads and purchases are planned).
 

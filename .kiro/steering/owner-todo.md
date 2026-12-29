@@ -12,7 +12,9 @@ These are things only the owner (fleiggy01-ctrl) can do. At the start of a sessi
 - [ ] Decide on creating the Play upload signing key (Kiro offered to generate it and store it as GitHub Actions secrets, with a backup copy for the owner).
 - [x] Monetization decided and built (MONETIZATION.md). Remaining owner setup: Play Console products, RevenueCat dashboard (products, one entitlement per cosmetic with the same id, Play service credentials), AdMob account + rewarded unit + consent message, app-ads.txt. Then swap test keys (REVENUECAT_API_KEY, ADMOB_REWARDED_UNIT, ADS_TESTING, manifest APPLICATION_ID).
 - [ ] Set up Play Games Services Saved Games in the Play Console (cloud saves, needed before purchases go live).
-- [ ] If the personal Play developer account was created after Nov 13, 2023: recruit 12+ testers for the 14-day closed test.
+- [ ] From 4 Jan 2027 (ABR registration was down over the holidays): register "Busted Plugger Studios" as a business name on the owner's ABN, then request a free D-U-N-S number (Dun & Bradstreet via Equifax in Australia; can take up to ~30 days; avoid paid services). Then create an **organisation** Play Console account (legal name/address must match D&B exactly). Organisation accounts generally skip the 12-tester/14-day closed test (per Google community/dev sources, not Google's own rules page).
+- [ ] If a personal Play account is used instead: recruit 12+ testers for the 14-day closed test.
+- [ ] Payments profile: ask an accountant about GST registration (if not GST-registered, Google may charge 10% GST on its service fee). Trader declaration for the EU shows a public address/phone: use a business address.
 
 ## Decided
 - Shop: coin packs 100/210/440/600/1500 for A$4.99/9.99/19.99/24.99/49.99 (bonus 0/5/10/20/50%), first purchase of each 10% off via `_first` products; seasonal themes (background + outfit) A$9.99; full outfits A$9.99; single items A$2.99; shop cosmetics never unlockable otherwise; no subscriptions/Pro. Ads opt-in only, 2 coins each, 10/day cap (Kiro's default, owner did not specify).
