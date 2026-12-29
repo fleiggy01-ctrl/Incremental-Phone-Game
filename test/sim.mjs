@@ -1,7 +1,7 @@
 // Headless economy check: a simple bot plays and we print when each map unlocks.
 import assert from 'node:assert/strict';
-import * as D from '../js/data.js?v=7';
-import { setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, buySkill, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN } from '../js/state.js?v=7';
+import * as D from '../js/data.js?v=6';
+import { setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN } from '../js/state.js?v=6';
 
 // data sanity
 for (let i = 0; i < 300; i++) {
@@ -55,7 +55,7 @@ globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v
 }
 {
   // offline with a hauler is not limited to what is left on the current map
-  G.s = newState(); G.s.tools.vacuum = 100; G.s.skills.c0 = 1; G.s.upg.basket = 30; recalc();
+  G.s = newState(); G.s.tools.vacuum = 100; G.s.upg.hauler = 1; G.s.upg.basket = 30; recalc();
   G.s.lastSeen = Date.now() - 8 * 3600 * 1000;
   const off = applyOffline(Date.now());
   assert.ok(off.amt > D.mapDef(0).target * 2, `offline amount ${off.amt}`);
@@ -68,17 +68,6 @@ globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v
   G.s = newState(); G.s.cash = 1e30; G.s.upg.boots = 20; G.s.upg.conveyor = 6; recalc();
   assert.equal(G.st.trip, TRIP_MIN); assert.ok(G.st.tripCapped);
   assert.equal(buyUpgrade('conveyor'), false, 'no buying past the trip cap');
-}
-{
-  // Homing Instinct costs 20 coins and old Hired Hauler saves keep auto-haul
-  G.s = newState(); recalc();
-  const sk = D.SKILLS.find((x) => x.id === 'c0');
-  assert.equal(D.skillCost(sk, 0), 20);
-  G.s.coins = 19; assert.equal(buySkill('c0'), false);
-  G.s.coins = 20; assert.equal(buySkill('c0'), true); assert.ok(G.st.hauler); assert.equal(G.s.coins, 0);
-  store.set('spudillion_save_v1', JSON.stringify({ upg: { hauler: 1, grip: 3 }, skills: {} }));
-  load(); assert.equal(G.s.skills.c0, 1); assert.equal(G.s.upg.hauler, undefined); assert.ok(G.st.hauler);
-  store.clear();
 }
 console.log('rule checks passed');
 
@@ -100,8 +89,7 @@ while (t < maxMin * 60) {
     // try cheapest-first purchases
     for (let k = 0; k < 6; k++) {
       let bought = false;
-      buySkill('c0');
-      for (const u of ['basket', 'grip', 'boots', 'value', 'lucky', 'conveyor']) bought = buyUpgrade(u) || bought;
+      for (const u of ['hauler', 'basket', 'grip', 'boots', 'value', 'lucky', 'conveyor']) bought = buyUpgrade(u) || bought;
       for (const tl of D.TOOLS) { bought = buyTool(tl.id) || bought; bought = tuneTool(tl.id) || bought; }
       if (!bought) break;
     }

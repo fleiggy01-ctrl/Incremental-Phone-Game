@@ -253,7 +253,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 22px; background: var
       <div class="legal">&copy; 2025 Busted Plugger Studios. All rights reserved.</div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '7';</script>
+  <script>window.SPUD_BUILD = '6';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -349,6 +349,7 @@ const UPGRADES = [
   { id: 'basket',   kind: 'haul', name: 'Bigger Basket',    desc: '+30% basket size',           base: 40,   growth: 1.6,  max: Infinity },
   { id: 'boots',    kind: 'haul', name: 'Sturdy Boots',     desc: '-10% trip time',             base: 60,   growth: 1.8,  max: 20 },
   { id: 'conveyor', kind: 'haul', name: 'Storehouse Chute', desc: '-15% trip time',             base: 500,  growth: 2.5,  max: 10 },
+  { id: 'hauler',   kind: 'haul', name: 'Hired Hauler',     desc: 'Hauls automatically when the basket is full', base: 1500, growth: 1, max: 1 },
 ];
 const upgCost = (u, lvl) => Math.ceil(u.base * Math.pow(u.growth, lvl));
 const toolCost = (t, n) => Math.ceil(t.base * Math.pow(t.growth, n));
@@ -370,7 +371,6 @@ const SKILLS = [
   { id: 't3', b: 'tools', name: 'Fork Mastery',    desc: 'Pitchforks +50% power',        max: 5,  base: 3, growth: 1.7,  req: 't1' },
   { id: 't4', b: 'tools', name: 'Suction Mastery', desc: 'Vacuums +50% power',           max: 5,  base: 4, growth: 1.7,  req: 't3' },
   { id: 't5', b: 'tools', name: 'Heavy Machinery', desc: 'Tractor and up +25% power',    max: 8,  base: 6, growth: 1.7,  req: 't2' },
-  { id: 'c0', b: 'haul',  name: 'Homing Instinct',  desc: 'Your farmer carries a full basket to the farmhouse automatically', max: 1, base: 20, growth: 1 },
   { id: 'c1', b: 'haul',  name: 'Big Pockets',     desc: '+20% basket size',             max: 10, base: 2, growth: 1.5 },
   { id: 'c2', b: 'haul',  name: 'Swift Feet',      desc: '-6% trip time',                max: 10, base: 3, growth: 1.55, req: 'c1' },
   { id: 'c3', b: 'haul',  name: 'Dual Baskets',    desc: 'Tools keep digging while you haul', max: 1, base: 12, growth: 1, req: 'c2' },
@@ -588,7 +588,7 @@ function recalc() {
   st.trip = Math.max(TRIP_MIN, rawTrip);
   st.tripCapped = rawTrip <= TRIP_MIN;
   st.dual = sk('c3') > 0;
-  st.hauler = sk('c0') > 0; // Homing Instinct: auto-haul when the basket is full
+  st.hauler = up('hauler') > 0;
   st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2'));
   const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2'));
   st.toolRates = {};
@@ -842,7 +842,7 @@ function claimDaily(i) {
 
 // ---------- offline progress ----------
 // Credits item picking for the time since lastSeen (capped at 8h, at reduced efficiency).
-// With Homing Instinct the potatoes are sold and the field regrows as needed; without one
+// With a Hired Hauler the potatoes are sold and the field regrows as needed; without one
 // the items can only fill the basket.
 function applyOffline(now = Date.now()) {
   const s = G.s;
@@ -946,8 +946,6 @@ function migrate(p) {
   if (s.maps && typeof s.maps === 'object') for (const k of Object.keys(s.maps)) if (s.maps[k]) delete s.maps[k].secrets;
   for (const t of Array.isArray(s.daily.tasks) ? s.daily.tasks : []) if (t && t.id === 'secret') { t.id = 'coin'; t.text = 'Find 1 hidden coin while digging'; }
   if (p.lookUnlocks === undefined) s.lookUnlocks = unlockedCount();
-  // The Hired Hauler cash upgrade became the Homing Instinct skill: keep it for anyone who bought it.
-  if (s.upg && s.upg.hauler > 0) { s.skills = { ...s.skills, c0: 1 }; delete s.upg.hauler; }
 }
 function resetSave() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
@@ -2046,12 +2044,13 @@ function panelUpgrades() {
       case 'value': return `x${st.valueMult.toFixed(2)} cash per potato`;
       case 'basket': return `Basket holds ${st.capacity}`;
       case 'boots': case 'conveyor': return `Round trip ${st.trip.toFixed(2)}s`;
+      case 'hauler': return s.upg.hauler ? 'Active' : 'Not hired';
       default: return '';
     }
   };
   const mk = (u) => {
     const row = el('div', 'row');
-    const icons = { grip: 'hand', lucky: 'clover', value: 'chart', basket: 'basket', boots: 'boots', conveyor: 'chute' };
+    const icons = { grip: 'hand', lucky: 'clover', value: 'chart', basket: 'basket', boots: 'boots', conveyor: 'chute', hauler: 'cart' };
     row.innerHTML = `<div class="ic">${px(icons[u.id], 'lg')}</div><div class="info"><b>${u.name}<span class="lvl"></span></b><small>${u.desc}</small><small class="eff"></small></div>`;
     const btn = el('button', 'buy', '');
     row.appendChild(btn);
@@ -2749,7 +2748,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '7';
+const BUILD = '6';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

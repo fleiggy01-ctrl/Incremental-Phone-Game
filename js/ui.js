@@ -2,16 +2,16 @@
 import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS,
-} from './data.js?v=7';
+} from './data.js?v=6';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount,
-} from './state.js?v=7';
-import { fmt, fmtTime } from './util.js?v=7';
-import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=7';
-import { loadBoard } from './leaderboard.js?v=7';
-import { px, portraitURL } from './icons.js?v=7';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=7';
+} from './state.js?v=6';
+import { fmt, fmtTime } from './util.js?v=6';
+import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=6';
+import { loadBoard } from './leaderboard.js?v=6';
+import { px, portraitURL } from './icons.js?v=6';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=6';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -183,12 +183,13 @@ function panelUpgrades() {
       case 'value': return `x${st.valueMult.toFixed(2)} cash per potato`;
       case 'basket': return `Basket holds ${st.capacity}`;
       case 'boots': case 'conveyor': return `Round trip ${st.trip.toFixed(2)}s`;
+      case 'hauler': return s.upg.hauler ? 'Active' : 'Not hired';
       default: return '';
     }
   };
   const mk = (u) => {
     const row = el('div', 'row');
-    const icons = { grip: 'hand', lucky: 'clover', value: 'chart', basket: 'basket', boots: 'boots', conveyor: 'chute' };
+    const icons = { grip: 'hand', lucky: 'clover', value: 'chart', basket: 'basket', boots: 'boots', conveyor: 'chute', hauler: 'cart' };
     row.innerHTML = `<div class="ic">${px(icons[u.id], 'lg')}</div><div class="info"><b>${u.name}<span class="lvl"></span></b><small>${u.desc}</small><small class="eff"></small></div>`;
     const btn = el('button', 'buy', '');
     row.appendChild(btn);

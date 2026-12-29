@@ -2,8 +2,8 @@
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt,
-} from './data.js?v=7';
-import { rng, dayKey } from './util.js?v=7';
+} from './data.js?v=6';
+import { rng, dayKey } from './util.js?v=6';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -57,7 +57,7 @@ export function recalc() {
   st.trip = Math.max(TRIP_MIN, rawTrip);
   st.tripCapped = rawTrip <= TRIP_MIN;
   st.dual = sk('c3') > 0;
-  st.hauler = sk('c0') > 0; // Homing Instinct: auto-haul when the basket is full
+  st.hauler = up('hauler') > 0;
   st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2'));
   const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2'));
   st.toolRates = {};
@@ -311,7 +311,7 @@ export function claimDaily(i) {
 
 // ---------- offline progress ----------
 // Credits item picking for the time since lastSeen (capped at 8h, at reduced efficiency).
-// With Homing Instinct the potatoes are sold and the field regrows as needed; without one
+// With a Hired Hauler the potatoes are sold and the field regrows as needed; without one
 // the items can only fill the basket.
 export function applyOffline(now = Date.now()) {
   const s = G.s;
@@ -415,8 +415,6 @@ function migrate(p) {
   if (s.maps && typeof s.maps === 'object') for (const k of Object.keys(s.maps)) if (s.maps[k]) delete s.maps[k].secrets;
   for (const t of Array.isArray(s.daily.tasks) ? s.daily.tasks : []) if (t && t.id === 'secret') { t.id = 'coin'; t.text = 'Find 1 hidden coin while digging'; }
   if (p.lookUnlocks === undefined) s.lookUnlocks = unlockedCount();
-  // The Hired Hauler cash upgrade became the Homing Instinct skill: keep it for anyone who bought it.
-  if (s.upg && s.upg.hauler > 0) { s.skills = { ...s.skills, c0: 1 }; delete s.upg.hauler; }
 }
 export function resetSave() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }

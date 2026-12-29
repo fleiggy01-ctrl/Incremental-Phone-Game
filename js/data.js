@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt } from './util.js?v=7';
+import { rng, hsl, fmt } from './util.js?v=6';
 
 export const GAME = {
   name: 'Spudillion',
@@ -36,6 +36,7 @@ export const UPGRADES = [
   { id: 'basket',   kind: 'haul', name: 'Bigger Basket',    desc: '+30% basket size',           base: 40,   growth: 1.6,  max: Infinity },
   { id: 'boots',    kind: 'haul', name: 'Sturdy Boots',     desc: '-10% trip time',             base: 60,   growth: 1.8,  max: 20 },
   { id: 'conveyor', kind: 'haul', name: 'Storehouse Chute', desc: '-15% trip time',             base: 500,  growth: 2.5,  max: 10 },
+  { id: 'hauler',   kind: 'haul', name: 'Hired Hauler',     desc: 'Hauls automatically when the basket is full', base: 1500, growth: 1, max: 1 },
 ];
 export const upgCost = (u, lvl) => Math.ceil(u.base * Math.pow(u.growth, lvl));
 export const toolCost = (t, n) => Math.ceil(t.base * Math.pow(t.growth, n));
@@ -57,7 +58,6 @@ export const SKILLS = [
   { id: 't3', b: 'tools', name: 'Fork Mastery',    desc: 'Pitchforks +50% power',        max: 5,  base: 3, growth: 1.7,  req: 't1' },
   { id: 't4', b: 'tools', name: 'Suction Mastery', desc: 'Vacuums +50% power',           max: 5,  base: 4, growth: 1.7,  req: 't3' },
   { id: 't5', b: 'tools', name: 'Heavy Machinery', desc: 'Tractor and up +25% power',    max: 8,  base: 6, growth: 1.7,  req: 't2' },
-  { id: 'c0', b: 'haul',  name: 'Homing Instinct',  desc: 'Your farmer carries a full basket to the farmhouse automatically', max: 1, base: 20, growth: 1 },
   { id: 'c1', b: 'haul',  name: 'Big Pockets',     desc: '+20% basket size',             max: 10, base: 2, growth: 1.5 },
   { id: 'c2', b: 'haul',  name: 'Swift Feet',      desc: '-6% trip time',                max: 10, base: 3, growth: 1.55, req: 'c1' },
   { id: 'c3', b: 'haul',  name: 'Dual Baskets',    desc: 'Tools keep digging while you haul', max: 1, base: 12, growth: 1, req: 'c2' },
