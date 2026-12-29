@@ -1,18 +1,20 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, mapDef, UNLOCKS, unlockName } from './data.js?v=12';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, mapDef, UNLOCKS, unlockName } from './data.js?v=13';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
-} from './state.js?v=12';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=12';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } from './life.js?v=12';
-import { startTitle, stopTitle } from './title.js?v=12';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js?v=12';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed } from './ui.js?v=12';
-import { px, hydrateIcons } from './icons.js?v=12';
-import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=12';
-import { isNative, initNative, buzz } from './native.js?v=12';
-import { submitScore } from './leaderboard.js?v=12';
-import { fmt, fmtTime, clamp } from './util.js?v=12';
+} from './state.js?v=13';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=13';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } from './life.js?v=13';
+import { startTitle, stopTitle } from './title.js?v=13';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js?v=13';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop } from './ui.js?v=13';
+import { px, hydrateIcons } from './icons.js?v=13';
+import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=13';
+import { isNative, initNative, buzz } from './native.js?v=13';
+import { initShop, initAds, setShopToast } from './shop.js?v=13';
+import { setupTheme, drawThemeBack, drawThemeFront } from './themes.js?v=13';
+import { submitScore } from './leaderboard.js?v=13';
+import { fmt, fmtTime, clamp } from './util.js?v=13';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -129,6 +131,9 @@ function render() {
   ctx.save();
   ctx.translate(view.ox, view.oy);
   ctx.drawImage(bg, 0, 0);
+  const theme = s.look.theme;
+  const bounds = { x0: -view.ox, x1: view.cw - view.ox, y0: -view.oy, y1: view.ch - view.oy };
+  if (theme && theme !== 'none') { setupTheme(theme, def.seed, bounds, scenery(def)); drawThemeBack(ctx, theme, time); }
   drawAnimals(ctx);
 
   // plots
@@ -147,6 +152,7 @@ function render() {
   // farmer, then birds overhead
   drawFarmer();
   drawBirds(ctx);
+  if (theme && theme !== 'none') drawThemeFront(ctx, theme, time, dtLast, bounds);
 
   // effects
   for (const p of pops) p.coin ? drawCoin(ctx, p.x, p.y) : drawPotato(ctx, Math.round(p.x), Math.round(p.y));
@@ -283,6 +289,12 @@ function boot() {
   drawTitleArt();
   window.addEventListener('resize', sizeTitleArt);
   $('mute').onclick = toggleMute;
+  // the coin counter opens the shop
+  const coinStat = $('coins').closest('.stat');
+  coinStat.classList.add('tappable');
+  coinStat.setAttribute('role', 'button');
+  coinStat.setAttribute('aria-label', 'Coins: open the shop');
+  coinStat.onclick = () => { unlockAudio(); openShop(); };
   $('settings').onclick = () => { unlockAudio(); openSettings(); };
   updateMuteButton();
   $('play').onclick = () => {
@@ -314,6 +326,10 @@ function boot() {
     if (back) welcomeBack(back);
   });
   window.addEventListener('pagehide', save);
+
+  // Android app: purchases and opt-in rewarded ads (nothing happens in a browser)
+  setShopToast((m) => toast(m, 'coin'));
+  if (isNative) { initShop(); initAds(); }
 
   // Android app: back button closes popups and panels; save and go quiet in the background.
   initNative({
@@ -383,7 +399,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '12';
+const BUILD = '13';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

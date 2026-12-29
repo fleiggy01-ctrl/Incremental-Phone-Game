@@ -9,7 +9,8 @@ Everything the Play Console asks for, plus how to build and sign the app.
 - [ ] Publish the studio website: merge PR #1 in `Spudillion-Webpage`, turn on Pages, verify the domain, add the DNS records
 - [ ] Set up email forwarding for `support@bustedpluggerstudios.com`
 - [ ] Say yes/no to generating the upload signing key as GitHub secrets
-- [ ] Decide ad rewards, coin packs, premium outfits, and whether they ship before or after v1
+- [x] Shop decided and built (see MONETIZATION.md): coin packs, seasonal themes, outfits, items, opt-in ads, all before v1
+- [ ] Set up products in Play Console, RevenueCat and AdMob (MONETIZATION.md), then switch the test keys
 - [ ] Turn on Play Games Services Saved Games (cloud saves)
 - [ ] Line up 12+ closed testers if your account needs the 14-day test
 
@@ -73,7 +74,8 @@ FEATURES
 • Daily challenges with streak bonuses
 • Keep earning while you're away
 • Cows, sheep and chickens wander the farm; birds drift by
-• Original relaxing music, works fully offline, no ads, no accounts
+• Original relaxing music, plays offline, no accounts
+• Optional: seasonal themes (Christmas, Easter, Halloween, Summer), outfits and coin packs in the Shop, and ads only when you choose to watch one for coins
 
 Made by Busted Plugger Studios.
 ```
@@ -93,10 +95,19 @@ Made by Busted Plugger Studios.
 
 ## 5. App content forms (Play Console → Policy → App content)
 
-- **Ads:** No, the app contains no ads.
-- **Data safety:** "Does your app collect or share any of the required user data types?" → **No**. The app has no internet permission and keeps progress only on the device. Data is not encrypted in transit (there is none) and players can delete it with Me → Reset all progress or by uninstalling.
-- **Content rating (IARC questionnaire):** category Game. Answer No to violence, fear, sexuality, language, controlled substances, gambling, user interaction / chat, sharing location, and digital purchases. Expected rating: Everyone / PEGI 3.
-- **Target audience:** 13 and over (ads and purchases are planned). When ads and purchases ship, the Ads, Data safety and content rating answers above change; update them in the same release.
+- **Ads:** **Yes**, the app contains ads (opt-in rewarded ads only; the listing will show "Contains ads").
+- **In-app purchases:** yes (the listing will show "In-app purchases").
+- **Data safety** (based on [Google's AdMob disclosure](https://developers.google.com/admob/android/privacy/play-data-disclosure) and RevenueCat's purchase records):
+  - Does the app collect or share user data? **Yes.**
+  - **Location → Approximate location** (IP address): collected and shared by the ads SDK; purposes Advertising, Analytics, Fraud prevention. Not optional for showing an ad.
+  - **App activity → App interactions**: collected and shared by the ads SDK; Advertising, Analytics, Fraud prevention.
+  - **App info and performance → Diagnostics**: collected and shared by the ads SDK; Analytics, Fraud prevention.
+  - **Device or other IDs**: collected and shared by the ads SDK (app set ID; the advertising ID permission is removed); Advertising, Fraud prevention.
+  - **Financial info → Purchase history**: collected (RevenueCat, as our service provider, for purchase verification); purpose App functionality. Not shared.
+  - Data is encrypted in transit: **Yes**. Users can request deletion: **Yes** (support@bustedpluggerstudios.com, with the purchase support ID from Settings).
+  - Data processed only by service providers acting on our behalf does not count as "shared"; the ads SDK's data does count as shared.
+- **Content rating (IARC):** category Game. No violence, fear, sexuality, language or drugs. Answer **Yes** to "digital purchases"; no gambling, no chat, no location sharing. Expected: Everyone / PEGI 3, with an "In-app purchases" notice.
+- **Target audience:** 13 and over.
 - **Government apps, financial features, health, news:** No.
 
 ## 6. Release path

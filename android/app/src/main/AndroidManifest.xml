@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application
         android:allowBackup="true"
@@ -25,6 +26,11 @@
 
         </activity>
 
+        <!-- AdMob app ID. This is Google's public TEST id; replace it with yours before release. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -36,6 +42,11 @@
         </provider>
     </application>
 
-    <!-- Permissions: the game runs fully offline. Vibration is for optional dig feedback. -->
+    <!-- Permissions. The game itself runs offline; the internet is only used by the shop
+         (Google Play purchases via RevenueCat) and opt-in rewarded ads. Vibration is optional. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Privacy: the Google Mobile Ads SDK adds the advertising ID permission; remove it so ads
+         can't read the device's advertising ID (ads are non-personalised anyway). -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
 </manifest>

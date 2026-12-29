@@ -1,0 +1,237 @@
+// Shop: in-app purchases through RevenueCat (Google Play Billing underneath) and opt-in rewarded ads
+// through AdMob. Both only exist in the Android app; in a browser the shop shows but nothing is for sale.
+//
+// Privacy choices (keep these when changing this file):
+// - RevenueCat: anonymous App User ID only (never logIn), no customer attributes, device identifier
+//   collection MANUAL_ONLY, diagnostics off, ad tracking off.
+// - AdMob: non-personalised ads only (npa), Google's consent form where the law requires it, and an
+//   ad only ever plays after the player taps "Watch an ad".
+import { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId } from './data.js?v=13';
+import {
+  G, grantProducts, ownsProduct, creditCoinPurchase, firstDiscountAvailable, markFirstUsed,
+  adsLeftToday, creditAdReward,
+} from './state.js?v=13';
+import { isNative } from './native.js?v=13';
+
+// RevenueCat public SDK key. "test_" keys use RevenueCat's Test Store (no real money).
+// Before release, replace with the Google Play key from RevenueCat (starts with "goog_").
+export const REVENUECAT_API_KEY = 'test_xsybQFMuTTTwDRuEHuKMRHgpoPN';
+// AdMob rewarded ad unit. This is Google's public test unit; replace with your own before release
+// (and replace the test App ID in android/app/src/main/AndroidManifest.xml).
+export const ADMOB_REWARDED_UNIT = 'ca-app-pub-3940256099942544/5224354917';
+export const ADS_TESTING = true;
+
+const P = () => (isNative && window.Capacitor && window.Capacitor.Plugins) || {};
+const listeners = new Set();
+export const onShopChange = (fn) => listeners.add(fn);
+const changed = () => listeners.forEach((fn) => { try { fn(); } catch (e) { /* ignore */ } });
+
+export const shop = {
+  available: false,        // RevenueCat configured and reachable
+  products: new Map(),     // productId -> store product (with localized priceString)
+  busy: false,             // a purchase or restore is running
+  adReady: false,
+  adBusy: false,
+  consentOk: false,
+};
+
+const COIN_IDS = new Set(SHOP.coinPacks.flatMap((p) => [p.id, firstId(p.id)]));
+const COSMETIC_IDS = new Set(COSMETIC_PRODUCTS.map((p) => p.id));
+
+// RevenueCat error codes (PURCHASES_ERROR_CODE); native rejections carry them as strings.
+const ERR = { CANCELLED: '1', STORE_PROBLEM: '2', NOT_ALLOWED: '3', UNAVAILABLE: '5', ALREADY_OWNED: '6', NETWORK: '10', PENDING: '20', CONFIG: '23' };
+const errCode = (e) => String((e && (e.code ?? (e.data && e.data.code))) ?? '');
+export function purchaseErrorMessage(e) {
+  switch (errCode(e)) {
+    case ERR.CANCELLED: return null; // the player backed out: say nothing
+    case ERR.PENDING: return 'Payment pending. Your purchase arrives as soon as Google Play confirms it.';
+    case ERR.NETWORK: return 'No connection. Check your internet and try again.';
+    case ERR.NOT_ALLOWED: return 'Purchases are turned off on this device or account.';
+    case ERR.UNAVAILABLE: return 'That item is not available right now.';
+    case ERR.ALREADY_OWNED: return 'You already own this. Tap Restore purchases to bring it back.';
+    case ERR.STORE_PROBLEM: return 'Google Play had a problem. Please try again in a moment.';
+    case ERR.CONFIG: return 'The shop is not set up yet.';
+    default: return 'Something went wrong. You have not been charged.';
+  }
+}
+
+// ---------- customer info ----------
+// Cosmetics: owned if the store reports them (entitlement or transaction with the same id).
+// Coins: each transaction is credited once (the ledger remembers the order id).
+function applyCustomerInfo(info) {
+  if (!info) return [];
+  const owned = [];
+  const active = (info.entitlements && info.entitlements.active) || {};
+  for (const id of Object.keys(active)) if (COSMETIC_IDS.has(id)) owned.push(id);
+  const txs = Array.isArray(info.nonSubscriptionTransactions) ? info.nonSubscriptionTransactions : [];
+  const credited = [];
+  for (const tx of txs) {
+    const id = tx.productIdentifier;
+    if (COSMETIC_IDS.has(id)) owned.push(id);
+    else if (COIN_IDS.has(id)) {
+      const coins = creditCoinPurchase(id, tx.transactionIdentifier);
+      if (coins) credited.push(coins);
+      // any purchase of a pack (discounted or not) uses up its first-purchase discount
+      const pack = SHOP.coinPacks.find((p) => p.id === id || firstId(p.id) === id);
+      if (pack) markFirstUsed(pack.id);
+    }
+  }
+  grantProducts(owned);
+  return credited;
+}
+
+// ---------- setup ----------
+export async function initShop() {
+  const { Purchases } = P();
+  if (!Purchases) return;
+  try {
+    await Purchases.configure({
+      apiKey: REVENUECAT_API_KEY,
+      appUserID: null,                              // anonymous: no account, no personal id
+      diagnosticsEnabled: false,
+      adTrackingEnabled: false,
+      deviceIdentifierCollectionMode: 'MANUAL_ONLY',
+    });
+    await Purchases.addCustomerInfoUpdateListener((info) => {
+      // fires after purchases complete elsewhere (e.g. a pending payment that went through)
+      const got = applyCustomerInfo(info);
+      if (got.length) shopToast(`Purchase complete: +${got.reduce((a, b) => a + b, 0)} coins`);
+      changed();
+    });
+    const { products } = await Purchases.getProducts({ productIdentifiers: ALL_PRODUCT_IDS, type: 'NON_SUBSCRIPTION' });
+    shop.products = new Map((products || []).map((p) => [p.identifier, p]));
+    const { customerInfo } = await Purchases.getCustomerInfo();
+    applyCustomerInfo(customerInfo);
+    shop.available = true;
+  } catch (e) {
+    shop.available = false; // offline or misconfigured: the shop says so; the game is unaffected
+  }
+  changed();
+}
+
+let shopToast = () => {};
+export const setShopToast = (fn) => { shopToast = fn; };
+
+// Localized price from Google Play, or the list price as a fallback.
+export const priceOf = (id, fallback) => (shop.products.get(id) && shop.products.get(id).priceString) || fallback;
+
+// ---------- buying ----------
+// Returns { ok, coins?, owned?, message? }
+export async function buy(productId) {
+  const { Purchases } = P();
+  if (!Purchases || !shop.available) return { ok: false, message: isNative ? 'The shop is offline. Check your connection and reopen it.' : 'Purchases are available in the Android app.' };
+  if (COSMETIC_IDS.has(productId) && ownsProduct(productId)) return { ok: true, owned: true };
+  const product = shop.products.get(productId);
+  if (!product) return { ok: false, message: purchaseErrorMessage({ code: ERR.UNAVAILABLE }) };
+  if (shop.busy) return { ok: false, message: null };
+  shop.busy = true; changed();
+  try {
+    const res = await Purchases.purchaseStoreProduct({ product });
+    let coins = 0;
+    if (COIN_IDS.has(productId)) {
+      // credit by Google's order id; if it is missing, the matching transaction in customerInfo credits it
+      const txId = res.transaction && res.transaction.transactionIdentifier;
+      if (txId) coins = creditCoinPurchase(productId, txId);
+      const pack = SHOP.coinPacks.find((p) => p.id === productId || firstId(p.id) === productId);
+      if (pack) markFirstUsed(pack.id);
+    } else {
+      grantProducts([productId]);
+    }
+    coins += applyCustomerInfo(res.customerInfo).reduce((a, b) => a + b, 0);
+    return { ok: true, coins };
+  } catch (e) {
+    return { ok: false, message: purchaseErrorMessage(e) };
+  } finally {
+    shop.busy = false; changed();
+  }
+}
+
+// The coin pack product to sell now: the 10%-off one if this pack's discount is unused and on sale.
+export function coinPackProduct(pack) {
+  const first = firstId(pack.id);
+  if (firstDiscountAvailable(pack.id) && (!isNative || shop.products.has(first))) return { id: first, discounted: true };
+  return { id: pack.id, discounted: false };
+}
+
+export async function restorePurchases() {
+  const { Purchases } = P();
+  if (!Purchases || !shop.available) return { ok: false, message: 'Purchases are available in the Android app.' };
+  if (shop.busy) return { ok: false, message: null };
+  shop.busy = true; changed();
+  try {
+    const before = G.iap.owned.length;
+    const { customerInfo } = await Purchases.restorePurchases();
+    applyCustomerInfo(customerInfo);
+    const n = G.iap.owned.length - before;
+    return { ok: true, message: n > 0 ? `Restored ${n} item${n === 1 ? '' : 's'}.` : 'Everything you own is already here.' };
+  } catch (e) {
+    return { ok: false, message: purchaseErrorMessage(e) || 'Restore was cancelled.' };
+  } finally {
+    shop.busy = false; changed();
+  }
+}
+
+// ---------- rewarded ads ----------
+export async function initAds() {
+  const { AdMob } = P();
+  if (!AdMob) return;
+  try {
+    await AdMob.initialize({ initializeForTesting: ADS_TESTING });
+    // Ask for consent only where Google's consent rules apply (EEA, UK, Switzerland and similar).
+    let info = await AdMob.requestConsentInfo({ tagForUnderAgeOfConsent: false });
+    if (info && info.isConsentFormAvailable && info.status === 'REQUIRED') info = await AdMob.showConsentForm();
+    shop.consentOk = !!(info && info.canRequestAds);
+    if (shop.consentOk) await loadAd();
+  } catch (e) {
+    shop.consentOk = false;
+  }
+  changed();
+}
+async function loadAd() {
+  const { AdMob } = P();
+  if (!AdMob || shop.adReady) return;
+  try {
+    await AdMob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_UNIT, isTesting: ADS_TESTING, npa: true, immersiveMode: !!G.s.settings.immersive });
+    shop.adReady = true;
+  } catch (e) {
+    shop.adReady = false;
+  }
+  changed();
+}
+// Only ever called from the player's tap on "Watch an ad".
+export async function watchAd() {
+  const { AdMob } = P();
+  if (!AdMob) return { ok: false, message: 'Ads are available in the Android app.' };
+  if (adsLeftToday() <= 0) return { ok: false, message: 'That is all the ads for today. Come back tomorrow!' };
+  if (!shop.consentOk) return { ok: false, message: 'Ads are not available right now.' };
+  if (!shop.adReady) { await loadAd(); if (!shop.adReady) return { ok: false, message: 'No ad is ready yet. Try again in a moment.' }; }
+  if (shop.adBusy) return { ok: false, message: null };
+  shop.adBusy = true; changed();
+  try {
+    const reward = await AdMob.showRewardVideoAd();
+    shop.adReady = false;
+    if (!reward) return { ok: false, message: 'Watch the whole ad to earn coins.' };
+    const coins = creditAdReward();
+    return { ok: coins > 0, coins };
+  } catch (e) {
+    shop.adReady = false;
+    return { ok: false, message: 'The ad could not play. Try again in a moment.' };
+  } finally {
+    shop.adBusy = false; changed();
+    loadAd(); // get the next one ready
+  }
+}
+
+// The random RevenueCat ID for this copy of the game, for support emails (e.g. data deletion).
+export async function supportId() {
+  const { Purchases } = P();
+  if (!Purchases || !shop.available) return null;
+  try { const r = await Purchases.getAppUserID(); return (r && r.appUserID) || null; } catch (e) { return null; }
+}
+
+// Google's privacy options form, for players who want to change their ad consent.
+export async function adPrivacyOptions() {
+  const { AdMob } = P();
+  if (!AdMob) return false;
+  try { await AdMob.showPrivacyOptionsForm(); return true; } catch (e) { return false; }
+}

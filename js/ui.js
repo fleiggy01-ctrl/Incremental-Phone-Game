@@ -1,18 +1,19 @@
 // DOM side: HUD, tabs, panels, character creator, modals.
 import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE,
-  mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS,
-} from './data.js?v=12';
+  mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP,
+} from './data.js?v=13';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
-  claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount,
-} from './state.js?v=12';
-import { fmt, fmtTime } from './util.js?v=12';
-import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=12';
-import { loadBoard } from './leaderboard.js?v=12';
-import { px, portraitURL } from './icons.js?v=12';
-import { isNative, buzz, applySystemBars } from './native.js?v=12';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=12';
+  claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
+} from './state.js?v=13';
+import { fmt, fmtTime } from './util.js?v=13';
+import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=13';
+import { loadBoard } from './leaderboard.js?v=13';
+import { px, portraitURL } from './icons.js?v=13';
+import { isNative, buzz, applySystemBars } from './native.js?v=13';
+import { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId } from './shop.js?v=13';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=13';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -145,7 +146,7 @@ export function updateMeIcon() {
 }
 
 // ---------- panels ----------
-const TITLES = { upgrades: 'Upgrades', items: 'Tools', maps: 'Maps', skills: 'Skill Tree', daily: 'Daily Challenges', ranks: 'Top 100 Pickers', me: 'My Farmer' };
+const TITLES = { shop: 'Shop', upgrades: 'Upgrades', items: 'Tools', maps: 'Maps', skills: 'Skill Tree', daily: 'Daily Challenges', ranks: 'Top 100 Pickers', me: 'My Farmer' };
 
 export function initTabs() {
   document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
@@ -157,10 +158,10 @@ export function closeSheet() {
   clearInterval(tickHandle);
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.remove('on'));
 }
-export function openTab(tab) {
-  if (current && current.tab === tab) { closeSheet(); return; }
-  const builders = { upgrades: panelUpgrades, items: panelItems, maps: panelMaps, skills: panelSkills, daily: panelDaily, ranks: panelRanks, me: panelMe };
-  const panel = builders[tab]();
+export function openTab(tab, opts = {}) {
+  if (current && current.tab === tab && !opts.focus) { closeSheet(); return; }
+  const builders = { shop: panelShop, upgrades: panelUpgrades, items: panelItems, maps: panelMaps, skills: panelSkills, daily: panelDaily, ranks: panelRanks, me: panelMe };
+  const panel = builders[tab](opts);
   current = { tab, panel };
   $('sheettitle').textContent = TITLES[tab];
   const body = $('sheetbody');
@@ -171,7 +172,9 @@ export function openTab(tab) {
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   clearInterval(tickHandle);
   if (panel.update) { panel.update(); tickHandle = setInterval(panel.update, 250); }
+  if (panel.focus) requestAnimationFrame(panel.focus);
 }
+export const openShop = (focus) => openTab('shop', { focus });
 
 function buyModeBar(onChange) {
   const bar = el('div', 'seg');
@@ -312,6 +315,9 @@ function panelMaps() {
 function panelSkills() {
   const root = el('div');
   const rows = [];
+  const toShop = el('button', 'chip', `${px('coin')} Get more coins in the Shop`);
+  toShop.onclick = () => openShop();
+  root.appendChild(toShop);
   root.appendChild(el('div', 'note', `Spend coins here. Every hand dig has a ${COIN_CHANCE * 100}% chance to turn up a hidden coin (worth ${coinValue(G.s.map)} on this map). Daily challenges pay coins too.`));
   BRANCHES.forEach((br) => {
     root.appendChild(el('div', 'branch', `${px(br.icon)} ${br.name}`));
@@ -411,7 +417,9 @@ export function buildCreator({ onDone, doneText, first = false } = {}) {
     ['Hair colour', 'hairColor', O.hairColor, 'sw'], ['Hat', 'hat', O.hat, 'chip'], ['Hat, scarf & braid ties', 'hatColor', O.hatColor, 'sw'],
     ['Shirt', 'shirt', O.shirt, 'sw'], ['Shirt pattern', 'pattern', O.pattern, 'chip'], ['Overalls', 'overalls', O.overalls, 'sw'],
     ['Overalls length', 'length', O.length, 'chip'], ['Extras', 'extra', O.extra, 'chip'],
+    ['Full outfit (replaces hat, shirt and overalls)', 'outfit', O.outfit, 'chip'], ['Farm theme', 'theme', O.theme, 'chip'],
   ];
+  const chipText = (o) => ({ flowercrown: 'flower crown', none: 'none', bowtie: 'bow tie', eyepatch: 'eye patch', beach: 'beach' }[o] || o);
   const refreshers = [];
   for (const [label, key, opts, kind] of groups) {
     if (first && key !== 'body' && key !== 'skin') continue;
@@ -422,7 +430,11 @@ export function buildCreator({ onDone, doneText, first = false } = {}) {
       const b = el('button', kind, '');
       if (kind === 'sw') b.style.background = o;
       b.onclick = () => {
-        if (!isUnlocked(key, val)) { toast(`Unlocks at ${fmt(unlockAt(key, val))} potatoes picked`, 'lock'); return; }
+        if (!isUnlocked(key, val)) {
+          const product = PREMIUM.get(lookKey(key, val));
+          if (product) { openShop(product); return; } // shop-only look: show it in the shop
+          toast(`Unlocks at ${fmt(unlockAt(key, val))} potatoes picked`, 'lock'); return;
+        }
         if (key === 'body') setBody(val); else G.s.look[key] = val;
         refresh(); redraw(); updateMeIcon(); save();
       };
@@ -433,7 +445,9 @@ export function buildCreator({ onDone, doneText, first = false } = {}) {
       const locked = !isUnlocked(key, val);
       b.classList.toggle('on', G.s.look[key] === val);
       b.classList.toggle('locked', locked);
-      if (kind === 'chip') b.innerHTML = `${locked ? px('lock') : ''}${o}${locked ? `<small>${px('potato')}${fmt(unlockAt(key, val))}</small>` : ''}`;
+      const premium = PREMIUM.has(lookKey(key, val));
+      b.classList.toggle('premium', premium);
+      if (kind === 'chip') b.innerHTML = `${locked ? px('lock') : ''}${chipText(o)}${locked ? (premium ? '<small>Shop</small>' : `<small>${px('potato')}${fmt(unlockAt(key, val))}</small>`) : ''}`;
     });
     refreshers.push(refresh);
     refresh();
@@ -533,10 +547,130 @@ function buildSettings(card, done) {
   }
   card.append(mute, vib, fs);
   if (!isNative && !fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
+  if (isNative) {
+    const sid = el('div', 'note about');
+    card.appendChild(sid);
+    supportId().then((id) => { if (id) sid.textContent = `Purchase support ID (include it if you email us): ${id}`; });
+  }
   card.appendChild(el('div', 'note about', `${GAME.name} v${GAME.version} · &copy; ${GAME.year} ${GAME.studio}<br><a href="${GAME.privacyUrl}" target="_blank" rel="noopener">Privacy policy</a>`));
   const close = el('button', 'big', 'Close');
   close.onclick = done;
   card.appendChild(close);
+}
+
+// ---------- shop ----------
+function shopPreview(grants) {
+  const cv = el('canvas', 'ic shopic');
+  cv.width = 22; cv.height = 33;
+  const c = cv.getContext('2d');
+  const look = { ...G.s.look };
+  for (const g of grants) { const [slot, v] = g.split(':'); look[slot] = /^\d+$/.test(v) ? +v : v; }
+  if (grants.some((g) => g.startsWith('hat:') || g.startsWith('hairColor:') || g.startsWith('extra:'))) look.outfit = 'none';
+  drawPlayer(c, look, 3, 6, {});
+  return cv;
+}
+function panelShop({ focus } = {}) {
+  const root = el('div', 'shop');
+  const rows = [];
+  if (!isNative) root.appendChild(el('div', 'note shopnote', 'The shop opens in the Android app. Everything here can only be bought there.'));
+  const status = el('div', 'note');
+  root.appendChild(status);
+
+  const act = async (fn, btn) => {
+    unlockAudio();
+    const res = await fn();
+    if (res.ok) {
+      sfx.coin(); buzz('heavy');
+      if (res.coins) toast(`+${fmt(res.coins)} coins!`, 'coin');
+      else if (res.owned) toast('You already own this.', 'check');
+      else if (res.message) toast(res.message, 'check');
+      else toast('Thank you! It is yours to wear in the Me tab.', 'star');
+      updateMeIcon();
+    } else if (res.message) denied(btn, res.message);
+    update();
+  };
+
+  // free coins
+  root.appendChild(el('div', 'branch', `${px('coin')} Free coins`));
+  {
+    const row = el('div', 'row');
+    row.innerHTML = `<div class="ic">${px('coin', 'lg')}</div><div class="info"><b>Watch an ad for ${SHOP.adCoins} coins</b><small class="ads"></small></div>`;
+    const btn = el('button', 'buy coin', '');
+    btn.onclick = () => act(watchAd, btn);
+    row.appendChild(btn);
+    root.appendChild(row);
+    rows.push(() => {
+      const left = adsLeftToday();
+      setText(row.querySelector('.ads'), `Only plays when you tap. ${left} left today.`);
+      setHTML(btn, shop.adBusy ? '…' : `Watch<small>+${SHOP.adCoins} ${px('coin')}</small>`);
+      btn.classList.toggle('no', !isNative || left <= 0 || shop.adBusy);
+    });
+  }
+
+  // coin packs
+  root.appendChild(el('div', 'branch', `${px('coin')} Coin packs`));
+  for (const pack of SHOP.coinPacks) {
+    const row = el('div', 'row');
+    row.innerHTML = `<div class="ic">${px('coin', 'lg')}</div><div class="info"><b>${pack.coins.toLocaleString('en-AU')} coins${pack.bonus ? ` <span class="lvl">+${pack.bonus}% bonus</span>` : ''}</b><small class="deal"></small></div>`;
+    const btn = el('button', 'buy', '');
+    row.appendChild(btn);
+    root.appendChild(row);
+    btn.onclick = () => act(() => buy(coinPackProduct(pack).id), btn);
+    rows.push(() => {
+      const p = coinPackProduct(pack);
+      const price = priceOf(p.id, p.discounted ? pack.firstPrice : pack.price);
+      setText(row.querySelector('.deal'), p.discounted ? `First purchase 10% off (normally ${priceOf(pack.id, pack.price)})` : 'For skills in the Skill Tree');
+      setHTML(btn, shop.busy ? '…' : `Buy<small>${price}</small>`);
+      btn.classList.toggle('no', !isNative || shop.busy);
+    });
+  }
+
+  // cosmetics
+  const section = (title, icon, list, kindLabel) => {
+    root.appendChild(el('div', 'branch', `${px(icon)} ${title}`));
+    for (const item of list) {
+      const row = el('div', 'row');
+      row.dataset.product = item.id;
+      row.appendChild(shopPreview(item.grants));
+      const info = el('div', 'info', `<b>${item.name}</b><small>${item.desc || kindLabel}</small><small>Shop only: can't be unlocked by picking</small>`);
+      row.appendChild(info);
+      const btn = el('button', 'buy', '');
+      row.appendChild(btn);
+      root.appendChild(row);
+      btn.onclick = () => {
+        if (ownsProduct(item.id)) { closeSheet(); openTab('me'); return; }
+        act(() => buy(item.id), btn);
+      };
+      rows.push(() => {
+        const owned = ownsProduct(item.id);
+        setHTML(btn, owned ? `Owned ${px('check')}<small>Wear it</small>` : shop.busy ? '…' : `Buy<small>${priceOf(item.id, item.price)}</small>`);
+        btn.classList.toggle('no', !owned && (!isNative || shop.busy));
+        btn.classList.toggle('coin', owned);
+      });
+    }
+  };
+  section('Seasonal themes', 'star', SHOP.seasons, 'Farm theme + outfit');
+  section('Full outfits', 'star', SHOP.outfits, 'Full outfit');
+  section('Farmer items', 'star', SHOP.items, 'Wear it with any outfit');
+
+  // restore + small print
+  const restore = el('button', 'chip', `${px('check')} Restore purchases`);
+  restore.onclick = () => act(restorePurchases, restore);
+  root.appendChild(restore);
+  if (isNative) {
+    const privacy = el('button', 'chip', `${px('gear')} Ad privacy choices`);
+    privacy.onclick = async () => { if (!(await adPrivacyOptions())) toast('No ad privacy choices are needed where you are.'); };
+    root.appendChild(privacy);
+  }
+  root.appendChild(el('div', 'note', 'Payments are handled by Google Play. Coins and items are tied to this game and can\'t be exchanged for money. Outfits and themes come back with Restore purchases on a new phone; coins are saved with your game.'));
+
+  const update = () => {
+    setText(status, isNative ? (shop.available ? `You have ${fmt(G.s.coins)} coins.` : 'Connecting to Google Play… If this stays, check your internet connection.') : '');
+    rows.forEach((f) => f());
+  };
+  onShopChange(() => { if (current && current.tab === 'shop') update(); });
+  const focusFn = focus ? () => { const r = root.querySelector(`[data-product="${focus}"]`); if (r) { r.scrollIntoView({ block: 'center' }); r.classList.add('flash'); } } : null;
+  return { el: root, update, focus: focusFn };
 }
 
 function panelMe() {
@@ -555,7 +689,7 @@ function panelMe() {
   danger.style.marginTop = '12px';
   const rb = el('button', 'chip', 'Reset all progress');
   rb.onclick = () => {
-    if (confirm('Delete your save and start over? This cannot be undone.')) { resetSave(); save(); location.reload(); }
+    if (confirm('Delete your save and start over? This cannot be undone. Bought outfits, items and themes stay; coins and progress are lost.')) { resetSave(); save(); location.reload(); }
   };
   danger.append(el('div', 'note', 'Danger zone'), rb);
   root.appendChild(danger);

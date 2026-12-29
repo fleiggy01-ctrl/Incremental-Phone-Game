@@ -1,9 +1,9 @@
 // Game state and all rules. No DOM access here so it can be tested in Node.
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
-  mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt,
-} from './data.js?v=12';
-import { rng, dayKey } from './util.js?v=12';
+  mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId,
+} from './data.js?v=13';
+import { rng, dayKey } from './util.js?v=13';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -174,7 +174,11 @@ export function tick(dt) {
 }
 
 // ---------- look unlocks ----------
-export const isUnlocked = (slot, val) => G.s.total >= unlockAt(slot, val);
+export function isUnlocked(slot, val) {
+  const product = PREMIUM.get(lookKey(slot, val));
+  if (product) return ownsProduct(product); // shop-only looks: owned or not
+  return G.s.total >= unlockAt(slot, val);
+}
 export const unlockedCount = () => UNLOCKS.filter((u) => G.s.total >= u.at).length;
 export const nextUnlock = () => UNLOCKS.find((u) => G.s.total < u.at) || null;
 
@@ -403,12 +407,65 @@ export function load() {
       try { localStorage.setItem(SAVE_KEY + '_bak', raw); } catch (e) { /* ignore */ }
     }
   }
+  loadIap();
   sanitizeLook();
   recalc();
   mapState(G.s.map);
   G.ready = true;
   return !!raw;
 }
+// ---------- purchases ledger ----------
+// Kept apart from the game save so "Reset all progress" keeps bought cosmetics and never lets a
+// coin purchase be credited twice. Holds no personal data: product ids and Google order ids only.
+export const IAP_KEY = 'spudillion_iap_v1';
+G.iap = { owned: [], credited: [], firstUsed: [], ads: { day: '', count: 0 } };
+export function loadIap() {
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem(IAP_KEY) || 'null'); } catch (e) { p = null; }
+  const arr = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(-500) : []);
+  G.iap = {
+    owned: arr(p && p.owned), credited: arr(p && p.credited), firstUsed: arr(p && p.firstUsed),
+    ads: p && p.ads && typeof p.ads.day === 'string' ? { day: p.ads.day, count: Math.max(0, Math.floor(num(p.ads.count))) } : { day: '', count: 0 },
+  };
+}
+export function saveIap() { try { localStorage.setItem(IAP_KEY, JSON.stringify(G.iap)); } catch (e) { /* ignore */ } }
+export const ownsProduct = (id) => G.iap.owned.includes(id);
+// Mark cosmetics as owned (from a purchase or from the store's records). Returns true if anything was new.
+export function grantProducts(ids) {
+  let changed = false;
+  for (const id of ids) if (!G.iap.owned.includes(id)) { G.iap.owned.push(id); changed = true; }
+  if (changed) saveIap();
+  return changed;
+}
+// Coin pack bought: credit it once per Google transaction. Returns the coins added (0 if already credited).
+export function creditCoinPurchase(productId, transactionId) {
+  const pack = SHOP.coinPacks.find((p) => p.id === productId || firstId(p.id) === productId);
+  if (!pack || !transactionId || G.iap.credited.includes(transactionId)) return 0;
+  G.iap.credited.push(transactionId);
+  if (G.iap.credited.length > 500) G.iap.credited.splice(0, G.iap.credited.length - 500);
+  if (productId === firstId(pack.id) && !G.iap.firstUsed.includes(pack.id)) G.iap.firstUsed.push(pack.id);
+  G.s.coins += pack.coins;
+  saveIap(); save();
+  return pack.coins;
+}
+// The 10%-off first purchase is offered once per pack.
+export const firstDiscountAvailable = (packId) => !G.iap.firstUsed.includes(packId);
+export function markFirstUsed(packId) { if (!G.iap.firstUsed.includes(packId)) { G.iap.firstUsed.push(packId); saveIap(); } }
+// Rewarded ads: SHOP.adsPerDay per local day, SHOP.adCoins each.
+export function adsLeftToday() {
+  const today = dayKey();
+  return G.iap.ads.day === today ? Math.max(0, SHOP.adsPerDay - G.iap.ads.count) : SHOP.adsPerDay;
+}
+export function creditAdReward() {
+  if (adsLeftToday() <= 0) return 0;
+  const today = dayKey();
+  if (G.iap.ads.day !== today) G.iap.ads = { day: today, count: 0 };
+  G.iap.ads.count++;
+  G.s.coins += SHOP.adCoins;
+  saveIap(); save();
+  return SHOP.adCoins;
+}
+
 // Older saves: secret locations were replaced by hidden coins, and sound on/off by volume settings.
 function migrate(p) {
   const s = G.s;
