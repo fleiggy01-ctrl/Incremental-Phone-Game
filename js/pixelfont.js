@@ -133,8 +133,9 @@ export function logoCanvas(text = 'Spudillion') {
   return cv;
 }
 
-// ---- cream letters on a wooden board (optionally hanging from two ropes) ----
-export function signCanvas(lines, { ropes = true } = {}) {
+// ---- cream letters on a wooden board ----
+// Ropes only make sense when the board hangs from something, so they are off by default.
+export function signCanvas(lines, { ropes = false } = {}) {
   const masks = lines.map((l) => lineMask(l, 1, 1));
   const tw = Math.max(...masks.map((m) => m.w)), LH = 9;
   const W = tw + 16, H = masks.length * LH + 9, top = ropes ? 4 : 0;

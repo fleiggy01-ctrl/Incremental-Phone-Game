@@ -15,6 +15,7 @@ These are things only the owner (fleiggy01-ctrl) can do. At the start of a sessi
 - [ ] If the personal Play developer account was created after Nov 13, 2023: recruit 12+ testers for the 14-day closed test.
 
 ## Decided
+- Art: wooden boards/signs have no ropes unless they visibly hang from or are nailed to something. Never describe the art as hand-drawn or hand-made.
 - Contact email: support@bustedpluggerstudios.com.
 - The game must NOT be playable on bustedpluggerstudios.com. The studio site is a normal project repo (Spudillion-Webpage) with its own custom domain, so the game's github.io Pages site is not served under the domain; it can stay on as a test link. Never give the user-site repo (fleiggy01-ctrl.github.io) this custom domain. The privacy policy lives on the studio site at /spudillion/privacy.html; keep it in sync with privacy.html in this repo.
 - Domain: bustedpluggerstudios.com (registered). Studio site at the root; the game is served at /Spudillion/ via the user-site custom domain.
