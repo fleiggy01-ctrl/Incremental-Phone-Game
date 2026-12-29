@@ -1,5 +1,5 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE } from './data.js?v=19';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=19';
 import { rng } from './util.js?v=19';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -7,7 +7,8 @@ const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(
 // ---------------- Farmer ----------------
 // The farmer is a 16x24 sprite with a dark outline, built once per look/pose and cached.
 // Coordinates below are body space: (0,0) is the top-left of the 16x24 box; hats may poke above it.
-const PAD_X = 3, PAD_Y = 6, BUF_W = 22, BUF_H = 33;
+// Padding leaves room for wings (sides), halos and tall hats (top).
+const PAD_X = 6, PAD_Y = 10, BUF_W = 28, BUF_H = 36;
 const OUTLINE = [42, 26, 18];
 const playerCache = new Map();
 
@@ -15,6 +16,71 @@ function shade(hex, amt) {
   const n = parseInt(hex.slice(1), 16);
   const f = (v) => Math.max(0, Math.min(255, Math.round(v + (amt < 0 ? v * amt : (255 - v) * amt))));
   return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+}
+
+// ---------- prestige cosmetics ----------
+const RAINBOW = ['#ff5a5a', '#ffa83a', '#ffe03a', '#5ad05a', '#3aa0ff', '#9a5aff'];
+// Material colour at a pixel: plain materials use base/light; rainbow cycles by row; cosmic gets star specks.
+function matColor(level, x, y, light = false) {
+  const m = PRESTIGE_MATERIALS[level] || PRESTIGE_MATERIALS[0];
+  if (m.rainbow) return RAINBOW[(((y + 40) % 6) + 6) % 6];
+  if (m.cosmic) return ((x * 7 + y * 13) % 11 === 0) ? '#ffffff' : light ? m.l : m.c;
+  return light ? m.l : m.c;
+}
+const lvlOf = (val, fam) => (typeof val === 'string' && val.startsWith(fam) ? +val.slice(fam.length) : -1);
+// 1px dark outline around everything drawn on a canvas so far.
+function outlineCanvas(c, w, h) {
+  const img = c.getImageData(0, 0, w, h), d = img.data;
+  const solid = new Uint8Array(w * h);
+  for (let i = 0; i < solid.length; i++) solid[i] = d[i * 4 + 3] > 0 ? 1 : 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x;
+    if (solid[i]) continue;
+    if ((x > 0 && solid[i - 1]) || (x < w - 1 && solid[i + 1]) || (y > 0 && solid[i - w]) || (y < h - 1 && solid[i + w])) {
+      d[i * 4] = OUTLINE[0]; d[i * 4 + 1] = OUTLINE[1]; d[i * 4 + 2] = OUTLINE[2]; d[i * 4 + 3] = 255;
+    }
+  }
+  c.putImageData(img, 0, 0);
+}
+// Cape and wings sit behind the farmer on their own outlined layer.
+function drawBack(look) {
+  const cape = lvlOf(look.back, 'cape'), wings = lvlOf(look.back, 'wings');
+  if (cape < 0 && wings < 0) return null;
+  const cv = document.createElement('canvas');
+  cv.width = BUF_W; cv.height = BUF_H;
+  const c = cv.getContext('2d');
+  const P = (x, y, w, h, light) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { c.fillStyle = matColor(cape >= 0 ? cape : wings, x + i, y + j, light); c.fillRect(x + i + PAD_X, y + j + PAD_Y, 1, 1); } };
+  if (cape >= 0) {
+    P(2, 11, 12, 3); P(1, 14, 14, 5); P(0, 19, 16, 3); P(1, 22, 14, 1);
+    P(1, 15, 1, 6, true); P(14, 15, 1, 6, true);
+  } else {
+    for (const side of [-1, 1]) {
+      const wing = (x, y, w, h, light) => { const x0 = side < 0 ? x : 16 - x - w; P(x0, y, w, h, light); };
+      wing(-2, 8, 4, 2); wing(-4, 10, 6, 3); wing(-5, 13, 6, 2); wing(-4, 15, 4, 2); wing(-3, 17, 2, 1);
+      wing(-3, 11, 1, 3, true); wing(-1, 9, 1, 5, true);
+    }
+  }
+  outlineCanvas(c, BUF_W, BUF_H);
+  return cv;
+}
+// Aura: a soft glowing ring two pixels out from the farmer's outline.
+function drawAura(body, level) {
+  const cv = document.createElement('canvas');
+  cv.width = BUF_W; cv.height = BUF_H;
+  const c = cv.getContext('2d');
+  const d = body.getContext('2d').getImageData(0, 0, BUF_W, BUF_H).data;
+  const solid = (x, y) => x >= 0 && y >= 0 && x < BUF_W && y < BUF_H && d[(y * BUF_W + x) * 4 + 3] > 0;
+  for (let y = 0; y < BUF_H; y++) for (let x = 0; x < BUF_W; x++) {
+    if (solid(x, y)) continue;
+    let near = false;
+    for (let dy = -2; dy <= 2 && !near; dy++) for (let dx = -2; dx <= 2; dx++) if (Math.abs(dx) + Math.abs(dy) <= 2 && solid(x + dx, y + dy)) { near = true; break; }
+    if (!near) continue;
+    const sparkle = (x * 3 + y * 5) % 9 === 0;
+    c.globalAlpha = sparkle ? 0.95 : 0.5;
+    c.fillStyle = matColor(level, x, y, sparkle);
+    c.fillRect(x, y, 1, 1);
+  }
+  return cv;
 }
 
 const lum = (hex) => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
@@ -75,6 +141,20 @@ function buildPlayer(look, frame, carry) {
   R(ovD, 7, 16, 2, 1);
   R(ovD, 7, 19, 2, 1);
   }
+
+  // --- prestige: boots, gloves, belt and badge ---
+  const boots = lvlOf(look.boots, 'boots'), gloves = lvlOf(look.gloves, 'gloves');
+  const belt = lvlOf(look.belt, 'belt'), badge = lvlOf(look.badge, 'badge');
+  if (boots >= 0) for (const [lx, lift] of legs) { R(matColor(boots, lx, 22, true), lx, 22 - lift, 3, 1); R(matColor(boots, lx, 23), lx, 23 - lift, 3, 1); }
+  const gloveCol = gloves >= 0 ? matColor(gloves, 0, 17) : null;
+  if (gloveCol) { R(gloveCol, ax[0], 17, 2, 2); R(gloveCol, ax[1], 17, 2, 2); R(matColor(gloves, 0, 17, true), ax[0], 17, 2, 1); R(matColor(gloves, 0, 17, true), ax[1], 17, 2, 1); }
+  if (belt >= 0) { for (let x = 4; x < 12; x++) R(matColor(belt, x, 18), x, 18, 1, 1); R(matColor(belt, 7, 18, true), 7, 18, 2, 1); }
+  const capeLv = lvlOf(look.back, 'cape');
+  if (capeLv >= 0) { // cape drapes over the shoulders, fastened at the neck
+    for (const sx of ax) { R(matColor(capeLv, sx, 12), sx, 12, 2, 2); R(matColor(capeLv, sx, 12, true), sx, 12, 2, 1); }
+    R('#ffd84a', ax[0] + 2, 12, 1, 1); R('#ffd84a', ax[1] - 1, 12, 1, 1);
+  }
+  if (badge >= 0) { const bx0 = fem ? 8 : 9; for (const [dx, dy] of [[0, -1], [-1, 0], [1, 0], [0, 1]]) R(matColor(badge, bx0 + dx, 15 + dy), bx0 + dx, 15 + dy, 1, 1); R(matColor(badge, bx0, 15, true), bx0, 15, 1, 1); }
 
   // --- head: neck, face, ears ---
   R(skinD, 7, 11, 2, 1);
@@ -184,22 +264,31 @@ function buildPlayer(look, frame, carry) {
     const spots = [[13, 13], [15, 12], [16, 14]];
     for (let i = 0; i < n; i++) { R('#c8964a', spots[i][0], spots[i][1], 2, 2); R('#e0b46a', spots[i][0], spots[i][1], 1, 1); }
     R('#8a5a34', 12, 15, 6, 4); R('#a87444', 12, 15, 6, 1); R('#6a4426', 13, 17, 4, 1);
-    R(skin, ax[1], 15, 2, 2);
+    R(gloveCol || skin, ax[1], 15, 2, 2);
   }
 
-  // --- 1px dark outline around everything drawn so far ---
-  const img = c.getImageData(0, 0, BUF_W, BUF_H), d = img.data;
-  const solid = new Uint8Array(BUF_W * BUF_H);
-  for (let i = 0; i < solid.length; i++) solid[i] = d[i * 4 + 3] > 0 ? 1 : 0;
-  for (let y = 0; y < BUF_H; y++) for (let x = 0; x < BUF_W; x++) {
-    const i = y * BUF_W + x;
-    if (solid[i]) continue;
-    if ((x > 0 && solid[i - 1]) || (x < BUF_W - 1 && solid[i + 1]) || (y > 0 && solid[i - BUF_W]) || (y < BUF_H - 1 && solid[i + BUF_W])) {
-      d[i * 4] = OUTLINE[0]; d[i * 4 + 1] = OUTLINE[1]; d[i * 4 + 2] = OUTLINE[2]; d[i * 4 + 3] = 255;
-    }
+  // --- prestige: halo floats above everything on the head ---
+  const halo = lvlOf(look.halo, 'halo');
+  if (halo >= 0) {
+    const M = (x, y, w, h, l) => R(matColor(halo, x, y, l), x, y, w, h);
+    // sits two pixels above whatever is on the head
+    const top = { none: 0, straw: -1, cap: -1, beanie: -3, bandana: 0, cowboy: -3, sunhat: -1, tophat: -5, crown: -2, pirate: -1, chef: -6, wizard: -6, flowercrown: 1, outfit: -4 }[hat] ?? -1;
+    const hy = Math.min(top, hs === 'mohawk' && hat === 'none' ? -3 : hs === 'bun' && hat === 'none' ? -2 : top) - 4;
+    M(5, hy, 6, 1); M(4, hy + 1, 1, 1); M(11, hy + 1, 1, 1); M(5, hy + 2, 6, 1); M(6, hy, 2, 1, true);
   }
-  c.putImageData(img, 0, 0);
-  return cv;
+
+  outlineCanvas(c, BUF_W, BUF_H);
+
+  // --- prestige layers behind the farmer: aura, then cape or wings ---
+  const aura = lvlOf(look.aura, 'aura'), back = drawBack(look);
+  if (aura < 0 && !back) return cv;
+  const fin = document.createElement('canvas');
+  fin.width = BUF_W; fin.height = BUF_H;
+  const fc = fin.getContext('2d');
+  if (back) fc.drawImage(back, 0, 0);
+  if (aura >= 0) fc.drawImage(drawAura(back ? (() => { const t = document.createElement('canvas'); t.width = BUF_W; t.height = BUF_H; const tc = t.getContext('2d'); tc.drawImage(back, 0, 0); tc.drawImage(cv, 0, 0); return t; })() : cv, aura), 0, 0);
+  fc.drawImage(cv, 0, 0);
+  return fin;
 }
 
 // ---------- shop outfits ----------
@@ -293,7 +382,7 @@ function drawOutfitHead(R, id, { skin }) {
 export function drawPlayer(c, look, px, py, o = {}) {
   const { frame = 0, carry = 0, facing = 1, dig = 0 } = o;
   const carryN = carry > 0 ? Math.min(3, 1 + Math.floor(carry * 3)) : 0;
-  const key = `${look.body}|${look.skin}|${look.hair}|${look.hairColor}|${look.hat}|${look.hatColor}|${look.shirt}|${look.pattern}|${look.overalls}|${look.length}|${look.extra}|${look.outfit}|${frame}|${carryN}`;
+  const key = `${look.body}|${look.skin}|${look.hair}|${look.hairColor}|${look.hat}|${look.hatColor}|${look.shirt}|${look.pattern}|${look.overalls}|${look.length}|${look.extra}|${look.outfit}|${look.back}|${look.aura}|${look.halo}|${look.boots}|${look.gloves}|${look.belt}|${look.badge}|${frame}|${carryN}`;
   let cv = playerCache.get(key);
   if (!cv) {
     if (playerCache.size > 150) playerCache.clear();
@@ -309,6 +398,63 @@ export function drawPlayer(c, look, px, py, o = {}) {
   c.restore();
 }
 export const PLAYER_BOX = { w: BUF_W, h: BUF_H, padX: PAD_X, padY: PAD_Y };
+
+// ---------- prestige pets (8x7, facing right) ----------
+// Letters: B body, H head, E ears, K eyes, N nose/beak, T tail, L legs, W wing, P patch.
+const QUAD = ['.....E.E', '....HHHH', 'T...HKHK', '.BBBBHHN', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'];
+const BIRD = ['...HHH..', '..HHHHH.', '..HHKHNN', 'BBBBBBB.', '.BBWBBB.', '..BBBB..', '...L.L..'];
+const PETS = [
+  { g: BIRD, pal: { B: '#ffd84a', H: '#ffe070', K: '#2a1a10', N: '#ff8a2a', L: '#ff8a2a', W: '#f0c030' } },             // chick
+  { g: QUAD, pal: { B: '#b07a44', H: '#c08a50', E: '#6a4424', K: '#2a1a10', N: '#2a1a10', T: '#b07a44', L: '#6a4424' } }, // puppy
+  { g: QUAD, pal: { B: '#9a9aa8', H: '#aaaab8', E: '#9a9aa8', K: '#3a8a3a', N: '#ff9ab0', T: '#9a9aa8', L: '#f0f0f0' } }, // kitten
+  { g: ['.....E.E', '.....E.E', '....HHHH', 'T...HKHN', '.BBBBHH.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#f4f0f2', H: '#ffffff', E: '#ffc0d0', K: '#2a1a10', N: '#ff8aa8', T: '#ffffff', L: '#e8e0e4' } }, // bunny
+  { g: QUAD, pal: { B: '#ffa8b8', H: '#ffb8c8', E: '#ff90a8', K: '#2a1a10', N: '#e87090', T: '#ff90a8', L: '#e87090' } }, // piglet
+  { g: BIRD, pal: { B: '#ffe060', H: '#ffe878', K: '#2a1a10', N: '#ff9a2a', L: '#ff9a2a', W: '#f0c838' } },             // duckling
+  { g: QUAD, pal: { B: '#e8782a', H: '#f08a3a', E: '#2a1a10', K: '#2a1a10', N: '#2a1a10', T: '#ffffff', L: '#2a1a10' } }, // fox cub
+  { g: ['..E..E..', '..HHHH..', '.HKHHKH.', '.HHNNHH.', '.BBWWBB.', '..BBBB..', '..L..L..'], pal: { B: '#8a6a4a', H: '#a07a50', E: '#6a4a2a', K: '#ffd84a', N: '#e8a040', L: '#e8a040', W: '#c8a070' } }, // owlet
+  { g: ['.....E.E', '....HHHH', 'T...PKPK', '.PBBBHHN', '.PBBBBB.', '.BBBBBP.', '.L.L.L.L'], pal: { B: '#f4f4f4', H: '#ffffff', E: '#222222', K: '#ffffff', P: '#222222', N: '#222222', T: '#f4f4f4', L: '#222222' } }, // panda
+  { g: ['.....E.E', '...WHHHH', 'T.WWHKHK', 'TBBBBHHN', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#4ac06a', H: '#5ad07a', E: '#ffd84a', K: '#2a1a10', N: '#ff6a4a', T: '#3aa05a', L: '#2a8a4a', W: '#8ae0a0' } }, // baby dragon
+];
+const petCache = new Map();
+function petCanvas(i) {
+  let cv = petCache.get(i);
+  if (cv) return cv;
+  cv = document.createElement('canvas');
+  cv.width = 10; cv.height = 9;
+  const c = cv.getContext('2d');
+  const pet = PETS[i];
+  pet.g.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') { c.fillStyle = pet.pal[ch] || '#000'; c.fillRect(x + 1, y + 1, 1, 1); } }));
+  outlineCanvas(c, 10, 9);
+  petCache.set(i, cv);
+  return cv;
+}
+// Pet standing with its feet on y, hopping a little. facing: 1 right, -1 left.
+export function drawPet(c, val, x, y, t, facing = 1) {
+  const i = lvlOf(val, 'pet');
+  if (i < 0) return;
+  const cv = petCanvas(i);
+  const hop = Math.round(Math.max(0, Math.sin(t * 5)) * 2);
+  rect(c, 'rgba(0,0,0,.22)', Math.round(x) + 1, Math.round(y), 8, 1);
+  c.save();
+  c.translate(Math.round(x) + 5, 0);
+  c.scale(facing < 0 ? -1 : 1, 1);
+  c.drawImage(cv, -5, Math.round(y) - 8 - hop);
+  c.restore();
+}
+// Sparkle trail: twinkling pixels around the farmer's feet (x, y = feet centre).
+export function drawTrail(c, val, x, y, t) {
+  const lv = lvlOf(val, 'trail');
+  if (lv < 0) return;
+  for (let k = 0; k < 6; k++) {
+    const ph = t * 2.2 + k * 1.7;
+    const life = ph % 1;
+    const sx = Math.round(x + Math.sin(k * 2.3 + Math.floor(ph) * 1.1) * 8), sy = Math.round(y - 1 - life * 6);
+    c.globalAlpha = 1 - life;
+    rect(c, matColor(lv, sx, sy + k, true), sx, sy, 1, 1);
+    if (life < 0.4) { rect(c, matColor(lv, sx, sy + k), sx - 1, sy, 1, 1); rect(c, matColor(lv, sx, sy + k), sx + 1, sy, 1, 1); }
+  }
+  c.globalAlpha = 1;
+}
 
 // ---------------- Item icons (10x10) ----------------
 const ICON_PAL = { k: '#2b2b2b', g: '#9a9a9a', w: '#e8e8e8', b: '#8a5a34', r: '#c0392b', y: '#f1c40f', l: '#3b8ed0', G: '#4caf50', o: '#e67e22', p: '#9b59b6', c: '#35d0c8' };
