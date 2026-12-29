@@ -8,12 +8,13 @@
 //   GET  {apiUrl}?limit=100            -> [{ name, total }, ...] sorted descending
 //   POST {apiUrl}  { id, name, total } -> 204
 // When the request fails the game falls back to the simulated board.
-import { rng } from './util.js?v=20';
+import { rng } from './util.js?v=21';
 
 export const LEADERBOARD = { apiUrl: null };
 
 const FIRST = ['Spud', 'Tater', 'Farmer', 'Dirty', 'Lucky', 'Old', 'Big', 'Tiny', 'Mash', 'Crispy', 'Muddy', 'Hasty', 'Captain', 'Granny', 'Sir'];
 const SECOND = ['Mcgee', 'Digger', 'Barnes', 'Tuber', 'Jones', 'Hoe', 'Fries', 'Boots', 'Russet', 'Yam', 'Gold', 'Overall', 'Patch', 'Harvest', 'Bucket'];
+const SUFFIX = ['Jr', 'Sr', 'of the Hills', 'the Bold', 'of Spud Creek', 'the Quick', 'from the Valley', 'the Green'];
 const EPOCH = Date.UTC(2025, 0, 1);
 
 export function simulatedRivals(now = Date.now()) {
@@ -21,7 +22,9 @@ export function simulatedRivals(now = Date.now()) {
   const r = rng('spudillion-rivals-v1');
   const out = [];
   for (let i = 0; i < 99; i++) {
-    const name = `${FIRST[Math.floor(r() * FIRST.length)]} ${SECOND[Math.floor(r() * SECOND.length)]}${r() < 0.4 ? Math.floor(r() * 99) : ''}`;
+    // (same random calls as before so every rival keeps their score)
+    let name = `${FIRST[Math.floor(r() * FIRST.length)]} ${SECOND[Math.floor(r() * SECOND.length)]}${r() < 0.4 ? ' ' + SUFFIX[Math.floor(r() * 99) % SUFFIX.length] : ''}`;
+    for (let k = 2; out.some((o) => o.name === name); k++) name = name.replace(/ (II|III|IV|V|VI)$/, '') + ' ' + ['', '', 'II', 'III', 'IV', 'V', 'VI'][Math.min(k, 6)];
     const base = Math.pow(10, 3 + 7 * Math.pow(r(), 0.8));
     const slope = 0.02 + r() * 0.06;
     out.push({ name, total: Math.floor(base * (1 + days * slope)), rival: true });

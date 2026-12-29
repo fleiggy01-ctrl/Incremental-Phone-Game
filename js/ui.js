@@ -3,22 +3,22 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=20';
+} from './data.js?v=21';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
-} from './state.js?v=20';
-import { fmt, fmtTime, fmtCountdown } from './util.js?v=20';
-import { drawThemeSample } from './themes.js?v=20';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=20';
-import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites.js?v=20';
-import { loadBoard } from './leaderboard.js?v=20';
-import { px, portraitURL } from './icons.js?v=20';
-import { isNative, buzz, applySystemBars } from './native.js?v=20';
-import { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow } from './shop.js?v=20';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=20';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=20';
+} from './state.js?v=21';
+import { fmt, fmtTime, fmtCountdown } from './util.js?v=21';
+import { drawThemeSample } from './themes.js?v=21';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=21';
+import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites.js?v=21';
+import { loadBoard } from './leaderboard.js?v=21';
+import { px, portraitURL } from './icons.js?v=21';
+import { isNative, buzz, applySystemBars } from './native.js?v=21';
+import { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow } from './shop.js?v=21';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=21';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=21';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -104,7 +104,7 @@ export function choice(html, buttons) {
   modalQueue.push((card, close) => {
     card.innerHTML = html;
     for (const bt of buttons) {
-      const b = el('button', bt.alt ? 'big wide alt' : 'big wide', bt.text);
+      const b = el('button', `big wide${bt.alt ? ' alt' : ''}${bt.danger ? ' danger' : ''}`, bt.text);
       b.onclick = () => { close(); bt.onClick(); };
       card.appendChild(b);
     }
@@ -262,7 +262,7 @@ function panelUpgrades() {
   const effect = (id) => {
     const st = G.st, s = G.s;
     switch (id) {
-      case 'grip': return `${fmt(st.handPower)} potatoes per dig`;
+      case 'grip': return `${fmt(st.handPower)} ${st.handPower === 1 ? 'potato' : 'potatoes'} per dig`;
       case 'lucky': return `${Math.round(st.critChance * 100)}% lucky dig chance, pays x${st.critMult}`;
       case 'value': return `x${st.valueMult.toFixed(2)} cash per potato`;
       case 'basket': return `Basket holds ${st.capacity}`;
@@ -395,6 +395,7 @@ function panelMaps() {
   const root = el('div');
   const rp = replantCard();
   root.appendChild(rp.el);
+  rp.el.hidden = G.s.unlockedMax < 5 && !G.s.replants; // nothing to plan for on the first few farms
   root.appendChild(el('div', 'note', 'Maps never run out. Each one pays more per potato, and your farmhouse gets a little nicer on every new farm.'));
   const list = el('div');
   root.appendChild(list);
@@ -507,8 +508,9 @@ function panelRanks() {
   const root = el('div', '', '<div class="note">Loading…</div>');
   loadBoard(G.s, Date.now()).then((b) => {
     root.innerHTML = '';
-    root.appendChild(el('div', 'note', `You are ranked #${b.rank} with ${fmt(Math.floor(G.s.total))} potatoes picked.` +
-      (b.simulated ? ' This board uses simulated rivals until an online server is configured.' : '')));
+    const n = Math.floor(G.s.total);
+    root.appendChild(el('div', 'note', `You're #${b.rank} with ${fmt(n)} ${n === 1 ? 'potato' : 'potatoes'} picked.` +
+      (b.simulated ? ' Your rivals are computer farmers from around the valley, and they keep picking every day.' : '')));
     const mkRow = (r) => el('div', 'rank' + (r.me ? ' me' : ''), `<span class="n">#${r.rank}</span><span class="nm"></span><b>${fmt(r.total)}</b>`);
     b.top.forEach((r) => { const row = mkRow(r); row.querySelector('.nm').textContent = r.name; root.appendChild(row); });
     if (b.rank > 100) { const row = mkRow({ ...b.me, rank: b.rank }); row.querySelector('.nm').textContent = b.me.name; root.appendChild(row); }
@@ -980,7 +982,10 @@ function panelMe({ group } = {}) {
   danger.style.marginTop = '12px';
   const rb = el('button', 'chip', 'Reset all progress');
   rb.onclick = () => {
-    if (confirm('Delete your save and start over? This cannot be undone. Bought outfits, items and themes stay; Skill Coins and progress are lost, and your cloud save is replaced too.')) { resetSave(); save(); location.reload(); }
+    closeSheet();
+    choice(`<h3>${px('close')} Reset all progress?</h3><p>This deletes your farm and starts over. It can't be undone.</p>`
+      + `<p><b>You keep:</b> bought outfits, items and themes.<br><b>You lose:</b> Skill Coins, upgrades, tools, farms and prestige, and your cloud save is replaced too.</p>`,
+      [{ text: 'Keep my farm', onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => { resetSave(); save(); location.reload(); } }]);
   };
   danger.append(el('div', 'note', 'Danger zone'), rb);
   root.appendChild(danger);

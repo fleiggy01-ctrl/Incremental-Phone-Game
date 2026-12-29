@@ -1,3 +1,6 @@
+/* Pixelify Sans (SIL Open Font License 1.1, see css/fonts/OFL-PixelifySans.txt): the same crisp pixel
+   lettering on every phone for headings, buttons, tabs and numbers. Longer text stays in the plain font. */
+@font-face { font-family: 'Pixelify'; src: url('fonts/PixelifySans.ttf') format('truetype'); font-weight: 400 700; font-display: swap; }
 /* Spudillion UI: wooden frames and parchment panels to match the pixel-art farm.
    Pixel corners come from clip-path notches; outlines are the same dark brown as the sprites. */
 /* Fixed pixel-art colours: opt out of automatic dark mode. */
@@ -18,7 +21,7 @@
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: var(--planks), var(--wood-dd); color: var(--ink); overscroll-behavior: none;
-  font: 700 14px/1.3 "Trebuchet MS", ui-rounded, system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
+  font: 700 14px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-user-select: none; }
 button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
 /* Taps always land on the button itself, never on text or icons inside it. */
 button * { pointer-events: none; }
@@ -271,3 +274,26 @@ canvas.shopic { width: 44px; height: 66px; flex: none; image-rendering: pixelate
 .row.suggested { box-shadow: inset 0 0 0 2px var(--outline), inset 0 0 0 4px #3aa0ff; }
 .sug { background: #3a7ae0; color: #fff; padding: 0 4px; font-size: 10px; clip-path: var(--notch); white-space: nowrap; }
 .sug .px { width: 10px; height: 10px; vertical-align: -1px; }
+
+/* pixel lettering for headings, buttons, tabs and numbers */
+:root { --pixel: 'Pixelify', system-ui, sans-serif; }
+h2, h3, #sheettitle, .branch, .big, .buy, .chip, .seg button, .subtabs button, #tabs button, .stat b, #haultext, #mapname, #mappct,
+.row .info b, .lvl, .ltd, .sug, .alert, .rank b, .rank .n, .creator label { font-family: var(--pixel); font-weight: 600; letter-spacing: 0.2px;
+  font-size-adjust: 0.56; /* Pixelify's letters are small for their size: match the plain font */ }
+.buy small, .chip small { font-family: var(--pixel); font-weight: 500; }
+
+/* panels slide up when they open */
+#sheet:not([hidden]) { animation: sheetin .16s ease-out; }
+@keyframes sheetin { from { transform: translateY(24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #sheet:not([hidden]) { animation: none; } }
+.big.danger { background: #c0392b; }
+.rank .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* tab labels stay compact so every tab fits; long item names wrap instead of being cut off */
+#tabs button, .subtabs button { font-size-adjust: none; }
+.row .info b { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: normal; hyphens: none; }
+.stat b { font-size-adjust: none; }
+@media (max-width: 379px) { .subtabs button { font-size: 10px; letter-spacing: -0.2px; } }
+@media (max-width: 379px) {
+  .row .info b, #haultext, .buy, .buy small { font-size-adjust: none; }
+  #haultext { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
