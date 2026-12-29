@@ -1,7 +1,7 @@
 // DOM side: HUD, tabs, panels, character creator, modals.
 import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
-  mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem,
+  mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
 } from './data.js?v=19';
 import {
@@ -11,6 +11,7 @@ import {
 } from './state.js?v=19';
 import { fmt, fmtTime, fmtCountdown } from './util.js?v=19';
 import { drawThemeSample } from './themes.js?v=19';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=19';
 import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites.js?v=19';
 import { loadBoard } from './leaderboard.js?v=19';
 import { px, portraitURL } from './icons.js?v=19';
@@ -186,7 +187,7 @@ export function closeSheet() {
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.remove('on'));
 }
 export function openTab(tab, opts = {}) {
-  if (current && current.tab === tab && !opts.focus) { closeSheet(); return; }
+  if (current && current.tab === tab && !opts.focus && !opts.tab && !opts.group) { closeSheet(); return; }
   const builders = { shop: panelShop, upgrades: panelUpgrades, items: panelItems, maps: panelMaps, skills: panelSkills, daily: panelDaily, ranks: panelRanks, me: panelMe };
   const panel = builders[tab](opts);
   current = { tab, panel };
@@ -201,7 +202,37 @@ export function openTab(tab, opts = {}) {
   if (panel.update) { panel.update(); tickHandle = setInterval(panel.update, 250); }
   if (panel.focus) requestAnimationFrame(panel.focus);
 }
-export const openShop = (focus) => openTab('shop', { focus });
+export const openShop = (focus, tab) => openTab('shop', { focus, tab });
+
+// ---------- alert badges ----------
+// A blinking red "!" on a button. Its parent needs position: relative (the CSS gives it .has-alert).
+function badge(btn, on) {
+  if (!btn) return;
+  let b = btn.querySelector(':scope > .alert');
+  if (on && !b) { b = el('span', 'alert', '!'); b.setAttribute('aria-label', 'New'); btn.appendChild(b); btn.classList.add('has-alert'); }
+  else if (!on && b) { b.remove(); btn.classList.remove('has-alert'); }
+}
+// Tab buttons outside the panels: Me, Daily and the shop's "+" on the Skill Coins counter.
+export function updateAlerts() {
+  badge(document.querySelector('#tabs [data-tab="me"]'), anyAlert('me:'));
+  badge(document.querySelector('#tabs [data-tab="daily"]'), hasAlert('daily'));
+  const coin = $('coins') && $('coins').closest('.stat');
+  badge(coin, anyAlert('shop:'));
+}
+// A row of sub-tabs. defs: [[id, label]]. onPick(id) shows that pane.
+function subTabs(defs, active, onPick, area) {
+  const bar = el('div', 'subtabs');
+  const btns = defs.map(([id, label]) => {
+    const b = el('button', id === active ? 'on' : '', label);
+    b.type = 'button';
+    b.onclick = () => { btns.forEach((x) => x.classList.toggle('on', x === b)); onPick(id); markSeen(`${area}:${id}`); refresh(); updateAlerts(); };
+    bar.appendChild(b);
+    return b;
+  });
+  const refresh = () => defs.forEach(([id], i) => badge(btns[i], hasAlert(`${area}:${id}`)));
+  refresh();
+  return { el: bar, refresh };
+}
 
 function buyModeBar(onChange) {
   const bar = el('div', 'seg');
@@ -395,7 +426,7 @@ function panelSkills() {
   const root = el('div');
   const rows = [];
   const toShop = el('button', 'chip', `${px('coin')} Get more Skill Coins in the Shop`);
-  toShop.onclick = () => openShop();
+  toShop.onclick = () => openShop(null, 'coins');
   root.appendChild(toShop);
   root.appendChild(el('div', 'note', `Spend Skill Coins here. Every hand dig has a ${COIN_CHANCE * 100}% chance to turn up a hidden Skill Coin. Daily challenges pay Skill Coins too.`));
   BRANCHES.forEach((br) => {
@@ -452,6 +483,7 @@ function panelDaily() {
     const now = new Date(), end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
     setText(head, `New challenges in ${fmtTime((end - now) / 1000)}. Streak: ${G.s.daily.streak} day${G.s.daily.streak === 1 ? '' : 's'} (bonus Skill Coins on every claim).`);
     rows.forEach((f) => f());
+    markSeen('daily'); updateAlerts();
   };
   return { el: root, update };
 }
@@ -473,7 +505,7 @@ function panelRanks() {
 const OLD_CHIPS = new Set(['straw', 'cap', 'beanie', 'bandana', 'cowboy', 'sunhat', 'tophat', 'crown', 'pirate', 'chef', 'wizard', 'scarf', 'glasses', 'freckles', 'shades', 'christmas', 'easter', 'halloween', 'summer', 'astronaut', 'knight', 'beekeeper', 'santa', 'bunny', 'witch']);
 const DYED_HATS = new Set(['straw', 'cap', 'beanie', 'bandana', 'cowboy', 'sunhat', 'tophat']);
 // first: only body (male/female), skin tone and name. Otherwise every option is shown, with locked ones greyed out.
-export function buildCreator({ onDone, doneText, first = false } = {}) {
+export function buildCreator({ onDone, doneText, first = false, startGroup = null } = {}) {
   const root = el('div', 'creator');
   const prev = el('canvas', 'preview');
   prev.width = 180; prev.height = 180;
@@ -488,11 +520,28 @@ export function buildCreator({ onDone, doneText, first = false } = {}) {
   };
   root.appendChild(prev);
 
+  // sub-tabs: Farmer, Clothes, Extras, Costumes, Themes (the first-run creator shows only the basics)
+  const GROUP_OF = {};
+  for (const [g, slots] of Object.entries(ME_GROUPS)) for (const sl of slots) GROUP_OF[sl] = g;
+  const panes = {};
+  let activeGroup = 'farmer';
+  for (const g of Object.keys(ME_GROUPS)) panes[g] = el('div', 'pane');
+  let tabs = null;
+  if (!first) {
+    activeGroup = startGroup && panes[startGroup] ? startGroup : Object.keys(ME_GROUPS).find((g) => hasAlert(`me:${g}`)) || 'farmer';
+    tabs = subTabs([['farmer', 'Farmer'], ['clothes', 'Clothes'], ['extras', 'Extras'], ['costumes', 'Costumes'], ['themes', 'Themes']], activeGroup,
+      (g) => { activeGroup = g; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== g; }, 'me');
+    root.appendChild(tabs.el);
+    for (const [k, pn] of Object.entries(panes)) { pn.hidden = k !== activeGroup; root.appendChild(pn); }
+    markSeen(`me:${activeGroup}`);
+  }
+  const paneFor = (slot) => (first ? root : panes[GROUP_OF[slot]] || root);
+
   const nameLbl = el('label', '', 'Name');
   const name = el('input');
   name.type = 'text'; name.maxLength = 16; name.value = G.s.name;
   name.oninput = () => { G.s.name = name.value.trim().slice(0, 16) || 'Farmer'; };
-  root.append(nameLbl, name);
+  paneFor('body').append(nameLbl, name);
 
   const groups = [
     ['Farmer', 'body', O.body, 'chip'], ['Skin tone', 'skin', O.skin, 'sw'], ['Hair style', 'hair', O.hair, 'chip'],
@@ -512,9 +561,10 @@ export function buildCreator({ onDone, doneText, first = false } = {}) {
   const refreshers = [];
   for (const [label, key, opts, kind] of groups) {
     if (first && key !== 'body' && key !== 'skin') continue;
-    root.appendChild(el('label', '', label));
+    const pane = paneFor(key);
+    pane.appendChild(el('label', '', label));
     // the accent colour only shows on some hats and extras: say so when nothing worn uses it
-    const hint = key === 'hatColor' ? root.appendChild(el('div', 'note hint')) : null;
+    const hint = key === 'hatColor' ? pane.appendChild(el('div', 'note hint')) : null;
     const wrap = el('div', 'opts');
     const btns = opts.map((o, i) => {
       const val = kind === 'sw' ? i : o;
@@ -551,11 +601,12 @@ export function buildCreator({ onDone, doneText, first = false } = {}) {
     };
     refreshers.push(refresh);
     refresh();
-    root.appendChild(wrap);
+    pane.appendChild(wrap);
   }
   // Prestige rewards: the ones earned so far, plus only the next one (locked).
   if (!first) {
-    root.appendChild(el('label', '', `Prestige rewards (tier ${prestigeTier()} of ${PRESTIGE_MAX})`));
+    const xp = panes.extras;
+    xp.appendChild(el('label', '', `Prestige rewards (tier ${prestigeTier()} of ${PRESTIGE_MAX})`));
     const wrap = el('div', 'opts');
     const tier = prestigeTier();
     const list = PRESTIGE_ITEMS.filter((it) => it.tier <= tier);
@@ -577,8 +628,10 @@ export function buildCreator({ onDone, doneText, first = false } = {}) {
     if (!list.length && !next) wrap.remove();
     refreshers.push(() => btns.forEach(([b, it]) => { b.classList.toggle('on', G.s.look[it.slot] === it.val); b.textContent = it.name; }));
     refreshers.at(-1)();
-    root.appendChild(wrap);
-    if (list.length) root.appendChild(el('div', 'note', 'Tap a reward to wear it, and tap it again to take it off. Capes and wings share a spot on your back.'));
+    xp.appendChild(wrap);
+    if (list.length) xp.appendChild(el('div', 'note', 'Tap a reward to wear it, and tap it again to take it off. Capes and wings share a spot on your back.'));
+    panes.costumes.appendChild(el('div', 'note', 'More costumes are in the Shop.'));
+    panes.themes.appendChild(el('div', 'note', 'Farm themes change the decorations and the animals on your farm. New ones arrive in the Shop every day.'));
   }
   if (first) root.appendChild(el('div', 'note', 'More hair styles, hats, colours and clothes unlock as you pick more potatoes.'));
   else {
@@ -600,6 +653,8 @@ export function buildCreator({ onDone, doneText, first = false } = {}) {
   }
   redraw();
   root.refresh = () => { refreshers.forEach((f) => f()); redraw(); };
+  // keep the open sub-tab marked as seen, and the other sub-tabs' alerts current
+  root.tick = () => { if (tabs) { markSeen(`me:${activeGroup}`); tabs.refresh(); } };
   return root;
 }
 
@@ -737,12 +792,36 @@ function shopPreview(grants) {
   drawPlayer(c, look, 3, 6, {});
   return cv;
 }
-function panelShop({ focus } = {}) {
+// Which shop tab and Me sub-tab an item belongs to.
+const productTab = (item) => {
+  if (SHOP.coinPacks.some((pk) => pk.id === item.id)) return 'coins';
+  const slots = item.grants.map((g) => g.split(':')[0]);
+  if (slots.includes('theme')) return 'themes';
+  if (slots.includes('outfit')) return 'costumes';
+  return 'items';
+};
+const meGroupFor = (item) => {
+  const slot = item.grants[0].split(':')[0];
+  return Object.keys(ME_GROUPS).find((g) => ME_GROUPS[g].includes(slot)) || 'farmer';
+};
+
+function panelShop({ focus, tab } = {}) {
   const root = el('div', 'shop');
   const rows = [];
   if (!isNative) root.appendChild(el('div', 'note shopnote', 'The shop opens in the Android app. Everything here can only be bought there.'));
   const status = el('div', 'note');
   root.appendChild(status);
+
+  // tabs: Themes, Costumes, Coins, Farmer items. Opens on the tab asked for, the one holding the
+  // focused item, the first tab with something new, or Themes.
+  const TABS = [['themes', 'Themes'], ['costumes', 'Costumes'], ['coins', 'Coins'], ['items', 'Items']];
+  const panes = Object.fromEntries(TABS.map(([id]) => [id, el('div', 'pane')]));
+  const focusItem = focus && COSMETIC_PRODUCTS.find((p) => p.id === focus);
+  let active = tab || (focusItem && productTab(focusItem)) || (TABS.find(([id]) => hasAlert(`shop:${id}`)) || ['coins'])[0];
+  const tabs = subTabs(TABS, active, (id) => { active = id; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== id; }, 'shop');
+  root.appendChild(tabs.el);
+  for (const [k, pn] of Object.entries(panes)) { pn.hidden = k !== active; root.appendChild(pn); }
+  markSeen(`shop:${active}`);
 
   const act = async (fn, btn) => {
     unlockAudio();
@@ -758,11 +837,11 @@ function panelShop({ focus } = {}) {
     update();
   };
 
-  // cosmetics. Timed items (seasonal packs) only show while on sale, or once owned, with a countdown.
-  const section = (title, icon, list, kindLabel, emptyNote, afterHead) => {
-    root.appendChild(el('div', 'branch', `${px(icon)} ${title}`));
-    if (afterHead) root.appendChild(afterHead);
-    const empty = emptyNote ? root.appendChild(el('div', 'note', emptyNote)) : null;
+  // Timed items (daily, seasonal, holiday) only show while on sale (or once owned), with a countdown.
+  const section = (pane, title, icon, list, kindLabel, emptyNote, afterHead) => {
+    pane.appendChild(el('div', 'branch', `${px(icon)} ${title}`));
+    if (afterHead) pane.appendChild(afterHead);
+    const empty = emptyNote ? pane.appendChild(el('div', 'note', emptyNote)) : null;
     const shown = [];
     for (const item of list) {
       const row = el('div', 'row');
@@ -774,9 +853,9 @@ function panelShop({ focus } = {}) {
       shown.push(row);
       const btn = el('button', 'buy', '');
       row.appendChild(btn);
-      root.appendChild(row);
+      pane.appendChild(row);
       btn.onclick = () => {
-        if (ownsProduct(item.id)) { closeSheet(); openTab('me'); return; }
+        if (ownsProduct(item.id)) { closeSheet(); openTab('me', { group: meGroupFor(item) }); return; }
         act(() => buy(item.id), btn);
       };
       rows.push(() => {
@@ -793,20 +872,28 @@ function panelShop({ focus } = {}) {
     }
     if (empty) rows.push(() => { empty.hidden = shown.some((r) => !r.hidden); });
   };
-  // today's offers (AEST day): one theme and one cosmetic, then they rotate at midnight
-  const timer = el('div', 'note daily-timer');
-  rows.push(() => setText(timer, `A new farm theme and item arrive in ${fmtCountdown(dailyEnds(shopNow()) - shopNow())} (midnight AEST).`));
-  section('Today only', 'star', [...ROTATING_THEMES, ...DAILY_ITEMS], 'Farmer item', null, timer);
+  const dailyTimer = (what) => {
+    const t = el('div', 'note daily-timer');
+    rows.push(() => setText(t, `A new ${what} arrives in ${fmtCountdown(dailyEnds(shopNow()) - shopNow())} (midnight AEST).`));
+    return t;
+  };
 
-  // free coins
-  root.appendChild(el('div', 'branch', `${px('coin')} Free Skill Coins`));
+  // ---- Themes ----
+  section(panes.themes, "Today's theme", 'star', ROTATING_THEMES, 'Farm theme', null, dailyTimer('farm theme'));
+  section(panes.themes, 'Seasonal packs and holiday themes', 'star', [...SHOP.seasons, ...DATED_THEMES], 'Farm theme + outfit', 'These come to the shop two weeks before their day: Lunar New Year, Easter, the Winter Solstice (21 June), Halloween, Summer (from 17 November) and Christmas.');
+  section(panes.themes, 'Farm themes', 'star', SHOP.themes, 'Farm theme');
+  // ---- Costumes ----
+  section(panes.costumes, 'Full outfits', 'star', SHOP.outfits, 'Full outfit');
+  panes.costumes.appendChild(el('div', 'note', 'Seasonal packs (in Themes) come with a costume too.'));
+  // ---- Coins ----
+  panes.coins.appendChild(el('div', 'branch', `${px('coin')} Free Skill Coins`));
   {
     const row = el('div', 'row');
     row.innerHTML = `<div class="ic">${px('coin', 'lg')}</div><div class="info"><b>Watch an ad for ${SHOP.adCoins} Skill Coins</b><small class="ads"></small></div>`;
     const btn = el('button', 'buy coin', '');
     btn.onclick = () => act(watchAd, btn);
     row.appendChild(btn);
-    root.appendChild(row);
+    panes.coins.appendChild(row);
     rows.push(() => {
       const left = adsLeftToday();
       setText(row.querySelector('.ads'), `Only plays when you tap. ${left} left today.`);
@@ -814,15 +901,13 @@ function panelShop({ focus } = {}) {
       btn.classList.toggle('no', !isNative || left <= 0 || shop.adBusy);
     });
   }
-
-  // coin packs
-  root.appendChild(el('div', 'branch', `${px('coin')} Skill Coin packs`));
+  panes.coins.appendChild(el('div', 'branch', `${px('coin')} Skill Coin packs`));
   for (const pack of SHOP.coinPacks) {
     const row = el('div', 'row');
     row.innerHTML = `<div class="ic">${px('coin', 'lg')}</div><div class="info"><b>${pack.coins.toLocaleString('en-AU')} Skill Coins${pack.bonus ? ` <span class="lvl">+${pack.bonus}% bonus</span>` : ''}</b><small class="deal"></small></div>`;
     const btn = el('button', 'buy', '');
     row.appendChild(btn);
-    root.appendChild(row);
+    panes.coins.appendChild(row);
     btn.onclick = () => act(() => buy(coinPackProduct(pack).id), btn);
     rows.push(() => {
       const p = coinPackProduct(pack);
@@ -832,14 +917,11 @@ function panelShop({ focus } = {}) {
       btn.classList.toggle('no', !isNative || shop.busy);
     });
   }
+  // ---- Farmer items ----
+  section(panes.items, "Today's item", 'star', DAILY_ITEMS, 'Farmer item', null, dailyTimer('farmer item'));
+  section(panes.items, 'Farmer items', 'star', SHOP.items, 'Wear it with any outfit');
 
-  // cosmetics
-  section('Seasonal packs', 'star', [...SHOP.seasons, ...DATED_THEMES], 'Farm theme + outfit', 'Seasonal packs and holiday themes come to the shop two weeks before their day: Lunar New Year, Easter, the Winter Solstice (21 June), Halloween, Summer (from 17 November) and Christmas.');
-  section('Farm themes', 'star', SHOP.themes, 'Farm theme');
-  section('Full outfits', 'star', SHOP.outfits, 'Full outfit');
-  section('Farmer items', 'star', SHOP.items, 'Wear it with any outfit');
-
-  // restore + small print
+  // restore + small print (every tab)
   const restore = el('button', 'chip', `${px('check')} Restore purchases`);
   restore.onclick = () => act(restorePurchases, restore);
   root.appendChild(restore);
@@ -853,18 +935,20 @@ function panelShop({ focus } = {}) {
   const update = () => {
     setText(status, isNative ? (shop.available ? `You have ${fmt(G.s.coins)} Skill Coins.` : 'Connecting to Google Play… If this stays, check your internet connection.') : '');
     rows.forEach((f) => f());
+    markSeen(`shop:${active}`);
+    tabs.refresh();
   };
   onShopChange(() => { if (current && current.tab === 'shop') update(); });
   const focusFn = focus ? () => { const r = root.querySelector(`[data-product="${focus}"]`); if (r) { r.scrollIntoView({ block: 'center' }); r.classList.add('flash'); } } : null;
   return { el: root, update, focus: focusFn };
 }
 
-function panelMe() {
+function panelMe({ group } = {}) {
   const root = el('div');
-  const creator = buildCreator();
+  const creator = buildCreator({ startGroup: group });
   root.appendChild(creator);
   let seen = unlockedCount();
-  const update = () => { const n = unlockedCount(); if (n !== seen) { seen = n; creator.refresh(); } };
+  const update = () => { const n = unlockedCount(); if (n !== seen) { seen = n; creator.refresh(); } creator.tick(); };
   const stats = el('div', 'note');
   stats.innerHTML = `Digs by hand: ${fmt(G.s.taps)} · Trips: ${fmt(G.s.trips)} · Lucky digs: ${fmt(G.s.crits)} · Hidden Skill Coins found: ${fmt(G.s.coinsFound)}<br>Cash per potato here: ${fmt(valuePerPotato())}`;
   root.appendChild(stats);

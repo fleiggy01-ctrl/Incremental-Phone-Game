@@ -1,0 +1,60 @@
+// Red "!" alerts on tabs whose selection changed since the player last looked.
+// Each tab has a fingerprint of what it currently offers; the tab alerts while that fingerprint
+// differs from the one saved when the player last had the tab open (G.s.seen).
+import { LOOK_OPTS, PRESTIGE_SLOTS, SHOP, DATED_THEMES, productAvailable, dailyTheme, dailyItem } from './data.js?v=19';
+import { G, isUnlocked } from './state.js?v=19';
+import { shopNow } from './shop.js?v=19';
+
+// Me tab groups: which look slots each sub-tab holds.
+export const ME_GROUPS = {
+  farmer: ['body', 'skin', 'hair', 'hairColor'],
+  clothes: ['hat', 'hatColor', 'shirt', 'pattern', 'overalls', 'length'],
+  extras: ['extra', ...PRESTIGE_SLOTS],
+  costumes: ['outfit'],
+  themes: ['theme'],
+};
+export const SHOP_TABS = ['themes', 'costumes', 'coins', 'items'];
+
+// Short stable hash so the save stays small.
+function hash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(36);
+}
+// Me: the options the player can wear in that group.
+function meSig(group) {
+  const out = [];
+  for (const slot of ME_GROUPS[group]) {
+    const opts = LOOK_OPTS[slot] || [];
+    opts.forEach((o, i) => { const val = typeof o === 'string' && !o.startsWith('#') ? o : i; if (isUnlocked(slot, val)) out.push(`${slot}:${val}`); });
+  }
+  return hash(out.join(','));
+}
+// Shop: the timed offers on sale right now (everything else never changes).
+function shopSig(tab, now) {
+  if (tab === 'themes') return hash([dailyTheme(now).id, ...[...SHOP.seasons, ...DATED_THEMES].filter((p) => productAvailable(p.id, now)).map((p) => p.id)].join(','));
+  if (tab === 'items') return hash(dailyItem(now).id);
+  return 'fixed';
+}
+// Daily: a new set of challenges, or a reward ready to claim.
+function dailySig() {
+  const d = G.s.daily;
+  return hash(`${d.day}|${d.tasks.map((t, i) => (!t.claimed && t.prog >= t.target ? i : '')).join('')}`);
+}
+export function signature(key) {
+  const [area, tab] = key.split(':');
+  if (area === 'me') return meSig(tab);
+  if (area === 'shop') return shopSig(tab, shopNow());
+  if (area === 'daily') return dailySig();
+  return '';
+}
+export const ALL_KEYS = [...Object.keys(ME_GROUPS).map((g) => `me:${g}`), ...SHOP_TABS.map((t) => `shop:${t}`), 'daily'];
+
+// First run with alerts (new players and older saves): treat everything as already seen.
+export function initAlerts() {
+  if (!G.s.seen || typeof G.s.seen !== 'object') G.s.seen = {};
+  for (const k of ALL_KEYS) if (typeof G.s.seen[k] !== 'string') G.s.seen[k] = signature(k);
+}
+export const hasAlert = (key) => !!G.s.seen && signature(key) !== G.s.seen[key];
+export const anyAlert = (prefix) => ALL_KEYS.some((k) => k.startsWith(prefix) && hasAlert(k));
+export function markSeen(key) { if (G.s.seen) G.s.seen[key] = signature(key); }

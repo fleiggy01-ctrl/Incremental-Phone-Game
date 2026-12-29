@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import * as D from '../js/data.js?v=19';
 import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=19';
+import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=19';
 import { replant, replantReady, seedsFor, REPLANT_AT, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN } from '../js/state.js?v=19';
 
 // data sanity
@@ -96,6 +97,19 @@ console.log('look unlocks:', D.UNLOCKS.length, 'first at', D.UNLOCKS[0].at, 'las
   assert.equal(D.productAvailable('season_christmas', Date.UTC(2026, 11, 10, 14, 0)), true);
   assert.equal(D.productAvailable('season_christmas', Date.UTC(2026, 11, 25, 14, 0)), false);
   console.log('daily shop and seasonal windows: ok');
+}
+
+// tab alerts: nothing alerts on first run; new unlocks and new daily challenges alert until seen
+{
+  G.s = newState(); recalc(); G.s.total = 0; delete G.s.seen;
+  initAlerts();
+  assert.equal(hasAlert('me:clothes'), false); assert.equal(hasAlert('daily'), false);
+  G.s.total = 1e6; // unlocks caps, dyes and more
+  assert.equal(hasAlert('me:clothes'), true, 'new clothes unlocked');
+  markSeen('me:clothes'); assert.equal(hasAlert('me:clothes'), false, 'cleared once seen');
+  G.s.daily = { day: 'other', tasks: [], streak: 0, streakCounted: false };
+  assert.equal(hasAlert('daily'), true, 'new daily challenges');
+  console.log('tab alerts: ok');
 }
 
 // hidden coins: ~1% per hand dig, independent of potatoes per dig
