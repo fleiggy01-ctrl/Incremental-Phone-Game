@@ -137,7 +137,7 @@ canvas.ic { width: 30px; height: 30px; }
 .row .info b { display: block; color: var(--ink); }
 .row .info small { color: var(--ink-dim); display: block; font-size: 11.5px; font-weight: 600; }
 .lvl { color: #b0560e; font-size: 12px; margin-left: 4px; }
-.lvl.ltd { background: #d03040; color: #fff; padding: 0 4px; font-size: 10px; clip-path: var(--notch); white-space: nowrap; }
+.lvl.ltd, .lvl .ltd { background: #d03040; color: #fff; padding: 0 4px; font-size: 10px; clip-path: var(--notch); white-space: nowrap; }
 .buy { flex: none; min-width: 80px; background: var(--green); color: var(--cream); padding: 6px 6px 8px; text-align: center; text-shadow: 1px 1px 0 var(--outline); }
 .buy small { display: block; font-size: 11px; white-space: nowrap; }
 .buy small .px { width: 14px; height: 14px; margin-right: 2px; vertical-align: -3px; }
@@ -239,7 +239,16 @@ canvas.shopic { width: 44px; height: 66px; flex: none; image-rendering: pixelate
 .shopnote { background: var(--gold-l); padding: 8px; clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--gold-d); color: var(--ink); }
 .row.flash { animation: flash 1.2s 2; }
 @keyframes flash { 50% { box-shadow: inset 0 0 0 3px var(--gold), inset 0 -3px 0 2px var(--parch-d); } }
-.chip.premium.locked { background: var(--gold-l); color: var(--ink); opacity: .9; }
+.chip.premium { background: #b48ae8; color: #2a1048; box-shadow: inset 0 0 0 2px var(--outline), inset 0 0 0 4px var(--gold), inset 0 -3px 0 4px #8a5ac8; }
+.chip.premium.on { background: #d4b4ff; }
+.chip.premium.locked { background: #cdb8ec; color: #4a2a78; }
+.chip.premium small { color: #6a3aa8; font-weight: bold; }
+.chip.premium > .px { width: 12px; height: 12px; vertical-align: -1px; margin-right: 2px; }
+.sw .star { position: absolute; top: -1px; right: -1px; width: 14px; height: 14px; background: #8a5ac8; clip-path: var(--notch); display: grid; place-items: center; }
+.sw .star .px { width: 10px; height: 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; margin: 0 0 6px; }
+.legend .px { width: 12px; height: 12px; vertical-align: -2px; }
+.excl { color: #6a3aa8; font-weight: bold; }
 .sw.premium.locked { filter: none; }
 .note.about { user-select: text; -webkit-user-select: text; word-break: break-all; }
 
@@ -270,6 +279,8 @@ canvas.shopic { width: 44px; height: 66px; flex: none; image-rendering: pixelate
 @keyframes alertblink { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.15; transform: scale(0.85); } }
 @media (prefers-reduced-motion: reduce) { .alert { animation: none; } }
 @media (max-width: 349px) { .subtabs button { padding-left: 0; padding-right: 0; font-size: 9.5px; letter-spacing: -0.3px; } }
+.note.warn { background: #ffe0c0; color: #7a3a10; padding: 6px 8px; clip-path: var(--notch); box-shadow: inset 0 0 0 2px #d87a2a; }
+.note.warn .px { width: 14px; height: 14px; vertical-align: -2px; }
 </style>
 </head>
 <body>
@@ -317,7 +328,7 @@ canvas.shopic { width: 44px; height: 66px; flex: none; image-rendering: pixelate
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '19';</script>
+  <script>window.SPUD_BUILD = '20';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -802,7 +813,7 @@ function mapDef(i) {
 
 // ---- Daily challenges ----
 const DAILY_TEMPLATES = [
-  { id: 'pick',    text: (n) => `Pick ${fmt(n)} potatoes`,                    target: (m) => Math.max(40, Math.round(mapTarget(m) * 0.12)) },
+  { id: 'pick',    text: (n) => `Pick ${fmt(n)} potatoes`,                    target: (m) => Math.max(40, Math.round(mapTarget(m) * 0.04)) }, // a session or two of picking on the newest farm
   { id: 'taps',    text: (n) => `Dig ${n} times by hand`,                target: () => 150 },
   { id: 'trips',   text: (n) => `Make ${n} trips to the storehouse`,     target: () => 8 },
   { id: 'crit',    text: (n) => `Land ${n} lucky digs`,                  target: () => 6 },
@@ -876,6 +887,7 @@ function recalc() {
   st.trip = Math.max(TRIP_MIN, rawTrip);
   st.tripCapped = rawTrip <= TRIP_MIN;
   st.dual = sk('c3') > 0;
+  // most potatoes per second the basket and trips can carry to the storehouse
   st.hauler = up('hauler') > 0;
   st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2'));
   const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2'));
@@ -891,6 +903,9 @@ function recalc() {
     st.toolRates[t.id] = r;
     st.toolRate += r;
   });
+  st.haulLimit = st.capacity / (st.dual ? st.trip / 2 : st.trip);
+  // tools dig noticeably faster than the basket can carry: Bigger Basket / faster trips are what help
+  st.bottleneck = st.hauler && st.toolRate > st.haulLimit * 1.25;
 }
 
 function mapState(i) {
@@ -1187,6 +1202,7 @@ function applyOffline(now = Date.now()) {
   }
   if (!(amt > 0)) return null;
   s.cash += cash; s.total += amt; s.runTotal += amt; s.delivered += amt; s.trips += Math.floor(amt / cap);
+  dailyAdd('pick', amt); // offline picking counts toward today's challenge
   return { elapsed, amt, cash, hauled: true };
 }
 
@@ -4189,6 +4205,17 @@ function openTab(tab, opts = {}) {
 }
 const openShop = (focus, tab) => openTab('shop', { focus, tab });
 
+// Warning shown in Tools and Upgrades when the basket, not the tools, limits progress.
+function bottleneckNote() {
+  const n = el('div', 'note warn');
+  n.update = () => {
+    n.hidden = !G.st.bottleneck;
+    if (!n.hidden) setHTML(n, `${px('basket')} Your tools dig <b>${fmt(G.st.toolRate)}/s</b>, but your basket can only carry <b>${fmt(G.st.haulLimit)}/s</b> to the storehouse. Buy <b>Bigger Basket</b> (Upgrades) to stop wasting their work.`);
+  };
+  n.update();
+  return n;
+}
+
 // ---------- alert badges ----------
 // A blinking red "!" on a button. Its parent needs position: relative (the CSS gives it .has-alert).
 function badge(btn, on) {
@@ -4201,6 +4228,9 @@ function badge(btn, on) {
 function updateAlerts() {
   badge(document.querySelector('#tabs [data-tab="me"]'), anyAlert('me:'));
   badge(document.querySelector('#tabs [data-tab="daily"]'), hasAlert('daily'));
+  // the basket is holding the tools back and a Bigger Basket is affordable
+  const basket = UPGRADES.find((u) => u.id === 'basket');
+  badge(document.querySelector('#tabs [data-tab="upgrades"]'), G.st.bottleneck && G.s.cash >= upgCost(basket, G.s.upg.basket || 0));
   const coin = $('coins') && $('coins').closest('.stat');
   badge(coin, anyAlert('shop:'));
 }
@@ -4255,8 +4285,8 @@ function panelUpgrades() {
     rows.push(() => {
       const owned = G.s.upg[u.id] || 0;
       const maxed = owned >= u.max;
-      setText(row.querySelector('.lvl'), u.max === 1 ? '' : ` Lv ${owned}`);
-      setText(row.querySelector('.eff'), effect(u.id));
+      setHTML(row.querySelector('.lvl'), (u.max === 1 ? '' : ` Lv ${owned}`) + (u.id === 'basket' && G.st.bottleneck ? ' <span class="ltd">Bottleneck</span>' : ''));
+      setText(row.querySelector('.eff'), effect(u.id) + (u.id === 'basket' ? ` · carries up to ${fmt(G.st.haulLimit)}/s` : ''));
       const b = bulkCost((l) => upgCost(u, l), owned, u.max, G.s.cash, buyMode);
       const capped = TRIP_UPGRADES.includes(u.id) && G.st.tripCapped;
       setHTML(btn, maxed ? 'MAX' : capped ? 'MAX<small>fastest trip</small>' : `Buy${b.n > 1 ? ' x' + b.n : ''}<small>${cashTag(b.total)}</small>`);
@@ -4265,11 +4295,12 @@ function panelUpgrades() {
     return row;
   };
   root.appendChild(buyModeBar(() => update()));
+  const limit = root.appendChild(bottleneckNote());
   root.appendChild(el('div', 'branch', 'Hands'));
   UPGRADES.filter((u) => u.kind === 'hand').forEach((u) => root.appendChild(mk(u)));
   root.appendChild(el('div', 'branch', 'Hauling'));
   UPGRADES.filter((u) => u.kind === 'haul').forEach((u) => root.appendChild(mk(u)));
-  const update = () => rows.forEach((f) => f());
+  const update = () => { limit.update(); rows.forEach((f) => f()); };
   return { el: root, update };
 }
 
@@ -4278,6 +4309,7 @@ function panelItems() {
   const rows = [];
   root.appendChild(buyModeBar(() => update()));
   root.appendChild(el('div', 'note', 'Tools dig on their own. Every 10, 25, 50, 100… owned doubles that tool. Tune-ups double it too.'));
+  const limit = root.appendChild(bottleneckNote());
   // Show every tool up to one past the best one owned, so later tiers are a surprise.
   const shown = (idx) => idx <= Math.max(1, ...TOOLS.map((x, i) => ((G.s.tools[x.id] || 0) > 0 ? i + 1 : 0)));
   const more = el('div', 'note');
@@ -4316,6 +4348,7 @@ function panelItems() {
   });
   root.appendChild(more);
   const update = () => {
+    limit.update();
     rows.forEach((f) => f());
     const hidden = TOOLS.filter((_, i) => !shown(i)).length;
     setText(more, hidden ? `${hidden} more tool${hidden === 1 ? '' : 's'} to discover. Buy the newest one to reveal the next.` : '');
@@ -4499,8 +4532,9 @@ function buildCreator({ onDone, doneText, first = false, startGroup = null } = {
     pc.imageSmoothingEnabled = false;
     pc.fillStyle = '#5fa341'; pc.fillRect(0, 0, prev.width, prev.height);
     pc.save(); pc.scale(5, 5);
-    drawPet(pc, G.s.look.pet, 1, 34, 0, 1);
-    drawPlayer(pc, G.s.look, 12, 10, { frame: 0 });
+    // 36x36 units: the 16-wide body sits at x 10..26 so it's centred; wings and halos still fit
+    drawPlayer(pc, G.s.look, 10, 8, { frame: 0 });
+    drawPet(pc, G.s.look.pet, 25, 33, 0, -1);
     pc.restore();
   };
   root.appendChild(prev);
@@ -4517,6 +4551,7 @@ function buildCreator({ onDone, doneText, first = false, startGroup = null } = {
     tabs = subTabs([['farmer', 'Farmer'], ['clothes', 'Clothes'], ['extras', 'Extras'], ['costumes', 'Costumes'], ['themes', 'Themes']], activeGroup,
       (g) => { activeGroup = g; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== g; }, 'me');
     root.appendChild(tabs.el);
+    root.appendChild(el('div', 'note legend', `<span>${px('lock')} ${px('potato')} Unlocks by picking potatoes</span><span class="excl">${px('star')} Shop Exclusive</span>`));
     for (const [k, pn] of Object.entries(panes)) { pn.hidden = k !== activeGroup; root.appendChild(pn); }
     markSeen(`me:${activeGroup}`);
   }
@@ -4581,7 +4616,11 @@ function buildCreator({ onDone, doneText, first = false, startGroup = null } = {
       const premium = PREMIUM.has(lookKey(key, val));
       b.classList.toggle('premium', premium);
       b.hidden = locked && premium && !productAvailable(PREMIUM.get(lookKey(key, val)), shopNow());
-      if (kind === 'chip') b.innerHTML = `${locked ? px('lock') : ''}${chipLabel(key, o)}${locked ? (premium ? '<small>Shop</small>' : `<small>${px('potato')}${fmt(unlockAt(key, val))}</small>`) : ''}`;
+      // shop items: purple with a gold star and "Shop Exclusive"; picking unlocks: lock and potato count
+      if (kind === 'chip') b.innerHTML = premium
+        ? `${px('star')}${chipLabel(key, o)}${locked ? '<small>Shop Exclusive</small>' : ''}`
+        : `${locked ? px('lock') : ''}${chipLabel(key, o)}${locked ? `<small>${px('potato')}${fmt(unlockAt(key, val))}</small>` : ''}`;
+      else if (premium && !b.querySelector('.star')) b.appendChild(el('span', 'star', px('star')));
       });
     };
     refreshers.push(refresh);
@@ -4833,7 +4872,7 @@ function panelShop({ focus, tab } = {}) {
       row.dataset.product = item.id;
       row.appendChild(shopPreview(item.grants));
       const timed = !!seasonWindow(item.id) || isDaily(item.id);
-      const info = el('div', 'info', `<b>${item.name}${timed ? ' <span class="lvl ltd">Limited time</span>' : ''}</b><small>${item.desc || kindLabel}</small><small class="when">Shop only: can't be unlocked by picking</small>`);
+      const info = el('div', 'info', `<b>${item.name}${timed ? ' <span class="lvl ltd">Limited time</span>' : ''}</b><small>${item.desc || kindLabel}</small><small class="when excl">Shop Exclusive</small>`);
       row.appendChild(info);
       shown.push(row);
       const btn = el('button', 'buy', '');
@@ -4849,7 +4888,7 @@ function panelShop({ focus, tab } = {}) {
         row.hidden = isDaily(item.id) ? !onSale : !owned && !onSale;
         const ends = isDaily(item.id) ? dailyEnds(now) : timed && seasonWindow(item.id, now) && seasonWindow(item.id, now).end;
         if (timed && !owned && onSale) setText(info.querySelector('.when'), `Leaves the shop in ${fmtCountdown(ends - now)}`);
-        else if (timed && owned) setText(info.querySelector('.when'), 'Yours to keep');
+        else if (timed && owned) setText(info.querySelector('.when'), 'Shop Exclusive · yours to keep');
         setHTML(btn, owned ? `Owned ${px('check')}<small>Wear it</small>` : shop.busy ? '…' : `Buy<small>${priceOf(item.id, item.price)}</small>`);
         btn.classList.toggle('no', !owned && (!isNative || shop.busy));
         btn.classList.toggle('coin', owned);
@@ -5411,7 +5450,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '19';
+const BUILD = '20';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

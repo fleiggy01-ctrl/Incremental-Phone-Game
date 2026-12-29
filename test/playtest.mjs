@@ -9,7 +9,7 @@ globalThis.Date = class extends RealDate {
   static now() { return simNow; }
 };
 
-const V = '?v=19';
+const V = '?v=20';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const { G } = S;
@@ -24,6 +24,8 @@ const PROFILES = {
   regular:  { sessions: [[7, 10], [12, 15], [18, 10], [21, 20]], tapsPerSec: 3.5, haulDelay: 1.5, shop: 'cheapest', shopEvery: 20, skills: true, dailies: true },
   hardcore: { sessions: [[7, 30], [10, 3], [12, 20], [15, 3], [19, 90], [23, 3]], tapsPerSec: 6, haulDelay: 0.3, shop: 'smart', shopEvery: 5, skills: true, dailies: true, replant: true },
   'hardcore-no-replant': { sessions: [[7, 30], [10, 3], [12, 20], [15, 3], [19, 90], [23, 3]], tapsPerSec: 6, haulDelay: 0.3, shop: 'smart', shopEvery: 5, skills: true, dailies: true },
+  'regular-reads-hints': { sessions: [[7, 10], [12, 15], [18, 10], [21, 20]], tapsPerSec: 3.5, haulDelay: 1.5, shop: 'cheapest', shopEvery: 20, skills: true, dailies: true, heedsHints: true, replant: true },
+  'casual-reads-hints': { sessions: [[8, 3], [13, 4], [20, 5]], tapsPerSec: 2, haulDelay: 3, shop: 'cheapest', shopEvery: 45, skills: true, dailies: true, heedsHints: true, replant: true },
   idler:    { sessions: [[8, 2], [20, 2]], tapsPerSec: 0.5, haulDelay: 10, shop: 'cheapest', shopEvery: 30, skills: true, dailies: false },
 };
 
@@ -35,6 +37,7 @@ function shopOptions() {
   for (const u of D.UPGRADES) {
     const lvl = s.upg[u.id] || 0;
     if (lvl >= u.max) continue;
+    if (['boots', 'conveyor'].includes(u.id) && G.st.tripCapped) continue; // the game shows these as MAX
     out.push({ kind: 'upg', id: u.id, cost: D.upgCost(u, lvl) });
   }
   for (const t of D.TOOLS) {
@@ -67,11 +70,15 @@ function shopVisit(p, rnd) {
     if (!opts.length) break;
     let pick;
     if (p.shop === 'random') { if (rnd() < 0.3) break; pick = opts[Math.floor(rnd() * opts.length)]; }
-    else if (p.shop === 'cheapest') pick = opts.sort((a, b) => a.cost - b.cost)[0];
+    else if (p.shop === 'cheapest') {
+      // players who read the in-game "basket is the bottleneck" warning buy Bigger Basket first
+      const basket = p.heedsHints && G.st.bottleneck && opts.find((o) => o.id === 'basket');
+      if (p.heedsHints && G.st.bottleneck && !basket) break; // save up for it
+      pick = basket || opts.sort((a, b) => a.cost - b.cost)[0];
+    }
     else { const sc = opts.map((o) => [score(o), o]).sort((a, b) => b[0] - a[0]); if (!(sc[0][0] > 0)) break; pick = sc[0][1]; }
     if (!buyOne(pick)) break;
     bought++;
-    S.dailyAdd('buy', 1);
   }
   if (p.skills) for (let k = 0; k < 50; k++) {
     const avail = D.SKILLS.map((sk) => ({ sk, st: S.skillState(sk.id) })).filter((x) => x.st.unlocked && !x.st.maxed && x.st.cost <= G.s.coins);
@@ -92,11 +99,12 @@ function play(name, p) {
   const ev = {}; const mark = (k, played) => { if (!(k in ev)) ev[k] = played; };
   const daily = [];
   let tapTry = 0, tapOk = 0, tapFail = {};
-  const replants = []; let bestRun = 0;
+  const replants = []; let bestRun = 0; const taskStat = {};
   let played = 0, stall = 0, maxStall = 0, stallTotal = 0, coinsDaily = 0, coinsDug = 0, offlineCash = 0;
   const dt = 0.1;
   for (let day = 0; day < DAYS; day++) {
     tapTry = 0; tapOk = 0; tapFail = {};
+    if (day > 0) for (const t of G.s.daily.tasks) { const k = t.id; taskStat[k] = taskStat[k] || [0, 0]; taskStat[k][1]++; if (t.prog >= t.target) taskStat[k][0]++; }
     for (const [hour, mins] of p.sessions) {
       const start = new RealDate(2027, 0, 10 + day, hour, 0, 0).getTime();
       simNow = start;
@@ -152,6 +160,7 @@ function play(name, p) {
   console.log('  minutes played on each map: ' + maps.map(([m, v], i) => `${m - 1}:${((v - (i ? maps[i - 1][1] : 0)) / 60).toFixed(0)}`).join(' ') + ` ${G.s.unlockedMax + 1}:(still on it)`);
   const maxed = D.SKILLS.every((sk) => (G.s.skills[sk.id] || 0) >= sk.max || (sk.id === 'c2' || sk.id === 'c1'));
   console.log(`  skill tree: ${Object.values(G.s.skills).reduce((a, b) => a + b, 0)}/${D.SKILLS.reduce((a, s) => a + s.max, 0)} levels${maxed ? ' (everything buyable is maxed)' : ''}; trip time ${G.st.trip.toFixed(2)} s`);
+  console.log('  daily challenges done/offered: ' + Object.entries(taskStat).map(([k, [a, b]]) => `${k} ${a}/${b}`).join(', '));
   if (replants.length) console.log(`  replants (${replants.length}): ${replants.join(', ')}; seeds ${fmt(G.s.seeds)}, best farm ever ${Math.max(G.s.bestMap, G.s.unlockedMax) + 1}`);
   console.log(`  Skill Coins: ${coinsDug} from digging, ${coinsDaily} from dailies. Longest wait with nothing to buy: ${(maxStall / 60).toFixed(1)} min. Offline cash: $${fmt(offlineCash)}`);
   return { name, ev, daily, maxStall };

@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=19';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=20';
 
 export const GAME = {
   name: 'Spudillion',
@@ -397,7 +397,7 @@ export function mapDef(i) {
 
 // ---- Daily challenges ----
 export const DAILY_TEMPLATES = [
-  { id: 'pick',    text: (n) => `Pick ${fmt(n)} potatoes`,                    target: (m) => Math.max(40, Math.round(mapTarget(m) * 0.12)) },
+  { id: 'pick',    text: (n) => `Pick ${fmt(n)} potatoes`,                    target: (m) => Math.max(40, Math.round(mapTarget(m) * 0.04)) }, // a session or two of picking on the newest farm
   { id: 'taps',    text: (n) => `Dig ${n} times by hand`,                target: () => 150 },
   { id: 'trips',   text: (n) => `Make ${n} trips to the storehouse`,     target: () => 8 },
   { id: 'crit',    text: (n) => `Land ${n} lucky digs`,                  target: () => 6 },

@@ -2,8 +2,8 @@
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
-} from './data.js?v=19';
-import { rng, dayKey } from './util.js?v=19';
+} from './data.js?v=20';
+import { rng, dayKey } from './util.js?v=20';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -62,6 +62,7 @@ export function recalc() {
   st.trip = Math.max(TRIP_MIN, rawTrip);
   st.tripCapped = rawTrip <= TRIP_MIN;
   st.dual = sk('c3') > 0;
+  // most potatoes per second the basket and trips can carry to the storehouse
   st.hauler = up('hauler') > 0;
   st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2'));
   const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2'));
@@ -77,6 +78,9 @@ export function recalc() {
     st.toolRates[t.id] = r;
     st.toolRate += r;
   });
+  st.haulLimit = st.capacity / (st.dual ? st.trip / 2 : st.trip);
+  // tools dig noticeably faster than the basket can carry: Bigger Basket / faster trips are what help
+  st.bottleneck = st.hauler && st.toolRate > st.haulLimit * 1.25;
 }
 
 export function mapState(i) {
@@ -373,6 +377,7 @@ export function applyOffline(now = Date.now()) {
   }
   if (!(amt > 0)) return null;
   s.cash += cash; s.total += amt; s.runTotal += amt; s.delivered += amt; s.trips += Math.floor(amt / cap);
+  dailyAdd('pick', amt); // offline picking counts toward today's challenge
   return { elapsed, amt, cash, hauled: true };
 }
 

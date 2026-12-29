@@ -8,7 +8,7 @@
 //   GET  {apiUrl}?limit=100            -> [{ name, total }, ...] sorted descending
 //   POST {apiUrl}  { id, name, total } -> 204
 // When the request fails the game falls back to the simulated board.
-import { rng } from './util.js?v=19';
+import { rng } from './util.js?v=20';
 
 export const LEADERBOARD = { apiUrl: null };
 
