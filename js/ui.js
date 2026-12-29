@@ -7,7 +7,7 @@ import {
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
-  replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier,
+  replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
 } from './state.js?v=20';
 import { fmt, fmtTime, fmtCountdown } from './util.js?v=20';
 import { drawThemeSample } from './themes.js?v=20';
@@ -201,19 +201,9 @@ export function openTab(tab, opts = {}) {
   clearInterval(tickHandle);
   if (panel.update) { panel.update(); tickHandle = setInterval(panel.update, 250); }
   if (panel.focus) requestAnimationFrame(panel.focus);
+  updateAlerts();
 }
 export const openShop = (focus, tab) => openTab('shop', { focus, tab });
-
-// Warning shown in Tools and Upgrades when the basket, not the tools, limits progress.
-function bottleneckNote() {
-  const n = el('div', 'note warn');
-  n.update = () => {
-    n.hidden = !G.st.bottleneck;
-    if (!n.hidden) setHTML(n, `${px('basket')} Your tools dig <b>${fmt(G.st.toolRate)}/s</b>, but your basket can only carry <b>${fmt(G.st.haulLimit)}/s</b> to the storehouse. Buy <b>Bigger Basket</b> (Upgrades) to stop wasting their work.`);
-  };
-  n.update();
-  return n;
-}
 
 // ---------- alert badges ----------
 // A blinking red "!" on a button. Its parent needs position: relative (the CSS gives it .has-alert).
@@ -224,12 +214,19 @@ function badge(btn, on) {
   else if (!on && b) { b.remove(); btn.classList.remove('has-alert'); }
 }
 // Tab buttons outside the panels: Me, Daily and the shop's "+" on the Skill Coins counter.
+let sugTipped = null;
 export function updateAlerts() {
   badge(document.querySelector('#tabs [data-tab="me"]'), anyAlert('me:'));
   badge(document.querySelector('#tabs [data-tab="daily"]'), hasAlert('daily'));
-  // the basket is holding the tools back and a Bigger Basket is affordable
-  const basket = UPGRADES.find((u) => u.id === 'basket');
-  badge(document.querySelector('#tabs [data-tab="upgrades"]'), G.st.bottleneck && G.s.cash >= upgCost(basket, G.s.upg.basket || 0));
+  // a suggested upgrade the player can afford: blink on Upgrades, and say so once
+  const sug = suggestedUpgrade(), ready = !!sug && G.s.cash >= sug.cost;
+  const upTab = document.querySelector('#tabs [data-tab="upgrades"]');
+  badge(upTab, ready && !(current && current.tab === 'upgrades'));
+  if (ready && sugTipped !== sug.id && G.ready && document.getElementById('title').classList.contains('hide')) {
+    sugTipped = sug.id;
+    toast(`Suggested upgrade: ${UPGRADES.find((u) => u.id === sug.id).name}. Open Upgrades to see why.`, 'upgrades', { tip: true });
+  }
+  if (!sug) sugTipped = null;
   const coin = $('coins') && $('coins').closest('.stat');
   badge(coin, anyAlert('shop:'));
 }
@@ -284,8 +281,11 @@ function panelUpgrades() {
     rows.push(() => {
       const owned = G.s.upg[u.id] || 0;
       const maxed = owned >= u.max;
-      setHTML(row.querySelector('.lvl'), (u.max === 1 ? '' : ` Lv ${owned}`) + (u.id === 'basket' && G.st.bottleneck ? ' <span class="ltd">Bottleneck</span>' : ''));
-      setText(row.querySelector('.eff'), effect(u.id) + (u.id === 'basket' ? ` · carries up to ${fmt(G.st.haulLimit)}/s` : ''));
+      const sug = suggestedUpgrade();
+      const isSug = sug && sug.id === u.id && !maxed;
+      row.classList.toggle('suggested', !!isSug);
+      setHTML(row.querySelector('.lvl'), (u.max === 1 ? '' : ` Lv ${owned}`) + (isSug ? ` <span class="sug">${px('star')} Suggested</span>` : ''));
+      setText(row.querySelector('.eff'), isSug ? sug.reason : effect(u.id));
       const b = bulkCost((l) => upgCost(u, l), owned, u.max, G.s.cash, buyMode);
       const capped = TRIP_UPGRADES.includes(u.id) && G.st.tripCapped;
       setHTML(btn, maxed ? 'MAX' : capped ? 'MAX<small>fastest trip</small>' : `Buy${b.n > 1 ? ' x' + b.n : ''}<small>${cashTag(b.total)}</small>`);
@@ -294,12 +294,11 @@ function panelUpgrades() {
     return row;
   };
   root.appendChild(buyModeBar(() => update()));
-  const limit = root.appendChild(bottleneckNote());
   root.appendChild(el('div', 'branch', 'Hands'));
   UPGRADES.filter((u) => u.kind === 'hand').forEach((u) => root.appendChild(mk(u)));
   root.appendChild(el('div', 'branch', 'Hauling'));
   UPGRADES.filter((u) => u.kind === 'haul').forEach((u) => root.appendChild(mk(u)));
-  const update = () => { limit.update(); rows.forEach((f) => f()); };
+  const update = () => rows.forEach((f) => f());
   return { el: root, update };
 }
 
@@ -308,7 +307,6 @@ function panelItems() {
   const rows = [];
   root.appendChild(buyModeBar(() => update()));
   root.appendChild(el('div', 'note', 'Tools dig on their own. Every 10, 25, 50, 100… owned doubles that tool. Tune-ups double it too.'));
-  const limit = root.appendChild(bottleneckNote());
   // Show every tool up to one past the best one owned, so later tiers are a surprise.
   const shown = (idx) => idx <= Math.max(1, ...TOOLS.map((x, i) => ((G.s.tools[x.id] || 0) > 0 ? i + 1 : 0)));
   const more = el('div', 'note');
@@ -347,7 +345,6 @@ function panelItems() {
   });
   root.appendChild(more);
   const update = () => {
-    limit.update();
     rows.forEach((f) => f());
     const hidden = TOOLS.filter((_, i) => !shown(i)).length;
     setText(more, hidden ? `${hidden} more tool${hidden === 1 ? '' : 's'} to discover. Buy the newest one to reveal the next.` : '');
@@ -448,6 +445,7 @@ function panelSkills() {
   root.appendChild(el('div', 'note', `Spend Skill Coins here. Every hand dig has a ${COIN_CHANCE * 100}% chance to turn up a hidden Skill Coin. Daily challenges pay Skill Coins too.`));
   BRANCHES.forEach((br) => {
     root.appendChild(el('div', 'branch', `${px(br.icon)} ${br.name}`));
+    if (br.id === 'legend') root.appendChild(el('div', 'note', 'Legend skills open after your first Replant, have no level cap and are kept when you Replant.'));
     SKILLS.filter((s) => s.b === br.id).forEach((sk) => {
       const row = el('div', 'row');
       const indent = sk.req ? '↳ ' : '';
@@ -457,14 +455,14 @@ function panelSkills() {
       btn.onclick = () => {
         if (buySkill(sk.id)) { sfx.buy(); update(); return; }
         const st = skillState(sk.id);
-        denied(btn, !st.unlocked ? `Learn ${SKILLS.find((x) => x.id === sk.req).name} first` : st.maxed ? null : 'Not enough Skill Coins. Find hidden Skill Coins while digging by hand.');
+        denied(btn, !st.unlocked ? (sk.replant && !G.s.replants ? 'Replant once (Maps tab) to open Legend skills' : `Learn ${SKILLS.find((x) => x.id === sk.req).name} first`) : st.maxed ? null : 'Not enough Skill Coins. Find hidden Skill Coins while digging by hand.');
       };
       rows.push(() => {
         const st = skillState(sk.id);
         row.classList.toggle('locked', !st.unlocked);
         const capped = TRIP_UPGRADES.includes(sk.id) && G.st.tripCapped;
-        setText(row.querySelector('.lvl'), ` ${st.l}/${sk.max}`);
-        setText(row.querySelector('.req'), st.unlocked ? '' : `Needs ${SKILLS.find((x) => x.id === sk.req).name}`);
+        setText(row.querySelector('.lvl'), sk.max === Infinity ? ` Lv ${st.l}` : ` ${st.l}/${sk.max}`);
+        setText(row.querySelector('.req'), st.unlocked ? '' : sk.replant && !G.s.replants ? 'Opens after your first Replant' : `Needs ${SKILLS.find((x) => x.id === sk.req).name}`);
         setHTML(btn, st.maxed || capped ? 'MAX' : `Learn<small>${coinTag(st.cost)}</small>`);
         btn.classList.toggle('no', st.maxed || capped || !st.unlocked || G.s.coins < st.cost);
       });

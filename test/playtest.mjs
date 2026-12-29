@@ -72,9 +72,11 @@ function shopVisit(p, rnd) {
     if (p.shop === 'random') { if (rnd() < 0.3) break; pick = opts[Math.floor(rnd() * opts.length)]; }
     else if (p.shop === 'cheapest') {
       // players who read the in-game "basket is the bottleneck" warning buy Bigger Basket first
-      const basket = p.heedsHints && G.st.bottleneck && opts.find((o) => o.id === 'basket');
-      if (p.heedsHints && G.st.bottleneck && !basket) break; // save up for it
-      pick = basket || opts.sort((a, b) => a.cost - b.cost)[0];
+      // players who follow the in-game Suggested upgrade buy it first (and save up for it)
+      const sug = p.heedsHints && S.suggestedUpgrade();
+      const sugOpt = sug && opts.find((o) => o.kind === 'upg' && o.id === sug.id);
+      if (sug && !sugOpt) break;
+      pick = sugOpt || opts.sort((a, b) => a.cost - b.cost)[0];
     }
     else { const sc = opts.map((o) => [score(o), o]).sort((a, b) => b[0] - a[0]); if (!(sc[0][0] > 0)) break; pick = sc[0][1]; }
     if (!buyOne(pick)) break;
@@ -85,6 +87,7 @@ function shopVisit(p, rnd) {
     if (!avail.length) break;
     avail.sort((a, b) => a.st.cost - b.st.cost);
     if (!avail.some((x) => S.buySkill(x.sk.id))) break; // some skills refuse (e.g. trip time already at its limit)
+    bought++;
   }
   return bought;
 }
@@ -99,7 +102,7 @@ function play(name, p) {
   const ev = {}; const mark = (k, played) => { if (!(k in ev)) ev[k] = played; };
   const daily = [];
   let tapTry = 0, tapOk = 0, tapFail = {};
-  const replants = []; let bestRun = 0; const taskStat = {};
+  const replants = []; let bestRun = 0; const taskStat = {}; let goldenT = 0, rushes = 0, stallAt = '';
   let played = 0, stall = 0, maxStall = 0, stallTotal = 0, coinsDaily = 0, coinsDug = 0, offlineCash = 0;
   const dt = 0.1;
   for (let day = 0; day < DAYS; day++) {
@@ -120,6 +123,8 @@ function play(name, p) {
           tapAcc--;
           const c0 = G.s.coins; const r = S.tap(); if (r.coin) coinsDug += G.s.coins - c0; tapTry++; if (r.r === 'ok') tapOk++; else tapFail[r.r] = (tapFail[r.r] || 0) + 1;
         }
+        // golden potatoes: active players tap them (one every ~3 min of play, from farm 15)
+        if (S.goldenUnlocked() && S.rushLeft(simNow) <= 0) { goldenT += dt; if (goldenT >= 180) { goldenT = 0; if (rnd() < (p.tapsPerSec >= 2 ? 0.9 : 0.3)) { S.startRush(simNow); rushes++; } } }
         // hauling by hand
         if (!G.st.hauler && !G.haul && S.isFull()) { fullFor += dt; if (fullFor >= p.haulDelay) { S.startHaul(); fullFor = 0; } }
         S.tick(dt);
@@ -133,7 +138,7 @@ function play(name, p) {
           }
           bestRun = Math.max(bestRun, G.s.unlockedMax + 1);
           if (shopVisit(p, rnd) > 0) { lastBuyT = t; stall = 0; }
-          else { stall = t - lastBuyT; maxStall = Math.max(maxStall, stall); }
+          else { stall = t - lastBuyT; if (stall > maxStall) { maxStall = stall; stallAt = `day ${day + 1}, ${hour}:00 session, farm ${G.s.unlockedMax + 1}`; } }
         }
         if (p.dailies) G.s.daily.tasks.forEach((_, i) => { const r = S.claimDaily(i); if (r) coinsDaily += r; });
         played += dt;
@@ -160,9 +165,10 @@ function play(name, p) {
   console.log('  minutes played on each map: ' + maps.map(([m, v], i) => `${m - 1}:${((v - (i ? maps[i - 1][1] : 0)) / 60).toFixed(0)}`).join(' ') + ` ${G.s.unlockedMax + 1}:(still on it)`);
   const maxed = D.SKILLS.every((sk) => (G.s.skills[sk.id] || 0) >= sk.max || (sk.id === 'c2' || sk.id === 'c1'));
   console.log(`  skill tree: ${Object.values(G.s.skills).reduce((a, b) => a + b, 0)}/${D.SKILLS.reduce((a, s) => a + s.max, 0)} levels${maxed ? ' (everything buyable is maxed)' : ''}; trip time ${G.st.trip.toFixed(2)} s`);
+  console.log(`  golden rushes: ${rushes}; Legend skill levels: ${['L1', 'L2', 'L3', 'L4'].map((k) => G.s.skills[k] || 0).join('/')}`);
   console.log('  daily challenges done/offered: ' + Object.entries(taskStat).map(([k, [a, b]]) => `${k} ${a}/${b}`).join(', '));
   if (replants.length) console.log(`  replants (${replants.length}): ${replants.join(', ')}; seeds ${fmt(G.s.seeds)}, best farm ever ${Math.max(G.s.bestMap, G.s.unlockedMax) + 1}`);
-  console.log(`  Skill Coins: ${coinsDug} from digging, ${coinsDaily} from dailies. Longest wait with nothing to buy: ${(maxStall / 60).toFixed(1)} min. Offline cash: $${fmt(offlineCash)}`);
+  console.log(`  Skill Coins: ${coinsDug} from digging, ${coinsDaily} from dailies. Longest wait with nothing to buy: ${(maxStall / 60).toFixed(1)} min (${stallAt}). Offline cash: $${fmt(offlineCash)}`);
   return { name, ev, daily, maxStall };
 }
 

@@ -279,8 +279,11 @@ canvas.shopic { width: 44px; height: 66px; flex: none; image-rendering: pixelate
 @keyframes alertblink { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.15; transform: scale(0.85); } }
 @media (prefers-reduced-motion: reduce) { .alert { animation: none; } }
 @media (max-width: 349px) { .subtabs button { padding-left: 0; padding-right: 0; font-size: 9.5px; letter-spacing: -0.3px; } }
-.note.warn { background: #ffe0c0; color: #7a3a10; padding: 6px 8px; clip-path: var(--notch); box-shadow: inset 0 0 0 2px #d87a2a; }
-.note.warn .px { width: 14px; height: 14px; vertical-align: -2px; }
+
+
+.row.suggested { box-shadow: inset 0 0 0 2px var(--outline), inset 0 0 0 4px #3aa0ff; }
+.sug { background: #3a7ae0; color: #fff; padding: 0 4px; font-size: 10px; clip-path: var(--notch); white-space: nowrap; }
+.sug .px { width: 10px; height: 10px; vertical-align: -1px; }
 </style>
 </head>
 <body>
@@ -475,6 +478,7 @@ const BRANCHES = [
   { id: 'tools', name: 'Tools', icon: 'items' },
   { id: 'haul',  name: 'Hauling', icon: 'cart' },
   { id: 'luck',  name: 'Fortune', icon: 'clover' },
+  { id: 'legend', name: 'Legend', icon: 'star' },
 ];
 const SKILLS = [
   { id: 'h1', b: 'hands', name: 'Calloused Hands', desc: '+25% hand dig power',          max: 10, base: 2, growth: 1.5 },
@@ -491,9 +495,14 @@ const SKILLS = [
   { id: 'f1', b: 'luck',  name: 'Market Savvy',    desc: '+15% cash per potato',         max: 10, base: 2, growth: 1.55 },
   { id: 'f2', b: 'luck',  name: 'Golden Spuds',    desc: '+10% cash per potato',         max: 10, base: 3, growth: 1.6,  req: 'f1' },
   { id: 'f3', b: 'luck',  name: 'Offline Dreams',  desc: 'Offline tools work 15 points harder (base 50%)',        max: 5,  base: 4, growth: 1.7,  req: 'f1' },
+  // Legend: opens after the first Replant, no level cap. Somewhere to spend Skill Coins once the tree is full.
+  { id: 'L1', b: 'legend', name: 'Legendary Hands',  desc: '+10% hand dig power per level',  max: Infinity, base: 15, growth: 1.12, replant: true },
+  { id: 'L2', b: 'legend', name: 'Legendary Tools',  desc: '+10% power for all tools per level', max: Infinity, base: 15, growth: 1.12, replant: true },
+  { id: 'L3', b: 'legend', name: 'Legendary Basket', desc: '+10% basket size per level',     max: Infinity, base: 15, growth: 1.12, replant: true },
+  { id: 'L4', b: 'legend', name: 'Legendary Market', desc: '+10% cash per potato per level', max: Infinity, base: 15, growth: 1.12, replant: true },
   { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% Skill Coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
 ];
-const skillCost = (s, lvl) => Math.ceil(s.base * Math.pow(s.growth, lvl));
+const skillCost = (s, lvl) => Math.min(1e300, Math.ceil(s.base * Math.pow(s.growth, lvl)));
 
 // ---- Look options for the character creator ----
 // Colours are referenced by index so saves stay valid when new ones are appended.
@@ -741,6 +750,8 @@ const ALL_PRODUCT_IDS = [...SHOP.coinPacks.flatMap((p) => [p.id, firstId(p.id)])
 // ---- Hidden coins: a flat 1% chance on every hand dig. Nothing changes the chance. ----
 const COIN_CHANCE = 0.01;
 const coinValue = () => 1; // the same on every map
+// Golden potatoes: from farm 15, one sometimes sprouts; tapping it starts a Golden Rush.
+const GOLDEN = { fromMap: 14, every: [120, 240], lasts: 20, rush: 60, mult: 5 };
 
 // ---- Procedural maps. Hand-tuned first six, then an endless generator. ----
 const HAND_MAPS = [
@@ -821,13 +832,13 @@ const DAILY_TEMPLATES = [
   { id: 'coin',    text: (n) => `Find ${n} hidden Skill Coins while digging`,    target: () => 2 },
 ];
 
-return {GAME,W,H,GRID,DOOR,HOME,TOOLS,MILESTONES,TUNE_MAX,UPGRADES,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,PRESTIGE_MAX,PRESTIGE_FAMILIES,PRESTIGE_MATERIALS,PRESTIGE_PETS,prestigeItem,PRESTIGE_ITEMS,PRESTIGE_SLOTS,prestigeFor,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,DAILY_THEMES,THEME_DATES,DATED_THEMES,DAILY_ITEMS,dailyTheme,ROTATING_THEMES,dailyItem,dailyEnds,isDaily,SHOP,firstId,COSMETIC_PRODUCTS,seasonWindow,productAvailable,PREMIUM,ALL_PRODUCT_IDS,COIN_CHANCE,coinValue,DECOR_SIZE,mapTarget,mapValue,mapDef,DAILY_TEMPLATES};
+return {GAME,W,H,GRID,DOOR,HOME,TOOLS,MILESTONES,TUNE_MAX,UPGRADES,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,PRESTIGE_MAX,PRESTIGE_FAMILIES,PRESTIGE_MATERIALS,PRESTIGE_PETS,prestigeItem,PRESTIGE_ITEMS,PRESTIGE_SLOTS,prestigeFor,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,DAILY_THEMES,THEME_DATES,DATED_THEMES,DAILY_ITEMS,dailyTheme,ROTATING_THEMES,dailyItem,dailyEnds,isDaily,SHOP,firstId,COSMETIC_PRODUCTS,seasonWindow,productAvailable,PREMIUM,ALL_PRODUCT_IDS,COIN_CHANCE,coinValue,GOLDEN,DECOR_SIZE,mapTarget,mapValue,mapDef,DAILY_TEMPLATES};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
-const { TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX, } = M_data;
+const { TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS, GOLDEN, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX, } = M_data;
 
-const { rng, dayKey } = M_util;
+const { rng, dayKey, fmt } = M_util;
 
 
 const SAVE_KEY = 'spudillion_save_v1';
@@ -879,18 +890,19 @@ function recalc() {
   const s = G.s, st = G.st;
   const sk = (id) => lvl(s.skills, id), up = (id) => lvl(s.upg, id);
   st.seedMult = 1 + SEED_BONUS * (s.seeds || 0);
-  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult;
+  st.rush = G.rushUntil > Date.now() ? GOLDEN.mult : 1; // Golden Rush: tools and basket x5
+  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult * (1 + 0.1 * sk('L1'));
   st.critChance = Math.min(0.75, 0.03 + 0.02 * up('lucky') + 0.03 * sk('h2'));
   st.critMult = 5 + sk('h3');
-  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult);
+  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult * (1 + 0.1 * sk('L3')) * st.rush);
   const rawTrip = 5 * Math.pow(0.9, up('boots')) * Math.pow(0.85, up('conveyor')) * Math.pow(0.94, sk('c2'));
   st.trip = Math.max(TRIP_MIN, rawTrip);
   st.tripCapped = rawTrip <= TRIP_MIN;
   st.dual = sk('c3') > 0;
   // most potatoes per second the basket and trips can carry to the storehouse
   st.hauler = up('hauler') > 0;
-  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2'));
-  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2'));
+  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2')) * (1 + 0.1 * sk('L4'));
+  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * (1 + 0.1 * sk('L2')) * st.rush;
   st.toolRates = {};
   st.toolRate = 0;
   TOOLS.forEach((t, idx) => {
@@ -998,6 +1010,7 @@ function deliver() {
 
 function tick(dt) {
   const s = G.s;
+  if (G.st.rush > 1 && G.rushUntil <= Date.now()) recalc(); // Golden Rush ended
   if (G.haul) {
     G.haul.t += dt;
     if (!G.haul.delivered && G.haul.t >= G.haul.dur / 2) { G.haul.delivered = true; deliver(); }
@@ -1094,7 +1107,7 @@ function tuneTool(id) {
 function skillState(id) {
   const sk = SKILLS.find((x) => x.id === id);
   const l = lvl(G.s.skills, id);
-  const unlocked = !sk.req || lvl(G.s.skills, sk.req) > 0;
+  const unlocked = (!sk.req || lvl(G.s.skills, sk.req) > 0) && (!sk.replant || (G.s.replants || 0) > 0);
   return { sk, l, unlocked, maxed: l >= sk.max, cost: skillCost(sk, l) };
 }
 function buySkill(id) {
@@ -1113,6 +1126,26 @@ function setMap(i) {
   mapState(i);
   emit('mapchange', { map: i });
   return true;
+}
+
+// ---------- Golden Rush ----------
+G.rushUntil = 0;
+function startRush(now = Date.now()) { G.rushUntil = now + GOLDEN.rush * 1000; recalc(); emit('rush'); }
+const rushLeft = (now = Date.now()) => Math.max(0, (G.rushUntil - now) / 1000);
+const goldenUnlocked = () => G.s.unlockedMax >= GOLDEN.fromMap;
+
+// ---------- suggested upgrade ----------
+// The one upgrade most worth buying next, with a reason, or null. Used for the Upgrades alert.
+function suggestedUpgrade() {
+  const s = G.s, st = G.st;
+  const cost = (id) => upgCost(UPGRADES.find((u) => u.id === id), lvl(s.upg, id));
+  if (!st.hauler && st.toolRate > 0 && s.total > 200) return { id: 'hauler', cost: cost('hauler'), reason: 'Hauls for you whenever the basket fills up, even while you are away.' };
+  if (!st.bottleneck) return null;
+  // what raises carrying the most for the money: basket (+30%), boots (-10% trip), chute (-15% trip)
+  const opts = [['basket', 1.3]];
+  if (!st.tripCapped) { if (lvl(s.upg, 'boots') < 20) opts.push(['boots', 1 / 0.9]); if (lvl(s.upg, 'conveyor') < 10) opts.push(['conveyor', 1 / 0.85]); }
+  const best = opts.map(([id, gain]) => ({ id, cost: cost(id), score: (gain - 1) / cost(id) })).sort((a, b) => b.score - a.score)[0];
+  return { id: best.id, cost: best.cost, reason: `Your tools dig ${fmt(st.toolRate)}/s, but only ${fmt(st.haulLimit)}/s reaches the storehouse. This carries more.` };
 }
 
 // ---------- Replant (prestige) ----------
@@ -1347,7 +1380,7 @@ function resetSave() {
   G.s = newState(); G.haul = null; recalc(); mapState(0); G.ready = true;
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,prestigeTier,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,seedsFor,replantReady,replant,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,creditAdReward,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,prestigeTier,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,rushLeft,goldenUnlocked,suggestedUpgrade,seedsFor,replantReady,replant,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,creditAdReward,resetSave};
 })();
 const M_native = (() => {
 // Android app integration (Capacitor). Everything here is a no-op in a normal browser.
@@ -3998,7 +4031,7 @@ const M_ui = (() => {
 // DOM side: HUD, tabs, panels, character creator, modals.
 const { GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS: O, TUNE_MAX, COIN_CHANCE, MILESTONES, mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS, seasonWindow, productAvailable, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily, } = M_data;
 
-const { G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress, claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday, replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, } = M_state;
+const { G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress, claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday, replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade, } = M_state;
 
 const { fmt, fmtTime, fmtCountdown } = M_util;
 
@@ -4202,19 +4235,9 @@ function openTab(tab, opts = {}) {
   clearInterval(tickHandle);
   if (panel.update) { panel.update(); tickHandle = setInterval(panel.update, 250); }
   if (panel.focus) requestAnimationFrame(panel.focus);
+  updateAlerts();
 }
 const openShop = (focus, tab) => openTab('shop', { focus, tab });
-
-// Warning shown in Tools and Upgrades when the basket, not the tools, limits progress.
-function bottleneckNote() {
-  const n = el('div', 'note warn');
-  n.update = () => {
-    n.hidden = !G.st.bottleneck;
-    if (!n.hidden) setHTML(n, `${px('basket')} Your tools dig <b>${fmt(G.st.toolRate)}/s</b>, but your basket can only carry <b>${fmt(G.st.haulLimit)}/s</b> to the storehouse. Buy <b>Bigger Basket</b> (Upgrades) to stop wasting their work.`);
-  };
-  n.update();
-  return n;
-}
 
 // ---------- alert badges ----------
 // A blinking red "!" on a button. Its parent needs position: relative (the CSS gives it .has-alert).
@@ -4225,12 +4248,19 @@ function badge(btn, on) {
   else if (!on && b) { b.remove(); btn.classList.remove('has-alert'); }
 }
 // Tab buttons outside the panels: Me, Daily and the shop's "+" on the Skill Coins counter.
+let sugTipped = null;
 function updateAlerts() {
   badge(document.querySelector('#tabs [data-tab="me"]'), anyAlert('me:'));
   badge(document.querySelector('#tabs [data-tab="daily"]'), hasAlert('daily'));
-  // the basket is holding the tools back and a Bigger Basket is affordable
-  const basket = UPGRADES.find((u) => u.id === 'basket');
-  badge(document.querySelector('#tabs [data-tab="upgrades"]'), G.st.bottleneck && G.s.cash >= upgCost(basket, G.s.upg.basket || 0));
+  // a suggested upgrade the player can afford: blink on Upgrades, and say so once
+  const sug = suggestedUpgrade(), ready = !!sug && G.s.cash >= sug.cost;
+  const upTab = document.querySelector('#tabs [data-tab="upgrades"]');
+  badge(upTab, ready && !(current && current.tab === 'upgrades'));
+  if (ready && sugTipped !== sug.id && G.ready && document.getElementById('title').classList.contains('hide')) {
+    sugTipped = sug.id;
+    toast(`Suggested upgrade: ${UPGRADES.find((u) => u.id === sug.id).name}. Open Upgrades to see why.`, 'upgrades', { tip: true });
+  }
+  if (!sug) sugTipped = null;
   const coin = $('coins') && $('coins').closest('.stat');
   badge(coin, anyAlert('shop:'));
 }
@@ -4285,8 +4315,11 @@ function panelUpgrades() {
     rows.push(() => {
       const owned = G.s.upg[u.id] || 0;
       const maxed = owned >= u.max;
-      setHTML(row.querySelector('.lvl'), (u.max === 1 ? '' : ` Lv ${owned}`) + (u.id === 'basket' && G.st.bottleneck ? ' <span class="ltd">Bottleneck</span>' : ''));
-      setText(row.querySelector('.eff'), effect(u.id) + (u.id === 'basket' ? ` · carries up to ${fmt(G.st.haulLimit)}/s` : ''));
+      const sug = suggestedUpgrade();
+      const isSug = sug && sug.id === u.id && !maxed;
+      row.classList.toggle('suggested', !!isSug);
+      setHTML(row.querySelector('.lvl'), (u.max === 1 ? '' : ` Lv ${owned}`) + (isSug ? ` <span class="sug">${px('star')} Suggested</span>` : ''));
+      setText(row.querySelector('.eff'), isSug ? sug.reason : effect(u.id));
       const b = bulkCost((l) => upgCost(u, l), owned, u.max, G.s.cash, buyMode);
       const capped = TRIP_UPGRADES.includes(u.id) && G.st.tripCapped;
       setHTML(btn, maxed ? 'MAX' : capped ? 'MAX<small>fastest trip</small>' : `Buy${b.n > 1 ? ' x' + b.n : ''}<small>${cashTag(b.total)}</small>`);
@@ -4295,12 +4328,11 @@ function panelUpgrades() {
     return row;
   };
   root.appendChild(buyModeBar(() => update()));
-  const limit = root.appendChild(bottleneckNote());
   root.appendChild(el('div', 'branch', 'Hands'));
   UPGRADES.filter((u) => u.kind === 'hand').forEach((u) => root.appendChild(mk(u)));
   root.appendChild(el('div', 'branch', 'Hauling'));
   UPGRADES.filter((u) => u.kind === 'haul').forEach((u) => root.appendChild(mk(u)));
-  const update = () => { limit.update(); rows.forEach((f) => f()); };
+  const update = () => rows.forEach((f) => f());
   return { el: root, update };
 }
 
@@ -4309,7 +4341,6 @@ function panelItems() {
   const rows = [];
   root.appendChild(buyModeBar(() => update()));
   root.appendChild(el('div', 'note', 'Tools dig on their own. Every 10, 25, 50, 100… owned doubles that tool. Tune-ups double it too.'));
-  const limit = root.appendChild(bottleneckNote());
   // Show every tool up to one past the best one owned, so later tiers are a surprise.
   const shown = (idx) => idx <= Math.max(1, ...TOOLS.map((x, i) => ((G.s.tools[x.id] || 0) > 0 ? i + 1 : 0)));
   const more = el('div', 'note');
@@ -4348,7 +4379,6 @@ function panelItems() {
   });
   root.appendChild(more);
   const update = () => {
-    limit.update();
     rows.forEach((f) => f());
     const hidden = TOOLS.filter((_, i) => !shown(i)).length;
     setText(more, hidden ? `${hidden} more tool${hidden === 1 ? '' : 's'} to discover. Buy the newest one to reveal the next.` : '');
@@ -4449,6 +4479,7 @@ function panelSkills() {
   root.appendChild(el('div', 'note', `Spend Skill Coins here. Every hand dig has a ${COIN_CHANCE * 100}% chance to turn up a hidden Skill Coin. Daily challenges pay Skill Coins too.`));
   BRANCHES.forEach((br) => {
     root.appendChild(el('div', 'branch', `${px(br.icon)} ${br.name}`));
+    if (br.id === 'legend') root.appendChild(el('div', 'note', 'Legend skills open after your first Replant, have no level cap and are kept when you Replant.'));
     SKILLS.filter((s) => s.b === br.id).forEach((sk) => {
       const row = el('div', 'row');
       const indent = sk.req ? '↳ ' : '';
@@ -4458,14 +4489,14 @@ function panelSkills() {
       btn.onclick = () => {
         if (buySkill(sk.id)) { sfx.buy(); update(); return; }
         const st = skillState(sk.id);
-        denied(btn, !st.unlocked ? `Learn ${SKILLS.find((x) => x.id === sk.req).name} first` : st.maxed ? null : 'Not enough Skill Coins. Find hidden Skill Coins while digging by hand.');
+        denied(btn, !st.unlocked ? (sk.replant && !G.s.replants ? 'Replant once (Maps tab) to open Legend skills' : `Learn ${SKILLS.find((x) => x.id === sk.req).name} first`) : st.maxed ? null : 'Not enough Skill Coins. Find hidden Skill Coins while digging by hand.');
       };
       rows.push(() => {
         const st = skillState(sk.id);
         row.classList.toggle('locked', !st.unlocked);
         const capped = TRIP_UPGRADES.includes(sk.id) && G.st.tripCapped;
-        setText(row.querySelector('.lvl'), ` ${st.l}/${sk.max}`);
-        setText(row.querySelector('.req'), st.unlocked ? '' : `Needs ${SKILLS.find((x) => x.id === sk.req).name}`);
+        setText(row.querySelector('.lvl'), sk.max === Infinity ? ` Lv ${st.l}` : ` ${st.l}/${sk.max}`);
+        setText(row.querySelector('.req'), st.unlocked ? '' : sk.replant && !G.s.replants ? 'Opens after your first Replant' : `Needs ${SKILLS.find((x) => x.id === sk.req).name}`);
         setHTML(btn, st.maxed || capped ? 'MAX' : `Learn<small>${coinTag(st.cost)}</small>`);
         btn.classList.toggle('no', st.maxed || capped || !st.unlocked || G.s.coins < st.cost);
       });
@@ -4996,9 +5027,9 @@ return {readTime,toast,backPressed,releaseModals,modal,choice,updateHud,updateMe
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
-const { W, H, GRID, DOOR, HOME, TOOLS, GAME, mapDef, UNLOCKS, unlockName } = M_data;
+const { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, mapDef, UNLOCKS, unlockName } = M_data;
 
-const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, } = M_state;
+const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, goldenUnlocked, } = M_state;
 
 const { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier } = M_sprites;
 
@@ -5091,6 +5122,9 @@ const pops = [];
 const actors = {};            // one hopping icon per owned item type
 let bg = null, bgMap = -1;
 let time = 0, digT = 0, visAcc = 0, lastHint = 0, lastClearToast = -99;
+// Golden potato (farm 15 on): sprouts on a plot now and then; tap it for a Golden Rush.
+let golden = null, goldenNext = GOLDEN.every[0] / 2, goldenTipped = false;
+const goldenWait = () => GOLDEN.every[0] + Math.random() * (GOLDEN.every[1] - GOLDEN.every[0]);
 
 const plotCenter = (i) => ({ x: GRID.x + (i % GRID.cols) * GRID.tile + GRID.tile / 2, y: GRID.y + Math.floor(i / GRID.cols) * GRID.tile + 8 });
 
@@ -5165,6 +5199,7 @@ function render() {
 
   // plots
   for (let i = 0; i < N; i++) { const p = plotCenter(i); drawPlot(ctx, p.x, p.y, plots[i].g, def.pal, time); }
+  if (golden) drawGolden(plotCenter(golden.i), golden.life);
 
   // item actors
   TOOLS.forEach((t, idx) => {
@@ -5192,7 +5227,26 @@ function render() {
     if (f.coin) drawCoin(ctx, f.x + ctx.measureText(f.text).width / 2 + 5, f.y - 3);
   }
   ctx.globalAlpha = 1;
+  const rl = rushLeft();
+  if (rl > 0) {
+    ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center';
+    const txt = `GOLDEN RUSH x${GOLDEN.mult}  ${Math.ceil(rl)}s`;
+    ctx.lineWidth = 3; ctx.strokeStyle = '#3a2000'; ctx.strokeText(txt, W / 2, GRID.y - 4);
+    ctx.fillStyle = Math.floor(time * 4) % 2 ? '#ffe060' : '#ffffff'; ctx.fillText(txt, W / 2, GRID.y - 4);
+  }
   ctx.restore();
+}
+
+function drawGolden(p, life) {
+  const x = Math.round(p.x), y = Math.round(p.y) - 2 - Math.round(Math.abs(Math.sin(time * 4)) * 2);
+  const R = (c, xx, yy, w, h) => { ctx.fillStyle = c; ctx.fillRect(xx, yy, w, h); };
+  if (life < 4 && Math.floor(time * 8) % 2) return; // blinks just before it sinks
+  const glow = (0.25 + 0.25 * Math.abs(Math.sin(time * 3))).toFixed(2);
+  R(`rgba(255,220,80,${glow})`, x - 9, y - 8, 18, 16); R(`rgba(255,240,150,${glow})`, x - 6, y - 6, 12, 12);
+  R('#7a5a10', x - 4, y - 3, 9, 6); R('#7a5a10', x - 3, y - 4, 7, 8);
+  R('#ffd84a', x - 3, y - 3, 7, 5); R('#fff3a0', x - 2, y - 3, 3, 2); R('#c8a020', x + 1, y, 1, 1);
+  const k = Math.floor(time * 6) % 4;
+  for (const [dx, dy] of [[-7, -5], [6, -6], [7, 3], [-6, 4]].filter((_, i) => i !== k)) R('#ffffff', x + dx, y + dy, 1, 1);
 }
 
 function drawFarmer() {
@@ -5232,6 +5286,16 @@ function update(dt) {
   // regrow plots
   for (const p of plots) if (p.g < 1) p.g = Math.min(1, p.g + dt / 1.4);
 
+  // golden potato
+  if (golden) { golden.life -= dt; if (golden.life <= 0) { golden = null; goldenNext = goldenWait(); } }
+  else if (goldenUnlocked() && rushLeft() <= 0 && $('title').classList.contains('hide')) {
+    goldenNext -= dt;
+    if (goldenNext <= 0) {
+      golden = { i: Math.floor(Math.random() * N), life: GOLDEN.lasts };
+      if (!goldenTipped) { goldenTipped = true; toast('A golden potato sprouted! Tap it before it sinks back down.', 'potato', { tip: true }); }
+    }
+  }
+
   // visual digging by items
   const rate = G.st.toolRate;
   const working = rate > 0 && (!G.haul || G.st.dual) && !isFull();
@@ -5261,6 +5325,17 @@ canvas.addEventListener('pointerdown', (e) => {
   unlockAudio();
   const p = toGame(e);
   if (!inField(p)) return; // only the potato field digs
+  if (golden) {
+    const g = plotCenter(golden.i);
+    if (Math.abs(p.x - g.x) <= 12 && Math.abs(p.y - g.y) <= 12) {
+      golden = null; goldenNext = goldenWait();
+      startRush();
+      floater(g.x, g.y - 10, 'GOLDEN RUSH!', '#ffd84a', 1.6);
+      sfx.crit(); buzz('heavy');
+      toast(`Golden Rush! Tools and basket x${GOLDEN.mult} for ${GOLDEN.rush} seconds.`, 'star');
+      return;
+    }
+  }
   const res = tap();
   if (res.r === 'ok') {
     digT = 0.12;

@@ -59,6 +59,7 @@ export const BRANCHES = [
   { id: 'tools', name: 'Tools', icon: 'items' },
   { id: 'haul',  name: 'Hauling', icon: 'cart' },
   { id: 'luck',  name: 'Fortune', icon: 'clover' },
+  { id: 'legend', name: 'Legend', icon: 'star' },
 ];
 export const SKILLS = [
   { id: 'h1', b: 'hands', name: 'Calloused Hands', desc: '+25% hand dig power',          max: 10, base: 2, growth: 1.5 },
@@ -75,9 +76,14 @@ export const SKILLS = [
   { id: 'f1', b: 'luck',  name: 'Market Savvy',    desc: '+15% cash per potato',         max: 10, base: 2, growth: 1.55 },
   { id: 'f2', b: 'luck',  name: 'Golden Spuds',    desc: '+10% cash per potato',         max: 10, base: 3, growth: 1.6,  req: 'f1' },
   { id: 'f3', b: 'luck',  name: 'Offline Dreams',  desc: 'Offline tools work 15 points harder (base 50%)',        max: 5,  base: 4, growth: 1.7,  req: 'f1' },
+  // Legend: opens after the first Replant, no level cap. Somewhere to spend Skill Coins once the tree is full.
+  { id: 'L1', b: 'legend', name: 'Legendary Hands',  desc: '+10% hand dig power per level',  max: Infinity, base: 15, growth: 1.12, replant: true },
+  { id: 'L2', b: 'legend', name: 'Legendary Tools',  desc: '+10% power for all tools per level', max: Infinity, base: 15, growth: 1.12, replant: true },
+  { id: 'L3', b: 'legend', name: 'Legendary Basket', desc: '+10% basket size per level',     max: Infinity, base: 15, growth: 1.12, replant: true },
+  { id: 'L4', b: 'legend', name: 'Legendary Market', desc: '+10% cash per potato per level', max: Infinity, base: 15, growth: 1.12, replant: true },
   { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% Skill Coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
 ];
-export const skillCost = (s, lvl) => Math.ceil(s.base * Math.pow(s.growth, lvl));
+export const skillCost = (s, lvl) => Math.min(1e300, Math.ceil(s.base * Math.pow(s.growth, lvl)));
 
 // ---- Look options for the character creator ----
 // Colours are referenced by index so saves stay valid when new ones are appended.
@@ -325,6 +331,8 @@ export const ALL_PRODUCT_IDS = [...SHOP.coinPacks.flatMap((p) => [p.id, firstId(
 // ---- Hidden coins: a flat 1% chance on every hand dig. Nothing changes the chance. ----
 export const COIN_CHANCE = 0.01;
 export const coinValue = () => 1; // the same on every map
+// Golden potatoes: from farm 15, one sometimes sprouts; tapping it starts a Golden Rush.
+export const GOLDEN = { fromMap: 14, every: [120, 240], lasts: 20, rush: 60, mult: 5 };
 
 // ---- Procedural maps. Hand-tuned first six, then an endless generator. ----
 const HAND_MAPS = [

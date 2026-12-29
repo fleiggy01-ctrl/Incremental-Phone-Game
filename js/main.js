@@ -1,7 +1,8 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, mapDef, UNLOCKS, unlockName } from './data.js?v=20';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, mapDef, UNLOCKS, unlockName } from './data.js?v=20';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
+  startRush, rushLeft, goldenUnlocked,
 } from './state.js?v=20';
 import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier } from './sprites.js?v=20';
 import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme } from './life.js?v=20';
@@ -80,6 +81,9 @@ const pops = [];
 const actors = {};            // one hopping icon per owned item type
 let bg = null, bgMap = -1;
 let time = 0, digT = 0, visAcc = 0, lastHint = 0, lastClearToast = -99;
+// Golden potato (farm 15 on): sprouts on a plot now and then; tap it for a Golden Rush.
+let golden = null, goldenNext = GOLDEN.every[0] / 2, goldenTipped = false;
+const goldenWait = () => GOLDEN.every[0] + Math.random() * (GOLDEN.every[1] - GOLDEN.every[0]);
 
 const plotCenter = (i) => ({ x: GRID.x + (i % GRID.cols) * GRID.tile + GRID.tile / 2, y: GRID.y + Math.floor(i / GRID.cols) * GRID.tile + 8 });
 
@@ -154,6 +158,7 @@ function render() {
 
   // plots
   for (let i = 0; i < N; i++) { const p = plotCenter(i); drawPlot(ctx, p.x, p.y, plots[i].g, def.pal, time); }
+  if (golden) drawGolden(plotCenter(golden.i), golden.life);
 
   // item actors
   TOOLS.forEach((t, idx) => {
@@ -181,7 +186,26 @@ function render() {
     if (f.coin) drawCoin(ctx, f.x + ctx.measureText(f.text).width / 2 + 5, f.y - 3);
   }
   ctx.globalAlpha = 1;
+  const rl = rushLeft();
+  if (rl > 0) {
+    ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center';
+    const txt = `GOLDEN RUSH x${GOLDEN.mult}  ${Math.ceil(rl)}s`;
+    ctx.lineWidth = 3; ctx.strokeStyle = '#3a2000'; ctx.strokeText(txt, W / 2, GRID.y - 4);
+    ctx.fillStyle = Math.floor(time * 4) % 2 ? '#ffe060' : '#ffffff'; ctx.fillText(txt, W / 2, GRID.y - 4);
+  }
   ctx.restore();
+}
+
+function drawGolden(p, life) {
+  const x = Math.round(p.x), y = Math.round(p.y) - 2 - Math.round(Math.abs(Math.sin(time * 4)) * 2);
+  const R = (c, xx, yy, w, h) => { ctx.fillStyle = c; ctx.fillRect(xx, yy, w, h); };
+  if (life < 4 && Math.floor(time * 8) % 2) return; // blinks just before it sinks
+  const glow = (0.25 + 0.25 * Math.abs(Math.sin(time * 3))).toFixed(2);
+  R(`rgba(255,220,80,${glow})`, x - 9, y - 8, 18, 16); R(`rgba(255,240,150,${glow})`, x - 6, y - 6, 12, 12);
+  R('#7a5a10', x - 4, y - 3, 9, 6); R('#7a5a10', x - 3, y - 4, 7, 8);
+  R('#ffd84a', x - 3, y - 3, 7, 5); R('#fff3a0', x - 2, y - 3, 3, 2); R('#c8a020', x + 1, y, 1, 1);
+  const k = Math.floor(time * 6) % 4;
+  for (const [dx, dy] of [[-7, -5], [6, -6], [7, 3], [-6, 4]].filter((_, i) => i !== k)) R('#ffffff', x + dx, y + dy, 1, 1);
 }
 
 function drawFarmer() {
@@ -221,6 +245,16 @@ function update(dt) {
   // regrow plots
   for (const p of plots) if (p.g < 1) p.g = Math.min(1, p.g + dt / 1.4);
 
+  // golden potato
+  if (golden) { golden.life -= dt; if (golden.life <= 0) { golden = null; goldenNext = goldenWait(); } }
+  else if (goldenUnlocked() && rushLeft() <= 0 && $('title').classList.contains('hide')) {
+    goldenNext -= dt;
+    if (goldenNext <= 0) {
+      golden = { i: Math.floor(Math.random() * N), life: GOLDEN.lasts };
+      if (!goldenTipped) { goldenTipped = true; toast('A golden potato sprouted! Tap it before it sinks back down.', 'potato', { tip: true }); }
+    }
+  }
+
   // visual digging by items
   const rate = G.st.toolRate;
   const working = rate > 0 && (!G.haul || G.st.dual) && !isFull();
@@ -250,6 +284,17 @@ canvas.addEventListener('pointerdown', (e) => {
   unlockAudio();
   const p = toGame(e);
   if (!inField(p)) return; // only the potato field digs
+  if (golden) {
+    const g = plotCenter(golden.i);
+    if (Math.abs(p.x - g.x) <= 12 && Math.abs(p.y - g.y) <= 12) {
+      golden = null; goldenNext = goldenWait();
+      startRush();
+      floater(g.x, g.y - 10, 'GOLDEN RUSH!', '#ffd84a', 1.6);
+      sfx.crit(); buzz('heavy');
+      toast(`Golden Rush! Tools and basket x${GOLDEN.mult} for ${GOLDEN.rush} seconds.`, 'star');
+      return;
+    }
+  }
   const res = tap();
   if (res.r === 'ok') {
     digT = 0.12;

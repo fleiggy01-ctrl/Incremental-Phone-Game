@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as D from '../js/data.js?v=20';
 import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=20';
 import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=20';
-import { replant, replantReady, seedsFor, REPLANT_AT, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN } from '../js/state.js?v=20';
+import { replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN } from '../js/state.js?v=20';
 
 // data sanity
 for (let i = 0; i < 300; i++) {
@@ -110,6 +110,27 @@ console.log('look unlocks:', D.UNLOCKS.length, 'first at', D.UNLOCKS[0].at, 'las
   G.s.daily = { day: 'other', tasks: [], streak: 0, streakCounted: false };
   assert.equal(hasAlert('daily'), true, 'new daily challenges');
   console.log('tab alerts: ok');
+}
+
+// late game: Legend skills open after a Replant with no cap; Golden Rush x5 tools and basket for 60 s
+{
+  G.s = newState(); G.haul = null; recalc();
+  G.s.coins = 1e6;
+  assert.equal(buySkill('L2'), false, 'Legend locked before the first Replant');
+  G.s.replants = 1; recalc();
+  for (let i = 0; i < 40; i++) assert.ok(buySkill('L2'), 'Legend has no cap');
+  assert.equal(skillState('L2').l, 40);
+  G.s.tools = { pitchfork: 10 }; recalc();
+  const rate = G.st.toolRate, cap = G.st.capacity;
+  startRush(); assert.ok(Math.abs(G.st.toolRate / rate - 5) < 1e-9 && G.st.capacity >= cap * 5 - 5, 'rush x5');
+  assert.ok(rushLeft() > 59);
+  G.rushUntil = Date.now() - 1; tick(0.01); assert.ok(Math.abs(G.st.toolRate - rate) < 1e-6, 'rush ends');
+  // suggestions: Hired Hauler first, then whatever carries most when tools outrun the basket
+  G.s = newState(); G.haul = null; G.s.total = 1000; G.s.tools = { pitchfork: 5 }; recalc();
+  assert.equal(suggestedUpgrade().id, 'hauler');
+  G.s.upg = { hauler: 1 }; G.s.tools = { pitchfork: 400, vacuum: 200 }; recalc();
+  assert.ok(G.st.bottleneck && ['basket', 'boots', 'conveyor'].includes(suggestedUpgrade().id));
+  console.log('late game and suggestions: ok');
 }
 
 // hidden coins: ~1% per hand dig, independent of potatoes per dig

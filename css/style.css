@@ -266,5 +266,8 @@ canvas.shopic { width: 44px; height: 66px; flex: none; image-rendering: pixelate
 @keyframes alertblink { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.15; transform: scale(0.85); } }
 @media (prefers-reduced-motion: reduce) { .alert { animation: none; } }
 @media (max-width: 349px) { .subtabs button { padding-left: 0; padding-right: 0; font-size: 9.5px; letter-spacing: -0.3px; } }
-.note.warn { background: #ffe0c0; color: #7a3a10; padding: 6px 8px; clip-path: var(--notch); box-shadow: inset 0 0 0 2px #d87a2a; }
-.note.warn .px { width: 14px; height: 14px; vertical-align: -2px; }
+
+
+.row.suggested { box-shadow: inset 0 0 0 2px var(--outline), inset 0 0 0 4px #3aa0ff; }
+.sug { background: #3a7ae0; color: #fff; padding: 0 4px; font-size: 10px; clip-path: var(--notch); white-space: nowrap; }
+.sug .px { width: 10px; height: 10px; vertical-align: -1px; }

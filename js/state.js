@@ -1,9 +1,9 @@
 // Game state and all rules. No DOM access here so it can be tested in Node.
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
-  mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
+  GOLDEN, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
 } from './data.js?v=20';
-import { rng, dayKey } from './util.js?v=20';
+import { rng, dayKey, fmt } from './util.js?v=20';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -54,18 +54,19 @@ export function recalc() {
   const s = G.s, st = G.st;
   const sk = (id) => lvl(s.skills, id), up = (id) => lvl(s.upg, id);
   st.seedMult = 1 + SEED_BONUS * (s.seeds || 0);
-  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult;
+  st.rush = G.rushUntil > Date.now() ? GOLDEN.mult : 1; // Golden Rush: tools and basket x5
+  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult * (1 + 0.1 * sk('L1'));
   st.critChance = Math.min(0.75, 0.03 + 0.02 * up('lucky') + 0.03 * sk('h2'));
   st.critMult = 5 + sk('h3');
-  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult);
+  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult * (1 + 0.1 * sk('L3')) * st.rush);
   const rawTrip = 5 * Math.pow(0.9, up('boots')) * Math.pow(0.85, up('conveyor')) * Math.pow(0.94, sk('c2'));
   st.trip = Math.max(TRIP_MIN, rawTrip);
   st.tripCapped = rawTrip <= TRIP_MIN;
   st.dual = sk('c3') > 0;
   // most potatoes per second the basket and trips can carry to the storehouse
   st.hauler = up('hauler') > 0;
-  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2'));
-  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2'));
+  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2')) * (1 + 0.1 * sk('L4'));
+  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * (1 + 0.1 * sk('L2')) * st.rush;
   st.toolRates = {};
   st.toolRate = 0;
   TOOLS.forEach((t, idx) => {
@@ -173,6 +174,7 @@ function deliver() {
 
 export function tick(dt) {
   const s = G.s;
+  if (G.st.rush > 1 && G.rushUntil <= Date.now()) recalc(); // Golden Rush ended
   if (G.haul) {
     G.haul.t += dt;
     if (!G.haul.delivered && G.haul.t >= G.haul.dur / 2) { G.haul.delivered = true; deliver(); }
@@ -269,7 +271,7 @@ export function tuneTool(id) {
 export function skillState(id) {
   const sk = SKILLS.find((x) => x.id === id);
   const l = lvl(G.s.skills, id);
-  const unlocked = !sk.req || lvl(G.s.skills, sk.req) > 0;
+  const unlocked = (!sk.req || lvl(G.s.skills, sk.req) > 0) && (!sk.replant || (G.s.replants || 0) > 0);
   return { sk, l, unlocked, maxed: l >= sk.max, cost: skillCost(sk, l) };
 }
 export function buySkill(id) {
@@ -288,6 +290,26 @@ export function setMap(i) {
   mapState(i);
   emit('mapchange', { map: i });
   return true;
+}
+
+// ---------- Golden Rush ----------
+G.rushUntil = 0;
+export function startRush(now = Date.now()) { G.rushUntil = now + GOLDEN.rush * 1000; recalc(); emit('rush'); }
+export const rushLeft = (now = Date.now()) => Math.max(0, (G.rushUntil - now) / 1000);
+export const goldenUnlocked = () => G.s.unlockedMax >= GOLDEN.fromMap;
+
+// ---------- suggested upgrade ----------
+// The one upgrade most worth buying next, with a reason, or null. Used for the Upgrades alert.
+export function suggestedUpgrade() {
+  const s = G.s, st = G.st;
+  const cost = (id) => upgCost(UPGRADES.find((u) => u.id === id), lvl(s.upg, id));
+  if (!st.hauler && st.toolRate > 0 && s.total > 200) return { id: 'hauler', cost: cost('hauler'), reason: 'Hauls for you whenever the basket fills up, even while you are away.' };
+  if (!st.bottleneck) return null;
+  // what raises carrying the most for the money: basket (+30%), boots (-10% trip), chute (-15% trip)
+  const opts = [['basket', 1.3]];
+  if (!st.tripCapped) { if (lvl(s.upg, 'boots') < 20) opts.push(['boots', 1 / 0.9]); if (lvl(s.upg, 'conveyor') < 10) opts.push(['conveyor', 1 / 0.85]); }
+  const best = opts.map(([id, gain]) => ({ id, cost: cost(id), score: (gain - 1) / cost(id) })).sort((a, b) => b.score - a.score)[0];
+  return { id: best.id, cost: best.cost, reason: `Your tools dig ${fmt(st.toolRate)}/s, but only ${fmt(st.haulLimit)}/s reaches the storehouse. This carries more.` };
 }
 
 // ---------- Replant (prestige) ----------
