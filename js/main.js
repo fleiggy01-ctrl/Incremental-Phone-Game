@@ -1,19 +1,56 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, mapDef, UNLOCKS, unlockName } from './data.js?v=4';
+import { W, H, GRID, DOOR, HOME, TOOLS, mapDef, UNLOCKS, unlockName } from './data.js?v=5';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
-} from './state.js?v=4';
-import { renderMapBg, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=4';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals } from './ui.js?v=4';
-import { px, hydrateIcons } from './icons.js?v=4';
-import { sfx, unlockAudio } from './audio.js?v=4';
-import { submitScore } from './leaderboard.js?v=4';
-import { fmt, fmtTime, clamp } from './util.js?v=4';
+} from './state.js?v=5';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=5';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } from './life.js?v=5';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals } from './ui.js?v=5';
+import { px, hydrateIcons } from './icons.js?v=5';
+import { sfx, unlockAudio } from './audio.js?v=5';
+import { submitScore } from './leaderboard.js?v=5';
+import { fmt, fmtTime, clamp } from './util.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
 const ctx = canvas.getContext('2d');
 ctx.imageSmoothingEnabled = false;
+
+// ---------- canvas layout ----------
+// The farm is 192x300 game pixels. The canvas grows to fill its box at the same pixel
+// scale, and the extra space is grass (with a pasture below the field when there is room).
+const view = { cw: W, ch: H, ox: 0, oy: 0 };
+let surround = null, surroundKey = '';
+function layout() {
+  const r = $('canvaswrap').getBoundingClientRect();
+  if (r.width < 10 || r.height < 10) return;
+  const scale = Math.min(r.width / W, r.height / H);
+  const cw = Math.max(W, Math.round(r.width / scale)), ch = Math.max(H, Math.round(r.height / scale));
+  if (cw === view.cw && ch === view.ch && canvas.width === cw) return;
+  view.cw = cw; view.ch = ch; view.ox = Math.floor((cw - W) / 2); view.oy = 0;
+  canvas.width = cw; canvas.height = ch;
+  ctx.imageSmoothingEnabled = false;
+}
+new ResizeObserver(layout).observe($('canvaswrap'));
+window.addEventListener('orientationchange', () => setTimeout(layout, 200));
+
+// Where animals may roam, in game coordinates (y is where their feet are).
+function pastures() {
+  const { cw, ch, ox } = view, below = ch - H;
+  const hens = { x0: 14, x1: 80, y0: 50, y1: 58 };
+  let big;
+  if (below >= 16) big = { x0: -ox + 12, x1: cw - ox - 12, y0: H + 13, y1: H + below - 2, big: true };
+  else if (ox >= 16) big = { x0: -ox + 8, x1: -8, y0: 90, y1: H - 16, big: true, narrow: true };
+  else big = { x0: 12, x1: 74, y0: 30, y1: 50, big: true };
+  return [big, hens];
+}
+// Boxes animals keep out of: decor, the farmer's spot and path, the house, the field.
+function scenery(def) {
+  const out = def.decor.map((d) => ({ x0: d.x - 1, y0: d.y - 1, x1: d.x + d.w + 1, y1: d.y + d.h + 1 }));
+  out.push({ x0: 84, y0: 24, x1: 112, y1: 62 }, { x0: 128, y0: 0, x1: 192, y1: 62 }, { x0: 0, y0: 61, x1: W, y1: H - 1 });
+  return out;
+}
+const inField = (p) => p.x >= GRID.x - 4 && p.x <= GRID.x + GRID.cols * GRID.tile + 4 && p.y >= GRID.y - 4 && p.y <= GRID.y + GRID.rows * GRID.tile + 4;
 
 // ---------- visual state (not saved) ----------
 const N = GRID.cols * GRID.rows;
@@ -74,7 +111,7 @@ function checkLookUnlocks() {
   if (n <= G.s.lookUnlocks) return;
   const fresh = UNLOCKS.slice(G.s.lookUnlocks, n).map((u) => unlockName(u.key));
   G.s.lookUnlocks = n;
-  toast(`New look unlocked: ${fresh.join(', ')}. Try it in the Me tab.`, 'star');
+  toast(`New look unlocked: ${fresh.join(', ')}. Try it in the Me tab.`, 'star', { tip: true });
   sfx.unlock();
   save();
 }
@@ -83,7 +120,13 @@ function checkLookUnlocks() {
 function render() {
   const s = G.s, def = mapDef(s.map);
   if (bgMap !== s.map) { bg = renderMapBg(def); bgMap = s.map; }
+  const key = `${s.map}|${view.cw}|${view.ch}`;
+  if (surroundKey !== key) { surroundKey = key; surround = renderSurround(def, view.cw, view.ch, view.ox, view.oy); }
+  ctx.drawImage(surround, 0, 0);
+  ctx.save();
+  ctx.translate(view.ox, view.oy);
   ctx.drawImage(bg, 0, 0);
+  drawAnimals(ctx);
 
   // plots
   for (let i = 0; i < N; i++) { const p = plotCenter(i); drawPlot(ctx, p.x, p.y, plots[i].g, def.pal, time); }
@@ -98,8 +141,9 @@ function render() {
     drawIcon(ctx, t.id, Math.round(a.x - 5), Math.round(a.y - 12 + Math.sin(time * 6 + idx) * 1.5), 1);
   });
 
-  // farmer
+  // farmer, then birds overhead
   drawFarmer();
+  drawBirds(ctx);
 
   // effects
   for (const p of pops) p.coin ? drawCoin(ctx, p.x, p.y) : drawPotato(ctx, Math.round(p.x), Math.round(p.y));
@@ -112,6 +156,7 @@ function render() {
     if (f.coin) drawCoin(ctx, f.x + ctx.measureText(f.text).width / 2 + 5, f.y - 3);
   }
   ctx.globalAlpha = 1;
+  ctx.restore();
 }
 
 function drawFarmer() {
@@ -135,6 +180,13 @@ function update(dt) {
   time += dt;
   digT = Math.max(0, digT - dt);
   tick(dt);
+
+  // farm life
+  const def = mapDef(G.s.map);
+  setupAnimals(def, pastures(), scenery(def));
+  updateAnimals(dt);
+  const tree = def.decor.find((d) => d.type === 'tree');
+  updateBirds(dt, tree && { x: tree.x + 10, y: tree.y + 5 }, { x0: -view.ox, x1: view.cw - view.ox, y0: -view.oy });
 
   // regrow plots
   for (const p of plots) if (p.g < 1) p.g = Math.min(1, p.g + dt / 1.4);
@@ -160,15 +212,14 @@ function update(dt) {
 // ---------- input ----------
 function toGame(e) {
   const r = canvas.getBoundingClientRect();
-  const sc = Math.min(r.width / W, r.height / H);
-  const ox = (r.width - W * sc) / 2, oy = (r.height - H * sc) / 2;
-  return { x: (e.clientX - r.left - ox) / sc, y: (e.clientY - r.top - oy) / sc };
+  const sc = r.width / view.cw;
+  return { x: (e.clientX - r.left) / sc - view.ox, y: (e.clientY - r.top) / sc - view.oy };
 }
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   unlockAudio();
   const p = toGame(e);
-  if (p.x < 0 || p.y < 0 || p.x > W || p.y > H) return;
+  if (!inField(p)) return; // only the potato field digs
   const res = tap();
   if (res.r === 'ok') {
     digT = 0.12;
@@ -186,9 +237,9 @@ canvas.addEventListener('pointerdown', (e) => {
   } else if (res.r === 'full') {
     sfx.full();
     const h = $('haul'); h.classList.remove('shake'); void h.offsetWidth; h.classList.add('shake');
-    if (time - lastHint > 2) { lastHint = time; toast('Basket full! Haul it to the storehouse.'); }
+    if (time - lastHint > 2) { lastHint = time; toast('Basket full! Haul it to the storehouse.', 'basket', { tip: true }); }
   } else if (res.r === 'hauling') {
-    if (time - lastHint > 2) { lastHint = time; toast('Your farmer is hauling. Dig again when they get back.'); }
+    if (time - lastHint > 2) { lastHint = time; toast('Your farmer is hauling. Dig again when they get back.', 'walk', { tip: true }); }
   }
 });
 $('haul').addEventListener('animationend', (e) => { if (e.animationName === 'shake') $('haul').classList.remove('shake'); });
@@ -208,13 +259,14 @@ function frame(ts) {
 function startGame() {
   $('title').classList.add('hide');
   releaseModals();
-  if (G.s.taps === 0) setTimeout(() => toast('Tap the field to dig potatoes. Fill your basket, then haul!'), 400);
+  if (G.s.taps === 0) setTimeout(() => toast('Tap the field to dig potatoes. Fill your basket, then haul!', null, { tip: true }), 400);
 }
 
 function boot() {
   const had = load();
   ensureDaily();
   const off = had ? applyOffline() : null;
+  layout();
   hydrateIcons();
   updateMeIcon();
   initTabs();
@@ -285,7 +337,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '4';
+const BUILD = '5';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt } from './util.js?v=4';
+import { rng, hsl, fmt } from './util.js?v=5';
 
 export const GAME = {
   name: 'Spudillion',
@@ -191,7 +191,10 @@ export function mapDef(i) {
     return null;
   };
   const decor = [];
-  const n = 4 + Math.floor(r() * 2);
+  // every farm gets at least one tree (birds fly to and from it)
+  const tree = place('tree', 3);
+  if (tree) decor.push(tree);
+  const n = 3 + Math.floor(r() * 2);
   for (let d = 0; d < n; d++) {
     const o = place(DECOR[Math.floor(r() * DECOR.length)], 3);
     if (o) decor.push(o);

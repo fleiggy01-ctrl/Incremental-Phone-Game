@@ -2,16 +2,16 @@
 import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS,
-} from './data.js?v=4';
+} from './data.js?v=5';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount,
-} from './state.js?v=4';
-import { fmt, fmtTime } from './util.js?v=4';
-import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=4';
-import { loadBoard } from './leaderboard.js?v=4';
-import { px, portraitURL } from './icons.js?v=4';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=4';
+} from './state.js?v=5';
+import { fmt, fmtTime } from './util.js?v=5';
+import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=5';
+import { loadBoard } from './leaderboard.js?v=5';
+import { px, portraitURL } from './icons.js?v=5';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -21,13 +21,23 @@ let current = null;   // { tab, panel }
 let tickHandle = 0;
 
 // ---------- toasts / modal ----------
-export function toast(msg, icon) {
-  const t = el('div', 'toast');
+// Messages at the top of the farm. Every one can be closed with its X (or a tap);
+// tips (opts.tip) stay up longer so there is time to read them.
+export function toast(msg, icon, opts = {}) {
+  const t = el('div', 'toast' + (opts.tip ? ' tip' : ''));
   if (icon) t.innerHTML = px(icon);
-  t.appendChild(document.createTextNode(msg));
+  t.appendChild(el('span', 'msg')).textContent = msg;
+  const x = el('button', 'tclose', px('close'));
+  x.type = 'button';
+  x.setAttribute('aria-label', 'Close tip');
+  t.appendChild(x);
+  const close = () => { t.classList.add('gone'); setTimeout(() => t.remove(), 150); };
+  t.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); close(); });
   $('toasts').appendChild(t);
   while ($('toasts').children.length > 3) $('toasts').firstChild.remove();
-  setTimeout(() => t.remove(), 2600);
+  const life = opts.tip ? 8000 : 2600;
+  t.style.animationDuration = life + 'ms';
+  setTimeout(close, life);
 }
 // Writes only when the content changes. Panels refresh 4x a second; rewriting a button's
 // contents while a finger is on it makes phones drop the tap.
@@ -446,7 +456,7 @@ export const fullscreenSupported = () => !!(document.documentElement.requestFull
 export function toggleFullscreen() {
   const d = document, e = d.documentElement;
   if (!fullscreenSupported()) {
-    toast('This browser has no fullscreen mode. On iPhone, use Share → Add to Home Screen for fullscreen play.');
+    toast('This browser has no fullscreen mode. On iPhone, use Share → Add to Home Screen for fullscreen play.', null, { tip: true });
     return;
   }
   try {

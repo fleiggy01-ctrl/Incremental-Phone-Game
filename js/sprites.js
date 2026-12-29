@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE } from './data.js?v=4';
-import { rng } from './util.js?v=4';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE } from './data.js?v=5';
+import { rng } from './util.js?v=5';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -338,6 +338,26 @@ export function renderMapBg(def) {
   rect(c, fenceCol, 3, fy + fh + 3, 186, 1);
   // static decor
   for (const d of def.decor) drawDecor(c, d.type, d.x, d.y, p);
+  return cv;
+}
+
+// ---------------- Grass around the farm ----------------
+// Fills the whole canvas (beyond the 192x300 farm) so there are no empty bars on any screen.
+// ox/oy: where the farm sits inside this canvas.
+export function renderSurround(def, cw, ch, ox, oy) {
+  const cv = document.createElement('canvas');
+  cv.width = cw; cv.height = ch;
+  const c = cv.getContext('2d');
+  const p = def.pal, r = rng(def.seed + '-surround');
+  rect(c, p.g1, 0, 0, cw, ch);
+  for (let i = 0; i < (cw * ch) / 60; i++) rect(c, p.g2, Math.floor(r() * cw), Math.floor(r() * ch), 2, 1);
+  for (let i = 0; i < (cw * ch) / 700; i++) { const x = Math.floor(r() * cw), y = Math.floor(r() * ch); rect(c, p.g2, x, y, 1, 3); rect(c, p.g2, x + 2, y + 1, 1, 2); }
+  // a few flowers outside the fence
+  for (let i = 0; i < (cw * ch) / 2500; i++) {
+    const x = Math.floor(r() * cw), y = Math.floor(r() * ch);
+    if (x > ox - 4 && x < ox + W + 4 && y > oy - 4 && y < oy + H + 4) continue;
+    rect(c, p.flower, x, y, 2, 2); rect(c, p.leaf, x, y + 2, 1, 2);
+  }
   return cv;
 }
 
