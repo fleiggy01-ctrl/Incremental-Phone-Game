@@ -1,6 +1,6 @@
-/* Pixelify Sans (SIL Open Font License 1.1, see css/fonts/OFL-PixelifySans.txt): the same crisp pixel
+/* Jersey 10 (SIL Open Font License 1.1, see css/fonts/OFL-Jersey10.txt): the same crisp pixel
    lettering on every phone for headings, buttons, tabs and numbers. Longer text stays in the plain font. */
-@font-face { font-family: 'Pixelify'; src: url('fonts/PixelifySans.ttf') format('truetype'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'Pixel'; src: url('fonts/Jersey10.ttf') format('truetype'); font-weight: 400; font-display: swap; }
 /* Spudillion UI: wooden frames and parchment panels to match the pixel-art farm.
    Pixel corners come from clip-path notches; outlines are the same dark brown as the sprites. */
 /* Fixed pixel-art colours: opt out of automatic dark mode. */
@@ -276,11 +276,11 @@ canvas.shopic { width: 44px; height: 66px; flex: none; image-rendering: pixelate
 .sug .px { width: 10px; height: 10px; vertical-align: -1px; }
 
 /* pixel lettering for headings, buttons, tabs and numbers */
-:root { --pixel: 'Pixelify', system-ui, sans-serif; }
+:root { --pixel: 'Pixel', system-ui, sans-serif; }
 h2, h3, #sheettitle, .branch, .big, .buy, .chip, .seg button, .subtabs button, #tabs button, .stat b, #haultext, #mapname, #mappct,
-.row .info b, .lvl, .ltd, .sug, .alert, .rank b, .rank .n, .creator label { font-family: var(--pixel); font-weight: 600; letter-spacing: 0.2px;
-  font-size-adjust: 0.56; /* Pixelify's letters are small for their size: match the plain font */ }
-.buy small, .chip small { font-family: var(--pixel); font-weight: 500; }
+.row .info b, .lvl, .ltd, .sug, .alert, .rank b, .rank .n, .creator label { font-family: var(--pixel); font-weight: 400; letter-spacing: 0.3px;
+  font-size-adjust: 0.56; /* match the plain font's letter height */ }
+.buy small, .chip small { font-family: var(--pixel); font-weight: 400; }
 
 /* panels slide up when they open */
 #sheet:not([hidden]) { animation: sheetin .16s ease-out; }
