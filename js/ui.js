@@ -2,18 +2,18 @@
 import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP,
-} from './data.js?v=13';
+} from './data.js?v=14';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
-} from './state.js?v=13';
-import { fmt, fmtTime } from './util.js?v=13';
-import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=13';
-import { loadBoard } from './leaderboard.js?v=13';
-import { px, portraitURL } from './icons.js?v=13';
-import { isNative, buzz, applySystemBars } from './native.js?v=13';
-import { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId } from './shop.js?v=13';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=13';
+} from './state.js?v=14';
+import { fmt, fmtTime } from './util.js?v=14';
+import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=14';
+import { loadBoard } from './leaderboard.js?v=14';
+import { px, portraitURL } from './icons.js?v=14';
+import { isNative, buzz, applySystemBars } from './native.js?v=14';
+import { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId } from './shop.js?v=14';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=14';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -315,10 +315,10 @@ function panelMaps() {
 function panelSkills() {
   const root = el('div');
   const rows = [];
-  const toShop = el('button', 'chip', `${px('coin')} Get more coins in the Shop`);
+  const toShop = el('button', 'chip', `${px('coin')} Get more Skill Coins in the Shop`);
   toShop.onclick = () => openShop();
   root.appendChild(toShop);
-  root.appendChild(el('div', 'note', `Spend coins here. Every hand dig has a ${COIN_CHANCE * 100}% chance to turn up a hidden coin (worth ${coinValue(G.s.map)} on this map). Daily challenges pay coins too.`));
+  root.appendChild(el('div', 'note', `Spend Skill Coins here. Every hand dig has a ${COIN_CHANCE * 100}% chance to turn up a hidden Skill Coin (worth ${coinValue(G.s.map)} on this map). Daily challenges pay Skill Coins too.`));
   BRANCHES.forEach((br) => {
     root.appendChild(el('div', 'branch', `${px(br.icon)} ${br.name}`));
     SKILLS.filter((s) => s.b === br.id).forEach((sk) => {
@@ -330,7 +330,7 @@ function panelSkills() {
       btn.onclick = () => {
         if (buySkill(sk.id)) { sfx.buy(); update(); return; }
         const st = skillState(sk.id);
-        denied(btn, !st.unlocked ? `Learn ${SKILLS.find((x) => x.id === sk.req).name} first` : st.maxed ? null : 'Not enough coins. Find hidden coins while digging by hand.');
+        denied(btn, !st.unlocked ? `Learn ${SKILLS.find((x) => x.id === sk.req).name} first` : st.maxed ? null : 'Not enough Skill Coins. Find hidden Skill Coins while digging by hand.');
       };
       rows.push(() => {
         const st = skillState(sk.id);
@@ -357,7 +357,7 @@ function panelDaily() {
     row.innerHTML = `<div class="ic">${px('daily', 'lg')}</div><div class="info"><b></b><div class="bar"><i></i><em></em></div></div>`;
     const btn = el('button', 'buy coin', '');
     row.appendChild(btn);
-    btn.onclick = () => { const r = claimDaily(i); if (r) { sfx.coin(); buzz('medium'); toast(`+${r} coins`); save(); update(); } };
+    btn.onclick = () => { const r = claimDaily(i); if (r) { sfx.coin(); buzz('medium'); toast(`+${r} Skill Coins`); save(); update(); } };
     root.appendChild(row);
     return () => {
       const tk = G.s.daily.tasks[i];
@@ -371,7 +371,7 @@ function panelDaily() {
   });
   const update = () => {
     const now = new Date(), end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    setText(head, `New challenges in ${fmtTime((end - now) / 1000)}. Streak: ${G.s.daily.streak} day${G.s.daily.streak === 1 ? '' : 's'} (bonus coins on every claim).`);
+    setText(head, `New challenges in ${fmtTime((end - now) / 1000)}. Streak: ${G.s.daily.streak} day${G.s.daily.streak === 1 ? '' : 's'} (bonus Skill Coins on every claim).`);
     rows.forEach((f) => f());
   };
   return { el: root, update };
@@ -581,7 +581,7 @@ function panelShop({ focus } = {}) {
     const res = await fn();
     if (res.ok) {
       sfx.coin(); buzz('heavy');
-      if (res.coins) toast(`+${fmt(res.coins)} coins!`, 'coin');
+      if (res.coins) toast(`+${fmt(res.coins)} Skill Coins!`, 'coin');
       else if (res.owned) toast('You already own this.', 'check');
       else if (res.message) toast(res.message, 'check');
       else toast('Thank you! It is yours to wear in the Me tab.', 'star');
@@ -591,10 +591,10 @@ function panelShop({ focus } = {}) {
   };
 
   // free coins
-  root.appendChild(el('div', 'branch', `${px('coin')} Free coins`));
+  root.appendChild(el('div', 'branch', `${px('coin')} Free Skill Coins`));
   {
     const row = el('div', 'row');
-    row.innerHTML = `<div class="ic">${px('coin', 'lg')}</div><div class="info"><b>Watch an ad for ${SHOP.adCoins} coins</b><small class="ads"></small></div>`;
+    row.innerHTML = `<div class="ic">${px('coin', 'lg')}</div><div class="info"><b>Watch an ad for ${SHOP.adCoins} Skill Coins</b><small class="ads"></small></div>`;
     const btn = el('button', 'buy coin', '');
     btn.onclick = () => act(watchAd, btn);
     row.appendChild(btn);
@@ -608,10 +608,10 @@ function panelShop({ focus } = {}) {
   }
 
   // coin packs
-  root.appendChild(el('div', 'branch', `${px('coin')} Coin packs`));
+  root.appendChild(el('div', 'branch', `${px('coin')} Skill Coin packs`));
   for (const pack of SHOP.coinPacks) {
     const row = el('div', 'row');
-    row.innerHTML = `<div class="ic">${px('coin', 'lg')}</div><div class="info"><b>${pack.coins.toLocaleString('en-AU')} coins${pack.bonus ? ` <span class="lvl">+${pack.bonus}% bonus</span>` : ''}</b><small class="deal"></small></div>`;
+    row.innerHTML = `<div class="ic">${px('coin', 'lg')}</div><div class="info"><b>${pack.coins.toLocaleString('en-AU')} Skill Coins${pack.bonus ? ` <span class="lvl">+${pack.bonus}% bonus</span>` : ''}</b><small class="deal"></small></div>`;
     const btn = el('button', 'buy', '');
     row.appendChild(btn);
     root.appendChild(row);
@@ -662,10 +662,10 @@ function panelShop({ focus } = {}) {
     privacy.onclick = async () => { if (!(await adPrivacyOptions())) toast('No ad privacy choices are needed where you are.'); };
     root.appendChild(privacy);
   }
-  root.appendChild(el('div', 'note', 'Payments are handled by Google Play. Coins and items are tied to this game and can\'t be exchanged for money. Outfits and themes come back with Restore purchases on a new phone; coins are saved with your game.'));
+  root.appendChild(el('div', 'note', 'Payments are handled by Google Play. Skill Coins and items are tied to this game and can\'t be exchanged for money. Outfits and themes come back with Restore purchases on a new phone; Skill Coins are saved with your game.'));
 
   const update = () => {
-    setText(status, isNative ? (shop.available ? `You have ${fmt(G.s.coins)} coins.` : 'Connecting to Google Play… If this stays, check your internet connection.') : '');
+    setText(status, isNative ? (shop.available ? `You have ${fmt(G.s.coins)} Skill Coins.` : 'Connecting to Google Play… If this stays, check your internet connection.') : '');
     rows.forEach((f) => f());
   };
   onShopChange(() => { if (current && current.tab === 'shop') update(); });
@@ -680,7 +680,7 @@ function panelMe() {
   let seen = unlockedCount();
   const update = () => { const n = unlockedCount(); if (n !== seen) { seen = n; creator.refresh(); } };
   const stats = el('div', 'note');
-  stats.innerHTML = `Digs by hand: ${fmt(G.s.taps)} · Trips: ${fmt(G.s.trips)} · Lucky digs: ${fmt(G.s.crits)} · Hidden coins found: ${fmt(G.s.coinsFound)}<br>Cash per potato here: ${fmt(valuePerPotato())}`;
+  stats.innerHTML = `Digs by hand: ${fmt(G.s.taps)} · Trips: ${fmt(G.s.trips)} · Lucky digs: ${fmt(G.s.crits)} · Hidden Skill Coins found: ${fmt(G.s.coinsFound)}<br>Cash per potato here: ${fmt(valuePerPotato())}`;
   root.appendChild(stats);
   const set = el('button', 'chip', `${px('gear')} Settings: sound, vibration, fullscreen`);
   set.onclick = openSettings;
@@ -689,7 +689,7 @@ function panelMe() {
   danger.style.marginTop = '12px';
   const rb = el('button', 'chip', 'Reset all progress');
   rb.onclick = () => {
-    if (confirm('Delete your save and start over? This cannot be undone. Bought outfits, items and themes stay; coins and progress are lost.')) { resetSave(); save(); location.reload(); }
+    if (confirm('Delete your save and start over? This cannot be undone. Bought outfits, items and themes stay; Skill Coins and progress are lost.')) { resetSave(); save(); location.reload(); }
   };
   danger.append(el('div', 'note', 'Danger zone'), rb);
   root.appendChild(danger);

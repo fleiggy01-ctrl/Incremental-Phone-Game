@@ -9,7 +9,7 @@ Everything the Play Console asks for, plus how to build and sign the app.
 - [ ] Publish the studio website: merge PR #1 in `Spudillion-Webpage`, turn on Pages, verify the domain, add the DNS records
 - [ ] Set up email forwarding for `support@bustedpluggerstudios.com`
 - [ ] Say yes/no to generating the upload signing key as GitHub secrets
-- [x] Shop decided and built (see MONETIZATION.md): coin packs, seasonal themes, outfits, items, opt-in ads, all before v1
+- [x] Shop decided and built (see MONETIZATION.md): Skill Coin packs, seasonal themes, outfits, items, opt-in ads, all before v1
 - [ ] Set up products in Play Console, RevenueCat and AdMob (MONETIZATION.md), then switch the test keys
 - [ ] Turn on Play Games Services Saved Games (cloud saves)
 - [ ] From 4 Jan: register the business name on your ABN, request a free D-U-N-S number, then open an organisation Play Console account
@@ -66,9 +66,9 @@ Spudillion is a relaxing pixel-art idle game about one very important job: pulli
 Tap the field to dig, fill your basket and haul it to the storehouse. Spend your earnings on stronger hands, bigger baskets and faster boots, then put your feet up while pitchforks, spud vacuums, tractors, drones and even a quantum digger pick for you.
 
 FEATURES
-• Tap-to-dig farming with lucky digs and hidden coins in the soil
+• Tap-to-dig farming with lucky digs and hidden Skill Coins in the soil
 • Six tools that pick on their own, with milestone bonuses and tune-ups
-• A skill tree with four branches: Hands, Tools, Hauling and Fortune
+• A skill tree with four branches (Hands, Tools, Hauling and Fortune), unlocked with Skill Coins
 • Endless farms: clear 98% of a field to unlock the next one, each paying more per potato
 • A farmhouse that gets a little nicer on every new farm
 • Dress up your farmer: unlock hair styles, hats, colours and outfits as you pick
@@ -76,7 +76,7 @@ FEATURES
 • Keep earning while you're away
 • Cows, sheep and chickens wander the farm; birds drift by
 • Original relaxing music, plays offline, no accounts
-• Optional: seasonal themes (Christmas, Easter, Halloween, Summer), outfits and coin packs in the Shop, and ads only when you choose to watch one for coins
+• Optional: seasonal themes (Christmas, Easter, Halloween, Summer), outfits and Skill Coin packs in the Shop, and ads only when you choose to watch one for Skill Coins
 
 Made by Busted Plugger Studios.
 ```

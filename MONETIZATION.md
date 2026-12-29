@@ -5,18 +5,20 @@ setup you do in the Google Play Console, RevenueCat and AdMob, and what to switc
 
 ## What is sold
 
+Product titles in the Play Console should say **Skill Coins** (e.g. "100 Skill Coins"), matching the game.
+
 | Product ID | Type in Play Console | Price (AUD) | Gives |
 |---|---|---|---|
-| `coins_100` | Consumable | A$4.99 | 100 coins |
-| `coins_210` | Consumable | A$9.99 | 210 coins (+5%) |
-| `coins_440` | Consumable | A$19.99 | 440 coins (+10%) |
-| `coins_600` | Consumable | A$24.99 | 600 coins (+20%) |
-| `coins_1500` | Consumable | A$49.99 | 1,500 coins (+50%) |
-| `coins_100_first` | Consumable | A$4.49 | 100 coins, first purchase only |
-| `coins_210_first` | Consumable | A$8.99 | 210 coins, first purchase only |
-| `coins_440_first` | Consumable | A$17.99 | 440 coins, first purchase only |
-| `coins_600_first` | Consumable | A$22.49 | 600 coins, first purchase only |
-| `coins_1500_first` | Consumable | A$44.99 | 1,500 coins, first purchase only |
+| `coins_100` | Consumable | A$4.99 | 100 Skill Coins |
+| `coins_210` | Consumable | A$9.99 | 210 Skill Coins (+5%) |
+| `coins_440` | Consumable | A$19.99 | 440 Skill Coins (+10%) |
+| `coins_600` | Consumable | A$24.99 | 600 Skill Coins (+20%) |
+| `coins_1500` | Consumable | A$49.99 | 1,500 Skill Coins (+50%) |
+| `coins_100_first` | Consumable | A$4.49 | 100 Skill Coins, first purchase only |
+| `coins_210_first` | Consumable | A$8.99 | 210 Skill Coins, first purchase only |
+| `coins_440_first` | Consumable | A$17.99 | 440 Skill Coins, first purchase only |
+| `coins_600_first` | Consumable | A$22.49 | 600 Skill Coins, first purchase only |
+| `coins_1500_first` | Consumable | A$44.99 | 1,500 Skill Coins, first purchase only |
 | `season_christmas` | Non-consumable | A$9.99 | Snowy farm theme + Santa suit |
 | `season_easter` | Non-consumable | A$9.99 | Easter egg farm theme + bunny suit |
 | `season_halloween` | Non-consumable | A$9.99 | Halloween farm theme + witch costume |
@@ -40,7 +42,7 @@ outfit/seasonal pieces are not sold separately.
 pack has been bought once (any price), then offers the normal product. This is remembered on the device
 and in RevenueCat's records for that install.
 
-**Rewarded ads:** 2 coins per ad, up to 10 per day (`SHOP.adCoins`, `SHOP.adsPerDay` in `js/data.js`).
+**Rewarded ads:** 2 Skill Coins per ad, up to 10 per day (`SHOP.adCoins`, `SHOP.adsPerDay` in `js/data.js`).
 
 ## 1. Google Play Console
 
@@ -59,8 +61,8 @@ Products can only be created after a build with the billing permission has been 
 3. **Products:** import the Play products.
 4. **Entitlements:** create one entitlement per non-consumable, **with the same identifier as the product**
    (e.g. entitlement `season_christmas` attached to product `season_christmas`). The game checks
-   entitlements and transactions by these IDs. Coin packs need no entitlement.
-5. **Offering (optional):** a `default` offering with the coin packs is useful for RevenueCat's dashboards,
+   entitlements and transactions by these IDs. Skill Coin packs need no entitlement.
+5. **Offering (optional):** a `default` offering with the Skill Coin packs is useful for RevenueCat's dashboards,
    but the game loads products by ID, so the shop works without one.
 6. Copy the **Google Play public SDK key** (starts with `goog_`).
 
@@ -69,7 +71,7 @@ Privacy settings in code (keep them): anonymous App User ID only, no customer at
 
 ## 3. AdMob
 
-1. Create an AdMob account, add the Android app, and create a **Rewarded** ad unit.
+1. Create an AdMob account, add the Android app, and create a **Rewarded** ad unit (reward: `2` × `Skill Coins`; partner bidding off).
 2. **Privacy & messaging**: create a GDPR (European) consent message for the app; the game shows it automatically where required.
 3. Put `app-ads.txt` (AdMob shows its contents) at https://bustedpluggerstudios.com/app-ads.txt
    (root of the `Spudillion-Webpage` repo), and set the developer website in the Play listing to

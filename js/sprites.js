@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE } from './data.js?v=13';
-import { rng } from './util.js?v=13';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE } from './data.js?v=14';
+import { rng } from './util.js?v=14';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 

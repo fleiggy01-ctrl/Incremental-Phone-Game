@@ -6,12 +6,12 @@
 //   collection MANUAL_ONLY, diagnostics off, ad tracking off.
 // - AdMob: non-personalised ads only (npa), Google's consent form where the law requires it, and an
 //   ad only ever plays after the player taps "Watch an ad".
-import { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId } from './data.js?v=13';
+import { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId } from './data.js?v=14';
 import {
   G, grantProducts, ownsProduct, creditCoinPurchase, firstDiscountAvailable, markFirstUsed,
   adsLeftToday, creditAdReward,
-} from './state.js?v=13';
-import { isNative } from './native.js?v=13';
+} from './state.js?v=14';
+import { isNative } from './native.js?v=14';
 
 // RevenueCat public SDK key. "test_" keys use RevenueCat's Test Store (no real money).
 // Before release, replace with the Google Play key from RevenueCat (starts with "goog_").
@@ -95,7 +95,7 @@ export async function initShop() {
     await Purchases.addCustomerInfoUpdateListener((info) => {
       // fires after purchases complete elsewhere (e.g. a pending payment that went through)
       const got = applyCustomerInfo(info);
-      if (got.length) shopToast(`Purchase complete: +${got.reduce((a, b) => a + b, 0)} coins`);
+      if (got.length) shopToast(`Purchase complete: +${got.reduce((a, b) => a + b, 0)} Skill Coins`);
       changed();
     });
     const { products } = await Purchases.getProducts({ productIdentifiers: ALL_PRODUCT_IDS, type: 'NON_SUBSCRIPTION' });
@@ -210,7 +210,7 @@ export async function watchAd() {
   try {
     const reward = await AdMob.showRewardVideoAd();
     shop.adReady = false;
-    if (!reward) return { ok: false, message: 'Watch the whole ad to earn coins.' };
+    if (!reward) return { ok: false, message: 'Watch the whole ad to earn Skill Coins.' };
     const coins = creditAdReward();
     return { ok: coins > 0, coins };
   } catch (e) {

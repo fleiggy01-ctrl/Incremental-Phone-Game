@@ -23,7 +23,7 @@ After changing anything in `js/`, `css/` or `index.html`:
 ## Android app (Google Play)
 The same game is packaged as an Android app with [Capacitor](https://capacitorjs.com) (`android/`). It runs from files on the device (the internet is only used by the shop and opt-in ads), and adds:
 - the Android back button closing popups and panels (then going to the home screen),
-- vibration on digs, coins and purchases (toggle in Settings),
+- vibration on digs, Skill Coins and purchases (toggle in Settings),
 - fullscreen that hides the status and navigation bars (toggle in Settings),
 - saving when the app goes to the background.
 
@@ -33,11 +33,11 @@ Builds: `npm run android:debug` / `npm run android:release`, or download them fr
 - Tap to dig, fill the basket, haul it to the storehouse. Upgrades shrink trip time and enlarge the basket.
 - Six tools that pick on their own (Pitchfork, Vacuum, Tractor, Drone, Harvester, Quantum Digger) with milestone doublers and tune-ups. Hand upgrades for dig power, lucky digs and cash value.
 - Maps: 98% picked unlocks the next one. Six hand-tuned maps, then an endless seeded generator. The farmhouse gains one small improvement on each new farm (13 steps, from patched shack to gilded roof).
-- Hidden coins: every hand dig has a flat 1% chance to turn one up (one roll per dig, however many potatoes it yields; nothing raises the chance). Coins buy nodes in the 15-node skill tree.
+- Hidden Skill Coins: every hand dig has a flat 1% chance to turn one up (one roll per dig, however many potatoes it yields; nothing raises the chance). Skill Coins buy nodes in the 15-node skill tree.
 - Daily challenges (seeded per day, streak bonus), offline earnings, autosave.
 - Character creator: start with male or female and a skin tone. 41 hair styles, hair colours, hats, clothing dyes, shirt patterns, short overalls and extras unlock as total potatoes picked grows (50 up to 810 billion).
 - Original procedural background music (common chord progressions, random pentatonic melody), master/music/effects volume, a mute button and a fullscreen toggle.
-- Shop (Android app): coin packs, seasonal farm themes with outfits, full outfits and single items via Google Play + RevenueCat, and opt-in rewarded ads (AdMob, non-personalised). See MONETIZATION.md.
+- Shop (Android app): Skill Coin packs, seasonal farm themes with outfits, full outfits and single items via Google Play + RevenueCat, and opt-in rewarded ads (AdMob, non-personalised). See MONETIZATION.md.
 - Top-100 scoreboard by total potatoes picked.
 - Farm life: a few cows, sheep and chickens graze (in the pasture below the field when the screen has room), and birds occasionally fly between the farm's tree and the edge of the screen. Only taps on the potato field dig.
 - Tips and messages can be closed with their X.

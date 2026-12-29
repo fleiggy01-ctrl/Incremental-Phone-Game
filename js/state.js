@@ -2,8 +2,8 @@
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId,
-} from './data.js?v=13';
-import { rng, dayKey } from './util.js?v=13';
+} from './data.js?v=14';
+import { rng, dayKey } from './util.js?v=14';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -472,7 +472,9 @@ function migrate(p) {
   if (p.settings && p.settings.sound === false && p.settings.muted === undefined) s.settings.muted = true;
   delete s.settings.sound;
   if (s.maps && typeof s.maps === 'object') for (const k of Object.keys(s.maps)) if (s.maps[k]) delete s.maps[k].secrets;
-  for (const t of Array.isArray(s.daily.tasks) ? s.daily.tasks : []) if (t && t.id === 'secret') { t.id = 'coin'; t.text = 'Find 1 hidden coin while digging'; }
+  for (const t of Array.isArray(s.daily.tasks) ? s.daily.tasks : []) if (t && t.id === 'secret') { t.id = 'coin'; t.text = 'Find 1 hidden Skill Coin while digging'; }
+  // coins were renamed Skill Coins: refresh the stored challenge text
+  for (const t of Array.isArray(s.daily.tasks) ? s.daily.tasks : []) if (t && t.id === 'coin') t.text = `Find ${t.target} hidden Skill Coin${t.target === 1 ? '' : 's'} while digging`;
   if (p.lookUnlocks === undefined) s.lookUnlocks = unlockedCount();
 }
 export function resetSave() {

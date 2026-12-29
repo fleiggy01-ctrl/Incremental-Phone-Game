@@ -238,7 +238,7 @@ canvas.shopic { width: 44px; height: 66px; flex: none; image-rendering: pixelate
   <div id="app">
     <header id="hud">
       <div class="stat" title="Cash"><span data-icon="cash"></span><b id="cash">0</b></div>
-      <div class="stat" title="Coins (skill tree)"><span data-icon="coin"></span><b id="coins">0</b></div>
+      <div class="stat" title="Skill Coins (skill tree)"><span data-icon="coin"></span><b id="coins">0</b></div>
       <div class="stat" title="Total potatoes picked"><span data-icon="potato"></span><b id="total">0</b></div>
       <button id="mute" class="hudbtn" type="button" aria-label="Mute"><span data-icon="sound"></span></button>
       <button id="settings" class="hudbtn" type="button" aria-label="Settings"><span data-icon="gear"></span></button>
@@ -279,7 +279,7 @@ canvas.shopic { width: 44px; height: 66px; flex: none; image-rendering: pixelate
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2025 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '13';</script>
+  <script>window.SPUD_BUILD = '14';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -407,7 +407,7 @@ const SKILLS = [
   { id: 'f1', b: 'luck',  name: 'Market Savvy',    desc: '+15% cash per potato',         max: 10, base: 2, growth: 1.55 },
   { id: 'f2', b: 'luck',  name: 'Golden Spuds',    desc: '+10% cash per potato',         max: 10, base: 3, growth: 1.6,  req: 'f1' },
   { id: 'f3', b: 'luck',  name: 'Offline Dreams',  desc: 'Offline tools work 15 points harder (base 50%)',        max: 5,  base: 4, growth: 1.7,  req: 'f1' },
-  { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
+  { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% Skill Coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
 ];
 const skillCost = (s, lvl) => Math.ceil(s.base * Math.pow(s.growth, lvl));
 
@@ -605,7 +605,7 @@ const DAILY_TEMPLATES = [
   { id: 'trips',   text: (n) => `Make ${n} trips to the storehouse`,     target: () => 8 },
   { id: 'crit',    text: (n) => `Land ${n} lucky digs`,                  target: () => 6 },
   { id: 'buy',     text: (n) => `Buy ${n} upgrades or tools`,            target: () => 5 },
-  { id: 'coin',    text: (n) => `Find ${n} hidden coins while digging`,    target: () => 2 },
+  { id: 'coin',    text: (n) => `Find ${n} hidden Skill Coins while digging`,    target: () => 2 },
 ];
 
 return {GAME,W,H,GRID,DOOR,HOME,TOOLS,MILESTONES,TUNE_MAX,UPGRADES,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,SHOP,firstId,COSMETIC_PRODUCTS,PREMIUM,ALL_PRODUCT_IDS,COIN_CHANCE,coinValue,DECOR_SIZE,mapTarget,mapValue,mapDef,DAILY_TEMPLATES};
@@ -1084,7 +1084,9 @@ function migrate(p) {
   if (p.settings && p.settings.sound === false && p.settings.muted === undefined) s.settings.muted = true;
   delete s.settings.sound;
   if (s.maps && typeof s.maps === 'object') for (const k of Object.keys(s.maps)) if (s.maps[k]) delete s.maps[k].secrets;
-  for (const t of Array.isArray(s.daily.tasks) ? s.daily.tasks : []) if (t && t.id === 'secret') { t.id = 'coin'; t.text = 'Find 1 hidden coin while digging'; }
+  for (const t of Array.isArray(s.daily.tasks) ? s.daily.tasks : []) if (t && t.id === 'secret') { t.id = 'coin'; t.text = 'Find 1 hidden Skill Coin while digging'; }
+  // coins were renamed Skill Coins: refresh the stored challenge text
+  for (const t of Array.isArray(s.daily.tasks) ? s.daily.tasks : []) if (t && t.id === 'coin') t.text = `Find ${t.target} hidden Skill Coin${t.target === 1 ? '' : 's'} while digging`;
   if (p.lookUnlocks === undefined) s.lookUnlocks = unlockedCount();
 }
 function resetSave() {
@@ -2546,7 +2548,7 @@ async function initShop() {
     await Purchases.addCustomerInfoUpdateListener((info) => {
       // fires after purchases complete elsewhere (e.g. a pending payment that went through)
       const got = applyCustomerInfo(info);
-      if (got.length) shopToast(`Purchase complete: +${got.reduce((a, b) => a + b, 0)} coins`);
+      if (got.length) shopToast(`Purchase complete: +${got.reduce((a, b) => a + b, 0)} Skill Coins`);
       changed();
     });
     const { products } = await Purchases.getProducts({ productIdentifiers: ALL_PRODUCT_IDS, type: 'NON_SUBSCRIPTION' });
@@ -2661,7 +2663,7 @@ async function watchAd() {
   try {
     const reward = await AdMob.showRewardVideoAd();
     shop.adReady = false;
-    if (!reward) return { ok: false, message: 'Watch the whole ad to earn coins.' };
+    if (!reward) return { ok: false, message: 'Watch the whole ad to earn Skill Coins.' };
     const coins = creditAdReward();
     return { ok: coins > 0, coins };
   } catch (e) {
@@ -3231,10 +3233,10 @@ function panelMaps() {
 function panelSkills() {
   const root = el('div');
   const rows = [];
-  const toShop = el('button', 'chip', `${px('coin')} Get more coins in the Shop`);
+  const toShop = el('button', 'chip', `${px('coin')} Get more Skill Coins in the Shop`);
   toShop.onclick = () => openShop();
   root.appendChild(toShop);
-  root.appendChild(el('div', 'note', `Spend coins here. Every hand dig has a ${COIN_CHANCE * 100}% chance to turn up a hidden coin (worth ${coinValue(G.s.map)} on this map). Daily challenges pay coins too.`));
+  root.appendChild(el('div', 'note', `Spend Skill Coins here. Every hand dig has a ${COIN_CHANCE * 100}% chance to turn up a hidden Skill Coin (worth ${coinValue(G.s.map)} on this map). Daily challenges pay Skill Coins too.`));
   BRANCHES.forEach((br) => {
     root.appendChild(el('div', 'branch', `${px(br.icon)} ${br.name}`));
     SKILLS.filter((s) => s.b === br.id).forEach((sk) => {
@@ -3246,7 +3248,7 @@ function panelSkills() {
       btn.onclick = () => {
         if (buySkill(sk.id)) { sfx.buy(); update(); return; }
         const st = skillState(sk.id);
-        denied(btn, !st.unlocked ? `Learn ${SKILLS.find((x) => x.id === sk.req).name} first` : st.maxed ? null : 'Not enough coins. Find hidden coins while digging by hand.');
+        denied(btn, !st.unlocked ? `Learn ${SKILLS.find((x) => x.id === sk.req).name} first` : st.maxed ? null : 'Not enough Skill Coins. Find hidden Skill Coins while digging by hand.');
       };
       rows.push(() => {
         const st = skillState(sk.id);
@@ -3273,7 +3275,7 @@ function panelDaily() {
     row.innerHTML = `<div class="ic">${px('daily', 'lg')}</div><div class="info"><b></b><div class="bar"><i></i><em></em></div></div>`;
     const btn = el('button', 'buy coin', '');
     row.appendChild(btn);
-    btn.onclick = () => { const r = claimDaily(i); if (r) { sfx.coin(); buzz('medium'); toast(`+${r} coins`); save(); update(); } };
+    btn.onclick = () => { const r = claimDaily(i); if (r) { sfx.coin(); buzz('medium'); toast(`+${r} Skill Coins`); save(); update(); } };
     root.appendChild(row);
     return () => {
       const tk = G.s.daily.tasks[i];
@@ -3287,7 +3289,7 @@ function panelDaily() {
   });
   const update = () => {
     const now = new Date(), end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    setText(head, `New challenges in ${fmtTime((end - now) / 1000)}. Streak: ${G.s.daily.streak} day${G.s.daily.streak === 1 ? '' : 's'} (bonus coins on every claim).`);
+    setText(head, `New challenges in ${fmtTime((end - now) / 1000)}. Streak: ${G.s.daily.streak} day${G.s.daily.streak === 1 ? '' : 's'} (bonus Skill Coins on every claim).`);
     rows.forEach((f) => f());
   };
   return { el: root, update };
@@ -3497,7 +3499,7 @@ function panelShop({ focus } = {}) {
     const res = await fn();
     if (res.ok) {
       sfx.coin(); buzz('heavy');
-      if (res.coins) toast(`+${fmt(res.coins)} coins!`, 'coin');
+      if (res.coins) toast(`+${fmt(res.coins)} Skill Coins!`, 'coin');
       else if (res.owned) toast('You already own this.', 'check');
       else if (res.message) toast(res.message, 'check');
       else toast('Thank you! It is yours to wear in the Me tab.', 'star');
@@ -3507,10 +3509,10 @@ function panelShop({ focus } = {}) {
   };
 
   // free coins
-  root.appendChild(el('div', 'branch', `${px('coin')} Free coins`));
+  root.appendChild(el('div', 'branch', `${px('coin')} Free Skill Coins`));
   {
     const row = el('div', 'row');
-    row.innerHTML = `<div class="ic">${px('coin', 'lg')}</div><div class="info"><b>Watch an ad for ${SHOP.adCoins} coins</b><small class="ads"></small></div>`;
+    row.innerHTML = `<div class="ic">${px('coin', 'lg')}</div><div class="info"><b>Watch an ad for ${SHOP.adCoins} Skill Coins</b><small class="ads"></small></div>`;
     const btn = el('button', 'buy coin', '');
     btn.onclick = () => act(watchAd, btn);
     row.appendChild(btn);
@@ -3524,10 +3526,10 @@ function panelShop({ focus } = {}) {
   }
 
   // coin packs
-  root.appendChild(el('div', 'branch', `${px('coin')} Coin packs`));
+  root.appendChild(el('div', 'branch', `${px('coin')} Skill Coin packs`));
   for (const pack of SHOP.coinPacks) {
     const row = el('div', 'row');
-    row.innerHTML = `<div class="ic">${px('coin', 'lg')}</div><div class="info"><b>${pack.coins.toLocaleString('en-AU')} coins${pack.bonus ? ` <span class="lvl">+${pack.bonus}% bonus</span>` : ''}</b><small class="deal"></small></div>`;
+    row.innerHTML = `<div class="ic">${px('coin', 'lg')}</div><div class="info"><b>${pack.coins.toLocaleString('en-AU')} Skill Coins${pack.bonus ? ` <span class="lvl">+${pack.bonus}% bonus</span>` : ''}</b><small class="deal"></small></div>`;
     const btn = el('button', 'buy', '');
     row.appendChild(btn);
     root.appendChild(row);
@@ -3578,10 +3580,10 @@ function panelShop({ focus } = {}) {
     privacy.onclick = async () => { if (!(await adPrivacyOptions())) toast('No ad privacy choices are needed where you are.'); };
     root.appendChild(privacy);
   }
-  root.appendChild(el('div', 'note', 'Payments are handled by Google Play. Coins and items are tied to this game and can\'t be exchanged for money. Outfits and themes come back with Restore purchases on a new phone; coins are saved with your game.'));
+  root.appendChild(el('div', 'note', 'Payments are handled by Google Play. Skill Coins and items are tied to this game and can\'t be exchanged for money. Outfits and themes come back with Restore purchases on a new phone; Skill Coins are saved with your game.'));
 
   const update = () => {
-    setText(status, isNative ? (shop.available ? `You have ${fmt(G.s.coins)} coins.` : 'Connecting to Google Play… If this stays, check your internet connection.') : '');
+    setText(status, isNative ? (shop.available ? `You have ${fmt(G.s.coins)} Skill Coins.` : 'Connecting to Google Play… If this stays, check your internet connection.') : '');
     rows.forEach((f) => f());
   };
   onShopChange(() => { if (current && current.tab === 'shop') update(); });
@@ -3596,7 +3598,7 @@ function panelMe() {
   let seen = unlockedCount();
   const update = () => { const n = unlockedCount(); if (n !== seen) { seen = n; creator.refresh(); } };
   const stats = el('div', 'note');
-  stats.innerHTML = `Digs by hand: ${fmt(G.s.taps)} · Trips: ${fmt(G.s.trips)} · Lucky digs: ${fmt(G.s.crits)} · Hidden coins found: ${fmt(G.s.coinsFound)}<br>Cash per potato here: ${fmt(valuePerPotato())}`;
+  stats.innerHTML = `Digs by hand: ${fmt(G.s.taps)} · Trips: ${fmt(G.s.trips)} · Lucky digs: ${fmt(G.s.crits)} · Hidden Skill Coins found: ${fmt(G.s.coinsFound)}<br>Cash per potato here: ${fmt(valuePerPotato())}`;
   root.appendChild(stats);
   const set = el('button', 'chip', `${px('gear')} Settings: sound, vibration, fullscreen`);
   set.onclick = openSettings;
@@ -3605,7 +3607,7 @@ function panelMe() {
   danger.style.marginTop = '12px';
   const rb = el('button', 'chip', 'Reset all progress');
   rb.onclick = () => {
-    if (confirm('Delete your save and start over? This cannot be undone. Bought outfits, items and themes stay; coins and progress are lost.')) { resetSave(); save(); location.reload(); }
+    if (confirm('Delete your save and start over? This cannot be undone. Bought outfits, items and themes stay; Skill Coins and progress are lost.')) { resetSave(); save(); location.reload(); }
   };
   danger.append(el('div', 'note', 'Danger zone'), rb);
   root.appendChild(danger);
@@ -3872,7 +3874,7 @@ canvas.addEventListener('pointerdown', (e) => {
     if (res.coin) {
       pops.push({ x: at.x, y: at.y - 4, vx: 0, vy: -55, life: 0.9, coin: true });
       floater(at.x, at.y - 18, `+${res.coin}`, '#ffd84a', 1.6, true);
-      toast(`Hidden coin! +${res.coin} for the skill tree`, 'coin');
+      toast(`Hidden Skill Coin! +${res.coin} for the skill tree`, 'coin');
       sfx.coin(); buzz('heavy'); save();
     }
   } else if (res.r === 'full') {
@@ -3924,7 +3926,7 @@ function boot() {
   const coinStat = $('coins').closest('.stat');
   coinStat.classList.add('tappable');
   coinStat.setAttribute('role', 'button');
-  coinStat.setAttribute('aria-label', 'Coins: open the shop');
+  coinStat.setAttribute('aria-label', 'Skill Coins: open the shop');
   coinStat.onclick = () => { unlockAudio(); openShop(); };
   $('settings').onclick = () => { unlockAudio(); openSettings(); };
   updateMuteButton();
@@ -4030,7 +4032,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '13';
+const BUILD = '14';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

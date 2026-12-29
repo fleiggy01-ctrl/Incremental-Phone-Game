@@ -1,20 +1,20 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, mapDef, UNLOCKS, unlockName } from './data.js?v=13';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, mapDef, UNLOCKS, unlockName } from './data.js?v=14';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
-} from './state.js?v=13';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=13';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } from './life.js?v=13';
-import { startTitle, stopTitle } from './title.js?v=13';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js?v=13';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop } from './ui.js?v=13';
-import { px, hydrateIcons } from './icons.js?v=13';
-import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=13';
-import { isNative, initNative, buzz } from './native.js?v=13';
-import { initShop, initAds, setShopToast } from './shop.js?v=13';
-import { setupTheme, drawThemeBack, drawThemeFront } from './themes.js?v=13';
-import { submitScore } from './leaderboard.js?v=13';
-import { fmt, fmtTime, clamp } from './util.js?v=13';
+} from './state.js?v=14';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=14';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } from './life.js?v=14';
+import { startTitle, stopTitle } from './title.js?v=14';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js?v=14';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop } from './ui.js?v=14';
+import { px, hydrateIcons } from './icons.js?v=14';
+import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=14';
+import { isNative, initNative, buzz } from './native.js?v=14';
+import { initShop, initAds, setShopToast } from './shop.js?v=14';
+import { setupTheme, drawThemeBack, drawThemeFront } from './themes.js?v=14';
+import { submitScore } from './leaderboard.js?v=14';
+import { fmt, fmtTime, clamp } from './util.js?v=14';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -241,7 +241,7 @@ canvas.addEventListener('pointerdown', (e) => {
     if (res.coin) {
       pops.push({ x: at.x, y: at.y - 4, vx: 0, vy: -55, life: 0.9, coin: true });
       floater(at.x, at.y - 18, `+${res.coin}`, '#ffd84a', 1.6, true);
-      toast(`Hidden coin! +${res.coin} for the skill tree`, 'coin');
+      toast(`Hidden Skill Coin! +${res.coin} for the skill tree`, 'coin');
       sfx.coin(); buzz('heavy'); save();
     }
   } else if (res.r === 'full') {
@@ -293,7 +293,7 @@ function boot() {
   const coinStat = $('coins').closest('.stat');
   coinStat.classList.add('tappable');
   coinStat.setAttribute('role', 'button');
-  coinStat.setAttribute('aria-label', 'Coins: open the shop');
+  coinStat.setAttribute('aria-label', 'Skill Coins: open the shop');
   coinStat.onclick = () => { unlockAudio(); openShop(); };
   $('settings').onclick = () => { unlockAudio(); openSettings(); };
   updateMuteButton();
@@ -399,7 +399,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '13';
+const BUILD = '14';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }
