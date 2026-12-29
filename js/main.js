@@ -3,7 +3,7 @@ import { W, H, GRID, DOOR, HOME, TOOLS, GAME, mapDef, UNLOCKS, unlockName } from
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
 } from './state.js?v=19';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=19';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier } from './sprites.js?v=19';
 import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } from './life.js?v=19';
 import { startTitle, stopTitle } from './title.js?v=19';
 import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js?v=19';
@@ -190,8 +190,13 @@ function drawFarmer() {
     const p = G.haul.t / G.haul.dur;
     const out = p < 0.5, k = out ? p * 2 : (p - 0.5) * 2;
     const x = out ? fx + (tx - fx) * k : tx + (fx - tx) * k, y = out ? fy + (ty - fy) * k : ty + (fy - ty) * k;
-    drawPlayer(ctx, s.look, x, y, { frame: Math.floor(time * 8) % 4, carry: out ? Math.max(0.01, carry || 0.3) : 0, facing: out ? 1 : -1 });
+    const facing = out ? 1 : -1;
+    drawTrail(ctx, s.look.trail, x + 8, y + 23, time);
+    drawPet(ctx, s.look.pet, x - facing * 11, y + 24, time * 1.6, facing);
+    drawPlayer(ctx, s.look, x, y, { frame: Math.floor(time * 8) % 4, carry: out ? Math.max(0.01, carry || 0.3) : 0, facing });
   } else {
+    drawTrail(ctx, s.look.trail, fx + 8, fy + 23, time);
+    drawPet(ctx, s.look.pet, fx - 11, fy + 24, time * 0.5, 1);
     drawPlayer(ctx, s.look, fx, fy, { frame: 0, carry, facing: 1, dig: digT });
   }
 }

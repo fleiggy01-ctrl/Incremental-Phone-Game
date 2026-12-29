@@ -103,16 +103,57 @@ export const LOOK_OPTS = {
   outfit: ['none', 'astronaut', 'knight', 'beekeeper', 'santa', 'bunny', 'witch', 'beach'],
   theme: ['none', 'christmas', 'easter', 'halloween', 'summer'],
 };
+
+// ---- Prestige rewards: one per Replant tier, up to tier 100 ----
+// 10 families x 10 materials. Tier k gives family (k-1) % 10 in material floor((k-1) / 10),
+// so every Replant brings a different kind of item and each lap of ten is fancier.
+export const PRESTIGE_MAX = 100;
+export const PRESTIGE_FAMILIES = [
+  { id: 'cape', slot: 'back', name: 'Cape' },
+  { id: 'pet', slot: 'pet', name: 'Pet' },
+  { id: 'aura', slot: 'aura', name: 'Aura' },
+  { id: 'halo', slot: 'halo', name: 'Halo' },
+  { id: 'boots', slot: 'boots', name: 'Boots' },
+  { id: 'wings', slot: 'back', name: 'Wings' },
+  { id: 'trail', slot: 'trail', name: 'Sparkle Trail' },
+  { id: 'badge', slot: 'badge', name: 'Badge' },
+  { id: 'gloves', slot: 'gloves', name: 'Gloves' },
+  { id: 'belt', slot: 'belt', name: 'Belt' },
+];
+export const PRESTIGE_MATERIALS = [
+  { name: 'Bronze', c: '#c87533', l: '#e8a060' }, { name: 'Silver', c: '#b8c4d0', l: '#eef4fa' },
+  { name: 'Gold', c: '#f0b828', l: '#ffe880' }, { name: 'Emerald', c: '#2eb86a', l: '#8af0b0' },
+  { name: 'Sapphire', c: '#3a6ee0', l: '#8ab8ff' }, { name: 'Ruby', c: '#d8304a', l: '#ff8aa0' },
+  { name: 'Amethyst', c: '#9a4ae0', l: '#d0a0ff' }, { name: 'Diamond', c: '#9ae8f8', l: '#ffffff' },
+  { name: 'Rainbow', c: '#ff5a8a', l: '#ffe060', rainbow: true }, { name: 'Cosmic', c: '#3a1a6a', l: '#c8a0ff', cosmic: true },
+];
+// Pets get a different animal per lap instead of a material.
+export const PRESTIGE_PETS = ['Chick', 'Puppy', 'Kitten', 'Bunny', 'Piglet', 'Duckling', 'Fox Cub', 'Owlet', 'Panda', 'Baby Dragon'];
+export function prestigeItem(tier) {
+  if (!(tier >= 1 && tier <= PRESTIGE_MAX)) return null;
+  const f = PRESTIGE_FAMILIES[(tier - 1) % 10], m = Math.floor((tier - 1) / 10);
+  const name = f.id === 'pet' ? `Pet ${PRESTIGE_PETS[m]}` : `${PRESTIGE_MATERIALS[m].name} ${f.name}`;
+  return { tier, family: f.id, slot: f.slot, level: m, val: `${f.id}${m}`, name };
+}
+export const PRESTIGE_ITEMS = Array.from({ length: PRESTIGE_MAX }, (_, i) => prestigeItem(i + 1));
+export const PRESTIGE_SLOTS = [...new Set(PRESTIGE_FAMILIES.map((f) => f.slot))];
+const PRESTIGE_BY_KEY = new Map(PRESTIGE_ITEMS.map((it) => [`${it.slot}:${it.val}`, it]));
+export const prestigeFor = (slot, val) => PRESTIGE_BY_KEY.get(`${slot}:${val}`) || null;
+for (const slot of PRESTIGE_SLOTS) LOOK_OPTS[slot] = ['none', ...PRESTIGE_ITEMS.filter((it) => it.slot === slot).map((it) => it.val)];
+const NO_PRESTIGE = Object.fromEntries(PRESTIGE_SLOTS.map((s) => [s, 'none']));
+
 // The default outfit for each body. Body and skin tone are always free.
 export const BODY_DEFAULTS = {
-  male:   { hair: 'short', hairColor: 1, hat: 'straw', hatColor: 3, shirt: 2, pattern: 'plain', overalls: 0, length: 'long', extra: 'none', outfit: 'none', theme: 'none' },
-  female: { hair: 'long',  hairColor: 1, hat: 'straw', hatColor: 3, shirt: 2, pattern: 'plain', overalls: 0, length: 'long', extra: 'none', outfit: 'none', theme: 'none' },
+  male:   { hair: 'short', hairColor: 1, hat: 'straw', hatColor: 3, shirt: 2, pattern: 'plain', overalls: 0, length: 'long', extra: 'none', outfit: 'none', theme: 'none', ...NO_PRESTIGE },
+  female: { hair: 'long',  hairColor: 1, hat: 'straw', hatColor: 3, shirt: 2, pattern: 'plain', overalls: 0, length: 'long', extra: 'none', outfit: 'none', theme: 'none', ...NO_PRESTIGE },
 };
 export const DEFAULT_LOOK = { body: 'male', skin: 1, ...BODY_DEFAULTS.male };
 
 // Look slots that share an unlock. Dyes unlock a colour for shirt, overalls and hat at once.
 export const SLOT_KEY = { hair: 'hair', hairColor: 'hairColor', hat: 'hat', hatColor: 'dye', shirt: 'dye', overalls: 'dye', pattern: 'pattern', length: 'length', extra: 'extra', outfit: 'outfit', theme: 'theme' };
+for (const slot of PRESTIGE_SLOTS) SLOT_KEY[slot] = slot;
 const FREE = new Set(['hair:short', 'hair:long', 'hairColor:1', 'hat:none', 'hat:straw', 'dye:0', 'dye:2', 'dye:3', 'pattern:plain', 'length:long', 'extra:none', 'outfit:none', 'theme:none']);
+for (const slot of PRESTIGE_SLOTS) FREE.add(`${slot}:none`);
 // Everything else unlocks in this order as total potatoes picked grows.
 const UNLOCK_ORDER = [
   'hairColor:0', 'dye:1', 'hat:cap', 'hair:ponytail', 'length:short', 'dye:6', 'hairColor:3', 'extra:scarf', 'hair:bun',
@@ -130,6 +171,7 @@ export const unlockAt = (slot, val) => {
   if (slot === 'body' || slot === 'skin') return 0;
   const k = lookKey(slot, val);
   if (PREMIUM.has(k)) return Infinity; // shop-only: never unlocked by picking potatoes
+  if (PRESTIGE_BY_KEY.has(k)) return Infinity; // prestige rewards come from Replant tiers only
   return FREE.has(k) ? 0 : UNLOCK_AT.get(k) ?? Infinity;
 };
 export function unlockName(key) {

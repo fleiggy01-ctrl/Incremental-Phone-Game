@@ -1,7 +1,7 @@
 // Game state and all rules. No DOM access here so it can be tested in Node.
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
-  mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId,
+  mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
 } from './data.js?v=19';
 import { rng, dayKey } from './util.js?v=19';
 
@@ -180,7 +180,11 @@ export function tick(dt) {
 }
 
 // ---------- look unlocks ----------
+// Prestige tier = number of Replants, up to 100. Each tier unlocks one reward.
+export const prestigeTier = () => Math.min(PRESTIGE_MAX, G.s.replants || 0);
 export function isUnlocked(slot, val) {
+  const pr = prestigeFor(slot, val);
+  if (pr) return prestigeTier() >= pr.tier;
   const product = PREMIUM.get(lookKey(slot, val));
   if (product) return ownsProduct(product); // shop-only looks: owned or not
   return G.s.total >= unlockAt(slot, val);
@@ -298,7 +302,7 @@ export function replant() {
   G.haul = null;
   recalc();
   mapState(0);
-  emit('replant', { gain });
+  emit('replant', { gain, reward: s.replants <= PRESTIGE_MAX ? prestigeItem(s.replants) : null });
   return gain;
 }
 

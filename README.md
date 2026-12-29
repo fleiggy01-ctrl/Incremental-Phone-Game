@@ -33,6 +33,7 @@ Builds: `npm run android:debug` / `npm run android:release`, or download them fr
 - Tap to dig, fill the basket, haul it to the storehouse. Upgrades shrink trip time and enlarge the basket.
 - Twelve tools that pick on their own (Pitchfork up to Spud Singularity; later tiers are revealed one at a time) with milestone doublers up to 3,000 owned and tune-ups. Hand upgrades for dig power, lucky digs and cash value.
 - Replant (prestige): from farm 12, start again in the Home Garden for Seed Potatoes. Each one makes hand digs, tools and the basket 10% stronger, forever. Skill Coins, skills, looks and purchases are kept.
+- 100 prestige tiers (one per Replant), each with a reward: capes, pets, auras, halos, boots, wings, sparkle trails, badges, gloves and belts in ten materials from Bronze to Cosmic. The Me tab shows the rewards earned plus the next one.
 - Maps: 98% picked unlocks the next one. Six hand-tuned maps, then an endless seeded generator. The farmhouse gains one small improvement on each new farm (13 steps, from patched shack to gilded roof).
 - Hidden Skill Coins: every hand dig has a flat 1% chance to turn one up (one roll per dig, however many potatoes it yields; nothing raises the chance). Skill Coins buy nodes in the 15-node skill tree.
 - Daily challenges (seeded per day, streak bonus), offline earnings, autosave.

@@ -1,15 +1,15 @@
 // DOM side: HUD, tabs, panels, character creator, modals.
 import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
-  mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP,
+  mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem,
 } from './data.js?v=19';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
-  replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT,
+  replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier,
 } from './state.js?v=19';
 import { fmt, fmtTime } from './util.js?v=19';
-import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=19';
+import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites.js?v=19';
 import { loadBoard } from './leaderboard.js?v=19';
 import { px, portraitURL } from './icons.js?v=19';
 import { isNative, buzz, applySystemBars } from './native.js?v=19';
@@ -322,16 +322,22 @@ function replantCard() {
       + `<p><b>You keep:</b> Skill Coins, skills, looks, purchases, daily challenges and total potatoes picked.<br><b>You lose:</b> cash, upgrades, tools, tune-ups and farms.</p>`,
       [{ text: 'Replant now', onClick: () => {
         const got = replant();
-        if (got) { closeSheet(); sfx.unlock(); buzz('heavy'); save(); toast(`Replanted! +${fmt(got)} Seed Potatoes. Hands, tools and basket are now x${seedX(G.s.seeds)} as strong.`, 'potato'); }
+        if (got) {
+          closeSheet(); sfx.unlock(); buzz('heavy'); save();
+          toast(`Replanted! +${fmt(got)} Seed Potatoes. Hands, tools and basket are now x${seedX(G.s.seeds)} as strong.`, 'potato');
+          const reward = G.s.replants <= PRESTIGE_MAX ? prestigeItem(G.s.replants) : null;
+          if (reward) modal(`<h3>${px('star')} Prestige tier ${reward.tier}</h3><p>You earned the <b>${reward.name}</b>. Wear it from the Me tab.</p>`, 'Great!');
+        }
       } }, { text: 'Not yet', onClick: () => {}, alt: true }]);
   };
   const update = () => {
     const s = G.s, gain = seedsFor(s.runTotal), ready = replantReady();
-    setText(box.querySelector('.lvl'), s.replants ? ` x${s.replants}` : '');
+    setText(box.querySelector('.lvl'), s.replants ? ` · tier ${prestigeTier()}` : '');
     setText(box.querySelector('.what'), s.unlockedMax < REPLANT_AT
       ? `Reach farm ${REPLANT_AT + 1} to start again with Seed Potatoes. Each makes hand digs, tools and your basket +${SEED_BONUS * 100}% stronger, forever.`
       : `Start again in the Home Garden for ${fmt(gain)} Seed Potato${gain === 1 ? '' : 'es'}. Going further first earns more.`);
-    setText(box.querySelector('.have'), s.seeds ? `You have ${fmt(s.seeds)} Seed Potatoes: hands, tools and basket x${seedX(s.seeds)}.` : '');
+    const nx = prestigeItem(prestigeTier() + 1);
+    setText(box.querySelector('.have'), (s.seeds ? `You have ${fmt(s.seeds)} Seed Potatoes: hands, tools and basket x${seedX(s.seeds)}. ` : '') + (nx ? `Next reward: ${nx.name}.` : 'Every prestige reward earned!'));
     setHTML(btn, ready ? `Replant<small>+${fmt(gain)} seeds</small>` : `${px('lock')}<small>Farm ${REPLANT_AT + 1}</small>`);
     btn.classList.toggle('no', !ready);
   };
@@ -467,13 +473,14 @@ const DYED_HATS = new Set(['straw', 'cap', 'beanie', 'bandana', 'cowboy', 'sunha
 export function buildCreator({ onDone, doneText, first = false } = {}) {
   const root = el('div', 'creator');
   const prev = el('canvas', 'preview');
-  prev.width = 110; prev.height = 165;
+  prev.width = 180; prev.height = 180;
   const pc = prev.getContext('2d');
   const redraw = () => {
     pc.imageSmoothingEnabled = false;
     pc.fillStyle = '#5fa341'; pc.fillRect(0, 0, prev.width, prev.height);
     pc.save(); pc.scale(5, 5);
-    drawPlayer(pc, G.s.look, 3, 6, { frame: 0 });
+    drawPet(pc, G.s.look.pet, 1, 34, 0, 1);
+    drawPlayer(pc, G.s.look, 12, 10, { frame: 0 });
     pc.restore();
   };
   root.appendChild(prev);
@@ -534,6 +541,33 @@ export function buildCreator({ onDone, doneText, first = false } = {}) {
     refreshers.push(refresh);
     refresh();
     root.appendChild(wrap);
+  }
+  // Prestige rewards: the ones earned so far, plus only the next one (locked).
+  if (!first) {
+    root.appendChild(el('label', '', `Prestige rewards (tier ${prestigeTier()} of ${PRESTIGE_MAX})`));
+    const wrap = el('div', 'opts');
+    const tier = prestigeTier();
+    const list = PRESTIGE_ITEMS.filter((it) => it.tier <= tier);
+    const next = prestigeItem(tier + 1);
+    const btns = list.map((it) => {
+      const b = el('button', 'chip prestige', '');
+      b.onclick = () => {
+        G.s.look[it.slot] = G.s.look[it.slot] === it.val ? 'none' : it.val; // tap again to take it off
+        refreshers.forEach((f) => f()); redraw(); updateMeIcon(); save();
+      };
+      wrap.appendChild(b);
+      return [b, it];
+    });
+    if (next) {
+      const b = el('button', 'chip locked prestige', `${px('lock')}${next.name}<small>Tier ${next.tier}: Replant</small>`);
+      b.onclick = () => toast(`Unlocks at prestige tier ${next.tier}. Replant from the Maps tab to reach it.`, 'lock');
+      wrap.appendChild(b);
+    }
+    if (!list.length && !next) wrap.remove();
+    refreshers.push(() => btns.forEach(([b, it]) => { b.classList.toggle('on', G.s.look[it.slot] === it.val); b.textContent = it.name; }));
+    refreshers.at(-1)();
+    root.appendChild(wrap);
+    if (list.length) root.appendChild(el('div', 'note', 'Tap a reward to wear it, and tap it again to take it off. Capes and wings share a spot on your back.'));
   }
   if (first) root.appendChild(el('div', 'note', 'More hair styles, hats, colours and clothes unlock as you pick more potatoes.'));
   else {
