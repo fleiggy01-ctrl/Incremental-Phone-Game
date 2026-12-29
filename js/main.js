@@ -1,17 +1,18 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, mapDef, UNLOCKS, unlockName } from './data.js?v=8';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, mapDef, UNLOCKS, unlockName } from './data.js?v=9';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
-} from './state.js?v=8';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=8';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } from './life.js?v=8';
-import { startTitle, stopTitle } from './title.js?v=8';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed } from './ui.js?v=8';
-import { px, hydrateIcons } from './icons.js?v=8';
-import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=8';
-import { isNative, initNative, buzz } from './native.js?v=8';
-import { submitScore } from './leaderboard.js?v=8';
-import { fmt, fmtTime, clamp } from './util.js?v=8';
+} from './state.js?v=9';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=9';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } from './life.js?v=9';
+import { startTitle, stopTitle } from './title.js?v=9';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js?v=9';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed } from './ui.js?v=9';
+import { px, hydrateIcons } from './icons.js?v=9';
+import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=9';
+import { isNative, initNative, buzz } from './native.js?v=9';
+import { submitScore } from './leaderboard.js?v=9';
+import { fmt, fmtTime, clamp } from './util.js?v=9';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -279,6 +280,8 @@ function boot() {
 
   // title screen
   startTitle($('titlescene'));
+  drawTitleArt();
+  window.addEventListener('resize', sizeTitleArt);
   $('mute').onclick = toggleMute;
   $('settings').onclick = () => { unlockAudio(); openSettings(); };
   updateMuteButton();
@@ -343,6 +346,32 @@ function boot() {
   }
 }
 
+// ---------- title graphics ----------
+const titleArt = {};
+function drawTitleArt() {
+  const set = (id, cv) => { const img = $(id); img.src = cv.toDataURL(); titleArt[id] = cv; };
+  set('logo-img', logoCanvas('Spudillion'));
+  set('tag-img', signCanvas(['From humble spud', 'to potato empire']));
+  set('play-img', buttonCanvas('Play'));
+  set('legal-img', creditCanvas([`© ${GAME.year} Busted Plugger Studios`, 'All rights reserved']));
+  const press = buttonCanvas('Play', true).toDataURL(), rest = $('play-img').src;
+  $('play').addEventListener('pointerdown', () => { $('play-img').src = press; });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) $('play').addEventListener(ev, () => { $('play-img').src = rest; });
+  sizeTitleArt();
+}
+// One shared pixel size for all title art: the logo fills ~88% of the width (up to 4x).
+function sizeTitleArt() {
+  const logo = titleArt['logo-img'];
+  if (!logo) return;
+  const k = Math.min(4, (Math.min(window.innerWidth, 520) * 0.9) / logo.width);
+  for (const [id, cv] of Object.entries(titleArt)) {
+    const kk = id === 'legal-img' ? Math.min(k * 0.75, (Math.min(window.innerWidth, 520) * 0.9) / cv.width) : k;
+    const img = $(id);
+    img.style.width = Math.round(cv.width * kk) + 'px';
+    img.style.height = Math.round(cv.height * kk) + 'px';
+  }
+}
+
 function welcomeBack(off) {
   modal(`<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p><p>Your tools picked <b>${fmt(Math.floor(off.amt))}</b> potatoes${off.hauled ? ` and earned <b>${px('cash')}${fmt(off.cash)}</b>` : ' (they are waiting in your basket)'}.</p>`, 'Great');
 }
@@ -354,7 +383,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '8';
+const BUILD = '9';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

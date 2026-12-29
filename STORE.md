@@ -2,6 +2,18 @@
 
 Everything the Play Console asks for, plus how to build and sign the app.
 
+## 0. Your to-do list
+
+- [ ] Create a RevenueCat account (in-app purchases), then its Google Play service account credentials
+- [ ] Register the domain (suggested `bustedpluggerstudios.com` at Porkbun)
+- [ ] Send the public contact email for `privacy.html` and the Play Console
+- [ ] Say yes/no to generating the upload signing key as GitHub secrets
+- [ ] Decide ad rewards, coin packs, premium outfits, and whether they ship before or after v1
+- [ ] Turn on Play Games Services Saved Games (cloud saves)
+- [ ] Line up 12+ closed testers if your account needs the 14-day test
+
+Target audience is **13+** (ads and purchases are planned).
+
 ## 1. Before the first upload (decisions only you can make)
 
 - **Package name:** `com.bustedpluggerstudios.spudillion`. It is permanent once the first build is uploaded. To change it, edit `appId` in `capacitor.config.json` and `namespace` / `applicationId` in `android/app/build.gradle` first.
@@ -81,7 +93,7 @@ Made by Busted Plugger Studios.
 - **Ads:** No, the app contains no ads.
 - **Data safety:** "Does your app collect or share any of the required user data types?" → **No**. The app has no internet permission and keeps progress only on the device. Data is not encrypted in transit (there is none) and players can delete it with Me → Reset all progress or by uninstalling.
 - **Content rating (IARC questionnaire):** category Game. Answer No to violence, fear, sexuality, language, controlled substances, gambling, user interaction / chat, sharing location, and digital purchases. Expected rating: Everyone / PEGI 3.
-- **Target audience:** your choice. If you include children under 13, the app falls under the Families policy. It qualifies (no ads, no data collection) but the review is stricter. "13 and over" is the simpler path.
+- **Target audience:** 13 and over (ads and purchases are planned). When ads and purchases ship, the Ads, Data safety and content rating answers above change; update them in the same release.
 - **Government apps, financial features, health, news:** No.
 
 ## 6. Release path

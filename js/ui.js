@@ -2,17 +2,17 @@
 import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS,
-} from './data.js?v=8';
+} from './data.js?v=9';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount,
-} from './state.js?v=8';
-import { fmt, fmtTime } from './util.js?v=8';
-import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=8';
-import { loadBoard } from './leaderboard.js?v=8';
-import { px, portraitURL } from './icons.js?v=8';
-import { isNative, buzz, applySystemBars } from './native.js?v=8';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=8';
+} from './state.js?v=9';
+import { fmt, fmtTime } from './util.js?v=9';
+import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=9';
+import { loadBoard } from './leaderboard.js?v=9';
+import { px, portraitURL } from './icons.js?v=9';
+import { isNative, buzz, applySystemBars } from './native.js?v=9';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=9';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
