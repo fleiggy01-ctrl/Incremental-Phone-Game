@@ -1,23 +1,23 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, mapDef, UNLOCKS, unlockName } from './data.js?v=20';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, mapDef, UNLOCKS, unlockName } from './data.js?v=21';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
   startRush, rushLeft, goldenUnlocked,
-} from './state.js?v=20';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier } from './sprites.js?v=20';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme } from './life.js?v=20';
-import { startTitle, stopTitle } from './title.js?v=20';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas } from './pixelfont.js?v=20';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts } from './ui.js?v=20';
-import { initAlerts } from './alerts.js?v=20';
-import { px, hydrateIcons } from './icons.js?v=20';
-import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=20';
-import { isNative, initNative, buzz } from './native.js?v=20';
-import { initShop, initAds, setShopToast } from './shop.js?v=20';
-import { initCloud, uploadNow } from './cloud.js?v=20';
-import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=20';
-import { submitScore } from './leaderboard.js?v=20';
-import { fmt, fmtTime, clamp } from './util.js?v=20';
+} from './state.js?v=21';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier } from './sprites.js?v=21';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme } from './life.js?v=21';
+import { startTitle, stopTitle } from './title.js?v=21';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=21';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts } from './ui.js?v=21';
+import { initAlerts } from './alerts.js?v=21';
+import { px, hydrateIcons } from './icons.js?v=21';
+import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=21';
+import { isNative, initNative, buzz } from './native.js?v=21';
+import { initShop, initAds, setShopToast } from './shop.js?v=21';
+import { initCloud, uploadNow } from './cloud.js?v=21';
+import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=21';
+import { submitScore } from './leaderboard.js?v=21';
+import { fmt, fmtTime, clamp } from './util.js?v=21';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -177,21 +177,15 @@ function render() {
 
   // effects
   for (const p of pops) p.coin ? drawCoin(ctx, p.x, p.y) : drawPotato(ctx, Math.round(p.x), Math.round(p.y));
-  ctx.font = 'bold 9px monospace';
-  ctx.textAlign = 'center';
   for (const f of floaters) {
     ctx.globalAlpha = clamp(f.life / (f.max * 0.5), 0, 1);
-    ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.strokeText(f.text, f.x, f.y);
-    ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
-    if (f.coin) drawCoin(ctx, f.x + ctx.measureText(f.text).width / 2 + 5, f.y - 3);
+    const w = drawPixelText(ctx, f.text, f.x, f.y, f.color);
+    if (f.coin) drawCoin(ctx, f.x + w / 2 + 4, f.y - 4);
   }
   ctx.globalAlpha = 1;
   const rl = rushLeft();
   if (rl > 0) {
-    ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center';
-    const txt = `GOLDEN RUSH x${GOLDEN.mult}  ${Math.ceil(rl)}s`;
-    ctx.lineWidth = 3; ctx.strokeStyle = '#3a2000'; ctx.strokeText(txt, W / 2, GRID.y - 4);
-    ctx.fillStyle = Math.floor(time * 4) % 2 ? '#ffe060' : '#ffffff'; ctx.fillText(txt, W / 2, GRID.y - 4);
+    drawPixelText(ctx, `GOLDEN RUSH X${GOLDEN.mult}  ${Math.ceil(rl)}S`, W / 2, GRID.y - 3, Math.floor(time * 4) % 2 ? '#ffe060' : '#ffffff', '#3a2000');
   }
   ctx.restore();
 }
@@ -484,7 +478,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '20';
+const BUILD = '21';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

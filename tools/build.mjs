@@ -15,7 +15,7 @@ for (const m of order) {
 }
 const html = read('index.html')
   .replace(/<script type="module" src="js\/main.js[^"]*"><\/script>/, () => `<script>\n${code}</script>`)
-  .replace(/<link rel="stylesheet" href="css\/style.css[^"]*">/, () => `<style>\n${read('css/style.css')}</style>`)
+  .replace(/<link rel="stylesheet" href="css\/style.css[^"]*">/, () => `<style>\n${read('css/style.css').replace(/url\('fonts\/([^']+)'\)/g, (_, f) => `url('data:font/ttf;base64,${readFileSync(new URL('../css/fonts/' + f, import.meta.url)).toString('base64')}')`)}</style>`)
   .replace(/<link rel="(manifest|icon|apple-touch-icon)"[^>]*>\n?/g, '');
 mkdirSync(new URL('../dist/', import.meta.url), { recursive: true });
 writeFileSync(new URL('../dist/spudillion.html', import.meta.url), html);

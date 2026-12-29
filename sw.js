@@ -1,7 +1,7 @@
 // Offline cache for the app shell. tools/bump.mjs updates VERSION and the ?v= numbers.
-const VERSION = 'spudillion-v20';
-const V = '?v=20';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'css/style.css' + V,
+const VERSION = 'spudillion-v21';
+const V = '?v=21';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'css/style.css' + V, 'css/fonts/PixelifySans.ttf',
   ...['main', 'ui', 'icons', 'life', 'title', 'native', 'pixelfont', 'themes', 'shop', 'cloud', 'alerts', 'state', 'data', 'sprites', 'util', 'audio', 'leaderboard'].map((m) => `js/${m}.js${V}`)];
 
 self.addEventListener('install', (e) => {

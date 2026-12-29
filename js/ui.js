@@ -3,22 +3,22 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=20';
+} from './data.js?v=21';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
-} from './state.js?v=20';
-import { fmt, fmtTime, fmtCountdown } from './util.js?v=20';
-import { drawThemeSample } from './themes.js?v=20';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=20';
-import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites.js?v=20';
-import { loadBoard } from './leaderboard.js?v=20';
-import { px, portraitURL } from './icons.js?v=20';
-import { isNative, buzz, applySystemBars } from './native.js?v=20';
-import { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow } from './shop.js?v=20';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=20';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=20';
+} from './state.js?v=21';
+import { fmt, fmtTime, fmtCountdown } from './util.js?v=21';
+import { drawThemeSample } from './themes.js?v=21';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=21';
+import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites.js?v=21';
+import { loadBoard } from './leaderboard.js?v=21';
+import { px, portraitURL } from './icons.js?v=21';
+import { isNative, buzz, applySystemBars } from './native.js?v=21';
+import { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow } from './shop.js?v=21';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=21';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=21';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -104,7 +104,7 @@ export function choice(html, buttons) {
   modalQueue.push((card, close) => {
     card.innerHTML = html;
     for (const bt of buttons) {
-      const b = el('button', bt.alt ? 'big wide alt' : 'big wide', bt.text);
+      const b = el('button', `big wide${bt.alt ? ' alt' : ''}${bt.danger ? ' danger' : ''}`, bt.text);
       b.onclick = () => { close(); bt.onClick(); };
       card.appendChild(b);
     }
@@ -262,7 +262,7 @@ function panelUpgrades() {
   const effect = (id) => {
     const st = G.st, s = G.s;
     switch (id) {
-      case 'grip': return `${fmt(st.handPower)} potatoes per dig`;
+      case 'grip': return `${fmt(st.handPower)} ${st.handPower === 1 ? 'potato' : 'potatoes'} per dig`;
       case 'lucky': return `${Math.round(st.critChance * 100)}% lucky dig chance, pays x${st.critMult}`;
       case 'value': return `x${st.valueMult.toFixed(2)} cash per potato`;
       case 'basket': return `Basket holds ${st.capacity}`;
@@ -373,7 +373,7 @@ function replantCard() {
           closeSheet(); sfx.unlock(); buzz('heavy'); save();
           toast(`Replanted! +${fmt(got)} Seed Potatoes. Hands, tools and basket are now x${seedX(G.s.seeds)} as strong.`, 'potato');
           const reward = G.s.replants <= PRESTIGE_MAX ? prestigeItem(G.s.replants) : null;
-          if (reward) modal(`<h3>${px('star')} Prestige tier ${reward.tier}</h3><p>You earned the <b>${reward.name}</b>. Wear it from the Me tab.</p>`, 'Great!');
+          if (reward) modal(`<h3>${px('star')} Replant tier ${reward.tier}</h3><p>You earned the <b>${reward.name}</b>. Wear it from the Me tab.</p>`, 'Great!');
         }
       } }, { text: 'Not yet', onClick: () => {}, alt: true }]);
   };
@@ -384,7 +384,7 @@ function replantCard() {
       ? `Reach farm ${REPLANT_AT + 1} to start again with Seed Potatoes. Each makes hand digs, tools and your basket +${SEED_BONUS * 100}% stronger, forever.`
       : `Start again in the Home Garden for ${fmt(gain)} Seed Potato${gain === 1 ? '' : 'es'}. Going further first earns more.`);
     const nx = prestigeItem(prestigeTier() + 1);
-    setText(box.querySelector('.have'), (s.seeds ? `You have ${fmt(s.seeds)} Seed Potatoes: hands, tools and basket x${seedX(s.seeds)}. ` : '') + (nx ? `Next reward: ${nx.name}.` : 'Every prestige reward earned!'));
+    setText(box.querySelector('.have'), (s.seeds ? `You have ${fmt(s.seeds)} Seed Potatoes: hands, tools and basket x${seedX(s.seeds)}. ` : '') + (nx ? `Next reward: ${nx.name}.` : 'Every Replant reward earned!'));
     setHTML(btn, ready ? `Replant<small>+${fmt(gain)} seeds</small>` : `${px('lock')}<small>Farm ${REPLANT_AT + 1}</small>`);
     btn.classList.toggle('no', !ready);
   };
@@ -395,6 +395,7 @@ function panelMaps() {
   const root = el('div');
   const rp = replantCard();
   root.appendChild(rp.el);
+  rp.el.hidden = G.s.unlockedMax < 5 && !G.s.replants; // nothing to plan for on the first few farms
   root.appendChild(el('div', 'note', 'Maps never run out. Each one pays more per potato, and your farmhouse gets a little nicer on every new farm.'));
   const list = el('div');
   root.appendChild(list);
@@ -507,8 +508,9 @@ function panelRanks() {
   const root = el('div', '', '<div class="note">Loading…</div>');
   loadBoard(G.s, Date.now()).then((b) => {
     root.innerHTML = '';
-    root.appendChild(el('div', 'note', `You are ranked #${b.rank} with ${fmt(Math.floor(G.s.total))} potatoes picked.` +
-      (b.simulated ? ' This board uses simulated rivals until an online server is configured.' : '')));
+    const n = Math.floor(G.s.total);
+    root.appendChild(el('div', 'note', `You're #${b.rank} with ${fmt(n)} ${n === 1 ? 'potato' : 'potatoes'} picked.` +
+      (b.simulated ? ' Your rivals are computer farmers from around the valley, and they keep picking every day.' : '')));
     const mkRow = (r) => el('div', 'rank' + (r.me ? ' me' : ''), `<span class="n">#${r.rank}</span><span class="nm"></span><b>${fmt(r.total)}</b>`);
     b.top.forEach((r) => { const row = mkRow(r); row.querySelector('.nm').textContent = r.name; root.appendChild(row); });
     if (b.rank > 100) { const row = mkRow({ ...b.me, rank: b.rank }); row.querySelector('.nm').textContent = b.me.name; root.appendChild(row); }
@@ -530,7 +532,8 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
     pc.fillStyle = '#5fa341'; pc.fillRect(0, 0, prev.width, prev.height);
     pc.save(); pc.scale(5, 5);
     // 36x36 units: the 16-wide body sits at x 10..26 so it's centred; wings and halos still fit
-    drawPlayer(pc, G.s.look, 10, 8, { frame: 0 });
+    // on the Farmer tab the player can look at their hair without the hat
+    drawPlayer(pc, hatHidden && activeGroup === 'farmer' ? { ...G.s.look, noHat: true } : G.s.look, 10, 8, { frame: 0 });
     drawPet(pc, G.s.look.pet, 25, 33, 0, -1);
     pc.restore();
   };
@@ -546,13 +549,14 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
   if (!first) {
     activeGroup = startGroup && panes[startGroup] ? startGroup : Object.keys(ME_GROUPS).find((g) => hasAlert(`me:${g}`)) || 'farmer';
     tabs = subTabs([['farmer', 'Farmer'], ['clothes', 'Clothes'], ['extras', 'Extras'], ['costumes', 'Costumes'], ['themes', 'Themes']], activeGroup,
-      (g) => { activeGroup = g; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== g; }, 'me');
+      (g) => { activeGroup = g; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== g; redraw(); }, 'me');
     root.appendChild(tabs.el);
     root.appendChild(el('div', 'note legend', `<span>${px('lock')} ${px('potato')} Unlocks by picking potatoes</span><span class="excl">${px('star')} Shop Exclusive</span>`));
     for (const [k, pn] of Object.entries(panes)) { pn.hidden = k !== activeGroup; root.appendChild(pn); }
     markSeen(`me:${activeGroup}`);
   }
   const paneFor = (slot) => (first ? root : panes[GROUP_OF[slot]] || root);
+  let hatHidden = false;
 
   const nameLbl = el('label', '', 'Name');
   const name = el('input');
@@ -579,6 +583,14 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
   for (const [label, key, opts, kind] of groups) {
     if (first && key !== 'body' && key !== 'skin') continue;
     const pane = paneFor(key);
+    if (key === 'hair' && !first) {
+      const hatBtn = el('button', 'chip hattoggle', '');
+      hatBtn.type = 'button';
+      const lbl = () => { hatBtn.innerHTML = `${px('check')} Preview: ${hatHidden ? 'without hat' : 'with hat'}`; hatBtn.classList.toggle('on', hatHidden); };
+      hatBtn.onclick = () => { hatHidden = !hatHidden; lbl(); redraw(); };
+      lbl();
+      pane.appendChild(hatBtn);
+    }
     pane.appendChild(el('label', '', label));
     // the accent colour only shows on some hats and extras: say so when nothing worn uses it
     const hint = key === 'hatColor' ? pane.appendChild(el('div', 'note hint')) : null;
@@ -627,7 +639,7 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
   // Prestige rewards: the ones earned so far, plus only the next one (locked).
   if (!first) {
     const xp = panes.extras;
-    xp.appendChild(el('label', '', `Prestige rewards (tier ${prestigeTier()} of ${PRESTIGE_MAX})`));
+    xp.appendChild(el('label', '', `Replant rewards (tier ${prestigeTier()} of ${PRESTIGE_MAX})`));
     const wrap = el('div', 'opts');
     const tier = prestigeTier();
     const list = PRESTIGE_ITEMS.filter((it) => it.tier <= tier);
@@ -643,7 +655,7 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
     });
     if (next) {
       const b = el('button', 'chip locked prestige', `${px('lock')}${next.name}<small>Tier ${next.tier}: Replant</small>`);
-      b.onclick = () => toast(`Unlocks at prestige tier ${next.tier}. Replant from the Maps tab to reach it.`, 'lock');
+      b.onclick = () => toast(`Unlocks at Replant tier ${next.tier}. Replant from the Maps tab to reach it.`, 'lock');
       wrap.appendChild(b);
     }
     if (!list.length && !next) wrap.remove();
@@ -810,6 +822,7 @@ function shopPreview(grants) {
   const look = { ...G.s.look };
   for (const g of grants) { const [slot, v] = g.split(':'); look[slot] = /^\d+$/.test(v) ? +v : v; }
   if (grants.some((g) => g.startsWith('hat:') || g.startsWith('hairColor:') || g.startsWith('extra:'))) look.outfit = 'none';
+  if (grants.some((g) => g.startsWith('hairColor:'))) look.noHat = true; // show the whole hair colour
   drawPlayer(c, look, 3, 6, {});
   return cv;
 }
@@ -833,12 +846,12 @@ function panelShop({ focus, tab } = {}) {
   const status = el('div', 'note');
   root.appendChild(status);
 
-  // tabs: Themes, Costumes, Coins, Farmer items. Opens on the tab asked for, the one holding the
-  // focused item, the first tab with something new, or Themes.
-  const TABS = [['themes', 'Themes'], ['costumes', 'Costumes'], ['coins', 'Coins'], ['items', 'Items']];
+  // tabs: Coins, Items, Costumes, Themes. Opens on Coins, or on the tab asked for / holding the focused item.
+  const TABS = [['coins', 'Coins'], ['items', 'Extras'], ['costumes', 'Costumes'], ['themes', 'Themes']];
   const panes = Object.fromEntries(TABS.map(([id]) => [id, el('div', 'pane')]));
   const focusItem = focus && COSMETIC_PRODUCTS.find((p) => p.id === focus);
-  let active = tab || (focusItem && productTab(focusItem)) || (TABS.find(([id]) => hasAlert(`shop:${id}`)) || ['coins'])[0];
+  // always opens on Coins; tabs with news keep their ! until the player opens them
+  let active = tab || (focusItem && productTab(focusItem)) || 'coins';
   const tabs = subTabs(TABS, active, (id) => { active = id; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== id; }, 'shop');
   root.appendChild(tabs.el);
   for (const [k, pn] of Object.entries(panes)) { pn.hidden = k !== active; root.appendChild(pn); }
@@ -980,7 +993,10 @@ function panelMe({ group } = {}) {
   danger.style.marginTop = '12px';
   const rb = el('button', 'chip', 'Reset all progress');
   rb.onclick = () => {
-    if (confirm('Delete your save and start over? This cannot be undone. Bought outfits, items and themes stay; Skill Coins and progress are lost, and your cloud save is replaced too.')) { resetSave(); save(); location.reload(); }
+    closeSheet();
+    choice(`<h3>${px('close')} Reset all progress?</h3><p>This deletes your farm and starts over. It can't be undone.</p>`
+      + `<p><b>You keep:</b> bought outfits, items and themes.<br><b>You lose:</b> Skill Coins, upgrades, tools, farms, Replant tiers and Seed Potatoes, and your cloud save is replaced too.</p>`,
+      [{ text: 'Keep my farm', onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => { resetSave(); save(); location.reload(); } }]);
   };
   danger.append(el('div', 'note', 'Danger zone'), rb);
   root.appendChild(danger);

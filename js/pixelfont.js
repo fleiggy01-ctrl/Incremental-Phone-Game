@@ -46,7 +46,45 @@ const G = {
   "'": ['#', '#', '.', '.', '.', '.', '.'],
   '-': ['....', '....', '....', '####', '....', '....', '....'],
   ' ': ['...', '...', '...', '...', '...', '...', '...'],
+  '+': ['.....', '..#..', '..#..', '#####', '..#..', '..#..', '.....'],
+  '$': ['..#..', '.####', '#.#..', '.###.', '..#.#', '####.', '..#..'],
+  ':': ['.', '#', '.', '.', '.', '#', '.'],
+  '/': ['....#', '...#.', '...#.', '..#..', '.#...', '.#...', '#....'],
+  '%': ['##..#', '##.#.', '...#.', '..#..', '.#...', '.#.##', '#..##'],
 };
+
+// Small text drawn straight onto a canvas in the pixel font (floating numbers on the farm).
+// Lowercase is drawn as uppercase. (x, y) is the centre of the baseline; returns the width.
+const pixCache = new Map();
+export function drawPixelText(c, text, x, y, color = '#fff', outline = '#2a1a10') {
+  const key = text + color + outline;
+  let cv = pixCache.get(key);
+  if (!cv) {
+    const chars = [...String(text).toUpperCase()].map((ch) => G[ch] || G[' ']);
+    const w = chars.reduce((a, g) => a + g[0].length + 1, 0) + 1, h = 9;
+    cv = document.createElement('canvas'); cv.width = w + 1; cv.height = h;
+    const cc = cv.getContext('2d');
+    let px = 1;
+    for (const g of chars) {
+      g.forEach((row, j) => [...row].forEach((b, i) => { if (b === '#') { cc.fillStyle = color; cc.fillRect(px + i, 1 + j, 1, 1); } }));
+      px += g[0].length + 1;
+    }
+    // 1px outline so it reads on grass, soil and sky
+    const img = cc.getImageData(0, 0, cv.width, h), d = img.data, solid = new Uint8Array(cv.width * h);
+    for (let i = 0; i < solid.length; i++) solid[i] = d[i * 4 + 3] ? 1 : 0;
+    const [r, gg, b] = [1, 3, 5].map((k) => parseInt(outline.slice(k, k + 2), 16));
+    for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < cv.width; xx++) {
+      const i = yy * cv.width + xx;
+      if (solid[i]) continue;
+      if ((xx && solid[i - 1]) || (xx < cv.width - 1 && solid[i + 1]) || (yy && solid[i - cv.width]) || (yy < h - 1 && solid[i + cv.width])) { d[i * 4] = r; d[i * 4 + 1] = gg; d[i * 4 + 2] = b; d[i * 4 + 3] = 255; }
+    }
+    cc.putImageData(img, 0, 0);
+    if (pixCache.size > 300) pixCache.clear();
+    pixCache.set(key, cv);
+  }
+  c.drawImage(cv, Math.round(x - cv.width / 2), Math.round(y - 8));
+  return cv.width;
+}
 
 // A pixel mask (rows of 0/1) for one line of text.
 function lineMask(text, scale = 1, gap = 1) {
