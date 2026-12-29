@@ -3,22 +3,22 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=19';
+} from './data.js?v=20';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
-  replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier,
-} from './state.js?v=19';
-import { fmt, fmtTime, fmtCountdown } from './util.js?v=19';
-import { drawThemeSample } from './themes.js?v=19';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=19';
-import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites.js?v=19';
-import { loadBoard } from './leaderboard.js?v=19';
-import { px, portraitURL } from './icons.js?v=19';
-import { isNative, buzz, applySystemBars } from './native.js?v=19';
-import { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow } from './shop.js?v=19';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=19';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=19';
+  replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
+} from './state.js?v=20';
+import { fmt, fmtTime, fmtCountdown } from './util.js?v=20';
+import { drawThemeSample } from './themes.js?v=20';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=20';
+import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites.js?v=20';
+import { loadBoard } from './leaderboard.js?v=20';
+import { px, portraitURL } from './icons.js?v=20';
+import { isNative, buzz, applySystemBars } from './native.js?v=20';
+import { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow } from './shop.js?v=20';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=20';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=20';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -201,6 +201,7 @@ export function openTab(tab, opts = {}) {
   clearInterval(tickHandle);
   if (panel.update) { panel.update(); tickHandle = setInterval(panel.update, 250); }
   if (panel.focus) requestAnimationFrame(panel.focus);
+  updateAlerts();
 }
 export const openShop = (focus, tab) => openTab('shop', { focus, tab });
 
@@ -213,9 +214,19 @@ function badge(btn, on) {
   else if (!on && b) { b.remove(); btn.classList.remove('has-alert'); }
 }
 // Tab buttons outside the panels: Me, Daily and the shop's "+" on the Skill Coins counter.
+let sugTipped = null;
 export function updateAlerts() {
   badge(document.querySelector('#tabs [data-tab="me"]'), anyAlert('me:'));
   badge(document.querySelector('#tabs [data-tab="daily"]'), hasAlert('daily'));
+  // a suggested upgrade the player can afford: blink on Upgrades, and say so once
+  const sug = suggestedUpgrade(), ready = !!sug && G.s.cash >= sug.cost;
+  const upTab = document.querySelector('#tabs [data-tab="upgrades"]');
+  badge(upTab, ready && !(current && current.tab === 'upgrades'));
+  if (ready && sugTipped !== sug.id && G.ready && document.getElementById('title').classList.contains('hide')) {
+    sugTipped = sug.id;
+    toast(`Suggested upgrade: ${UPGRADES.find((u) => u.id === sug.id).name}. Open Upgrades to see why.`, 'upgrades', { tip: true });
+  }
+  if (!sug) sugTipped = null;
   const coin = $('coins') && $('coins').closest('.stat');
   badge(coin, anyAlert('shop:'));
 }
@@ -270,8 +281,11 @@ function panelUpgrades() {
     rows.push(() => {
       const owned = G.s.upg[u.id] || 0;
       const maxed = owned >= u.max;
-      setText(row.querySelector('.lvl'), u.max === 1 ? '' : ` Lv ${owned}`);
-      setText(row.querySelector('.eff'), effect(u.id));
+      const sug = suggestedUpgrade();
+      const isSug = sug && sug.id === u.id && !maxed;
+      row.classList.toggle('suggested', !!isSug);
+      setHTML(row.querySelector('.lvl'), (u.max === 1 ? '' : ` Lv ${owned}`) + (isSug ? ` <span class="sug">${px('star')} Suggested</span>` : ''));
+      setText(row.querySelector('.eff'), isSug ? sug.reason : effect(u.id));
       const b = bulkCost((l) => upgCost(u, l), owned, u.max, G.s.cash, buyMode);
       const capped = TRIP_UPGRADES.includes(u.id) && G.st.tripCapped;
       setHTML(btn, maxed ? 'MAX' : capped ? 'MAX<small>fastest trip</small>' : `Buy${b.n > 1 ? ' x' + b.n : ''}<small>${cashTag(b.total)}</small>`);
@@ -431,6 +445,7 @@ function panelSkills() {
   root.appendChild(el('div', 'note', `Spend Skill Coins here. Every hand dig has a ${COIN_CHANCE * 100}% chance to turn up a hidden Skill Coin. Daily challenges pay Skill Coins too.`));
   BRANCHES.forEach((br) => {
     root.appendChild(el('div', 'branch', `${px(br.icon)} ${br.name}`));
+    if (br.id === 'legend') root.appendChild(el('div', 'note', 'Legend skills open after your first Replant, have no level cap and are kept when you Replant.'));
     SKILLS.filter((s) => s.b === br.id).forEach((sk) => {
       const row = el('div', 'row');
       const indent = sk.req ? '↳ ' : '';
@@ -440,14 +455,14 @@ function panelSkills() {
       btn.onclick = () => {
         if (buySkill(sk.id)) { sfx.buy(); update(); return; }
         const st = skillState(sk.id);
-        denied(btn, !st.unlocked ? `Learn ${SKILLS.find((x) => x.id === sk.req).name} first` : st.maxed ? null : 'Not enough Skill Coins. Find hidden Skill Coins while digging by hand.');
+        denied(btn, !st.unlocked ? (sk.replant && !G.s.replants ? 'Replant once (Maps tab) to open Legend skills' : `Learn ${SKILLS.find((x) => x.id === sk.req).name} first`) : st.maxed ? null : 'Not enough Skill Coins. Find hidden Skill Coins while digging by hand.');
       };
       rows.push(() => {
         const st = skillState(sk.id);
         row.classList.toggle('locked', !st.unlocked);
         const capped = TRIP_UPGRADES.includes(sk.id) && G.st.tripCapped;
-        setText(row.querySelector('.lvl'), ` ${st.l}/${sk.max}`);
-        setText(row.querySelector('.req'), st.unlocked ? '' : `Needs ${SKILLS.find((x) => x.id === sk.req).name}`);
+        setText(row.querySelector('.lvl'), sk.max === Infinity ? ` Lv ${st.l}` : ` ${st.l}/${sk.max}`);
+        setText(row.querySelector('.req'), st.unlocked ? '' : sk.replant && !G.s.replants ? 'Opens after your first Replant' : `Needs ${SKILLS.find((x) => x.id === sk.req).name}`);
         setHTML(btn, st.maxed || capped ? 'MAX' : `Learn<small>${coinTag(st.cost)}</small>`);
         btn.classList.toggle('no', st.maxed || capped || !st.unlocked || G.s.coins < st.cost);
       });
@@ -514,8 +529,9 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
     pc.imageSmoothingEnabled = false;
     pc.fillStyle = '#5fa341'; pc.fillRect(0, 0, prev.width, prev.height);
     pc.save(); pc.scale(5, 5);
-    drawPet(pc, G.s.look.pet, 1, 34, 0, 1);
-    drawPlayer(pc, G.s.look, 12, 10, { frame: 0 });
+    // 36x36 units: the 16-wide body sits at x 10..26 so it's centred; wings and halos still fit
+    drawPlayer(pc, G.s.look, 10, 8, { frame: 0 });
+    drawPet(pc, G.s.look.pet, 25, 33, 0, -1);
     pc.restore();
   };
   root.appendChild(prev);
@@ -532,6 +548,7 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
     tabs = subTabs([['farmer', 'Farmer'], ['clothes', 'Clothes'], ['extras', 'Extras'], ['costumes', 'Costumes'], ['themes', 'Themes']], activeGroup,
       (g) => { activeGroup = g; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== g; }, 'me');
     root.appendChild(tabs.el);
+    root.appendChild(el('div', 'note legend', `<span>${px('lock')} ${px('potato')} Unlocks by picking potatoes</span><span class="excl">${px('star')} Shop Exclusive</span>`));
     for (const [k, pn] of Object.entries(panes)) { pn.hidden = k !== activeGroup; root.appendChild(pn); }
     markSeen(`me:${activeGroup}`);
   }
@@ -596,7 +613,11 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
       const premium = PREMIUM.has(lookKey(key, val));
       b.classList.toggle('premium', premium);
       b.hidden = locked && premium && !productAvailable(PREMIUM.get(lookKey(key, val)), shopNow());
-      if (kind === 'chip') b.innerHTML = `${locked ? px('lock') : ''}${chipLabel(key, o)}${locked ? (premium ? '<small>Shop</small>' : `<small>${px('potato')}${fmt(unlockAt(key, val))}</small>`) : ''}`;
+      // shop items: purple with a gold star and "Shop Exclusive"; picking unlocks: lock and potato count
+      if (kind === 'chip') b.innerHTML = premium
+        ? `${px('star')}${chipLabel(key, o)}${locked ? '<small>Shop Exclusive</small>' : ''}`
+        : `${locked ? px('lock') : ''}${chipLabel(key, o)}${locked ? `<small>${px('potato')}${fmt(unlockAt(key, val))}</small>` : ''}`;
+      else if (premium && !b.querySelector('.star')) b.appendChild(el('span', 'star', px('star')));
       });
     };
     refreshers.push(refresh);
@@ -848,7 +869,7 @@ function panelShop({ focus, tab } = {}) {
       row.dataset.product = item.id;
       row.appendChild(shopPreview(item.grants));
       const timed = !!seasonWindow(item.id) || isDaily(item.id);
-      const info = el('div', 'info', `<b>${item.name}${timed ? ' <span class="lvl ltd">Limited time</span>' : ''}</b><small>${item.desc || kindLabel}</small><small class="when">Shop only: can't be unlocked by picking</small>`);
+      const info = el('div', 'info', `<b>${item.name}${timed ? ' <span class="lvl ltd">Limited time</span>' : ''}</b><small>${item.desc || kindLabel}</small><small class="when excl">Shop Exclusive</small>`);
       row.appendChild(info);
       shown.push(row);
       const btn = el('button', 'buy', '');
@@ -864,7 +885,7 @@ function panelShop({ focus, tab } = {}) {
         row.hidden = isDaily(item.id) ? !onSale : !owned && !onSale;
         const ends = isDaily(item.id) ? dailyEnds(now) : timed && seasonWindow(item.id, now) && seasonWindow(item.id, now).end;
         if (timed && !owned && onSale) setText(info.querySelector('.when'), `Leaves the shop in ${fmtCountdown(ends - now)}`);
-        else if (timed && owned) setText(info.querySelector('.when'), 'Yours to keep');
+        else if (timed && owned) setText(info.querySelector('.when'), 'Shop Exclusive · yours to keep');
         setHTML(btn, owned ? `Owned ${px('check')}<small>Wear it</small>` : shop.busy ? '…' : `Buy<small>${priceOf(item.id, item.price)}</small>`);
         btn.classList.toggle('no', !owned && (!isNative || shop.busy));
         btn.classList.toggle('coin', owned);
