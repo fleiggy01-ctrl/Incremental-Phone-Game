@@ -3,7 +3,7 @@
 
 A mobile-first incremental game about picking potatoes. Pure HTML5 canvas and ES modules, no build step, no dependencies.
 
-(c) 2025 Busted Plugger Studios. All rights reserved. See `LICENSE`.
+(c) 2026 Busted Plugger Studios. All rights reserved. See `LICENSE`.
 
 ## Run
 - **Easiest:** download `dist/spudillion.html` and open it. It is the whole game in one file and works by double-click, no server needed.

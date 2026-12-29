@@ -1,11 +1,11 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt } from './util.js?v=17';
+import { rng, hsl, fmt } from './util.js?v=18';
 
 export const GAME = {
   name: 'Spudillion',
   tagline: 'From humble spud to potato empire',
   studio: 'Busted Plugger Studios',
-  year: 2025,
+  year: 2026,
   version: '1.0.0',
   privacyUrl: 'https://bustedpluggerstudios.com/spudillion/privacy.html',
   website: 'https://bustedpluggerstudios.com',
