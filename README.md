@@ -32,8 +32,8 @@ Builds: `npm run android:debug` / `npm run android:release`, or download them fr
 ## Features
 - Tap to dig, fill the basket, haul it to the storehouse. Upgrades shrink trip time and enlarge the basket.
 - Twelve tools that pick on their own (Pitchfork up to Spud Singularity; later tiers are revealed one at a time) with milestone doublers up to 3,000 owned and tune-ups. Hand upgrades for dig power, lucky digs and cash value.
-- Replant (prestige): from farm 12, start again in the Home Garden for Seed Potatoes. Each one makes hand digs, tools and the basket 10% stronger, forever. Skill Coins, skills, looks and purchases are kept.
-- 100 prestige tiers (one per Replant), each with a reward: capes, pets, auras, halos, boots, wings, sparkle trails, badges, gloves and belts in ten materials from Bronze to Cosmic. The Me tab shows the rewards earned plus the next one.
+- Replant: from farm 12, start again in the Home Garden for Seed Potatoes. Each one makes hand digs, tools and the basket 10% stronger, forever. Skill Coins, skills, looks and purchases are kept.
+- 100 Replant tiers (one per Replant), each with a reward: capes, pets, auras, halos, boots, wings, sparkle trails, badges, gloves and belts in ten materials from Bronze to Cosmic. The Me tab shows the rewards earned plus the next one.
 - Late game: Legend skills (no level cap, open after the first Replant) and golden potatoes from farm 15 that start a 60-second Golden Rush (tools and basket x5).
 - Suggested upgrade: the Upgrades tab blinks and the best next upgrade is tagged, with the reason.
 - Maps: 98% picked unlocks the next one. Six hand-tuned maps, then an endless seeded generator. The farmhouse gains one small improvement on each new farm (13 steps, from patched shack to gilded roof).

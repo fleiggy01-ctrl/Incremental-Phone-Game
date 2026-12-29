@@ -373,7 +373,7 @@ function replantCard() {
           closeSheet(); sfx.unlock(); buzz('heavy'); save();
           toast(`Replanted! +${fmt(got)} Seed Potatoes. Hands, tools and basket are now x${seedX(G.s.seeds)} as strong.`, 'potato');
           const reward = G.s.replants <= PRESTIGE_MAX ? prestigeItem(G.s.replants) : null;
-          if (reward) modal(`<h3>${px('star')} Prestige tier ${reward.tier}</h3><p>You earned the <b>${reward.name}</b>. Wear it from the Me tab.</p>`, 'Great!');
+          if (reward) modal(`<h3>${px('star')} Replant tier ${reward.tier}</h3><p>You earned the <b>${reward.name}</b>. Wear it from the Me tab.</p>`, 'Great!');
         }
       } }, { text: 'Not yet', onClick: () => {}, alt: true }]);
   };
@@ -384,7 +384,7 @@ function replantCard() {
       ? `Reach farm ${REPLANT_AT + 1} to start again with Seed Potatoes. Each makes hand digs, tools and your basket +${SEED_BONUS * 100}% stronger, forever.`
       : `Start again in the Home Garden for ${fmt(gain)} Seed Potato${gain === 1 ? '' : 'es'}. Going further first earns more.`);
     const nx = prestigeItem(prestigeTier() + 1);
-    setText(box.querySelector('.have'), (s.seeds ? `You have ${fmt(s.seeds)} Seed Potatoes: hands, tools and basket x${seedX(s.seeds)}. ` : '') + (nx ? `Next reward: ${nx.name}.` : 'Every prestige reward earned!'));
+    setText(box.querySelector('.have'), (s.seeds ? `You have ${fmt(s.seeds)} Seed Potatoes: hands, tools and basket x${seedX(s.seeds)}. ` : '') + (nx ? `Next reward: ${nx.name}.` : 'Every Replant reward earned!'));
     setHTML(btn, ready ? `Replant<small>+${fmt(gain)} seeds</small>` : `${px('lock')}<small>Farm ${REPLANT_AT + 1}</small>`);
     btn.classList.toggle('no', !ready);
   };
@@ -629,7 +629,7 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
   // Prestige rewards: the ones earned so far, plus only the next one (locked).
   if (!first) {
     const xp = panes.extras;
-    xp.appendChild(el('label', '', `Prestige rewards (tier ${prestigeTier()} of ${PRESTIGE_MAX})`));
+    xp.appendChild(el('label', '', `Replant rewards (tier ${prestigeTier()} of ${PRESTIGE_MAX})`));
     const wrap = el('div', 'opts');
     const tier = prestigeTier();
     const list = PRESTIGE_ITEMS.filter((it) => it.tier <= tier);
@@ -645,7 +645,7 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
     });
     if (next) {
       const b = el('button', 'chip locked prestige', `${px('lock')}${next.name}<small>Tier ${next.tier}: Replant</small>`);
-      b.onclick = () => toast(`Unlocks at prestige tier ${next.tier}. Replant from the Maps tab to reach it.`, 'lock');
+      b.onclick = () => toast(`Unlocks at Replant tier ${next.tier}. Replant from the Maps tab to reach it.`, 'lock');
       wrap.appendChild(b);
     }
     if (!list.length && !next) wrap.remove();
@@ -835,12 +835,12 @@ function panelShop({ focus, tab } = {}) {
   const status = el('div', 'note');
   root.appendChild(status);
 
-  // tabs: Coins, Items, Costumes, Themes. Opens on the tab asked for, the one holding the
-  // focused item, the first tab with something new, or Coins.
+  // tabs: Coins, Items, Costumes, Themes. Opens on Coins, or on the tab asked for / holding the focused item.
   const TABS = [['coins', 'Coins'], ['items', 'Items'], ['costumes', 'Costumes'], ['themes', 'Themes']];
   const panes = Object.fromEntries(TABS.map(([id]) => [id, el('div', 'pane')]));
   const focusItem = focus && COSMETIC_PRODUCTS.find((p) => p.id === focus);
-  let active = tab || (focusItem && productTab(focusItem)) || (TABS.find(([id]) => hasAlert(`shop:${id}`)) || ['coins'])[0];
+  // always opens on Coins; tabs with news keep their ! until the player opens them
+  let active = tab || (focusItem && productTab(focusItem)) || 'coins';
   const tabs = subTabs(TABS, active, (id) => { active = id; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== id; }, 'shop');
   root.appendChild(tabs.el);
   for (const [k, pn] of Object.entries(panes)) { pn.hidden = k !== active; root.appendChild(pn); }
@@ -984,7 +984,7 @@ function panelMe({ group } = {}) {
   rb.onclick = () => {
     closeSheet();
     choice(`<h3>${px('close')} Reset all progress?</h3><p>This deletes your farm and starts over. It can't be undone.</p>`
-      + `<p><b>You keep:</b> bought outfits, items and themes.<br><b>You lose:</b> Skill Coins, upgrades, tools, farms and prestige, and your cloud save is replaced too.</p>`,
+      + `<p><b>You keep:</b> bought outfits, items and themes.<br><b>You lose:</b> Skill Coins, upgrades, tools, farms, Replant tiers and Seed Potatoes, and your cloud save is replaced too.</p>`,
       [{ text: 'Keep my farm', onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => { resetSave(); save(); location.reload(); } }]);
   };
   danger.append(el('div', 'note', 'Danger zone'), rb);
