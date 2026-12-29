@@ -835,9 +835,9 @@ function panelShop({ focus, tab } = {}) {
   const status = el('div', 'note');
   root.appendChild(status);
 
-  // tabs: Themes, Costumes, Coins, Farmer items. Opens on the tab asked for, the one holding the
-  // focused item, the first tab with something new, or Themes.
-  const TABS = [['themes', 'Themes'], ['costumes', 'Costumes'], ['coins', 'Coins'], ['items', 'Items']];
+  // tabs: Coins, Items, Costumes, Themes. Opens on the tab asked for, the one holding the
+  // focused item, the first tab with something new, or Coins.
+  const TABS = [['coins', 'Coins'], ['items', 'Items'], ['costumes', 'Costumes'], ['themes', 'Themes']];
   const panes = Object.fromEntries(TABS.map(([id]) => [id, el('div', 'pane')]));
   const focusItem = focus && COSMETIC_PRODUCTS.find((p) => p.id === focus);
   let active = tab || (focusItem && productTab(focusItem)) || (TABS.find(([id]) => hasAlert(`shop:${id}`)) || ['coins'])[0];

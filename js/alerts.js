@@ -13,7 +13,7 @@ export const ME_GROUPS = {
   costumes: ['outfit'],
   themes: ['theme'],
 };
-export const SHOP_TABS = ['themes', 'costumes', 'coins', 'items'];
+export const SHOP_TABS = ['coins', 'items', 'costumes', 'themes'];
 
 // Short stable hash so the save stays small.
 function hash(str) {
