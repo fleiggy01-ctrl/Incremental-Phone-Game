@@ -4,7 +4,7 @@
 // diatonic chord progressions (I-V-vi-IV and similar, which are building blocks
 // of music, not anyone's song) with a soft pad, a bass line and a gentle
 // pentatonic melody chosen at random, so it never repeats exactly.
-import { G } from './state.js?v=7';
+import { G } from './state.js?v=8';
 
 let ctx = null, master = null, musicBus = null, sfxBus = null, melodyBus = null;
 
@@ -42,6 +42,10 @@ export function applyVolumes() {
   musicBus.gain.setTargetAtTime(s.music * 0.5, t, 0.05);
   sfxBus.gain.setTargetAtTime(s.sfx, t, 0.05);
 }
+
+// Called by the Android app when it goes to the background / comes back.
+export function suspendAudio() { if (ctx) ctx.suspend().catch(() => {}); }
+export function resumeAudio() { if (ctx && !document.hidden) ctx.resume().catch(() => {}); }
 
 document.addEventListener('visibilitychange', () => {
   if (!ctx) return;

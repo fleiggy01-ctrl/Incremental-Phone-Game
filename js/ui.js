@@ -2,16 +2,17 @@
 import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS,
-} from './data.js?v=7';
+} from './data.js?v=8';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount,
-} from './state.js?v=7';
-import { fmt, fmtTime } from './util.js?v=7';
-import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=7';
-import { loadBoard } from './leaderboard.js?v=7';
-import { px, portraitURL } from './icons.js?v=7';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=7';
+} from './state.js?v=8';
+import { fmt, fmtTime } from './util.js?v=8';
+import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=8';
+import { loadBoard } from './leaderboard.js?v=8';
+import { px, portraitURL } from './icons.js?v=8';
+import { isNative, buzz, applySystemBars } from './native.js?v=8';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=8';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -54,19 +55,30 @@ document.addEventListener('click', (e) => {
     e.stopPropagation(); e.preventDefault();
   }
 }, true);
+let modalBack = null; // what the Android back button does for the open popup
 function showNextModal() {
   if (modalOpen || modalsHeld || !modalQueue.length) return;
   modalOpen = true;
   modalOpenedAt = performance.now();
   const card = $('modalcard');
   card.innerHTML = '';
+  modalBack = null;
   modalQueue.shift()(card, closeModal);
+  // default back action: press the popup's main button
+  if (!modalBack) modalBack = () => { const bs = card.querySelectorAll('.big'); if (bs.length) bs[bs.length - 1].click(); else closeModal(); };
   $('modal').hidden = false;
 }
 function closeModal() {
   $('modal').hidden = true;
   modalOpen = false;
+  modalBack = null;
   showNextModal();
+}
+// Android back button: close the top-most popup or panel. Returns true if something closed.
+export function backPressed() {
+  if (modalOpen) { if (performance.now() - modalOpenedAt > 300 && modalBack) modalBack(); return true; }
+  if (current) { closeSheet(); return true; }
+  return false;
 }
 export function releaseModals() { modalsHeld = false; showNextModal(); }
 export function modal(html, buttonText = 'OK', onClose) {
@@ -103,7 +115,7 @@ export function updateHud() {
     fill = Math.min(100, (s.carried / st.capacity) * 100);
     setHaulIcon('basket');
     setText($('haultext'), s.carried <= 0 ? `Basket empty (0/${fmt(st.capacity)})`
-      : `Haul to storehouse  ${fmt(carried)}/${fmt(st.capacity)}  (+$${fmt(s.carriedCash)})`);
+      : `Haul  ${fmt(carried)}/${fmt(st.capacity)}  (+$${fmt(s.carriedCash)})`);
   }
   const fw = fill.toFixed(0);
   if ($('haulfill')._w !== fw) { $('haulfill')._w = fw; $('haulfill').style.width = fw + '%'; }
@@ -193,7 +205,7 @@ function panelUpgrades() {
     row.innerHTML = `<div class="ic">${px(icons[u.id], 'lg')}</div><div class="info"><b>${u.name}<span class="lvl"></span></b><small>${u.desc}</small><small class="eff"></small></div>`;
     const btn = el('button', 'buy', '');
     row.appendChild(btn);
-    btn.onclick = () => { if (buyUpgrade(u.id, buyMode)) { sfx.buy(); update(); } else denied(btn); };
+    btn.onclick = () => { if (buyUpgrade(u.id, buyMode)) { sfx.buy(); buzz('medium'); update(); } else denied(btn); };
     rows.push(() => {
       const owned = G.s.upg[u.id] || 0;
       const maxed = owned >= u.max;
@@ -235,8 +247,8 @@ function panelItems() {
     const tune = el('button', 'buy alt', '');
     col.append(btn, tune);
     row.appendChild(col);
-    btn.onclick = () => { if (buyTool(t.id, buyMode)) { sfx.buy(); update(); } else denied(btn); };
-    tune.onclick = () => { if (tuneTool(t.id)) { sfx.buy(); update(); } else denied(tune, (G.s.tools[t.id] || 0) ? null : `Buy a ${t.name} first`); };
+    btn.onclick = () => { if (buyTool(t.id, buyMode)) { sfx.buy(); buzz('medium'); update(); } else denied(btn); };
+    tune.onclick = () => { if (tuneTool(t.id)) { sfx.buy(); buzz('medium'); update(); } else denied(tune, (G.s.tools[t.id] || 0) ? null : `Buy a ${t.name} first`); };
     rows.push(() => {
       const n = G.s.tools[t.id] || 0, tl = G.s.tune[t.id] || 0;
       setText(row.querySelector('.lvl'), ` x${n}`);
@@ -339,7 +351,7 @@ function panelDaily() {
     row.innerHTML = `<div class="ic">${px('daily', 'lg')}</div><div class="info"><b></b><div class="bar"><i></i><em></em></div></div>`;
     const btn = el('button', 'buy coin', '');
     row.appendChild(btn);
-    btn.onclick = () => { const r = claimDaily(i); if (r) { sfx.coin(); toast(`+${r} coins`); save(); update(); } };
+    btn.onclick = () => { const r = claimDaily(i); if (r) { sfx.coin(); buzz('medium'); toast(`+${r} coins`); save(); update(); } };
     root.appendChild(row);
     return () => {
       const tk = G.s.daily.tasks[i];
@@ -503,11 +515,25 @@ function buildSettings(card, done) {
   const label = () => { mute.innerHTML = st.muted ? `${px('muted')} Sound is muted (tap to unmute)` : `${px('sound')} Mute all sound`; };
   mute.onclick = () => { toggleMute(); label(); };
   label();
-  const fs = el('button', 'chip', fsLabel());
-  fsButton = fs;
-  fs.onclick = () => toggleFullscreen();
-  card.append(mute, fs);
-  if (!fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
+  const vib = el('button', 'chip', '');
+  const vibLabel = () => { vib.innerHTML = `${px('hand')} Vibration: ${st.haptics ? 'on' : 'off'}`; };
+  vib.onclick = () => { st.haptics = !st.haptics; vibLabel(); buzz('medium'); save(); };
+  vibLabel();
+  let fs;
+  if (isNative) {
+    // in the app, "fullscreen" hides Android's status and navigation bars
+    fs = el('button', 'chip', '');
+    const lbl = () => { fs.innerHTML = `${px('fullscreen')} Fullscreen: ${st.immersive ? 'on' : 'off'}`; };
+    fs.onclick = () => { st.immersive = !st.immersive; applySystemBars(); lbl(); save(); };
+    lbl();
+  } else {
+    fs = el('button', 'chip', fsLabel());
+    fsButton = fs;
+    fs.onclick = () => toggleFullscreen();
+  }
+  card.append(mute, vib, fs);
+  if (!isNative && !fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
+  card.appendChild(el('div', 'note about', `${GAME.name} v${GAME.version} · &copy; ${GAME.year} ${GAME.studio}<br><a href="${GAME.privacyUrl}" target="_blank" rel="noopener">Privacy policy</a>`));
   const close = el('button', 'big', 'Close');
   close.onclick = done;
   card.appendChild(close);
@@ -522,7 +548,7 @@ function panelMe() {
   const stats = el('div', 'note');
   stats.innerHTML = `Digs by hand: ${fmt(G.s.taps)} · Trips: ${fmt(G.s.trips)} · Lucky digs: ${fmt(G.s.crits)} · Hidden coins found: ${fmt(G.s.coinsFound)}<br>Cash per potato here: ${fmt(valuePerPotato())}`;
   root.appendChild(stats);
-  const set = el('button', 'chip', `${px('gear')} Sound & fullscreen settings`);
+  const set = el('button', 'chip', `${px('gear')} Settings: sound, vibration, fullscreen`);
   set.onclick = openSettings;
   root.appendChild(set);
   const danger = el('div', 'danger');
@@ -533,7 +559,7 @@ function panelMe() {
   };
   danger.append(el('div', 'note', 'Danger zone'), rb);
   root.appendChild(danger);
-  root.appendChild(el('div', 'note', `${GAME.name}: ${GAME.tagline}.<br>&copy; ${GAME.year} ${GAME.studio}. All rights reserved.`));
+  root.appendChild(el('div', 'note', `${GAME.name} v${GAME.version}: ${GAME.tagline}.<br>&copy; ${GAME.year} ${GAME.studio}. All rights reserved. <a href="${GAME.privacyUrl}" target="_blank" rel="noopener">Privacy policy</a>`));
   return { el: root, update };
 }
 

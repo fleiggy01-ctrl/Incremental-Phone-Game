@@ -1,0 +1,63 @@
+# Builds the Android app on GitHub.
+# - Every push / PR: runs the game tests and builds a debug APK (install it on a phone to test).
+# - Manual run ("Run workflow") or a v* tag: also builds the signed release bundle (.aab) for Google Play.
+#   Needs these repository secrets (Settings > Secrets and variables > Actions):
+#   SPUD_KEYSTORE_BASE64, SPUD_KEYSTORE_PASSWORD, SPUD_KEY_ALIAS, SPUD_KEY_PASSWORD. See STORE.md.
+name: Android build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install
+        run: npm ci
+      - name: Game tests
+        run: node test/sim.mjs 30
+      - name: Copy web game into the app
+        run: node tools/build-www.mjs && npx cap sync android
+      - name: Debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spudillion-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Release bundle (signed)
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        working-directory: android
+        env:
+          SPUD_KEYSTORE_BASE64: ${{ secrets.SPUD_KEYSTORE_BASE64 }}
+          SPUD_KEYSTORE_PASSWORD: ${{ secrets.SPUD_KEYSTORE_PASSWORD }}
+          SPUD_KEY_ALIAS: ${{ secrets.SPUD_KEY_ALIAS }}
+          SPUD_KEY_PASSWORD: ${{ secrets.SPUD_KEY_PASSWORD }}
+        run: |
+          if [ -z "$SPUD_KEYSTORE_BASE64" ]; then echo "::error::Signing secrets are not set. See STORE.md."; exit 1; fi
+          echo "$SPUD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.keystore"
+          export SPUD_KEYSTORE_FILE="$RUNNER_TEMP/upload.keystore"
+          ./gradlew bundleRelease --no-daemon
+          rm -f "$RUNNER_TEMP/upload.keystore"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: spudillion-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab

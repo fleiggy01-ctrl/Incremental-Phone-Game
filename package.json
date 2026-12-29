@@ -1,0 +1,24 @@
+{
+  "name": "spudillion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Spudillion: From humble spud to potato empire. An incremental potato-picking game by Busted Plugger Studios.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "test": "node test/sim.mjs 30",
+    "build:web": "node tools/build-www.mjs",
+    "sync": "node tools/build-www.mjs && cap sync android",
+    "android:debug": "node tools/build-www.mjs && cap sync android && cd android && ./gradlew assembleDebug",
+    "android:release": "node tools/build-www.mjs && cap sync android && cd android && ./gradlew bundleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/haptics": "9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}

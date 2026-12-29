@@ -85,7 +85,7 @@ button:focus-visible { outline: 3px solid var(--gold-l); outline-offset: 1px; }
 /* ---------- tab bar ---------- */
 #tabs { display: flex; gap: 3px; padding: 6px 4px calc(5px + env(safe-area-inset-bottom)); background: var(--planks), var(--wood-d);
   box-shadow: 0 -3px 0 var(--outline), inset 0 3px 0 var(--wood); z-index: 12; }
-#tabs button { flex: 1; min-width: 0; border: 0; padding: 5px 0 4px; font-size: 10px; color: var(--cream); text-shadow: 1px 1px 0 var(--outline);
+#tabs button { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; border: 0; padding: 5px 0 4px; font-size: clamp(8px, 2.5vw, 10px); letter-spacing: -0.2px; color: var(--cream); text-shadow: 1px 1px 0 var(--outline);
   display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--wood); clip-path: var(--notch);
   box-shadow: inset 0 0 0 2px var(--outline), inset 0 3px 0 0 var(--wood-l), inset 0 -4px 0 0 var(--wood-dd); }
 #tabs button .px { width: 28px; height: 28px; }
