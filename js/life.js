@@ -1,6 +1,6 @@
 // Farm life: a few grazing animals and the occasional bird. Purely decorative.
 // Sprites face right and are drawn from text maps, outlined like the farmer, and cached.
-import { rng } from './util.js?v=6';
+import { rng } from './util.js?v=7';
 
 const OUTLINE = [42, 26, 18];
 const PAL = {
@@ -122,6 +122,17 @@ export function updateAnimals(dt) {
     }
   }
 }
+
+// One animal's sprite for a given state, for scenes outside the farm (the title screen).
+export function animalSprite(kind, mode, anim, face) {
+  const k = KINDS[kind], hen = kind.endsWith('hen');
+  let rows;
+  if (mode === 'walk') rows = k.walk[Math.floor(anim * (hen ? 6 : 3)) % 2];
+  else if (mode === 'graze') rows = hen && Math.floor(anim * 3) % 3 === 0 ? k.walk[0] : k.graze;
+  else rows = k.walk[0];
+  return sprite(rows, face < 0);
+}
+export const ANIMAL_SPEED = { cow: COW.speed, sheep: SHEEP.speed, hen: 9, brownhen: 9 };
 
 export function drawAnimals(c) {
   const list = animals.slice().sort((p, q) => p.y - q.y);

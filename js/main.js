@@ -1,15 +1,16 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, mapDef, UNLOCKS, unlockName } from './data.js?v=6';
+import { W, H, GRID, DOOR, HOME, TOOLS, mapDef, UNLOCKS, unlockName } from './data.js?v=7';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
-} from './state.js?v=6';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=6';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } from './life.js?v=6';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals } from './ui.js?v=6';
-import { px, hydrateIcons } from './icons.js?v=6';
-import { sfx, unlockAudio } from './audio.js?v=6';
-import { submitScore } from './leaderboard.js?v=6';
-import { fmt, fmtTime, clamp } from './util.js?v=6';
+} from './state.js?v=7';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=7';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } from './life.js?v=7';
+import { startTitle, stopTitle } from './title.js?v=7';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals } from './ui.js?v=7';
+import { px, hydrateIcons } from './icons.js?v=7';
+import { sfx, unlockAudio } from './audio.js?v=7';
+import { submitScore } from './leaderboard.js?v=7';
+import { fmt, fmtTime, clamp } from './util.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -258,6 +259,7 @@ function frame(ts) {
 
 function startGame() {
   $('title').classList.add('hide');
+  stopTitle();
   releaseModals();
   if (G.s.taps === 0) setTimeout(() => toast('Tap the field to dig potatoes. Fill your basket, then haul!', null, { tip: true }), 400);
 }
@@ -274,10 +276,7 @@ function boot() {
   requestAnimationFrame(frame);
 
   // title screen
-  const tf = $('titlefarmer').getContext('2d');
-  tf.imageSmoothingEnabled = false;
-  tf.scale(5, 5);
-  drawPlayer(tf, G.s.look, 3, 6, {});
+  startTitle($('titlescene'));
   $('mute').onclick = toggleMute;
   $('settings').onclick = () => { unlockAudio(); openSettings(); };
   updateMuteButton();
@@ -291,6 +290,7 @@ function boot() {
       scr.append(h, buildCreator({ first: true, doneText: 'Start picking!', onDone: () => { G.s.seenIntro = true; save(); scr.remove(); startGame(); } }));
       $('app').appendChild(scr);
       $('title').classList.add('hide');
+      stopTitle();
     } else {
       startGame();
       if (off) welcomeBack(off);
@@ -337,7 +337,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '6';
+const BUILD = '7';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

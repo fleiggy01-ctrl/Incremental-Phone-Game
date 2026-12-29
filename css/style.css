@@ -1,6 +1,8 @@
 /* Spudillion UI: wooden frames and parchment panels to match the pixel-art farm.
    Pixel corners come from clip-path notches; outlines are the same dark brown as the sprites. */
+/* Fixed pixel-art colours: opt out of automatic dark mode. */
 :root {
+  color-scheme: only light;
   --outline: #2a1a10;
   --wood: #c47a3a; --wood-l: #e8a858; --wood-d: #8a4a1e; --wood-dd: #5a2e10;
   --parch: #f8dca0; --parch-l: #fff0c8; --parch-d: #e8c07a; --parch-dd: #c89a58;
@@ -183,15 +185,18 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px;
 input[type=range]::-moz-range-thumb { width: 14px; height: 22px; background: var(--gold); border: 2px solid var(--outline); border-radius: 0; }
 
 /* ---------- title + first-run creator ---------- */
-#title { position: absolute; inset: 0; z-index: 40; background: linear-gradient(#7ec8f0 0%, #bfe6f5 35%, #5fa341 35%, #4e8a36 100%);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; text-align: center; }
+/* Title: the canvas farm scene fills the screen; logo and tagline sit in the sky, Play below the meadow. */
+#title { position: absolute; inset: 0; z-index: 40; background: #7ec8f0; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 13vh 20px 0; text-align: center; }
+#titlescene { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; z-index: 0; }
+#title > :not(#titlescene) { position: relative; z-index: 1; }
+#title #play { position: absolute; bottom: calc(11% + env(safe-area-inset-bottom)); }
 #title.hide { display: none; }
 .logo { font-size: 46px; font-weight: 900; color: #ffd84a; letter-spacing: 1px;
   text-shadow: 3px 3px 0 #8a4a14, -2px -2px 0 var(--outline), 2px -2px 0 var(--outline), -2px 2px 0 var(--outline), 2px 2px 0 var(--outline), 4px 5px 0 var(--outline); }
 .tag { color: var(--cream); padding: 6px 14px 8px; background: var(--planks), var(--wood); clip-path: var(--notch); text-shadow: 1px 1px 0 var(--outline);
   box-shadow: inset 0 0 0 2px var(--outline), inset 0 -4px 0 var(--wood-d); }
-#titlefarmer { image-rendering: pixelated; width: 110px; height: 165px; }
-.legal { position: absolute; bottom: calc(10px + env(safe-area-inset-bottom)); font-size: 11px; color: #1f3a14; }
+.legal { position: absolute !important; bottom: calc(10px + env(safe-area-inset-bottom)); font-size: 11px; color: var(--cream); text-shadow: 1px 1px 0 var(--outline); }
 .fullscreen { position: absolute; inset: 0; z-index: 35; overflow-y: auto; padding: 18px 16px; background: var(--parch);
   box-shadow: inset 0 0 0 4px var(--outline), inset 0 0 0 9px var(--wood), inset 0 0 0 11px var(--wood-d); }
 .fullscreen h2 { margin: 6px 0 12px; text-align: center; }
