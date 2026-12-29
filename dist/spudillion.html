@@ -98,7 +98,7 @@ button:focus-visible { outline: 3px solid var(--gold-l); outline-offset: 1px; }
 /* ---------- tab bar ---------- */
 #tabs { display: flex; gap: 3px; padding: 6px 4px calc(5px + env(safe-area-inset-bottom)); background: var(--planks), var(--wood-d);
   box-shadow: 0 -3px 0 var(--outline), inset 0 3px 0 var(--wood); z-index: 12; }
-#tabs button { flex: 1; min-width: 0; border: 0; padding: 5px 0 4px; font-size: 10px; color: var(--cream); text-shadow: 1px 1px 0 var(--outline);
+#tabs button { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; border: 0; padding: 5px 0 4px; font-size: clamp(8px, 2.5vw, 10px); letter-spacing: -0.2px; color: var(--cream); text-shadow: 1px 1px 0 var(--outline);
   display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--wood); clip-path: var(--notch);
   box-shadow: inset 0 0 0 2px var(--outline), inset 0 3px 0 0 var(--wood-l), inset 0 -4px 0 0 var(--wood-dd); }
 #tabs button .px { width: 28px; height: 28px; }
@@ -260,7 +260,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 22px; background: var
       <div class="legal">&copy; 2025 Busted Plugger Studios. All rights reserved.</div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '7';</script>
+  <script>window.SPUD_BUILD = '8';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -326,6 +326,8 @@ const GAME = {
   tagline: 'From humble spud to potato empire',
   studio: 'Busted Plugger Studios',
   year: 2025,
+  version: '1.0.0',
+  privacyUrl: 'https://fleiggy01-ctrl.github.io/Spudillion/privacy.html',
 };
 
 // ---- Canvas layout (pixel-art resolution, scaled up with CSS) ----
@@ -565,7 +567,7 @@ function newState() {
     upg: {}, tools: {}, tune: {}, skills: {},
     look: { ...DEFAULT_LOOK },
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
-    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8 },
+    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true },
     seenIntro: false,
   };
 }
@@ -915,6 +917,8 @@ function validate() {
   const st = s.settings;
   for (const k of ['master', 'music', 'sfx']) st[k] = Math.min(1, Math.max(0, num(st[k], base.settings[k])));
   st.muted = !!st.muted;
+  st.haptics = st.haptics !== false;
+  st.immersive = st.immersive !== false;
   const d = s.daily;
   if (!Array.isArray(d.tasks)) d.tasks = [];
   d.tasks = d.tasks.filter((t) => t && typeof t.id === 'string' && Number.isFinite(+t.target) && +t.target > 0);
@@ -960,6 +964,57 @@ function resetSave() {
 }
 
 return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,newState,G,on,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,load,resetSave};
+})();
+const M_native = (() => {
+// Android app integration (Capacitor). Everything here is a no-op in a normal browser.
+// Plugins are reached through window.Capacitor.Plugins, which the native app injects,
+// so the web build needs no extra JavaScript.
+const { G } = M_state;
+
+
+const C = typeof window !== 'undefined' ? window.Capacitor : null;
+const isNative = !!(C && C.isNativePlatform && C.isNativePlatform());
+const P = isNative ? C.Plugins : {};
+
+const quiet = (p) => { if (p && p.catch) p.catch(() => {}); };
+
+// ---------- vibration ----------
+// kind: 'light' (dig), 'medium' (coin, purchase), 'heavy' (big moments)
+function buzz(kind = 'light') {
+  if (!G.s.settings.haptics) return;
+  if (isNative && P.Haptics) {
+    quiet(P.Haptics.impact({ style: kind === 'heavy' ? 'HEAVY' : kind === 'medium' ? 'MEDIUM' : 'LIGHT' }));
+  } else if (navigator.vibrate) {
+    try { navigator.vibrate(kind === 'heavy' ? 40 : kind === 'medium' ? 20 : 8); } catch (e) { /* not allowed */ }
+  }
+}
+
+// ---------- system bars (immersive mode) ----------
+function applySystemBars() {
+  if (!isNative || !P.SystemBars) return;
+  quiet(G.s.settings.immersive ? P.SystemBars.hide() : P.SystemBars.show());
+}
+
+// ---------- lifecycle and back button ----------
+// handlers: { onPause(), onResume(), onBack() -> true if it handled the press }
+function initNative(handlers) {
+  if (!isNative) return;
+  document.documentElement.classList.add('native');
+  applySystemBars();
+  if (P.App) {
+    quiet(P.App.addListener('backButton', () => {
+      if (handlers.onBack && handlers.onBack()) return;
+      // nothing left to close: go to the home screen but keep the game in memory
+      quiet(P.App.minimizeApp());
+    }));
+    quiet(P.App.addListener('appStateChange', ({ isActive }) => {
+      if (isActive) { applySystemBars(); handlers.onResume && handlers.onResume(); }
+      else if (handlers.onPause) handlers.onPause();
+    }));
+  }
+}
+
+return {isNative,buzz,applySystemBars,initNative};
 })();
 const M_sprites = (() => {
 // All art is drawn in code, pixel by pixel. No image assets.
@@ -1930,6 +1985,10 @@ function applyVolumes() {
   sfxBus.gain.setTargetAtTime(s.sfx, t, 0.05);
 }
 
+// Called by the Android app when it goes to the background / comes back.
+function suspendAudio() { if (ctx) ctx.suspend().catch(() => {}); }
+function resumeAudio() { if (ctx && !document.hidden) ctx.resume().catch(() => {}); }
+
 document.addEventListener('visibilitychange', () => {
   if (!ctx) return;
   if (document.hidden) ctx.suspend().catch(() => {});
@@ -2042,7 +2101,7 @@ function startMusic() {
   timer = setInterval(schedule, 100);
 }
 
-return {unlockAudio,applyVolumes,sfx};
+return {unlockAudio,applyVolumes,suspendAudio,resumeAudio,sfx};
 })();
 const M_ui = (() => {
 // DOM side: HUD, tabs, panels, character creator, modals.
@@ -2057,6 +2116,8 @@ const { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } = M_sprites;
 const { loadBoard } = M_leaderboard;
 
 const { px, portraitURL } = M_icons;
+
+const { isNative, buzz, applySystemBars } = M_native;
 
 const { sfx, applyVolumes, unlockAudio } = M_audio;
 
@@ -2102,19 +2163,30 @@ document.addEventListener('click', (e) => {
     e.stopPropagation(); e.preventDefault();
   }
 }, true);
+let modalBack = null; // what the Android back button does for the open popup
 function showNextModal() {
   if (modalOpen || modalsHeld || !modalQueue.length) return;
   modalOpen = true;
   modalOpenedAt = performance.now();
   const card = $('modalcard');
   card.innerHTML = '';
+  modalBack = null;
   modalQueue.shift()(card, closeModal);
+  // default back action: press the popup's main button
+  if (!modalBack) modalBack = () => { const bs = card.querySelectorAll('.big'); if (bs.length) bs[bs.length - 1].click(); else closeModal(); };
   $('modal').hidden = false;
 }
 function closeModal() {
   $('modal').hidden = true;
   modalOpen = false;
+  modalBack = null;
   showNextModal();
+}
+// Android back button: close the top-most popup or panel. Returns true if something closed.
+function backPressed() {
+  if (modalOpen) { if (performance.now() - modalOpenedAt > 300 && modalBack) modalBack(); return true; }
+  if (current) { closeSheet(); return true; }
+  return false;
 }
 function releaseModals() { modalsHeld = false; showNextModal(); }
 function modal(html, buttonText = 'OK', onClose) {
@@ -2151,7 +2223,7 @@ function updateHud() {
     fill = Math.min(100, (s.carried / st.capacity) * 100);
     setHaulIcon('basket');
     setText($('haultext'), s.carried <= 0 ? `Basket empty (0/${fmt(st.capacity)})`
-      : `Haul to storehouse  ${fmt(carried)}/${fmt(st.capacity)}  (+$${fmt(s.carriedCash)})`);
+      : `Haul  ${fmt(carried)}/${fmt(st.capacity)}  (+$${fmt(s.carriedCash)})`);
   }
   const fw = fill.toFixed(0);
   if ($('haulfill')._w !== fw) { $('haulfill')._w = fw; $('haulfill').style.width = fw + '%'; }
@@ -2241,7 +2313,7 @@ function panelUpgrades() {
     row.innerHTML = `<div class="ic">${px(icons[u.id], 'lg')}</div><div class="info"><b>${u.name}<span class="lvl"></span></b><small>${u.desc}</small><small class="eff"></small></div>`;
     const btn = el('button', 'buy', '');
     row.appendChild(btn);
-    btn.onclick = () => { if (buyUpgrade(u.id, buyMode)) { sfx.buy(); update(); } else denied(btn); };
+    btn.onclick = () => { if (buyUpgrade(u.id, buyMode)) { sfx.buy(); buzz('medium'); update(); } else denied(btn); };
     rows.push(() => {
       const owned = G.s.upg[u.id] || 0;
       const maxed = owned >= u.max;
@@ -2283,8 +2355,8 @@ function panelItems() {
     const tune = el('button', 'buy alt', '');
     col.append(btn, tune);
     row.appendChild(col);
-    btn.onclick = () => { if (buyTool(t.id, buyMode)) { sfx.buy(); update(); } else denied(btn); };
-    tune.onclick = () => { if (tuneTool(t.id)) { sfx.buy(); update(); } else denied(tune, (G.s.tools[t.id] || 0) ? null : `Buy a ${t.name} first`); };
+    btn.onclick = () => { if (buyTool(t.id, buyMode)) { sfx.buy(); buzz('medium'); update(); } else denied(btn); };
+    tune.onclick = () => { if (tuneTool(t.id)) { sfx.buy(); buzz('medium'); update(); } else denied(tune, (G.s.tools[t.id] || 0) ? null : `Buy a ${t.name} first`); };
     rows.push(() => {
       const n = G.s.tools[t.id] || 0, tl = G.s.tune[t.id] || 0;
       setText(row.querySelector('.lvl'), ` x${n}`);
@@ -2387,7 +2459,7 @@ function panelDaily() {
     row.innerHTML = `<div class="ic">${px('daily', 'lg')}</div><div class="info"><b></b><div class="bar"><i></i><em></em></div></div>`;
     const btn = el('button', 'buy coin', '');
     row.appendChild(btn);
-    btn.onclick = () => { const r = claimDaily(i); if (r) { sfx.coin(); toast(`+${r} coins`); save(); update(); } };
+    btn.onclick = () => { const r = claimDaily(i); if (r) { sfx.coin(); buzz('medium'); toast(`+${r} coins`); save(); update(); } };
     root.appendChild(row);
     return () => {
       const tk = G.s.daily.tasks[i];
@@ -2551,11 +2623,25 @@ function buildSettings(card, done) {
   const label = () => { mute.innerHTML = st.muted ? `${px('muted')} Sound is muted (tap to unmute)` : `${px('sound')} Mute all sound`; };
   mute.onclick = () => { toggleMute(); label(); };
   label();
-  const fs = el('button', 'chip', fsLabel());
-  fsButton = fs;
-  fs.onclick = () => toggleFullscreen();
-  card.append(mute, fs);
-  if (!fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
+  const vib = el('button', 'chip', '');
+  const vibLabel = () => { vib.innerHTML = `${px('hand')} Vibration: ${st.haptics ? 'on' : 'off'}`; };
+  vib.onclick = () => { st.haptics = !st.haptics; vibLabel(); buzz('medium'); save(); };
+  vibLabel();
+  let fs;
+  if (isNative) {
+    // in the app, "fullscreen" hides Android's status and navigation bars
+    fs = el('button', 'chip', '');
+    const lbl = () => { fs.innerHTML = `${px('fullscreen')} Fullscreen: ${st.immersive ? 'on' : 'off'}`; };
+    fs.onclick = () => { st.immersive = !st.immersive; applySystemBars(); lbl(); save(); };
+    lbl();
+  } else {
+    fs = el('button', 'chip', fsLabel());
+    fsButton = fs;
+    fs.onclick = () => toggleFullscreen();
+  }
+  card.append(mute, vib, fs);
+  if (!isNative && !fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
+  card.appendChild(el('div', 'note about', `${GAME.name} v${GAME.version} · &copy; ${GAME.year} ${GAME.studio}<br><a href="${GAME.privacyUrl}" target="_blank" rel="noopener">Privacy policy</a>`));
   const close = el('button', 'big', 'Close');
   close.onclick = done;
   card.appendChild(close);
@@ -2570,7 +2656,7 @@ function panelMe() {
   const stats = el('div', 'note');
   stats.innerHTML = `Digs by hand: ${fmt(G.s.taps)} · Trips: ${fmt(G.s.trips)} · Lucky digs: ${fmt(G.s.crits)} · Hidden coins found: ${fmt(G.s.coinsFound)}<br>Cash per potato here: ${fmt(valuePerPotato())}`;
   root.appendChild(stats);
-  const set = el('button', 'chip', `${px('gear')} Sound & fullscreen settings`);
+  const set = el('button', 'chip', `${px('gear')} Settings: sound, vibration, fullscreen`);
   set.onclick = openSettings;
   root.appendChild(set);
   const danger = el('div', 'danger');
@@ -2581,12 +2667,12 @@ function panelMe() {
   };
   danger.append(el('div', 'note', 'Danger zone'), rb);
   root.appendChild(danger);
-  root.appendChild(el('div', 'note', `${GAME.name}: ${GAME.tagline}.<br>&copy; ${GAME.year} ${GAME.studio}. All rights reserved.`));
+  root.appendChild(el('div', 'note', `${GAME.name} v${GAME.version}: ${GAME.tagline}.<br>&copy; ${GAME.year} ${GAME.studio}. All rights reserved. <a href="${GAME.privacyUrl}" target="_blank" rel="noopener">Privacy policy</a>`));
   return { el: root, update };
 }
 
 
-return {toast,releaseModals,modal,updateHud,updateMeIcon,initTabs,closeSheet,openTab,buildCreator,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,openSettings};
+return {toast,backPressed,releaseModals,modal,updateHud,updateMeIcon,initTabs,closeSheet,openTab,buildCreator,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,openSettings};
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
@@ -2600,11 +2686,13 @@ const { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } = M_l
 
 const { startTitle, stopTitle } = M_title;
 
-const { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals } = M_ui;
+const { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed } = M_ui;
 
 const { px, hydrateIcons } = M_icons;
 
-const { sfx, unlockAudio } = M_audio;
+const { sfx, unlockAudio, suspendAudio, resumeAudio } = M_audio;
+
+const { isNative, initNative, buzz } = M_native;
 
 const { submitScore } = M_leaderboard;
 
@@ -2690,7 +2778,7 @@ on((type, d) => {
     floater(DOOR.x, DOOR.y - 14, `+$${fmt(d.cash)}`, '#8fe070', 1.4);
     sfx.deliver();
   } else if (type === 'mapunlock') {
-    sfx.unlock(); save();
+    sfx.unlock(); buzz('heavy'); save();
     const tier = houseTier(d.map), grew = tier > houseTier(d.map - 1);
     modal(`<h3>${px('maps')} New map unlocked!</h3><p><b>${mapDef(d.map).name}</b> is open. Potatoes there pay more.</p>` +
       (grew ? `<p>${px('house')} Your farmhouse there has a new upgrade: <b>${HOUSE_STEPS[tier]}</b>.</p>` : '') +
@@ -2828,11 +2916,12 @@ canvas.addEventListener('pointerdown', (e) => {
     const at = pc || p;
     floater(at.x, at.y - 6, res.crit ? `+${fmt(res.got)}!` : `+${fmt(res.got)}`, res.crit ? '#ffd84a' : '#fff');
     res.crit ? sfx.crit() : sfx.dig();
+    buzz(res.crit ? 'medium' : 'light');
     if (res.coin) {
       pops.push({ x: at.x, y: at.y - 4, vx: 0, vy: -55, life: 0.9, coin: true });
       floater(at.x, at.y - 18, `+${res.coin}`, '#ffd84a', 1.6, true);
       toast(`Hidden coin! +${res.coin} for the skill tree`, 'coin');
-      sfx.coin(); save();
+      sfx.coin(); buzz('heavy'); save();
     }
   } else if (res.r === 'full') {
     sfx.full();
@@ -2909,6 +2998,20 @@ function boot() {
   });
   window.addEventListener('pagehide', save);
 
+  // Android app: back button closes popups and panels; save and go quiet in the background.
+  initNative({
+    onBack: () => {
+      if (document.querySelector('.fullscreen')) return true; // first-run creator: stay put
+      return backPressed();
+    },
+    onPause: () => { save(); suspendAudio(); },
+    onResume: () => {
+      resumeAudio();
+      const back = applyOffline();
+      if (back) welcomeBack(back);
+    },
+  });
+
   // Only one tab may own the save. A newer tab takes over; older ones stop saving.
   if ('BroadcastChannel' in window) {
     const bc = new BroadcastChannel('spudillion');
@@ -2930,13 +3033,14 @@ function welcomeBack(off) {
   modal(`<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p><p>Your tools picked <b>${fmt(Math.floor(off.amt))}</b> potatoes${off.hauled ? ` and earned <b>${px('cash')}${fmt(off.cash)}</b>` : ' (they are waiting in your basket)'}.</p>`, 'Great');
 }
 
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+// The Android app ships its files on the device, so it needs no offline cache.
+if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache is optional */ });
 }
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '7';
+const BUILD = '8';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

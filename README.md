@@ -18,7 +18,16 @@ After changing anything in `js/`, `css/` or `index.html`:
     node tools/bump.mjs     # new cache-busting build number, so phones never mix old and new files
     node tools/build.mjs    # rebuild dist/spudillion.html
 
-`node tools/make-icons.mjs` regenerates the PNG home-screen icons.
+`node tools/make-icons.mjs` regenerates every icon (web, store and Android launcher) from one piece of pixel art.
+
+## Android app (Google Play)
+The same game is packaged as an Android app with [Capacitor](https://capacitorjs.com) (`android/`). It runs fully offline from files on the device, has no internet permission, and adds:
+- the Android back button closing popups and panels (then going to the home screen),
+- vibration on digs, coins and purchases (toggle in Settings),
+- fullscreen that hides the status and navigation bars (toggle in Settings),
+- saving when the app goes to the background.
+
+Builds: `npm run android:debug` / `npm run android:release`, or download them from GitHub Actions. **STORE.md** has the full Play Store checklist, listing text, form answers and signing setup. Store graphics are in `store/`. Privacy policy: `privacy.html`.
 
 ## Features
 - Tap to dig, fill the basket, haul it to the storehouse. Upgrades shrink trip time and enlarge the basket.

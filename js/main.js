@@ -1,16 +1,17 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, mapDef, UNLOCKS, unlockName } from './data.js?v=7';
+import { W, H, GRID, DOOR, HOME, TOOLS, mapDef, UNLOCKS, unlockName } from './data.js?v=8';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
-} from './state.js?v=7';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=7';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } from './life.js?v=7';
-import { startTitle, stopTitle } from './title.js?v=7';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals } from './ui.js?v=7';
-import { px, hydrateIcons } from './icons.js?v=7';
-import { sfx, unlockAudio } from './audio.js?v=7';
-import { submitScore } from './leaderboard.js?v=7';
-import { fmt, fmtTime, clamp } from './util.js?v=7';
+} from './state.js?v=8';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=8';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } from './life.js?v=8';
+import { startTitle, stopTitle } from './title.js?v=8';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed } from './ui.js?v=8';
+import { px, hydrateIcons } from './icons.js?v=8';
+import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=8';
+import { isNative, initNative, buzz } from './native.js?v=8';
+import { submitScore } from './leaderboard.js?v=8';
+import { fmt, fmtTime, clamp } from './util.js?v=8';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -91,7 +92,7 @@ on((type, d) => {
     floater(DOOR.x, DOOR.y - 14, `+$${fmt(d.cash)}`, '#8fe070', 1.4);
     sfx.deliver();
   } else if (type === 'mapunlock') {
-    sfx.unlock(); save();
+    sfx.unlock(); buzz('heavy'); save();
     const tier = houseTier(d.map), grew = tier > houseTier(d.map - 1);
     modal(`<h3>${px('maps')} New map unlocked!</h3><p><b>${mapDef(d.map).name}</b> is open. Potatoes there pay more.</p>` +
       (grew ? `<p>${px('house')} Your farmhouse there has a new upgrade: <b>${HOUSE_STEPS[tier]}</b>.</p>` : '') +
@@ -229,11 +230,12 @@ canvas.addEventListener('pointerdown', (e) => {
     const at = pc || p;
     floater(at.x, at.y - 6, res.crit ? `+${fmt(res.got)}!` : `+${fmt(res.got)}`, res.crit ? '#ffd84a' : '#fff');
     res.crit ? sfx.crit() : sfx.dig();
+    buzz(res.crit ? 'medium' : 'light');
     if (res.coin) {
       pops.push({ x: at.x, y: at.y - 4, vx: 0, vy: -55, life: 0.9, coin: true });
       floater(at.x, at.y - 18, `+${res.coin}`, '#ffd84a', 1.6, true);
       toast(`Hidden coin! +${res.coin} for the skill tree`, 'coin');
-      sfx.coin(); save();
+      sfx.coin(); buzz('heavy'); save();
     }
   } else if (res.r === 'full') {
     sfx.full();
@@ -310,6 +312,20 @@ function boot() {
   });
   window.addEventListener('pagehide', save);
 
+  // Android app: back button closes popups and panels; save and go quiet in the background.
+  initNative({
+    onBack: () => {
+      if (document.querySelector('.fullscreen')) return true; // first-run creator: stay put
+      return backPressed();
+    },
+    onPause: () => { save(); suspendAudio(); },
+    onResume: () => {
+      resumeAudio();
+      const back = applyOffline();
+      if (back) welcomeBack(back);
+    },
+  });
+
   // Only one tab may own the save. A newer tab takes over; older ones stop saving.
   if ('BroadcastChannel' in window) {
     const bc = new BroadcastChannel('spudillion');
@@ -331,13 +347,14 @@ function welcomeBack(off) {
   modal(`<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p><p>Your tools picked <b>${fmt(Math.floor(off.amt))}</b> potatoes${off.hauled ? ` and earned <b>${px('cash')}${fmt(off.cash)}</b>` : ' (they are waiting in your basket)'}.</p>`, 'Great');
 }
 
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+// The Android app ships its files on the device, so it needs no offline cache.
+if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache is optional */ });
 }
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '7';
+const BUILD = '8';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }
