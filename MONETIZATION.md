@@ -9,16 +9,15 @@ Product titles in the Play Console should say **Skill Coins** (e.g. "100 Skill C
 
 | Product ID | Type in Play Console | Price (AUD) | Gives |
 |---|---|---|---|
+| `coins_25` | Consumable | A$1.49 | 25 Skill Coins |
 | `coins_100` | Consumable | A$4.99 | 100 Skill Coins |
-| `coins_210` | Consumable | A$9.99 | 210 Skill Coins (+5%) |
-| `coins_440` | Consumable | A$19.99 | 440 Skill Coins (+10%) |
-| `coins_600` | Consumable | A$24.99 | 600 Skill Coins (+20%) |
-| `coins_1500` | Consumable | A$49.99 | 1,500 Skill Coins (+50%) |
-| `coins_100_first` | Consumable | A$4.49 | 100 Skill Coins, first purchase only |
-| `coins_210_first` | Consumable | A$8.99 | 210 Skill Coins, first purchase only |
-| `coins_440_first` | Consumable | A$17.99 | 440 Skill Coins, first purchase only |
-| `coins_600_first` | Consumable | A$22.49 | 600 Skill Coins, first purchase only |
-| `coins_1500_first` | Consumable | A$44.99 | 1,500 Skill Coins, first purchase only |
+| `coins_250` | Consumable | A$9.99 | 250 Skill Coins (+25%) |
+| `coins_560` | Consumable | A$19.99 | 560 Skill Coins (+40%) |
+| `coins_750` | Consumable | A$24.99 | 750 Skill Coins (+50%) |
+| `coins_1750` | Consumable | A$49.99 | 1750 Skill Coins (+75%) |
+| `coins_*_first` | Consumable | 10% off | First purchase of each pack |
+| `spud_jar` | Consumable | A$2.99 | Opens the Spud Jar: the Skill Coins it has collected (60 to open; 300 max, +50 and +10% bonus per opening) |
+| `starter_pack` | Non-consumable | A$4.99 | Cash per potato x2 forever + Golden straw hat; shown from farm 2 |
 | `season_christmas` | Non-consumable | A$9.99 | Snowy farm theme + Santa suit |
 | `season_easter` | Non-consumable | A$9.99 | Easter egg farm theme + bunny suit |
 | `season_halloween` | Non-consumable | A$9.99 | Halloween farm theme + witch costume |
@@ -96,10 +95,23 @@ and the advertising ID permission is removed in `AndroidManifest.xml`.
 
 ## Daily shop (limited time)
 
-Every day at 00:00 AEST (UTC+10, all year) the shop swaps in one farm theme (A$9.99) and one cosmetic (A$2.99) under **Today only**, with a countdown. The rotation is fixed: 12 themes (`dtheme_*`) repeat every 12 days and 28 cosmetics (`ditem_*`: 14 hats, 7 face extras, 7 hair colours) every 28 days. Anything bought is kept forever and comes back with Restore purchases.
+Every day at 00:00 AEST (UTC+10, all year) the shop swaps in one farm theme (A$4.99) and one cosmetic (A$2.99) under **Today only**, with a countdown. The rotation is fixed: 12 themes (`dtheme_*`) repeat every 12 days and 28 cosmetics (`ditem_*`: 14 hats, 7 face extras, 7 hair colours) every 28 days. Anything bought is kept forever and comes back with Restore purchases.
 
 - **Holiday themes** skip the rotation and go on sale from 14 days before their real date until the end of the day after it (AEST): `dtheme_lunar` for Lunar New Year (dates listed to 2050 in `js/data.js`; extend the table after that) and `dtheme_solstice` for the Australian winter solstice (21 June). They show with the seasonal packs.
 - The game uses RevenueCat's server time (`customerInfo.requestDate`) for the rotation once the shop is online, and checks the offer again right before payment, so changing the phone's clock doesn't unlock other days' items.
 - Every theme and cosmetic is made for all ages: friendly animals, nothing scary or violent, and no brand names (Shark Splash, Dino Days, Lunar New Year, Sweet Treats).
 - **Setup:** `node tools/products.mjs` writes `store/play-products.csv` with all 70 products (coin packs, seasonal packs, themes, outfits, items and the daily shop) for the Play Console's in-app product import. Keep every product active all year; the game decides what shows. Create one RevenueCat entitlement per cosmetic with the same ID (60). If the Play Console's import screen asks for a different layout, the CSV still has every ID, name and price to copy from.
+
+## Rewarded ads (all optional, all share the 10-a-day cap)
+
+- 2 Skill Coins (Shop > Coins).
+- Cash x2 for 2 hours, stacking to 8 hours (Shop > Coins).
+- Double the cash earned while away (Welcome back popup).
+- +60 seconds on a Golden Rush, once per rush (button over the field).
+
+## Free events and achievements
+
+- Weekends (AEST Saturday and Sunday) alternate between **Double Seed Potatoes** (Replant gives x2) and the **Golden Potato Festival** (golden potatoes twice as often, on every farm).
+- 29 achievements pay one-time Skill Coins. They can be linked to Google Play Games achievements once Play Games Services is set up.
+- Reinstalls: the first time the store history is read on a fresh install, old coin pack and Spud Jar orders are recorded, not credited again.
 

@@ -1,9 +1,9 @@
 // Red "!" alerts on tabs whose selection changed since the player last looked.
 // Each tab has a fingerprint of what it currently offers; the tab alerts while that fingerprint
 // differs from the one saved when the player last had the tab open (G.s.seen).
-import { LOOK_OPTS, PRESTIGE_SLOTS, SHOP, DATED_THEMES, productAvailable, dailyTheme, dailyItem } from './data.js?v=22';
-import { G, isUnlocked } from './state.js?v=22';
-import { shopNow } from './shop.js?v=22';
+import { LOOK_OPTS, PRESTIGE_SLOTS, SHOP, DATED_THEMES, productAvailable, dailyTheme, dailyItem } from './data.js?v=23';
+import { G, isUnlocked, achState } from './state.js?v=23';
+import { shopNow } from './shop.js?v=23';
 
 // Me tab groups: which look slots each sub-tab holds.
 export const ME_GROUPS = {
@@ -45,14 +45,17 @@ export function signature(key) {
   const [area, tab] = key.split(':');
   if (area === 'me') return meSig(tab);
   if (area === 'shop') return shopSig(tab, shopNow());
-  if (area === 'daily') return dailySig();
+  if (area === 'daily') return tab === 'ach' ? achSig() : dailySig();
   return '';
 }
-export const ALL_KEYS = [...Object.keys(ME_GROUPS).map((g) => `me:${g}`), ...SHOP_TABS.map((t) => `shop:${t}`), 'daily'];
+export const ALL_KEYS = [...Object.keys(ME_GROUPS).map((g) => `me:${g}`), ...SHOP_TABS.map((t) => `shop:${t}`), 'daily:today', 'daily:ach'];
+// achievements: which ones are ready to claim
+const achSig = () => hash(achState().filter((r) => r.done && !r.claimed).map((r) => r.a.id).join(','));
 
 // First run with alerts (new players and older saves): treat everything as already seen.
 export function initAlerts() {
   if (!G.s.seen || typeof G.s.seen !== 'object') G.s.seen = {};
+  if (typeof G.s.seen.daily === 'string') { G.s.seen['daily:today'] = G.s.seen.daily; delete G.s.seen.daily; } // older saves
   for (const k of ALL_KEYS) if (typeof G.s.seen[k] !== 'string') G.s.seen[k] = signature(k);
 }
 export const hasAlert = (key) => !!G.s.seen && signature(key) !== G.s.seen[key];

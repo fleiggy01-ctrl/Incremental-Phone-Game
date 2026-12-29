@@ -2,23 +2,24 @@
 import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
-  seasonWindow, productAvailable, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=22';
+  seasonWindow, productAvailable, eventNow, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
+} from './data.js?v=23';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
-} from './state.js?v=22';
-import { fmt, fmtTime, fmtCountdown } from './util.js?v=22';
-import { drawThemeSample } from './themes.js?v=22';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=22';
-import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites.js?v=22';
-import { loadBoard } from './leaderboard.js?v=22';
-import { px, portraitURL } from './icons.js?v=22';
-import { isNative, buzz, applySystemBars } from './native.js?v=22';
-import { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow } from './shop.js?v=22';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=22';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=22';
+  boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult,
+} from './state.js?v=23';
+import { fmt, fmtTime, fmtCountdown } from './util.js?v=23';
+import { drawThemeSample } from './themes.js?v=23';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=23';
+import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites.js?v=23';
+import { loadBoard } from './leaderboard.js?v=23';
+import { px, portraitURL } from './icons.js?v=23';
+import { isNative, buzz, applySystemBars } from './native.js?v=23';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=23';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=23';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=23';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -217,7 +218,13 @@ function badge(btn, on) {
 let sugTipped = null;
 export function updateAlerts() {
   badge(document.querySelector('#tabs [data-tab="me"]'), anyAlert('me:'));
-  badge(document.querySelector('#tabs [data-tab="daily"]'), hasAlert('daily'));
+  badge(document.querySelector('#tabs [data-tab="daily"]'), hasAlert('daily:today') || hasAlert('daily:ach'));
+  // Starter Pack: say so once, when it first appears in the shop
+  if (G.ready && !G.s.starterShown && G.s.unlockedMax >= SHOP.starter.fromMap && !ownsProduct(SHOP.starter.id) && isNative && document.getElementById('title').classList.contains('hide')) {
+    G.s.starterShown = true; save();
+    choice(`<h3>${px('star')} Starter Pack</h3><p>${SHOP.starter.desc}</p><p class="note">A one-time offer for new farmers. It stays in the Shop's Coins tab.</p>`,
+      [{ text: `Have a look (${priceOf(SHOP.starter.id, SHOP.starter.price)})`, onClick: () => openShop(SHOP.starter.id, 'coins') }, { text: 'Maybe later', alt: true, onClick: () => {} }]);
+  }
   // a suggested upgrade the player can afford: blink on Upgrades, and say so once
   const sug = suggestedUpgrade(), ready = !!sug && G.s.cash >= sug.cost;
   const upTab = document.querySelector('#tabs [data-tab="upgrades"]');
@@ -475,7 +482,16 @@ function panelSkills() {
 }
 
 function panelDaily() {
-  const root = el('div');
+  const outer = el('div');
+  const panes = { today: el('div', 'pane'), ach: el('div', 'pane') };
+  let active = achClaimable() && !G.s.daily.tasks.some((t) => !t.claimed && t.prog >= t.target) ? 'ach' : 'today';
+  const tabs = subTabs([['today', 'Challenges'], ['ach', 'Achievements']], active, (id) => { active = id; panes.today.hidden = id !== 'today'; panes.ach.hidden = id !== 'ach'; }, 'daily');
+  outer.appendChild(tabs.el);
+  outer.append(panes.today, panes.ach);
+  panes.today.hidden = active !== 'today'; panes.ach.hidden = active !== 'ach';
+  const root = panes.today;
+  const ev = el('div', 'note event');
+  root.appendChild(ev);
   const head = el('div', 'note');
   root.appendChild(head);
   const rows = G.s.daily.tasks.map((t, i) => {
@@ -499,9 +515,30 @@ function panelDaily() {
     const now = new Date(), end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
     setText(head, `New challenges in ${fmtTime((end - now) / 1000)}. Streak: ${G.s.daily.streak} day${G.s.daily.streak === 1 ? '' : 's'} (bonus Skill Coins on every claim).`);
     rows.forEach((f) => f());
-    markSeen('daily'); updateAlerts();
+    const e = eventNow();
+    ev.hidden = !e;
+    if (e) setHTML(ev, `${px('star')} <b>${e.name}</b>: ${e.desc} Ends in ${fmtCountdown(e.ends - Date.now())}.`);
+    achRows.forEach((f) => f());
+    setText(achHead, `${achState().filter((r) => r.claimed).length} of ${achState().length} achievements claimed.`);
+    markSeen(`daily:${active}`); tabs.refresh(); updateAlerts();
   };
-  return { el: root, update };
+  // achievements
+  const achHead = panes.ach.appendChild(el('div', 'note'));
+  const achRows = achState().map(({ a }) => {
+    const row = el('div', 'row task');
+    row.innerHTML = `<div class="ic">${px('ranks', 'lg')}</div><div class="info"><b>${a.name}</b><small>${a.desc}</small></div>`;
+    const btn = el('button', 'buy coin', '');
+    btn.onclick = () => { const c = claimAch(a.id); if (c) { sfx.coin(); buzz('medium'); toast(`${a.name}: +${c} Skill Coins`, 'coin'); save(); update(); } };
+    row.appendChild(btn);
+    panes.ach.appendChild(row);
+    return () => {
+      const r = achState().find((x) => x.a.id === a.id);
+      row.classList.toggle('locked', !r.done);
+      setHTML(btn, r.claimed ? `Done ${px('check')}` : `Claim<small>${coinTag(a.coins)}</small>`);
+      btn.classList.toggle('no', r.claimed || !r.done);
+    };
+  });
+  return { el: outer, update };
 }
 
 function panelRanks() {
@@ -933,6 +970,60 @@ function panelShop({ focus, tab } = {}) {
       setText(row.querySelector('.ads'), `Only plays when you tap. ${left} left today.`);
       setHTML(btn, shop.adBusy ? '…' : `Watch<small>+${SHOP.adCoins} ${px('coin')}</small>`);
       btn.classList.toggle('no', !isNative || left <= 0 || shop.adBusy);
+    });
+  }
+  // cash boost for an ad
+  {
+    const row = el('div', 'row');
+    row.innerHTML = `<div class="ic">${px('cash', 'lg')}</div><div class="info"><b>Watch an ad: cash x${SHOP.boost.mult} for ${SHOP.boost.hours} hours</b><small class="bst"></small></div>`;
+    const btn = el('button', 'buy coin', '');
+    btn.onclick = () => act(watchBoostAd, btn);
+    row.appendChild(btn);
+    panes.coins.appendChild(row);
+    rows.push(() => {
+      const left = boostLeft();
+      setText(row.querySelector('.bst'), left > 0 ? `Boost running: ${fmtTime(left)} left. Stacks up to ${SHOP.boost.maxHours} hours.` : `Stacks up to ${SHOP.boost.maxHours} hours. Shares today's ${SHOP.adsPerDay} ads.`);
+      setHTML(btn, shop.adBusy ? '…' : `Watch<small>x${SHOP.boost.mult} cash</small>`);
+      btn.classList.toggle('no', !adsAvailable() || !canBoost() || shop.adBusy);
+    });
+  }
+  // starter pack: from farm 2 until bought
+  {
+    const sp = SHOP.starter;
+    const head = panes.coins.appendChild(el('div', 'branch', `${px('star')} Starter Pack`));
+    const row = el('div', 'row starter');
+    row.dataset.product = sp.id;
+    row.appendChild(shopPreview(sp.grants));
+    row.appendChild(el('div', 'info', `<b>${sp.name} <span class="lvl ltd">Best value</span></b><small>${sp.desc}</small><small class="excl">One-time purchase · Shop Exclusive</small>`));
+    const btn = el('button', 'buy', '');
+    btn.onclick = () => act(() => buy(sp.id), btn);
+    row.appendChild(btn);
+    panes.coins.appendChild(row);
+    rows.push(() => {
+      const show = G.s.unlockedMax >= sp.fromMap && !ownsProduct(sp.id);
+      row.hidden = head.hidden = !show;
+      setHTML(btn, shop.busy ? '…' : `Buy<small>${priceOf(sp.id, sp.price)}</small>`);
+      btn.classList.toggle('no', !isNative || shop.busy);
+    });
+  }
+  // Spud Jar
+  {
+    const j = SHOP.jar;
+    panes.coins.appendChild(el('div', 'branch', `${px('coin')} Spud Jar`));
+    const row = el('div', 'row jar');
+    row.innerHTML = `<div class="ic">${px('coin', 'lg')}</div><div class="info"><b>Spud Jar <span class="lvl jl"></span></b><small>Fills with a Skill Coin for every Skill Coin you earn while playing. Open it to keep them all.</small><div class="bar"><i></i><em></em></div><small class="jn"></small></div>`;
+    const btn = el('button', 'buy', '');
+    btn.onclick = () => act(() => buy(j.id), btn);
+    row.appendChild(btn);
+    panes.coins.appendChild(row);
+    rows.push(() => {
+      const cap = jarCap(), n = G.s.jar || 0;
+      row.querySelector('i').style.width = Math.min(100, (n / cap) * 100) + '%';
+      setText(row.querySelector('em'), `${fmt(n)} / ${fmt(cap)}`);
+      setText(row.querySelector('.jl'), G.s.jarLevel ? `Lv ${G.s.jarLevel}` : '');
+      setText(row.querySelector('.jn'), jarReady() ? `Open for ${fmt(jarPayout())} Skill Coins${G.s.jarLevel ? ` (+${Math.round(j.bonusPerLevel * 100 * G.s.jarLevel)}% jar bonus)` : ''}. A bigger jar each time.` : `Opens at ${j.min} Skill Coins.`);
+      setHTML(btn, shop.busy ? '…' : `Open<small>${priceOf(j.id, j.price)}</small>`);
+      btn.classList.toggle('no', !isNative || shop.busy || !jarReady());
     });
   }
   panes.coins.appendChild(el('div', 'branch', `${px('coin')} Skill Coin packs`));

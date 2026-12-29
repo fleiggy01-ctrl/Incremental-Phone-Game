@@ -1,23 +1,23 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, mapDef, UNLOCKS, unlockName } from './data.js?v=22';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, SHOP, eventNow, mapDef, UNLOCKS, unlockName } from './data.js?v=23';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
-  startRush, rushLeft, goldenUnlocked,
-} from './state.js?v=22';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier } from './sprites.js?v=22';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme } from './life.js?v=22';
-import { startTitle, stopTitle } from './title.js?v=22';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=22';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts } from './ui.js?v=22';
-import { initAlerts } from './alerts.js?v=22';
-import { px, hydrateIcons } from './icons.js?v=22';
-import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=22';
-import { isNative, initNative, buzz } from './native.js?v=22';
-import { initShop, initAds, setShopToast } from './shop.js?v=22';
-import { initCloud, uploadNow } from './cloud.js?v=22';
-import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=22';
-import { submitScore } from './leaderboard.js?v=22';
-import { fmt, fmtTime, clamp } from './util.js?v=22';
+  startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush,
+} from './state.js?v=23';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier } from './sprites.js?v=23';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme } from './life.js?v=23';
+import { startTitle, stopTitle } from './title.js?v=23';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=23';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts } from './ui.js?v=23';
+import { initAlerts } from './alerts.js?v=23';
+import { px, hydrateIcons } from './icons.js?v=23';
+import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=23';
+import { isNative, initNative, buzz } from './native.js?v=23';
+import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=23';
+import { initCloud, uploadNow } from './cloud.js?v=23';
+import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=23';
+import { submitScore } from './leaderboard.js?v=23';
+import { fmt, fmtTime, clamp } from './util.js?v=23';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -83,7 +83,7 @@ let bg = null, bgMap = -1;
 let time = 0, digT = 0, visAcc = 0, lastHint = 0, lastClearToast = -99;
 // Golden potato (farm 15 on): sprouts on a plot now and then; tap it for a Golden Rush.
 let golden = null, goldenNext = GOLDEN.every[0] / 2, goldenTipped = false;
-const goldenWait = () => GOLDEN.every[0] + Math.random() * (GOLDEN.every[1] - GOLDEN.every[0]);
+const goldenWait = () => { const e = goldenTiming().every; return e[0] + Math.random() * (e[1] - e[0]); };
 
 const plotCenter = (i) => ({ x: GRID.x + (i % GRID.cols) * GRID.tile + GRID.tile / 2, y: GRID.y + Math.floor(i / GRID.cols) * GRID.tile + 8 });
 
@@ -183,6 +183,11 @@ function render() {
     if (f.coin) drawCoin(ctx, f.x + w / 2 + 4, f.y - 4);
   }
   ctx.globalAlpha = 1;
+  const bl = boostLeft();
+  if (bl > 0 && rushLeft() <= 0) {
+    const h = Math.floor(bl / 3600), m = Math.floor((bl % 3600) / 60), sec = Math.floor(bl % 60);
+    drawPixelText(ctx, `CASH X${SHOP.boost.mult}  ${h ? h + ':' + String(m).padStart(2, '0') : m}:${String(sec).padStart(2, '0')}`, W / 2, GRID.y - 3, '#9aff7a', '#103a10');
+  }
   const rl = rushLeft();
   if (rl > 0) {
     drawPixelText(ctx, `GOLDEN RUSH X${GOLDEN.mult}  ${Math.ceil(rl)}S`, W / 2, GRID.y - 3, Math.floor(time * 4) % 2 ? '#ffe060' : '#ffffff', '#3a2000');
@@ -238,6 +243,10 @@ function update(dt) {
 
   // regrow plots
   for (const p of plots) if (p.g < 1) p.g = Math.min(1, p.g + dt / 1.4);
+
+  // golden rush: optional ad for one more minute
+  const ra = $('rushad'), showRa = rushLeft() > 0 && !G.rushExtended && adsAvailable();
+  if (ra.hidden === showRa) ra.hidden = !showRa;
 
   // golden potato
   if (golden) { golden.life -= dt; if (golden.life <= 0) { golden = null; goldenNext = goldenWait(); } }
@@ -397,6 +406,18 @@ function boot() {
 
   // Android app: purchases and opt-in rewarded ads (nothing happens in a browser)
   setShopToast((m) => toast(m, 'coin'));
+  $('rushad').onclick = async () => {
+    unlockAudio();
+    const r = await watchRushAd();
+    if (r.ok && r.message) { toast(r.message, 'star'); sfx.crit(); } else if (r.message) toast(r.message, 'close');
+  };
+  // weekend event: say so once per weekend, after Play
+  setInterval(() => {
+    const ev = eventNow();
+    if (!ev || !$('title').classList.contains('hide') || G.s.eventSeen === ev.ends) return;
+    G.s.eventSeen = ev.ends; save();
+    toast(`${ev.name}! ${ev.desc}`, 'star', { tip: true });
+  }, 3000);
   if (isNative) { initShop(); initAds(); }
 
   // Android app: cloud save through Google Play Games (does nothing until it is set up)
@@ -468,7 +489,19 @@ function sizeTitleArt() {
 }
 
 function welcomeBack(off) {
-  modal(`<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p><p>Your tools picked <b>${fmt(Math.floor(off.amt))}</b> potatoes${off.hauled ? ` and earned <b>${px('cash')}${fmt(off.cash)}</b>` : ' (they are waiting in your basket)'}.</p>`, 'Great');
+  const html = `<h3>${px('house')} Welcome back!</h3><p>You were away <b>${fmtTime(off.elapsed)}</b>.</p>`
+    + `<div class="wb"><div>${px('potato')}<b>${fmt(Math.floor(off.amt))}</b><small>potatoes picked</small></div>`
+    + (off.hauled ? `<div>${px('cash')}<b>$${fmt(off.cash)}</b><small>earned</small></div>` : '') + '</div>'
+    + (off.hauled ? '' : '<p class="note">They are waiting in your basket. Hire the Hired Hauler to sell them while you are away.</p>');
+  if (!(off.cash > 0) || !adsAvailable()) { modal(html, 'Collect'); return; }
+  choice(html, [
+    { text: `Watch an ad: collect x2 ($${fmt(off.cash * 2)})`, onClick: async () => {
+      const r = await watchOfflineAd(off);
+      if (r.ok && r.cash) { toast(`+$${fmt(r.cash)} for watching. Thanks!`, 'cash'); sfx.coin(); }
+      else if (r.message) toast(r.message, 'close');
+    } },
+    { text: 'Collect', alt: true, onClick: () => {} },
+  ]);
 }
 
 // The Android app ships its files on the device, so it needs no offline cache.
@@ -478,7 +511,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '22';
+const BUILD = '23';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }
