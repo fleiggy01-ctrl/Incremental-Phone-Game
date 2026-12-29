@@ -1,7 +1,7 @@
 // Headless economy check: a simple bot plays and we print when each map unlocks.
 import assert from 'node:assert/strict';
-import * as D from '../js/data.js';
-import { setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState } from '../js/state.js';
+import * as D from '../js/data.js?v=4';
+import { setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN } from '../js/state.js?v=4';
 
 // data sanity
 for (let i = 0; i < 300; i++) {
@@ -27,6 +27,49 @@ console.log('look unlocks:', D.UNLOCKS.length, 'first at', D.UNLOCKS[0].at, 'las
   assert.ok(rate > 0.007 && rate < 0.013, `coin rate ${rate}`);
   console.log('hidden coin rate per dig:', rate.toFixed(4));
 }
+
+// --- rule checks ---
+const store = new Map();
+globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
+{
+  // nothing is saved before a save has been loaded
+  G.ready = false; G.s = newState(); G.s.cash = 5; save();
+  assert.equal(store.size, 0, 'save before load must be a no-op');
+  // corrupt values are repaired, unreadable saves are backed up
+  store.set('spudillion_save_v1', JSON.stringify({ map: 9999, unlockedMax: 2, cash: 'abc', look: { skin: 2.5, hat: 'crown' }, settings: { master: 7 } }));
+  load();
+  assert.equal(G.s.map, 2); assert.equal(G.s.cash, 0); assert.equal(G.s.look.skin, 1); assert.equal(G.s.look.hat, 'straw'); assert.equal(G.s.settings.master, 1);
+  store.set('spudillion_save_v1', '{broken'); load();
+  assert.equal(store.get('spudillion_save_v1_bak'), '{broken', 'unreadable save is backed up');
+  store.clear();
+}
+{
+  // picking past a full field carries on into the regrown crop; regrow bonus is capped
+  G.s = newState(); G.s.upg.basket = 60; recalc();
+  const target = D.mapDef(0).target;
+  const got = pick(target * 2.5);
+  assert.ok(Math.abs(got - target * 2.5) < 1e-6, 'carry-over pick');
+  assert.equal(mapState(0).clears, 2);
+  mapState(0).clears = 500;
+  assert.ok(Math.abs(valuePerPotato() / G.st.valueMult - 2) < 1e-9, 'clear bonus capped at +100%');
+}
+{
+  // offline with a hauler is not limited to what is left on the current map
+  G.s = newState(); G.s.tools.vacuum = 100; G.s.upg.hauler = 1; G.s.upg.basket = 30; recalc();
+  G.s.lastSeen = Date.now() - 8 * 3600 * 1000;
+  const off = applyOffline(Date.now());
+  assert.ok(off.amt > D.mapDef(0).target * 2, `offline amount ${off.amt}`);
+  assert.ok(applyOffline(Date.now()) === null, 'offline is not credited twice');
+  G.s.lastSeen = undefined;
+  assert.equal(applyOffline(Date.now()), null, 'missing lastSeen is safe');
+}
+{
+  // trip upgrades stop once the fastest trip is reached
+  G.s = newState(); G.s.cash = 1e30; G.s.upg.boots = 20; G.s.upg.conveyor = 6; recalc();
+  assert.equal(G.st.trip, TRIP_MIN); assert.ok(G.st.tripCapped);
+  assert.equal(buyUpgrade('conveyor'), false, 'no buying past the trip cap');
+}
+console.log('rule checks passed');
 
 G.s = newState(); recalc();
 let t = 0;

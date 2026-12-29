@@ -13,7 +13,12 @@ A mobile-first incremental game about picking potatoes. Pure HTML5 canvas and ES
 
 - **Online:** GitHub Pages serves `index.html` as-is. Add to home screen for fullscreen play (PWA manifest and offline cache included).
 
-After changing anything in `js/` or `css/`, rebuild the single file with `node tools/build.mjs`.
+After changing anything in `js/`, `css/` or `index.html`:
+
+    node tools/bump.mjs     # new cache-busting build number, so phones never mix old and new files
+    node tools/build.mjs    # rebuild dist/spudillion.html
+
+`node tools/make-icons.mjs` regenerates the PNG home-screen icons.
 
 ## Features
 - Tap to dig, fill the basket, haul it to the storehouse. Upgrades shrink trip time and enlarge the basket.
@@ -32,4 +37,4 @@ There is no server in this repo, so by default the other 99 pickers are simulate
     node test/sim.mjs 120    # headless bot plays 120 minutes, prints map unlock times
 
 ## Layout
-`js/data.js` content and map generator, `js/state.js` rules, `js/sprites.js` pixel art, `js/ui.js` panels, `js/main.js` loop and input.
+`js/data.js` content and map generator, `js/state.js` rules, `js/sprites.js` pixel art, `js/icons.js` UI icons, `js/audio.js` sound and music, `js/ui.js` panels, `js/main.js` loop and input.
