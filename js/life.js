@@ -35,17 +35,50 @@ const HEN = (col) => ({
 });
 const KINDS = { cow: COW, sheep: SHEEP, hen: HEN('w'), brownhen: HEN('c') };
 
+// ---------- themed animals ----------
+// A farm theme can swap each kind for another. Swaps either recolour an existing sprite (pal)
+// or bring their own rows. Positions, sizes and walking stay those of the original kind.
+const HORSE = {
+  walk: [
+    ['..........mm....', '.........mhhh...', '.........hhkhh..', '.........hhhhhn.', 'm.hhhhhhhhhh....', 'mhhhhhhhhhhh....', 'm.hhhhhhhhhh....', '..hh......hh....', '..hh......hh....', '..BB......BB....'],
+    ['..........mm....', '.........mhhh...', '.........hhkhh..', '.........hhhhhn.', 'm.hhhhhhhhhh....', 'mhhhhhhhhhhh....', 'm.hhhhhhhhhh....', '...hh....hh.....', '...hh....hh.....', '...BB....BB.....'],
+  ],
+  graze: ['................', '................', '................', 'm.hhhhhhhhhm....', 'mhhhhhhhhhhhh...', 'm.hhhhhhhhhhhh..', '..hh......hhkh..', '..hh......hhhhn.', '..hh......hh....', '..BB......BB....'],
+  speed: 6,
+  pal: { h: '#a0683a', m: '#4a2e1a', k: '#1a1010', n: '#7a4a2a', B: '#2a1a10' },
+};
+const ALIEN = {
+  walk: [['.g...g.', '..ggg..', '.gkgkg.', '.ggggg.', '..ggg..', '.g...g.'], ['..g.g..', '..ggg..', '.gkgkg.', '.ggggg.', '..ggg..', '..g.g..']],
+  graze: ['.g...g.', '..ggg..', '.gegeg.', '.ggggg.', '..gmg..', '.g...g.'],
+  speed: 8,
+  pal: { g: '#7ae05a', k: '#1a2a1a', e: '#c8f0b0', m: '#3a8a3a' },
+};
+const SKINS = {
+  mooncow: { base: COW, pal: { w: '#d8e4f8', k: '#7a5ad8', p: '#b8a0f0', h: '#ffd84a', B: '#5a4a8a' } },
+  moonsheep: { base: SHEEP, pal: { f: '#eadcff', F: '#c4acf0', d: '#5a4a8a', e: '#ffd84a' } },
+  alien: { base: ALIEN, pal: ALIEN.pal },
+  horse: { base: HORSE, pal: HORSE.pal },
+};
+let swap = null;
+// mapping like { cow: 'horse' }, or null for the usual animals
+export function setAnimalTheme(map) { swap = map || null; }
+function look(kind) {
+  const sk = swap && SKINS[swap[kind]];
+  return sk ? { k: sk.base, pal: sk.pal, id: swap[kind] } : { k: KINDS[kind], pal: null, id: kind };
+}
+
 const cache = new Map();
-function sprite(rows, flip) {
-  const key = rows.join('/') + flip;
+function sprite(rows, flip, pal = null, id = '') {
+  const key = rows.join('/') + flip + id;
   if (cache.has(key)) return cache.get(key);
   const w = Math.max(...rows.map((r) => r.length)) + 2, h = rows.length + 2;
   const cv = document.createElement('canvas');
   cv.width = w; cv.height = h;
   const c = cv.getContext('2d');
   rows.forEach((row, y) => [...row].forEach((ch, x) => {
-    if (ch === '.' || !PAL[ch]) return;
-    c.fillStyle = PAL[ch];
+    const col = (pal && pal[ch]) || PAL[ch];
+    if (ch === '.' || !col) return;
+    c.fillStyle = col;
     c.fillRect(flip ? w - 2 - x : x + 1, y + 1, 1, 1);
   }));
   const img = c.getImageData(0, 0, w, h), d = img.data, solid = new Uint8Array(w * h);
@@ -137,12 +170,12 @@ export const ANIMAL_SPEED = { cow: COW.speed, sheep: SHEEP.speed, hen: 9, brownh
 export function drawAnimals(c) {
   const list = animals.slice().sort((p, q) => p.y - q.y);
   for (const a of list) {
-    const k = KINDS[a.kind], hen = a.kind.endsWith('hen');
+    const { k, pal, id } = look(a.kind), hen = a.kind.endsWith('hen');
     let rows;
     if (a.mode === 'walk') rows = k.walk[Math.floor(a.anim * (hen ? 6 : 3)) % 2];
     else if (a.mode === 'graze') rows = hen && Math.floor(a.anim * 3) % 3 === 0 ? k.walk[0] : k.graze; // hens peck
     else rows = k.walk[0];
-    const cv = sprite(rows, a.face < 0);
+    const cv = sprite(rows, a.face < 0, pal, id);
     const x = Math.round(a.x - cv.width / 2), y = Math.round(a.y - cv.height);
     c.fillStyle = 'rgba(0,0,0,.18)';
     c.fillRect(x + 2, y + cv.height - 2, cv.width - 4, 2);

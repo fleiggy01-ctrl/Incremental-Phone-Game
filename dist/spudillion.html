@@ -137,6 +137,7 @@ canvas.ic { width: 30px; height: 30px; }
 .row .info b { display: block; color: var(--ink); }
 .row .info small { color: var(--ink-dim); display: block; font-size: 11.5px; font-weight: 600; }
 .lvl { color: #b0560e; font-size: 12px; margin-left: 4px; }
+.lvl.ltd { background: #d03040; color: #fff; padding: 0 4px; font-size: 10px; clip-path: var(--notch); white-space: nowrap; }
 .buy { flex: none; min-width: 80px; background: var(--green); color: var(--cream); padding: 6px 6px 8px; text-align: center; text-shadow: 1px 1px 0 var(--outline); }
 .buy small { display: block; font-size: 11px; white-space: nowrap; }
 .buy small .px { width: 14px; height: 14px; margin-right: 2px; vertical-align: -3px; }
@@ -355,11 +356,39 @@ function dayKey(d = new Date()) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-return {hashStr,rng,fmt,fmtTime,hsl,clamp,dayKey};
+// ---------- Australian time (AEST, UTC+10 all year, no daylight saving) ----------
+// The shop's daily and seasonal timers all run on this clock so every player sees the same day.
+const AEST_OFFSET = 10 * 3600e3;
+// Calendar parts of an instant as seen in AEST.
+function aest(ms = Date.now()) {
+  const d = new Date(ms + AEST_OFFSET);
+  return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
+}
+// The instant of 00:00 AEST on a calendar date (month 1-12; days past the month's end roll over).
+const aestMidnight = (y, m, d) => Date.UTC(y, m - 1, d) - AEST_OFFSET;
+// Whole days since 1 Jan 2026 in AEST: the shop's day number.
+const aestDay = (ms = Date.now()) => Math.floor((ms + AEST_OFFSET - Date.UTC(2026, 0, 1)) / 86400e3);
+// Short countdown: "3d 4h", "5h 12m", "12m 30s".
+function fmtCountdown(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+  if (d > 0) return `${d}d ${h}h`;
+  if (h > 0) return `${h}h ${String(m).padStart(2, '0')}m`;
+  return `${m}m ${String(s % 60).padStart(2, '0')}s`;
+}
+// Easter Sunday (Gregorian), as [month, day].
+function easterDate(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  return [Math.floor((h + l - 7 * m + 114) / 31), ((h + l - 7 * m + 114) % 31) + 1];
+}
+
+
+return {hashStr,rng,fmt,fmtTime,hsl,clamp,dayKey,AEST_OFFSET,aest,aestMidnight,aestDay,fmtCountdown,easterDate};
 })();
 const M_data = (() => {
 // Static game data and the procedural map generator.
-const { rng, hsl, fmt } = M_util;
+const { rng, hsl, fmt, aest, aestMidnight, easterDate } = M_util;
 
 
 const GAME = {
@@ -462,7 +491,7 @@ const LOOK_OPTS = {
   extra: ['none', 'scarf', 'glasses', 'freckles', 'shades', 'bowtie', 'eyepatch'],
   // shop-only: a full outfit replaces hat, shirt and overalls; a theme decorates the farm
   outfit: ['none', 'astronaut', 'knight', 'beekeeper', 'santa', 'bunny', 'witch', 'beach'],
-  theme: ['none', 'christmas', 'easter', 'halloween', 'summer'],
+  theme: ['none', 'christmas', 'easter', 'halloween', 'summer', 'space', 'castle', 'bees'],
 };
 
 // ---- Prestige rewards: one per Replant tier, up to tier 100 ----
@@ -548,7 +577,7 @@ function unlockName(key) {
     case 'length': return 'Short overalls';
     case 'extra': return { scarf: 'Scarf', glasses: 'Glasses', freckles: 'Freckles', shades: 'Sunglasses', bowtie: 'Bow tie', eyepatch: 'Eye patch' }[v];
     case 'outfit': return { astronaut: 'Astronaut outfit', knight: 'Knight armour', beekeeper: 'Beekeeper suit', santa: 'Santa suit', bunny: 'Easter bunny suit', witch: 'Witch costume', beach: 'Beach outfit' }[v];
-    case 'theme': return { christmas: 'Snowy Christmas farm', easter: 'Easter egg farm', halloween: 'Halloween farm', summer: 'Summer sunflower farm' }[v];
+    case 'theme': return { christmas: 'Snowy Christmas farm', easter: 'Easter egg farm', halloween: 'Halloween farm', summer: 'Summer sunflower farm', space: 'Space Farm', castle: 'Castle Farm', bees: 'Bee Farm' }[v];
     default: return key;
   }
 }
@@ -572,6 +601,11 @@ const SHOP = {
     { id: 'season_halloween', name: 'Halloween', desc: 'Jack-o\'-lanterns, bats and a spooky dusk, plus a witch costume.', grants: ['outfit:witch', 'theme:halloween'], price: 'A$9.99' },
     { id: 'season_summer', name: 'Summer', desc: 'Sunflowers and butterflies, plus a beach outfit.', grants: ['outfit:beach', 'theme:summer'], price: 'A$9.99' },
   ],
+  themes: [
+    { id: 'theme_space', name: 'Space Farm', desc: 'Starry skies, a rocket, moon cows and little green aliens. Goes with the Astronaut.', grants: ['theme:space'], price: 'A$9.99' },
+    { id: 'theme_castle', name: 'Castle Farm', desc: 'Banners, stone walls, torches and horses. Goes with the Knight.', grants: ['theme:castle'], price: 'A$9.99' },
+    { id: 'theme_bees', name: 'Bee Farm', desc: 'Hives, honey pots, wildflowers and busy bees. Goes with the Beekeeper.', grants: ['theme:bees'], price: 'A$9.99' },
+  ],
   outfits: [
     { id: 'outfit_astronaut', name: 'Astronaut', desc: 'Space suit and bubble helmet.', grants: ['outfit:astronaut'], price: 'A$9.99' },
     { id: 'outfit_knight', name: 'Knight', desc: 'Shining armour and a plumed helm.', grants: ['outfit:knight'], price: 'A$9.99' },
@@ -591,7 +625,29 @@ const SHOP = {
   adsPerDay: 10,    // daily cap on rewarded ads
 };
 const firstId = (packId) => packId + '_first';
-const COSMETIC_PRODUCTS = [...SHOP.seasons, ...SHOP.outfits, ...SHOP.items];
+const COSMETIC_PRODUCTS = [...SHOP.seasons, ...SHOP.themes, ...SHOP.outfits, ...SHOP.items];
+
+// ---- When seasonal packs are on sale (AEST): from 14 days before the holiday to its end ----
+// Returns { start, end } in ms for the window that is open at `now` or the next one to open.
+const SEASON_DAYS = {
+  season_christmas: (y) => [aestMidnight(y, 12, 11), aestMidnight(y, 12, 26)],
+  season_halloween: (y) => [aestMidnight(y, 10, 17), aestMidnight(y, 11, 1)],
+  season_summer: (y) => [aestMidnight(y, 11, 17), aestMidnight(y + 1, 1, 1)],   // Australian summer, into the new year
+  season_easter: (y) => { const [m, d] = easterDate(y); return [aestMidnight(y, m, d - 14), aestMidnight(y, m, d + 2)]; }, // to the end of Easter Monday
+};
+function seasonWindow(id, now = Date.now()) {
+  const f = SEASON_DAYS[id];
+  if (!f) return null;
+  const y = aest(now).y;
+  for (const yy of [y - 1, y, y + 1]) { const [start, end] = f(yy); if (now < end) return { start, end }; }
+  return null;
+}
+// Can this product be bought right now? (Owned items always stay wearable.)
+function productAvailable(id, now = Date.now()) {
+  const w = seasonWindow(id, now);
+  if (w) return now >= w.start && now < w.end;
+  return true;
+}
 // look key ('hat:pirate') -> product that grants it
 const PREMIUM = new Map(COSMETIC_PRODUCTS.flatMap((p) => p.grants.map((g) => [g, p.id])));
 const ALL_PRODUCT_IDS = [...SHOP.coinPacks.flatMap((p) => [p.id, firstId(p.id)]), ...COSMETIC_PRODUCTS.map((p) => p.id)];
@@ -679,7 +735,7 @@ const DAILY_TEMPLATES = [
   { id: 'coin',    text: (n) => `Find ${n} hidden Skill Coins while digging`,    target: () => 2 },
 ];
 
-return {GAME,W,H,GRID,DOOR,HOME,TOOLS,MILESTONES,TUNE_MAX,UPGRADES,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,PRESTIGE_MAX,PRESTIGE_FAMILIES,PRESTIGE_MATERIALS,PRESTIGE_PETS,prestigeItem,PRESTIGE_ITEMS,PRESTIGE_SLOTS,prestigeFor,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,SHOP,firstId,COSMETIC_PRODUCTS,PREMIUM,ALL_PRODUCT_IDS,COIN_CHANCE,coinValue,DECOR_SIZE,mapTarget,mapValue,mapDef,DAILY_TEMPLATES};
+return {GAME,W,H,GRID,DOOR,HOME,TOOLS,MILESTONES,TUNE_MAX,UPGRADES,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,PRESTIGE_MAX,PRESTIGE_FAMILIES,PRESTIGE_MATERIALS,PRESTIGE_PETS,prestigeItem,PRESTIGE_ITEMS,PRESTIGE_SLOTS,prestigeFor,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,SHOP,firstId,COSMETIC_PRODUCTS,seasonWindow,productAvailable,PREMIUM,ALL_PRODUCT_IDS,COIN_CHANCE,coinValue,DECOR_SIZE,mapTarget,mapValue,mapDef,DAILY_TEMPLATES};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
@@ -2070,17 +2126,50 @@ const HEN = (col) => ({
 });
 const KINDS = { cow: COW, sheep: SHEEP, hen: HEN('w'), brownhen: HEN('c') };
 
+// ---------- themed animals ----------
+// A farm theme can swap each kind for another. Swaps either recolour an existing sprite (pal)
+// or bring their own rows. Positions, sizes and walking stay those of the original kind.
+const HORSE = {
+  walk: [
+    ['..........mm....', '.........mhhh...', '.........hhkhh..', '.........hhhhhn.', 'm.hhhhhhhhhh....', 'mhhhhhhhhhhh....', 'm.hhhhhhhhhh....', '..hh......hh....', '..hh......hh....', '..BB......BB....'],
+    ['..........mm....', '.........mhhh...', '.........hhkhh..', '.........hhhhhn.', 'm.hhhhhhhhhh....', 'mhhhhhhhhhhh....', 'm.hhhhhhhhhh....', '...hh....hh.....', '...hh....hh.....', '...BB....BB.....'],
+  ],
+  graze: ['................', '................', '................', 'm.hhhhhhhhhm....', 'mhhhhhhhhhhhh...', 'm.hhhhhhhhhhhh..', '..hh......hhkh..', '..hh......hhhhn.', '..hh......hh....', '..BB......BB....'],
+  speed: 6,
+  pal: { h: '#a0683a', m: '#4a2e1a', k: '#1a1010', n: '#7a4a2a', B: '#2a1a10' },
+};
+const ALIEN = {
+  walk: [['.g...g.', '..ggg..', '.gkgkg.', '.ggggg.', '..ggg..', '.g...g.'], ['..g.g..', '..ggg..', '.gkgkg.', '.ggggg.', '..ggg..', '..g.g..']],
+  graze: ['.g...g.', '..ggg..', '.gegeg.', '.ggggg.', '..gmg..', '.g...g.'],
+  speed: 8,
+  pal: { g: '#7ae05a', k: '#1a2a1a', e: '#c8f0b0', m: '#3a8a3a' },
+};
+const SKINS = {
+  mooncow: { base: COW, pal: { w: '#d8e4f8', k: '#7a5ad8', p: '#b8a0f0', h: '#ffd84a', B: '#5a4a8a' } },
+  moonsheep: { base: SHEEP, pal: { f: '#eadcff', F: '#c4acf0', d: '#5a4a8a', e: '#ffd84a' } },
+  alien: { base: ALIEN, pal: ALIEN.pal },
+  horse: { base: HORSE, pal: HORSE.pal },
+};
+let swap = null;
+// mapping like { cow: 'horse' }, or null for the usual animals
+function setAnimalTheme(map) { swap = map || null; }
+function look(kind) {
+  const sk = swap && SKINS[swap[kind]];
+  return sk ? { k: sk.base, pal: sk.pal, id: swap[kind] } : { k: KINDS[kind], pal: null, id: kind };
+}
+
 const cache = new Map();
-function sprite(rows, flip) {
-  const key = rows.join('/') + flip;
+function sprite(rows, flip, pal = null, id = '') {
+  const key = rows.join('/') + flip + id;
   if (cache.has(key)) return cache.get(key);
   const w = Math.max(...rows.map((r) => r.length)) + 2, h = rows.length + 2;
   const cv = document.createElement('canvas');
   cv.width = w; cv.height = h;
   const c = cv.getContext('2d');
   rows.forEach((row, y) => [...row].forEach((ch, x) => {
-    if (ch === '.' || !PAL[ch]) return;
-    c.fillStyle = PAL[ch];
+    const col = (pal && pal[ch]) || PAL[ch];
+    if (ch === '.' || !col) return;
+    c.fillStyle = col;
     c.fillRect(flip ? w - 2 - x : x + 1, y + 1, 1, 1);
   }));
   const img = c.getImageData(0, 0, w, h), d = img.data, solid = new Uint8Array(w * h);
@@ -2172,12 +2261,12 @@ const ANIMAL_SPEED = { cow: COW.speed, sheep: SHEEP.speed, hen: 9, brownhen: 9 }
 function drawAnimals(c) {
   const list = animals.slice().sort((p, q) => p.y - q.y);
   for (const a of list) {
-    const k = KINDS[a.kind], hen = a.kind.endsWith('hen');
+    const { k, pal, id } = look(a.kind), hen = a.kind.endsWith('hen');
     let rows;
     if (a.mode === 'walk') rows = k.walk[Math.floor(a.anim * (hen ? 6 : 3)) % 2];
     else if (a.mode === 'graze') rows = hen && Math.floor(a.anim * 3) % 3 === 0 ? k.walk[0] : k.graze; // hens peck
     else rows = k.walk[0];
-    const cv = sprite(rows, a.face < 0);
+    const cv = sprite(rows, a.face < 0, pal, id);
     const x = Math.round(a.x - cv.width / 2), y = Math.round(a.y - cv.height);
     c.fillStyle = 'rgba(0,0,0,.18)';
     c.fillRect(x + 2, y + cv.height - 2, cv.width - 4, 2);
@@ -2227,7 +2316,7 @@ function drawBirds(c) {
   }
 }
 
-return {setupAnimals,updateAnimals,animalSprite,ANIMAL_SPEED,drawAnimals,updateBirds,drawBirds};
+return {setAnimalTheme,setupAnimals,updateAnimals,animalSprite,ANIMAL_SPEED,drawAnimals,updateBirds,drawBirds};
 })();
 const M_title = (() => {
 // Animated title screen: sky, sun, drifting clouds, hills, the farmhouse, the farmer and a
@@ -2601,10 +2690,35 @@ function creditCanvas(lines) {
 return {logoCanvas,signCanvas,buttonCanvas,creditCanvas};
 })();
 const M_themes = (() => {
-// Seasonal farm themes from the shop: decorations drawn over the farm in game coordinates.
+// Farm themes from the shop: decorations drawn over the farm in game coordinates.
+// Each theme is data: what to scatter on the ground, what happens in the sky, an optional tint,
+// and optionally which animals replace the cows, sheep and hens (see life.js).
 // back: on the ground (under animals and the farmer). front: in the air and an overall tint.
 const { rng } = M_util;
 
+
+// items: [kind, count, size, where] (where: 'ground' anywhere free, 'top' upper farm only)
+// sky: { flakes, stars, petals, rain, fireflies } ; flyers: [[kind, count]] ; tint: css colour over everything
+const THEME_DEFS = {
+  christmas: { items: [['snow', 22, 4], ['pine', 1, 9, 'top']], sky: { flakes: 46 }, roofSnow: true, eaveLights: true },
+  easter: { items: [['egg', 26, 3], ['bloom', 26, 2]] },
+  halloween: { items: [['pumpkin', 8, 5]], flyers: [['bat', 3]], tint: 'rgba(70,24,100,0.20)' },
+  summer: { items: [['sunflower', 20, 4], ['daisy', 16, 2]], flyers: [['butterfly', 4]], tint: 'rgba(255,200,90,0.07)' },
+  space: {
+    items: [['crater', 10, 4], ['moonrock', 8, 3], ['rocket', 1, 9, 'top'], ['planet', 1, 8, 'sky']],
+    sky: { stars: 40 }, flyers: [['ufo', 1]], tint: 'rgba(30,18,90,0.30)',
+    animals: { cow: 'mooncow', sheep: 'moonsheep', hen: 'alien', brownhen: 'alien' },
+  },
+  castle: {
+    items: [['banner', 5, 5], ['wall', 4, 7], ['torch', 4, 3], ['shield', 3, 4]],
+    tint: 'rgba(60,50,40,0.08)', animals: { cow: 'horse' },
+  },
+  bees: {
+    items: [['hive', 5, 5], ['honeypot', 4, 3], ['wildflower', 26, 2]],
+    flyers: [['bee', 9]], tint: 'rgba(255,210,80,0.06)',
+  },
+};
+const themeAnimals = (theme) => (THEME_DEFS[theme] && THEME_DEFS[theme].animals) || null;
 
 let key = '', items = [], flakes = [], flyers = [];
 
@@ -2621,109 +2735,195 @@ function spots(r, n, bounds, blocked, size) {
   return out;
 }
 
+const BUTTERFLY = ['#ff7aa0', '#7ec8f0', '#ffd84a', '#c88af0'];
 // bounds: visible game area { x0, x1, y0, y1 }; blocked: boxes to keep clear
 function setupTheme(theme, seed, bounds, blocked) {
   const k = `${theme}|${seed}|${Math.round(bounds.x0)}|${Math.round(bounds.y1)}`;
   if (k === key) return;
   key = k;
-  const r = rng(`${seed}-theme-${theme}`);
+  const def = THEME_DEFS[theme];
   items = []; flakes = []; flyers = [];
-  if (theme === 'christmas') {
-    items = spots(r, 22, bounds, blocked, 4).map((s) => ({ ...s, kind: 'snow' }));
-    const tree = spots(r, 1, { ...bounds, y0: 8, y1: 56 }, blocked, 9)[0];
-    if (tree) items.push({ ...tree, kind: 'pine' });
-    for (let i = 0; i < 46; i++) flakes.push({ x: bounds.x0 + r() * (bounds.x1 - bounds.x0), y: bounds.y0 + r() * (bounds.y1 - bounds.y0), v: 6 + r() * 8, d: r() * 6 });
-  } else if (theme === 'easter') {
-    items = [...spots(r, 26, bounds, blocked, 3).map((s) => ({ ...s, kind: 'egg' })), ...spots(r, 26, bounds, blocked, 2).map((s) => ({ ...s, kind: 'bloom' }))];
-  } else if (theme === 'halloween') {
-    items = spots(r, 8, bounds, blocked, 5).map((s) => ({ ...s, kind: 'pumpkin' }));
-    for (let i = 0; i < 3; i++) flyers.push({ cx: 150 + r() * 30, cy: 6 + r() * 14, rx: 14 + r() * 18, ry: 4 + r() * 5, sp: 0.8 + r() * 0.6, ph: r() * 6, kind: 'bat' });
-  } else if (theme === 'summer') {
-    items = [...spots(r, 20, bounds, blocked, 4).map((s) => ({ ...s, kind: 'sunflower' })), ...spots(r, 16, bounds, blocked, 2).map((s) => ({ ...s, kind: 'daisy' }))];
-    for (let i = 0; i < 4; i++) flyers.push({ cx: bounds.x0 + r() * (bounds.x1 - bounds.x0), cy: 10 + r() * 40, rx: 10 + r() * 20, ry: 6 + r() * 8, sp: 0.4 + r() * 0.4, ph: r() * 6, kind: 'butterfly', col: ['#ff7aa0', '#7ec8f0', '#ffd84a', '#c88af0'][i] });
+  if (!def) return;
+  const r = rng(`${seed}-theme-${theme}`);
+  const W = bounds.x1 - bounds.x0, H = bounds.y1 - bounds.y0;
+  for (const [kind, n, size, where] of def.items || []) {
+    if (where === 'sky') { items.push({ kind, x: Math.round(bounds.x0 + 12 + r() * 40), y: Math.round(8 + r() * 8), k: r() }); continue; }
+    const area = where === 'top' ? { ...bounds, y0: 8, y1: 56 } : bounds;
+    items.push(...spots(r, n, area, blocked, size).map((s) => ({ ...s, kind })));
+  }
+  // things lower on screen are drawn later so they overlap correctly
+  items.sort((a, b) => (a.kind === 'planet' ? -1 : b.kind === 'planet' ? 1 : a.y - b.y));
+  const sky = def.sky || {};
+  const scatter = (n, extra) => { for (let i = 0; i < n; i++) flakes.push({ x: bounds.x0 + r() * W, y: bounds.y0 + r() * H, v: 6 + r() * 8, d: r() * 6, ...extra(i) }); };
+  if (sky.flakes) scatter(sky.flakes, () => ({ kind: 'flake' }));
+  if (sky.stars) scatter(sky.stars, () => ({ kind: 'star', y: bounds.y0 + r() * Math.min(H, 70) }));
+  for (const [kind, n] of def.flyers || []) for (let i = 0; i < n; i++) {
+    const f = { kind, ph: r() * 6, col: BUTTERFLY[i % BUTTERFLY.length] };
+    if (kind === 'bat') Object.assign(f, { cx: 150 + r() * 30, cy: 6 + r() * 14, rx: 14 + r() * 18, ry: 4 + r() * 5, sp: 0.8 + r() * 0.6 });
+    else if (kind === 'ufo') Object.assign(f, { cx: bounds.x0 + W / 2, cy: 12, rx: W / 2 - 14, ry: 4, sp: 0.25 });
+    else if (kind === 'bee') Object.assign(f, { cx: bounds.x0 + r() * W, cy: 30 + r() * (H - 40), rx: 6 + r() * 12, ry: 4 + r() * 8, sp: 1.6 + r() * 1.4 });
+    else Object.assign(f, { cx: bounds.x0 + r() * W, cy: 10 + r() * 40, rx: 10 + r() * 20, ry: 6 + r() * 8, sp: 0.4 + r() * 0.4 });
+    flyers.push(f);
   }
 }
 
 const EGG = ['#ff9ac0', '#9ad0ff', '#ffe07a', '#b8f0a0', '#d8b0ff'];
+function drawItem(R, it, time) {
+  const { x, y, k } = it;
+  switch (it.kind) {
+    case 'snow': R('#ffffff', x - 3, y, 7, 2); R('#ffffff', x - 2, y - 1, 5, 1); R('#dfe8f4', x - 3, y + 2, 7, 1); break;
+    case 'pine':
+      R('#2e7a2a', x - 1, y - 14, 3, 2); R('#2e7a2a', x - 3, y - 12, 7, 3); R('#2e7a2a', x - 5, y - 9, 11, 4); R('#2e7a2a', x - 7, y - 5, 15, 4);
+      R('#ffffff', x - 1, y - 14, 3, 1); R('#ffffff', x - 4, y - 9, 3, 1); R('#ffffff', x + 2, y - 5, 4, 1);
+      R('#6b4423', x - 1, y - 1, 3, 3); R('#ffd84a', x, y - 16, 1, 2);
+      for (const [dx, dy, col] of [[-2, -11, '#e04040'], [2, -8, '#4a8ae0'], [-4, -4, '#ffd84a'], [4, -3, '#e04040'], [0, -6, '#ffd84a']]) R(col, x + dx, y + dy, 1, 1);
+      break;
+    case 'egg': {
+      const col = EGG[Math.floor(k * EGG.length)];
+      R('#2a1a10', x - 2, y - 6, 5, 1); R('#2a1a10', x - 3, y - 5, 7, 5); R('#2a1a10', x - 2, y, 5, 1);
+      R(col, x - 1, y - 5, 3, 1); R(col, x - 2, y - 4, 5, 4); R(col, x - 1, y, 3, 1);
+      R('#ffffff', x - 2, y - 3, 5, 1); R(EGG[(Math.floor(k * EGG.length) + 2) % EGG.length], x - 2, y - 1, 5, 1); R('rgba(0,0,0,0.15)', x - 2, y + 1, 5, 1);
+      break;
+    }
+    case 'bloom': R('#3f9a3a', x, y - 1, 1, 3); R(k < 0.5 ? '#ffb0d0' : '#d8b0ff', x - 1, y - 3, 3, 2); R('#ffe07a', x, y - 3, 1, 1); break;
+    case 'pumpkin': {
+      R('#3f7a2a', x, y - 7, 1, 2);
+      R('#e8781a', x - 3, y - 5, 7, 5); R('#e8781a', x - 4, y - 4, 9, 3); R('#b8560e', x - 1, y - 5, 1, 5); R('#b8560e', x + 1, y - 5, 1, 5);
+      const glow = (0.75 + 0.25 * Math.sin(time * 6 + k * 10)).toFixed(2);
+      R(`rgba(255,220,80,${glow})`, x - 2, y - 4, 1, 1); R(`rgba(255,220,80,${glow})`, x + 2, y - 4, 1, 1); R(`rgba(255,220,80,${glow})`, x - 2, y - 2, 5, 1);
+      break;
+    }
+    case 'daisy': R('#ffffff', x - 1, y - 2, 3, 1); R('#ffffff', x, y - 3, 1, 3); R('#ffd23a', x, y - 2, 1, 1); break;
+    case 'sunflower':
+      R('#3f9a3a', x, y - 8, 1, 8); R('#3f9a3a', x - 2, y - 4, 2, 1); R('#3f9a3a', x + 1, y - 5, 2, 1);
+      R('#ffd23a', x - 2, y - 12, 5, 5); R('#ffd23a', x - 3, y - 11, 7, 3); R('#6a4020', x - 1, y - 11, 3, 3);
+      break;
+    // ---- Space Farm ----
+    case 'crater': R('#6a6a8a', x - 3, y - 1, 7, 2); R('#4a4a6a', x - 2, y - 1, 5, 1); R('#8a8aa8', x - 3, y + 1, 7, 1); break;
+    case 'moonrock': R('#8a8aa0', x - 2, y - 3, 4, 3); R('#a8a8c0', x - 1, y - 3, 2, 1); R('#5a5a78', x - 2, y - 1, 4, 1); break;
+    case 'rocket':
+      R('#e8ecf4', x - 2, y - 14, 5, 12); R('#e8ecf4', x - 1, y - 16, 3, 2); R('#e04040', x, y - 18, 1, 2); R('#e04040', x - 1, y - 16, 3, 1);
+      R('#6ab8f0', x - 1, y - 11, 3, 3); R('#3a70b0', x, y - 10, 1, 1);
+      R('#e04040', x - 4, y - 5, 2, 4); R('#e04040', x + 3, y - 5, 2, 4); R('#8a96a4', x - 1, y - 2, 3, 2);
+      if (Math.floor(time * 6) % 2) R('#ffd84a', x, y, 1, 1);
+      break;
+    case 'planet':
+      R('#f0a060', x - 4, y - 4, 9, 9); R('#f0a060', x - 5, y - 2, 11, 5); R('#c87840', x - 3, y, 7, 1); R('#ffd0a0', x - 2, y - 3, 3, 1);
+      R('#e8d8ff', x - 8, y + 1, 17, 1); R('#c8b8f0', x - 7, y + 2, 2, 1); R('#c8b8f0', x + 6, y, 2, 1);
+      break;
+    // ---- Castle Farm ----
+    case 'banner': {
+      const col = ['#d03040', '#3a6ad0', '#e8b020'][Math.floor(k * 3)], wave = Math.floor(time * 3 + k * 6) % 2;
+      R('#6a4a2a', x, y - 13, 1, 13); R('#ffd84a', x, y - 14, 1, 1);
+      R(col, x + 1, y - 12, 5, 6); R(col, x + 1, y - 6, 2 + wave, 1); R(col, x + 4 - wave, y - 6, 2, 1); R('#ffffff', x + 3, y - 10, 1, 2);
+      break;
+    }
+    case 'wall':
+      R('#9a9aa0', x - 6, y - 5, 13, 5); R('#b8b8c0', x - 6, y - 5, 13, 1);
+      for (const dx of [-6, -2, 2, 6]) R('#9a9aa0', x + dx, y - 7, 2, 2);
+      R('#7a7a82', x - 3, y - 3, 1, 1); R('#7a7a82', x + 2, y - 2, 1, 1); R('#7a7a82', x - 5, y - 1, 13, 1);
+      break;
+    case 'torch': {
+      R('#6a4a2a', x, y - 7, 1, 7); R('#4a3a2a', x - 1, y - 8, 3, 1);
+      const f = Math.floor(time * 8 + k * 10) % 3;
+      R('#ff8a2a', x - 1, y - 10, 3, 2); R('#ffd84a', x, y - 11 - (f === 1 ? 1 : 0), 1, 2);
+      break;
+    }
+    case 'shield': R('#3a6ad0', x - 2, y - 5, 5, 4); R('#3a6ad0', x - 1, y - 1, 3, 1); R('#ffd84a', x, y - 5, 1, 5); R('#ffd84a', x - 2, y - 4, 5, 1); break;
+    // ---- Bee Farm ----
+    case 'hive':
+      R('#f0e0b0', x - 4, y - 7, 9, 7); R('#d8c890', x - 4, y - 4, 9, 1); R('#d8c890', x - 4, y - 2, 9, 1);
+      R('#c89a58', x - 5, y - 8, 11, 1); R('#4a3a2a', x - 1, y - 1, 3, 1); R('#6a5a3a', x - 4, y, 2, 1); R('#6a5a3a', x + 3, y, 2, 1);
+      break;
+    case 'honeypot': R('#e8a020', x - 2, y - 4, 5, 4); R('#ffd060', x - 1, y - 4, 2, 1); R('#c87810', x - 2, y - 5, 5, 1); R('#ffffff', x - 1, y - 2, 3, 1); break;
+    case 'wildflower': { const col = ['#ff8ab0', '#ffffff', '#c8a0ff', '#ffd84a'][Math.floor(k * 4)]; R('#3f9a3a', x, y - 2, 1, 3); R(col, x - 1, y - 3, 3, 1); R(col, x, y - 4, 1, 3); R('#ffe07a', x, y - 3, 1, 1); break; }
+    default: break;
+  }
+}
+
 function drawThemeBack(c, theme, time) {
-  if (!theme || theme === 'none') return;
+  const def = THEME_DEFS[theme];
+  if (!def) return;
   const R = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
-  if (theme === 'christmas') {
-    // snow on the farmhouse roof and along the fence top
+  if (def.roofSnow) {
+    // snow on the farmhouse roof
     for (let row = 0; row < 4; row++) { const inset = Math.round((13 - row) * 1.1); R('#ffffff', 130 + inset, 8 + row, 60 - inset * 2, 1); }
     R('#f4f8ff', 129, 21, 62, 1);
   }
-  for (const it of items) {
-    const { x, y, k } = it;
-    switch (it.kind) {
-      case 'snow': R('#ffffff', x - 3, y, 7, 2); R('#ffffff', x - 2, y - 1, 5, 1); R('#dfe8f4', x - 3, y + 2, 7, 1); break;
-      case 'pine':
-        R('#2e7a2a', x - 1, y - 14, 3, 2); R('#2e7a2a', x - 3, y - 12, 7, 3); R('#2e7a2a', x - 5, y - 9, 11, 4); R('#2e7a2a', x - 7, y - 5, 15, 4);
-        R('#ffffff', x - 1, y - 14, 3, 1); R('#ffffff', x - 4, y - 9, 3, 1); R('#ffffff', x + 2, y - 5, 4, 1);
-        R('#6b4423', x - 1, y - 1, 3, 3); R('#ffd84a', x, y - 16, 1, 2);
-        for (const [dx, dy, col] of [[-2, -11, '#e04040'], [2, -8, '#4a8ae0'], [-4, -4, '#ffd84a'], [4, -3, '#e04040'], [0, -6, '#ffd84a']]) R(col, x + dx, y + dy, 1, 1);
-        break;
-      case 'egg': {
-        const col = EGG[Math.floor(k * EGG.length)];
-        R('#2a1a10', x - 2, y - 6, 5, 1); R('#2a1a10', x - 3, y - 5, 7, 5); R('#2a1a10', x - 2, y, 5, 1);
-        R(col, x - 1, y - 5, 3, 1); R(col, x - 2, y - 4, 5, 4); R(col, x - 1, y, 3, 1);
-        R('#ffffff', x - 2, y - 3, 5, 1); R(EGG[(Math.floor(k * EGG.length) + 2) % EGG.length], x - 2, y - 1, 5, 1); R('rgba(0,0,0,0.15)', x - 2, y + 1, 5, 1);
-        break;
-      }
-      case 'bloom': R('#3f9a3a', x, y - 1, 1, 3); R(k < 0.5 ? '#ffb0d0' : '#d8b0ff', x - 1, y - 3, 3, 2); R('#ffe07a', x, y - 3, 1, 1); break;
-      case 'pumpkin': {
-        R('#3f7a2a', x, y - 7, 1, 2);
-        R('#e8781a', x - 3, y - 5, 7, 5); R('#e8781a', x - 4, y - 4, 9, 3); R('#b8560e', x - 1, y - 5, 1, 5); R('#b8560e', x + 1, y - 5, 1, 5);
-        const glow = 0.75 + 0.25 * Math.sin(time * 6 + k * 10);
-        R(`rgba(255,220,80,${glow.toFixed(2)})`, x - 2, y - 4, 1, 1); R(`rgba(255,220,80,${glow.toFixed(2)})`, x + 2, y - 4, 1, 1);
-        R(`rgba(255,220,80,${glow.toFixed(2)})`, x - 2, y - 2, 5, 1);
-        break;
-      }
-      case 'daisy': R('#ffffff', x - 1, y - 2, 3, 1); R('#ffffff', x, y - 3, 1, 3); R('#ffd23a', x, y - 2, 1, 1); break;
-      case 'sunflower':
-        R('#3f9a3a', x, y - 8, 1, 8); R('#3f9a3a', x - 2, y - 4, 2, 1); R('#3f9a3a', x + 1, y - 5, 2, 1);
-        R('#ffd23a', x - 2, y - 12, 5, 5); R('#ffd23a', x - 3, y - 11, 7, 3); R('#6a4020', x - 1, y - 11, 3, 3);
-        break;
-      default: break;
+  for (const it of items) drawItem(R, it, time);
+}
+
+function drawFlyer(R, b, time) {
+  const t = time * b.sp + b.ph;
+  switch (b.kind) {
+    case 'bat': {
+      const x = b.cx + Math.cos(t) * b.rx, y = b.cy + Math.sin(t * 2) * b.ry, up = Math.floor(time * 10 + b.ph) % 2;
+      R('#1a1420', x - 1, y, 3, 2);
+      if (up) { R('#1a1420', x - 4, y - 1, 3, 1); R('#1a1420', x + 2, y - 1, 3, 1); } else { R('#1a1420', x - 4, y + 1, 3, 1); R('#1a1420', x + 2, y + 1, 3, 1); }
+      break;
     }
+    case 'butterfly': {
+      const x = b.cx + Math.cos(t) * b.rx, y = b.cy + Math.sin(t * 1.7) * b.ry, open = Math.floor(time * 8 + b.ph) % 2;
+      R('#2a1a10', x, y, 1, 2);
+      if (open) { R(b.col, x - 2, y - 1, 2, 2); R(b.col, x + 1, y - 1, 2, 2); } else { R(b.col, x - 1, y - 1, 1, 2); R(b.col, x + 1, y - 1, 1, 2); }
+      break;
+    }
+    case 'ufo': {
+      const x = b.cx + Math.sin(t) * b.rx, y = b.cy + Math.sin(t * 3) * b.ry;
+      R('#a8f0ff', x - 2, y - 3, 5, 2); R('#b8c4d0', x - 5, y - 1, 11, 2); R('#7a8696', x - 4, y + 1, 9, 1);
+      const blink = Math.floor(time * 4) % 3;
+      for (let i = 0; i < 3; i++) R(i === blink ? '#ffd84a' : '#5a6a7a', x - 3 + i * 3, y, 1, 1);
+      break;
+    }
+    case 'bee': {
+      const x = b.cx + Math.cos(t) * b.rx, y = b.cy + Math.sin(t * 2.3) * b.ry, flap = Math.floor(time * 20 + b.ph) % 2;
+      R('#ffd84a', x - 1, y, 3, 2); R('#2a1a10', x, y, 1, 2);
+      R(flap ? '#ffffff' : '#d8ecff', x - 1, y - 1 - flap, 2, 1);
+      break;
+    }
+    default: break;
   }
 }
 
 function drawThemeFront(c, theme, time, dt, bounds) {
-  if (!theme || theme === 'none') return;
+  const def = THEME_DEFS[theme];
+  if (!def) return;
   const R = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
-  if (theme === 'christmas') {
+  if (def.eaveLights) {
     // twinkling lights along the eave
     const cols = ['#e04040', '#40c040', '#ffd84a', '#4a8ae0'];
-    for (let i = 0, x = 131; x < 190; x += 4, i++) {
-      const on = Math.floor(time * 2 + i) % 3 !== 0;
-      R(on ? cols[i % 4] : '#5a5a5a', x, 22, 1, 1);
-    }
-    for (const f of flakes) {
+    for (let i = 0, x = 131; x < 190; x += 4, i++) R(Math.floor(time * 2 + i) % 3 !== 0 ? cols[i % 4] : '#5a5a5a', x, 22, 1, 1);
+  }
+  if (def.tint) { c.fillStyle = def.tint; c.fillRect(bounds.x0, bounds.y0, bounds.x1 - bounds.x0, bounds.y1 - bounds.y0); }
+  for (const f of flakes) {
+    if (f.kind === 'flake') {
       f.y += f.v * dt; f.x += Math.sin(time + f.d) * 4 * dt;
       if (f.y > bounds.y1) { f.y = bounds.y0 - 2; f.x = bounds.x0 + Math.random() * (bounds.x1 - bounds.x0); }
       R('#ffffff', f.x, f.y, 1, 1);
-    }
-  } else if (theme === 'halloween') {
-    c.fillStyle = 'rgba(70,24,100,0.20)';
-    c.fillRect(bounds.x0, bounds.y0, bounds.x1 - bounds.x0, bounds.y1 - bounds.y0);
-    for (const b of flyers) {
-      const t = time * b.sp + b.ph, x = b.cx + Math.cos(t) * b.rx, y = b.cy + Math.sin(t * 2) * b.ry, up = Math.floor(time * 10 + b.ph) % 2;
-      R('#1a1420', x - 1, y, 3, 2);
-      if (up) { R('#1a1420', x - 4, y - 1, 3, 1); R('#1a1420', x + 2, y - 1, 3, 1); } else { R('#1a1420', x - 4, y + 1, 3, 1); R('#1a1420', x + 2, y + 1, 3, 1); }
-    }
-  } else if (theme === 'summer') {
-    c.fillStyle = 'rgba(255,200,90,0.07)';
-    c.fillRect(bounds.x0, bounds.y0, bounds.x1 - bounds.x0, bounds.y1 - bounds.y0);
-    for (const b of flyers) {
-      const t = time * b.sp + b.ph, x = b.cx + Math.cos(t) * b.rx, y = b.cy + Math.sin(t * 1.7) * b.ry, open = Math.floor(time * 8 + b.ph) % 2;
-      R('#2a1a10', x, y, 1, 2);
-      if (open) { R(b.col, x - 2, y - 1, 2, 2); R(b.col, x + 1, y - 1, 2, 2); } else { R(b.col, x - 1, y - 1, 1, 2); R(b.col, x + 1, y - 1, 1, 2); }
+    } else if (f.kind === 'star') {
+      const tw = Math.sin(time * 2 + f.d * 3);
+      if (tw > -0.4) R(tw > 0.7 ? '#ffffff' : '#c8c8f0', f.x, f.y, 1, 1);
+      if (tw > 0.93) { R('#ffffff', f.x - 1, f.y, 1, 1); R('#ffffff', f.x + 1, f.y, 1, 1); }
     }
   }
+  for (const b of flyers) drawFlyer(R, b, time);
 }
 
-return {setupTheme,drawThemeBack,drawThemeFront};
+// A small preview of a theme for the shop (w x h pixels, static).
+function drawThemeSample(c, theme, w, h) {
+  const def = THEME_DEFS[theme];
+  const R = (col, x, y, ww, hh) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), ww, hh); };
+  R('#5fa341', 0, 0, w, h);
+  if (!def) return;
+  const kinds = (def.items || []).map((i) => i[0]).filter((k) => !['planet'].includes(k));
+  const spotsXY = [[6, h - 3], [w - 6, h - 6], [w / 2, h / 2 + 4], [6, h / 2 - 2], [w - 7, h / 2 - 5]];
+  spotsXY.forEach(([x, y], i) => { const kind = kinds[i % kinds.length]; if (kind) drawItem(R, { kind, x: Math.round(x), y: Math.round(y), k: i / 5 }, 0.3); });
+  if (def.tint) { c.fillStyle = def.tint; c.fillRect(0, 0, w, h); }
+  if (def.sky && def.sky.stars) for (let i = 0; i < 8; i++) R('#ffffff', (i * 7) % w, (i * 5) % 12, 1, 1);
+  for (const [kind] of def.flyers || []) drawFlyer(R, { kind, cx: w / 2, cy: 6, rx: 0, ry: 0, sp: 0, ph: 0, col: '#ff7aa0' }, 0);
+}
+
+return {THEME_DEFS,themeAnimals,setupTheme,drawThemeBack,drawThemeFront,drawThemeSample};
 })();
 const M_shop = (() => {
 // Shop: in-app purchases through RevenueCat (Google Play Billing underneath) and opt-in rewarded ads
@@ -3352,11 +3552,13 @@ return {unlockAudio,applyVolumes,suspendAudio,resumeAudio,sfx};
 })();
 const M_ui = (() => {
 // DOM side: HUD, tabs, panels, character creator, modals.
-const { GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS: O, TUNE_MAX, COIN_CHANCE, MILESTONES, mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, } = M_data;
+const { GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS: O, TUNE_MAX, COIN_CHANCE, MILESTONES, mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, seasonWindow, productAvailable, } = M_data;
 
 const { G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress, claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday, replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, } = M_state;
 
-const { fmt, fmtTime } = M_util;
+const { fmt, fmtTime, fmtCountdown } = M_util;
+
+const { drawThemeSample } = M_themes;
 
 const { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } = M_sprites;
 
@@ -3854,7 +4056,7 @@ function buildCreator({ onDone, doneText, first = false } = {}) {
     ['Overalls length', 'length', O.length, 'chip'], ['Extras', 'extra', O.extra, 'chip'],
     ['Full outfit (replaces hat, shirt and overalls)', 'outfit', O.outfit, 'chip'], ['Farm theme', 'theme', O.theme, 'chip'],
   ];
-  const chipText = (o) => ({ flowercrown: 'flower crown', none: 'none', bowtie: 'bow tie', eyepatch: 'eye patch', beach: 'beach' }[o] || o);
+  const chipText = (o) => ({ flowercrown: 'flower crown', none: 'none', bowtie: 'bow tie', eyepatch: 'eye patch', beach: 'beach', space: 'space farm', castle: 'castle farm', bees: 'bee farm' }[o] || o);
   const refreshers = [];
   for (const [label, key, opts, kind] of groups) {
     if (first && key !== 'body' && key !== 'skin') continue;
@@ -3891,6 +4093,7 @@ function buildCreator({ onDone, doneText, first = false } = {}) {
       b.classList.toggle('locked', locked);
       const premium = PREMIUM.has(lookKey(key, val));
       b.classList.toggle('premium', premium);
+      b.hidden = locked && premium && !productAvailable(PREMIUM.get(lookKey(key, val)));
       if (kind === 'chip') b.innerHTML = `${locked ? px('lock') : ''}${chipText(o)}${locked ? (premium ? '<small>Shop</small>' : `<small>${px('potato')}${fmt(unlockAt(key, val))}</small>`) : ''}`;
       });
     };
@@ -4067,6 +4270,12 @@ function cloudSection() {
 
 // ---------- shop ----------
 function shopPreview(grants) {
+  if (grants.length === 1 && grants[0].startsWith('theme:')) {
+    const tc = el('canvas', 'ic shopic');
+    tc.width = 22; tc.height = 33;
+    drawThemeSample(tc.getContext('2d'), grants[0].slice(6), 22, 33);
+    return tc;
+  }
   const cv = el('canvas', 'ic shopic');
   cv.width = 22; cv.height = 33;
   const c = cv.getContext('2d');
@@ -4132,15 +4341,19 @@ function panelShop({ focus } = {}) {
     });
   }
 
-  // cosmetics
-  const section = (title, icon, list, kindLabel) => {
+  // cosmetics. Timed items (seasonal packs) only show while on sale, or once owned, with a countdown.
+  const section = (title, icon, list, kindLabel, emptyNote) => {
     root.appendChild(el('div', 'branch', `${px(icon)} ${title}`));
+    const empty = emptyNote ? root.appendChild(el('div', 'note', emptyNote)) : null;
+    const shown = [];
     for (const item of list) {
       const row = el('div', 'row');
       row.dataset.product = item.id;
       row.appendChild(shopPreview(item.grants));
-      const info = el('div', 'info', `<b>${item.name}</b><small>${item.desc || kindLabel}</small><small>Shop only: can't be unlocked by picking</small>`);
+      const timed = !!seasonWindow(item.id);
+      const info = el('div', 'info', `<b>${item.name}${timed ? ' <span class="lvl ltd">Limited time</span>' : ''}</b><small>${item.desc || kindLabel}</small><small class="when">Shop only: can't be unlocked by picking</small>`);
       row.appendChild(info);
+      shown.push(row);
       const btn = el('button', 'buy', '');
       row.appendChild(btn);
       root.appendChild(row);
@@ -4149,14 +4362,19 @@ function panelShop({ focus } = {}) {
         act(() => buy(item.id), btn);
       };
       rows.push(() => {
-        const owned = ownsProduct(item.id);
+        const owned = ownsProduct(item.id), now = Date.now(), onSale = productAvailable(item.id, now);
+        row.hidden = !owned && !onSale;
+        if (timed && !owned && onSale) setText(info.querySelector('.when'), `Leaves the shop in ${fmtCountdown(seasonWindow(item.id, now).end - now)}`);
+        else if (timed && owned) setText(info.querySelector('.when'), 'Yours to keep');
         setHTML(btn, owned ? `Owned ${px('check')}<small>Wear it</small>` : shop.busy ? '…' : `Buy<small>${priceOf(item.id, item.price)}</small>`);
         btn.classList.toggle('no', !owned && (!isNative || shop.busy));
         btn.classList.toggle('coin', owned);
       });
     }
+    if (empty) rows.push(() => { empty.hidden = shown.some((r) => !r.hidden); });
   };
-  section('Seasonal themes', 'star', SHOP.seasons, 'Farm theme + outfit');
+  section('Seasonal packs', 'star', SHOP.seasons, 'Farm theme + outfit', 'Seasonal packs come to the shop two weeks before each holiday: Easter, Halloween, Summer (from 17 November) and Christmas.');
+  section('Farm themes', 'star', SHOP.themes, 'Farm theme');
   section('Full outfits', 'star', SHOP.outfits, 'Full outfit');
   section('Farmer items', 'star', SHOP.items, 'Wear it with any outfit');
 
@@ -4215,7 +4433,7 @@ const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFu
 
 const { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier } = M_sprites;
 
-const { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } = M_life;
+const { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme } = M_life;
 
 const { startTitle, stopTitle } = M_title;
 
@@ -4233,7 +4451,7 @@ const { initShop, initAds, setShopToast } = M_shop;
 
 const { initCloud, uploadNow } = M_cloud;
 
-const { setupTheme, drawThemeBack, drawThemeFront } = M_themes;
+const { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } = M_themes;
 
 const { submitScore } = M_leaderboard;
 
@@ -4371,6 +4589,7 @@ function render() {
   const theme = s.look.theme;
   const bounds = { x0: -view.ox, x1: view.cw - view.ox, y0: -view.oy, y1: view.ch - view.oy };
   if (theme && theme !== 'none') { setupTheme(theme, def.seed, bounds, scenery(def)); drawThemeBack(ctx, theme, time); }
+  setAnimalTheme(themeAnimals(theme));
   drawAnimals(ctx);
 
   // plots

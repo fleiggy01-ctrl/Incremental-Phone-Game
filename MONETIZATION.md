@@ -23,6 +23,11 @@ Product titles in the Play Console should say **Skill Coins** (e.g. "100 Skill C
 | `season_easter` | Non-consumable | A$9.99 | Easter egg farm theme + bunny suit |
 | `season_halloween` | Non-consumable | A$9.99 | Halloween farm theme + witch costume |
 | `season_summer` | Non-consumable | A$9.99 | Sunflower farm theme + beach outfit |
+
+Seasonal packs only show in the shop near their holiday (AEST): Easter from 14 days before Easter Sunday to the end of Easter Monday; Halloween 17-31 October; Summer 17 November to 31 December; Christmas 11-25 December. Owners keep them forever. Keep the products **active** in the Play Console all year (the game hides them, Google doesn't need to).
+| `theme_space` | Non-consumable | A$9.99 | Space Farm theme (goes with the Astronaut) |
+| `theme_castle` | Non-consumable | A$9.99 | Castle Farm theme (goes with the Knight) |
+| `theme_bees` | Non-consumable | A$9.99 | Bee Farm theme (goes with the Beekeeper) |
 | `outfit_astronaut` | Non-consumable | A$9.99 | Astronaut outfit |
 | `outfit_knight` | Non-consumable | A$9.99 | Knight armour |
 | `outfit_beekeeper` | Non-consumable | A$9.99 | Beekeeper suit |

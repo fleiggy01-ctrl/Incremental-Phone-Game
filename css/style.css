@@ -124,6 +124,7 @@ canvas.ic { width: 30px; height: 30px; }
 .row .info b { display: block; color: var(--ink); }
 .row .info small { color: var(--ink-dim); display: block; font-size: 11.5px; font-weight: 600; }
 .lvl { color: #b0560e; font-size: 12px; margin-left: 4px; }
+.lvl.ltd { background: #d03040; color: #fff; padding: 0 4px; font-size: 10px; clip-path: var(--notch); white-space: nowrap; }
 .buy { flex: none; min-width: 80px; background: var(--green); color: var(--cream); padding: 6px 6px 8px; text-align: center; text-shadow: 1px 1px 0 var(--outline); }
 .buy small { display: block; font-size: 11px; white-space: nowrap; }
 .buy small .px { width: 14px; height: 14px; margin-right: 2px; vertical-align: -3px; }

@@ -1,6 +1,31 @@
-// Seasonal farm themes from the shop: decorations drawn over the farm in game coordinates.
+// Farm themes from the shop: decorations drawn over the farm in game coordinates.
+// Each theme is data: what to scatter on the ground, what happens in the sky, an optional tint,
+// and optionally which animals replace the cows, sheep and hens (see life.js).
 // back: on the ground (under animals and the farmer). front: in the air and an overall tint.
 import { rng } from './util.js?v=19';
+
+// items: [kind, count, size, where] (where: 'ground' anywhere free, 'top' upper farm only)
+// sky: { flakes, stars, petals, rain, fireflies } ; flyers: [[kind, count]] ; tint: css colour over everything
+export const THEME_DEFS = {
+  christmas: { items: [['snow', 22, 4], ['pine', 1, 9, 'top']], sky: { flakes: 46 }, roofSnow: true, eaveLights: true },
+  easter: { items: [['egg', 26, 3], ['bloom', 26, 2]] },
+  halloween: { items: [['pumpkin', 8, 5]], flyers: [['bat', 3]], tint: 'rgba(70,24,100,0.20)' },
+  summer: { items: [['sunflower', 20, 4], ['daisy', 16, 2]], flyers: [['butterfly', 4]], tint: 'rgba(255,200,90,0.07)' },
+  space: {
+    items: [['crater', 10, 4], ['moonrock', 8, 3], ['rocket', 1, 9, 'top'], ['planet', 1, 8, 'sky']],
+    sky: { stars: 40 }, flyers: [['ufo', 1]], tint: 'rgba(30,18,90,0.30)',
+    animals: { cow: 'mooncow', sheep: 'moonsheep', hen: 'alien', brownhen: 'alien' },
+  },
+  castle: {
+    items: [['banner', 5, 5], ['wall', 4, 7], ['torch', 4, 3], ['shield', 3, 4]],
+    tint: 'rgba(60,50,40,0.08)', animals: { cow: 'horse' },
+  },
+  bees: {
+    items: [['hive', 5, 5], ['honeypot', 4, 3], ['wildflower', 26, 2]],
+    flyers: [['bee', 9]], tint: 'rgba(255,210,80,0.06)',
+  },
+};
+export const themeAnimals = (theme) => (THEME_DEFS[theme] && THEME_DEFS[theme].animals) || null;
 
 let key = '', items = [], flakes = [], flyers = [];
 
@@ -17,104 +42,190 @@ function spots(r, n, bounds, blocked, size) {
   return out;
 }
 
+const BUTTERFLY = ['#ff7aa0', '#7ec8f0', '#ffd84a', '#c88af0'];
 // bounds: visible game area { x0, x1, y0, y1 }; blocked: boxes to keep clear
 export function setupTheme(theme, seed, bounds, blocked) {
   const k = `${theme}|${seed}|${Math.round(bounds.x0)}|${Math.round(bounds.y1)}`;
   if (k === key) return;
   key = k;
-  const r = rng(`${seed}-theme-${theme}`);
+  const def = THEME_DEFS[theme];
   items = []; flakes = []; flyers = [];
-  if (theme === 'christmas') {
-    items = spots(r, 22, bounds, blocked, 4).map((s) => ({ ...s, kind: 'snow' }));
-    const tree = spots(r, 1, { ...bounds, y0: 8, y1: 56 }, blocked, 9)[0];
-    if (tree) items.push({ ...tree, kind: 'pine' });
-    for (let i = 0; i < 46; i++) flakes.push({ x: bounds.x0 + r() * (bounds.x1 - bounds.x0), y: bounds.y0 + r() * (bounds.y1 - bounds.y0), v: 6 + r() * 8, d: r() * 6 });
-  } else if (theme === 'easter') {
-    items = [...spots(r, 26, bounds, blocked, 3).map((s) => ({ ...s, kind: 'egg' })), ...spots(r, 26, bounds, blocked, 2).map((s) => ({ ...s, kind: 'bloom' }))];
-  } else if (theme === 'halloween') {
-    items = spots(r, 8, bounds, blocked, 5).map((s) => ({ ...s, kind: 'pumpkin' }));
-    for (let i = 0; i < 3; i++) flyers.push({ cx: 150 + r() * 30, cy: 6 + r() * 14, rx: 14 + r() * 18, ry: 4 + r() * 5, sp: 0.8 + r() * 0.6, ph: r() * 6, kind: 'bat' });
-  } else if (theme === 'summer') {
-    items = [...spots(r, 20, bounds, blocked, 4).map((s) => ({ ...s, kind: 'sunflower' })), ...spots(r, 16, bounds, blocked, 2).map((s) => ({ ...s, kind: 'daisy' }))];
-    for (let i = 0; i < 4; i++) flyers.push({ cx: bounds.x0 + r() * (bounds.x1 - bounds.x0), cy: 10 + r() * 40, rx: 10 + r() * 20, ry: 6 + r() * 8, sp: 0.4 + r() * 0.4, ph: r() * 6, kind: 'butterfly', col: ['#ff7aa0', '#7ec8f0', '#ffd84a', '#c88af0'][i] });
+  if (!def) return;
+  const r = rng(`${seed}-theme-${theme}`);
+  const W = bounds.x1 - bounds.x0, H = bounds.y1 - bounds.y0;
+  for (const [kind, n, size, where] of def.items || []) {
+    if (where === 'sky') { items.push({ kind, x: Math.round(bounds.x0 + 12 + r() * 40), y: Math.round(8 + r() * 8), k: r() }); continue; }
+    const area = where === 'top' ? { ...bounds, y0: 8, y1: 56 } : bounds;
+    items.push(...spots(r, n, area, blocked, size).map((s) => ({ ...s, kind })));
+  }
+  // things lower on screen are drawn later so they overlap correctly
+  items.sort((a, b) => (a.kind === 'planet' ? -1 : b.kind === 'planet' ? 1 : a.y - b.y));
+  const sky = def.sky || {};
+  const scatter = (n, extra) => { for (let i = 0; i < n; i++) flakes.push({ x: bounds.x0 + r() * W, y: bounds.y0 + r() * H, v: 6 + r() * 8, d: r() * 6, ...extra(i) }); };
+  if (sky.flakes) scatter(sky.flakes, () => ({ kind: 'flake' }));
+  if (sky.stars) scatter(sky.stars, () => ({ kind: 'star', y: bounds.y0 + r() * Math.min(H, 70) }));
+  for (const [kind, n] of def.flyers || []) for (let i = 0; i < n; i++) {
+    const f = { kind, ph: r() * 6, col: BUTTERFLY[i % BUTTERFLY.length] };
+    if (kind === 'bat') Object.assign(f, { cx: 150 + r() * 30, cy: 6 + r() * 14, rx: 14 + r() * 18, ry: 4 + r() * 5, sp: 0.8 + r() * 0.6 });
+    else if (kind === 'ufo') Object.assign(f, { cx: bounds.x0 + W / 2, cy: 12, rx: W / 2 - 14, ry: 4, sp: 0.25 });
+    else if (kind === 'bee') Object.assign(f, { cx: bounds.x0 + r() * W, cy: 30 + r() * (H - 40), rx: 6 + r() * 12, ry: 4 + r() * 8, sp: 1.6 + r() * 1.4 });
+    else Object.assign(f, { cx: bounds.x0 + r() * W, cy: 10 + r() * 40, rx: 10 + r() * 20, ry: 6 + r() * 8, sp: 0.4 + r() * 0.4 });
+    flyers.push(f);
   }
 }
 
 const EGG = ['#ff9ac0', '#9ad0ff', '#ffe07a', '#b8f0a0', '#d8b0ff'];
+function drawItem(R, it, time) {
+  const { x, y, k } = it;
+  switch (it.kind) {
+    case 'snow': R('#ffffff', x - 3, y, 7, 2); R('#ffffff', x - 2, y - 1, 5, 1); R('#dfe8f4', x - 3, y + 2, 7, 1); break;
+    case 'pine':
+      R('#2e7a2a', x - 1, y - 14, 3, 2); R('#2e7a2a', x - 3, y - 12, 7, 3); R('#2e7a2a', x - 5, y - 9, 11, 4); R('#2e7a2a', x - 7, y - 5, 15, 4);
+      R('#ffffff', x - 1, y - 14, 3, 1); R('#ffffff', x - 4, y - 9, 3, 1); R('#ffffff', x + 2, y - 5, 4, 1);
+      R('#6b4423', x - 1, y - 1, 3, 3); R('#ffd84a', x, y - 16, 1, 2);
+      for (const [dx, dy, col] of [[-2, -11, '#e04040'], [2, -8, '#4a8ae0'], [-4, -4, '#ffd84a'], [4, -3, '#e04040'], [0, -6, '#ffd84a']]) R(col, x + dx, y + dy, 1, 1);
+      break;
+    case 'egg': {
+      const col = EGG[Math.floor(k * EGG.length)];
+      R('#2a1a10', x - 2, y - 6, 5, 1); R('#2a1a10', x - 3, y - 5, 7, 5); R('#2a1a10', x - 2, y, 5, 1);
+      R(col, x - 1, y - 5, 3, 1); R(col, x - 2, y - 4, 5, 4); R(col, x - 1, y, 3, 1);
+      R('#ffffff', x - 2, y - 3, 5, 1); R(EGG[(Math.floor(k * EGG.length) + 2) % EGG.length], x - 2, y - 1, 5, 1); R('rgba(0,0,0,0.15)', x - 2, y + 1, 5, 1);
+      break;
+    }
+    case 'bloom': R('#3f9a3a', x, y - 1, 1, 3); R(k < 0.5 ? '#ffb0d0' : '#d8b0ff', x - 1, y - 3, 3, 2); R('#ffe07a', x, y - 3, 1, 1); break;
+    case 'pumpkin': {
+      R('#3f7a2a', x, y - 7, 1, 2);
+      R('#e8781a', x - 3, y - 5, 7, 5); R('#e8781a', x - 4, y - 4, 9, 3); R('#b8560e', x - 1, y - 5, 1, 5); R('#b8560e', x + 1, y - 5, 1, 5);
+      const glow = (0.75 + 0.25 * Math.sin(time * 6 + k * 10)).toFixed(2);
+      R(`rgba(255,220,80,${glow})`, x - 2, y - 4, 1, 1); R(`rgba(255,220,80,${glow})`, x + 2, y - 4, 1, 1); R(`rgba(255,220,80,${glow})`, x - 2, y - 2, 5, 1);
+      break;
+    }
+    case 'daisy': R('#ffffff', x - 1, y - 2, 3, 1); R('#ffffff', x, y - 3, 1, 3); R('#ffd23a', x, y - 2, 1, 1); break;
+    case 'sunflower':
+      R('#3f9a3a', x, y - 8, 1, 8); R('#3f9a3a', x - 2, y - 4, 2, 1); R('#3f9a3a', x + 1, y - 5, 2, 1);
+      R('#ffd23a', x - 2, y - 12, 5, 5); R('#ffd23a', x - 3, y - 11, 7, 3); R('#6a4020', x - 1, y - 11, 3, 3);
+      break;
+    // ---- Space Farm ----
+    case 'crater': R('#6a6a8a', x - 3, y - 1, 7, 2); R('#4a4a6a', x - 2, y - 1, 5, 1); R('#8a8aa8', x - 3, y + 1, 7, 1); break;
+    case 'moonrock': R('#8a8aa0', x - 2, y - 3, 4, 3); R('#a8a8c0', x - 1, y - 3, 2, 1); R('#5a5a78', x - 2, y - 1, 4, 1); break;
+    case 'rocket':
+      R('#e8ecf4', x - 2, y - 14, 5, 12); R('#e8ecf4', x - 1, y - 16, 3, 2); R('#e04040', x, y - 18, 1, 2); R('#e04040', x - 1, y - 16, 3, 1);
+      R('#6ab8f0', x - 1, y - 11, 3, 3); R('#3a70b0', x, y - 10, 1, 1);
+      R('#e04040', x - 4, y - 5, 2, 4); R('#e04040', x + 3, y - 5, 2, 4); R('#8a96a4', x - 1, y - 2, 3, 2);
+      if (Math.floor(time * 6) % 2) R('#ffd84a', x, y, 1, 1);
+      break;
+    case 'planet':
+      R('#f0a060', x - 4, y - 4, 9, 9); R('#f0a060', x - 5, y - 2, 11, 5); R('#c87840', x - 3, y, 7, 1); R('#ffd0a0', x - 2, y - 3, 3, 1);
+      R('#e8d8ff', x - 8, y + 1, 17, 1); R('#c8b8f0', x - 7, y + 2, 2, 1); R('#c8b8f0', x + 6, y, 2, 1);
+      break;
+    // ---- Castle Farm ----
+    case 'banner': {
+      const col = ['#d03040', '#3a6ad0', '#e8b020'][Math.floor(k * 3)], wave = Math.floor(time * 3 + k * 6) % 2;
+      R('#6a4a2a', x, y - 13, 1, 13); R('#ffd84a', x, y - 14, 1, 1);
+      R(col, x + 1, y - 12, 5, 6); R(col, x + 1, y - 6, 2 + wave, 1); R(col, x + 4 - wave, y - 6, 2, 1); R('#ffffff', x + 3, y - 10, 1, 2);
+      break;
+    }
+    case 'wall':
+      R('#9a9aa0', x - 6, y - 5, 13, 5); R('#b8b8c0', x - 6, y - 5, 13, 1);
+      for (const dx of [-6, -2, 2, 6]) R('#9a9aa0', x + dx, y - 7, 2, 2);
+      R('#7a7a82', x - 3, y - 3, 1, 1); R('#7a7a82', x + 2, y - 2, 1, 1); R('#7a7a82', x - 5, y - 1, 13, 1);
+      break;
+    case 'torch': {
+      R('#6a4a2a', x, y - 7, 1, 7); R('#4a3a2a', x - 1, y - 8, 3, 1);
+      const f = Math.floor(time * 8 + k * 10) % 3;
+      R('#ff8a2a', x - 1, y - 10, 3, 2); R('#ffd84a', x, y - 11 - (f === 1 ? 1 : 0), 1, 2);
+      break;
+    }
+    case 'shield': R('#3a6ad0', x - 2, y - 5, 5, 4); R('#3a6ad0', x - 1, y - 1, 3, 1); R('#ffd84a', x, y - 5, 1, 5); R('#ffd84a', x - 2, y - 4, 5, 1); break;
+    // ---- Bee Farm ----
+    case 'hive':
+      R('#f0e0b0', x - 4, y - 7, 9, 7); R('#d8c890', x - 4, y - 4, 9, 1); R('#d8c890', x - 4, y - 2, 9, 1);
+      R('#c89a58', x - 5, y - 8, 11, 1); R('#4a3a2a', x - 1, y - 1, 3, 1); R('#6a5a3a', x - 4, y, 2, 1); R('#6a5a3a', x + 3, y, 2, 1);
+      break;
+    case 'honeypot': R('#e8a020', x - 2, y - 4, 5, 4); R('#ffd060', x - 1, y - 4, 2, 1); R('#c87810', x - 2, y - 5, 5, 1); R('#ffffff', x - 1, y - 2, 3, 1); break;
+    case 'wildflower': { const col = ['#ff8ab0', '#ffffff', '#c8a0ff', '#ffd84a'][Math.floor(k * 4)]; R('#3f9a3a', x, y - 2, 1, 3); R(col, x - 1, y - 3, 3, 1); R(col, x, y - 4, 1, 3); R('#ffe07a', x, y - 3, 1, 1); break; }
+    default: break;
+  }
+}
+
 export function drawThemeBack(c, theme, time) {
-  if (!theme || theme === 'none') return;
+  const def = THEME_DEFS[theme];
+  if (!def) return;
   const R = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
-  if (theme === 'christmas') {
-    // snow on the farmhouse roof and along the fence top
+  if (def.roofSnow) {
+    // snow on the farmhouse roof
     for (let row = 0; row < 4; row++) { const inset = Math.round((13 - row) * 1.1); R('#ffffff', 130 + inset, 8 + row, 60 - inset * 2, 1); }
     R('#f4f8ff', 129, 21, 62, 1);
   }
-  for (const it of items) {
-    const { x, y, k } = it;
-    switch (it.kind) {
-      case 'snow': R('#ffffff', x - 3, y, 7, 2); R('#ffffff', x - 2, y - 1, 5, 1); R('#dfe8f4', x - 3, y + 2, 7, 1); break;
-      case 'pine':
-        R('#2e7a2a', x - 1, y - 14, 3, 2); R('#2e7a2a', x - 3, y - 12, 7, 3); R('#2e7a2a', x - 5, y - 9, 11, 4); R('#2e7a2a', x - 7, y - 5, 15, 4);
-        R('#ffffff', x - 1, y - 14, 3, 1); R('#ffffff', x - 4, y - 9, 3, 1); R('#ffffff', x + 2, y - 5, 4, 1);
-        R('#6b4423', x - 1, y - 1, 3, 3); R('#ffd84a', x, y - 16, 1, 2);
-        for (const [dx, dy, col] of [[-2, -11, '#e04040'], [2, -8, '#4a8ae0'], [-4, -4, '#ffd84a'], [4, -3, '#e04040'], [0, -6, '#ffd84a']]) R(col, x + dx, y + dy, 1, 1);
-        break;
-      case 'egg': {
-        const col = EGG[Math.floor(k * EGG.length)];
-        R('#2a1a10', x - 2, y - 6, 5, 1); R('#2a1a10', x - 3, y - 5, 7, 5); R('#2a1a10', x - 2, y, 5, 1);
-        R(col, x - 1, y - 5, 3, 1); R(col, x - 2, y - 4, 5, 4); R(col, x - 1, y, 3, 1);
-        R('#ffffff', x - 2, y - 3, 5, 1); R(EGG[(Math.floor(k * EGG.length) + 2) % EGG.length], x - 2, y - 1, 5, 1); R('rgba(0,0,0,0.15)', x - 2, y + 1, 5, 1);
-        break;
-      }
-      case 'bloom': R('#3f9a3a', x, y - 1, 1, 3); R(k < 0.5 ? '#ffb0d0' : '#d8b0ff', x - 1, y - 3, 3, 2); R('#ffe07a', x, y - 3, 1, 1); break;
-      case 'pumpkin': {
-        R('#3f7a2a', x, y - 7, 1, 2);
-        R('#e8781a', x - 3, y - 5, 7, 5); R('#e8781a', x - 4, y - 4, 9, 3); R('#b8560e', x - 1, y - 5, 1, 5); R('#b8560e', x + 1, y - 5, 1, 5);
-        const glow = 0.75 + 0.25 * Math.sin(time * 6 + k * 10);
-        R(`rgba(255,220,80,${glow.toFixed(2)})`, x - 2, y - 4, 1, 1); R(`rgba(255,220,80,${glow.toFixed(2)})`, x + 2, y - 4, 1, 1);
-        R(`rgba(255,220,80,${glow.toFixed(2)})`, x - 2, y - 2, 5, 1);
-        break;
-      }
-      case 'daisy': R('#ffffff', x - 1, y - 2, 3, 1); R('#ffffff', x, y - 3, 1, 3); R('#ffd23a', x, y - 2, 1, 1); break;
-      case 'sunflower':
-        R('#3f9a3a', x, y - 8, 1, 8); R('#3f9a3a', x - 2, y - 4, 2, 1); R('#3f9a3a', x + 1, y - 5, 2, 1);
-        R('#ffd23a', x - 2, y - 12, 5, 5); R('#ffd23a', x - 3, y - 11, 7, 3); R('#6a4020', x - 1, y - 11, 3, 3);
-        break;
-      default: break;
+  for (const it of items) drawItem(R, it, time);
+}
+
+function drawFlyer(R, b, time) {
+  const t = time * b.sp + b.ph;
+  switch (b.kind) {
+    case 'bat': {
+      const x = b.cx + Math.cos(t) * b.rx, y = b.cy + Math.sin(t * 2) * b.ry, up = Math.floor(time * 10 + b.ph) % 2;
+      R('#1a1420', x - 1, y, 3, 2);
+      if (up) { R('#1a1420', x - 4, y - 1, 3, 1); R('#1a1420', x + 2, y - 1, 3, 1); } else { R('#1a1420', x - 4, y + 1, 3, 1); R('#1a1420', x + 2, y + 1, 3, 1); }
+      break;
     }
+    case 'butterfly': {
+      const x = b.cx + Math.cos(t) * b.rx, y = b.cy + Math.sin(t * 1.7) * b.ry, open = Math.floor(time * 8 + b.ph) % 2;
+      R('#2a1a10', x, y, 1, 2);
+      if (open) { R(b.col, x - 2, y - 1, 2, 2); R(b.col, x + 1, y - 1, 2, 2); } else { R(b.col, x - 1, y - 1, 1, 2); R(b.col, x + 1, y - 1, 1, 2); }
+      break;
+    }
+    case 'ufo': {
+      const x = b.cx + Math.sin(t) * b.rx, y = b.cy + Math.sin(t * 3) * b.ry;
+      R('#a8f0ff', x - 2, y - 3, 5, 2); R('#b8c4d0', x - 5, y - 1, 11, 2); R('#7a8696', x - 4, y + 1, 9, 1);
+      const blink = Math.floor(time * 4) % 3;
+      for (let i = 0; i < 3; i++) R(i === blink ? '#ffd84a' : '#5a6a7a', x - 3 + i * 3, y, 1, 1);
+      break;
+    }
+    case 'bee': {
+      const x = b.cx + Math.cos(t) * b.rx, y = b.cy + Math.sin(t * 2.3) * b.ry, flap = Math.floor(time * 20 + b.ph) % 2;
+      R('#ffd84a', x - 1, y, 3, 2); R('#2a1a10', x, y, 1, 2);
+      R(flap ? '#ffffff' : '#d8ecff', x - 1, y - 1 - flap, 2, 1);
+      break;
+    }
+    default: break;
   }
 }
 
 export function drawThemeFront(c, theme, time, dt, bounds) {
-  if (!theme || theme === 'none') return;
+  const def = THEME_DEFS[theme];
+  if (!def) return;
   const R = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
-  if (theme === 'christmas') {
+  if (def.eaveLights) {
     // twinkling lights along the eave
     const cols = ['#e04040', '#40c040', '#ffd84a', '#4a8ae0'];
-    for (let i = 0, x = 131; x < 190; x += 4, i++) {
-      const on = Math.floor(time * 2 + i) % 3 !== 0;
-      R(on ? cols[i % 4] : '#5a5a5a', x, 22, 1, 1);
-    }
-    for (const f of flakes) {
+    for (let i = 0, x = 131; x < 190; x += 4, i++) R(Math.floor(time * 2 + i) % 3 !== 0 ? cols[i % 4] : '#5a5a5a', x, 22, 1, 1);
+  }
+  if (def.tint) { c.fillStyle = def.tint; c.fillRect(bounds.x0, bounds.y0, bounds.x1 - bounds.x0, bounds.y1 - bounds.y0); }
+  for (const f of flakes) {
+    if (f.kind === 'flake') {
       f.y += f.v * dt; f.x += Math.sin(time + f.d) * 4 * dt;
       if (f.y > bounds.y1) { f.y = bounds.y0 - 2; f.x = bounds.x0 + Math.random() * (bounds.x1 - bounds.x0); }
       R('#ffffff', f.x, f.y, 1, 1);
-    }
-  } else if (theme === 'halloween') {
-    c.fillStyle = 'rgba(70,24,100,0.20)';
-    c.fillRect(bounds.x0, bounds.y0, bounds.x1 - bounds.x0, bounds.y1 - bounds.y0);
-    for (const b of flyers) {
-      const t = time * b.sp + b.ph, x = b.cx + Math.cos(t) * b.rx, y = b.cy + Math.sin(t * 2) * b.ry, up = Math.floor(time * 10 + b.ph) % 2;
-      R('#1a1420', x - 1, y, 3, 2);
-      if (up) { R('#1a1420', x - 4, y - 1, 3, 1); R('#1a1420', x + 2, y - 1, 3, 1); } else { R('#1a1420', x - 4, y + 1, 3, 1); R('#1a1420', x + 2, y + 1, 3, 1); }
-    }
-  } else if (theme === 'summer') {
-    c.fillStyle = 'rgba(255,200,90,0.07)';
-    c.fillRect(bounds.x0, bounds.y0, bounds.x1 - bounds.x0, bounds.y1 - bounds.y0);
-    for (const b of flyers) {
-      const t = time * b.sp + b.ph, x = b.cx + Math.cos(t) * b.rx, y = b.cy + Math.sin(t * 1.7) * b.ry, open = Math.floor(time * 8 + b.ph) % 2;
-      R('#2a1a10', x, y, 1, 2);
-      if (open) { R(b.col, x - 2, y - 1, 2, 2); R(b.col, x + 1, y - 1, 2, 2); } else { R(b.col, x - 1, y - 1, 1, 2); R(b.col, x + 1, y - 1, 1, 2); }
+    } else if (f.kind === 'star') {
+      const tw = Math.sin(time * 2 + f.d * 3);
+      if (tw > -0.4) R(tw > 0.7 ? '#ffffff' : '#c8c8f0', f.x, f.y, 1, 1);
+      if (tw > 0.93) { R('#ffffff', f.x - 1, f.y, 1, 1); R('#ffffff', f.x + 1, f.y, 1, 1); }
     }
   }
+  for (const b of flyers) drawFlyer(R, b, time);
+}
+
+// A small preview of a theme for the shop (w x h pixels, static).
+export function drawThemeSample(c, theme, w, h) {
+  const def = THEME_DEFS[theme];
+  const R = (col, x, y, ww, hh) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), ww, hh); };
+  R('#5fa341', 0, 0, w, h);
+  if (!def) return;
+  const kinds = (def.items || []).map((i) => i[0]).filter((k) => !['planet'].includes(k));
+  const spotsXY = [[6, h - 3], [w - 6, h - 6], [w / 2, h / 2 + 4], [6, h / 2 - 2], [w - 7, h / 2 - 5]];
+  spotsXY.forEach(([x, y], i) => { const kind = kinds[i % kinds.length]; if (kind) drawItem(R, { kind, x: Math.round(x), y: Math.round(y), k: i / 5 }, 0.3); });
+  if (def.tint) { c.fillStyle = def.tint; c.fillRect(0, 0, w, h); }
+  if (def.sky && def.sky.stars) for (let i = 0; i < 8; i++) R('#ffffff', (i * 7) % w, (i * 5) % 12, 1, 1);
+  for (const [kind] of def.flyers || []) drawFlyer(R, { kind, cx: w / 2, cy: 6, rx: 0, ry: 0, sp: 0, ph: 0, col: '#ff7aa0' }, 0);
 }

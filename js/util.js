@@ -48,3 +48,31 @@ export function dayKey(d = new Date()) {
   const p = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
+
+// ---------- Australian time (AEST, UTC+10 all year, no daylight saving) ----------
+// The shop's daily and seasonal timers all run on this clock so every player sees the same day.
+export const AEST_OFFSET = 10 * 3600e3;
+// Calendar parts of an instant as seen in AEST.
+export function aest(ms = Date.now()) {
+  const d = new Date(ms + AEST_OFFSET);
+  return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
+}
+// The instant of 00:00 AEST on a calendar date (month 1-12; days past the month's end roll over).
+export const aestMidnight = (y, m, d) => Date.UTC(y, m - 1, d) - AEST_OFFSET;
+// Whole days since 1 Jan 2026 in AEST: the shop's day number.
+export const aestDay = (ms = Date.now()) => Math.floor((ms + AEST_OFFSET - Date.UTC(2026, 0, 1)) / 86400e3);
+// Short countdown: "3d 4h", "5h 12m", "12m 30s".
+export function fmtCountdown(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+  if (d > 0) return `${d}d ${h}h`;
+  if (h > 0) return `${h}h ${String(m).padStart(2, '0')}m`;
+  return `${m}m ${String(s % 60).padStart(2, '0')}s`;
+}
+// Easter Sunday (Gregorian), as [month, day].
+export function easterDate(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  return [Math.floor((h + l - 7 * m + 114) / 31), ((h + l - 7 * m + 114) % 31) + 1];
+}
+

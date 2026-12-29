@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt } from './util.js?v=19';
+import { rng, hsl, fmt, aest, aestMidnight, easterDate } from './util.js?v=19';
 
 export const GAME = {
   name: 'Spudillion',
@@ -101,7 +101,7 @@ export const LOOK_OPTS = {
   extra: ['none', 'scarf', 'glasses', 'freckles', 'shades', 'bowtie', 'eyepatch'],
   // shop-only: a full outfit replaces hat, shirt and overalls; a theme decorates the farm
   outfit: ['none', 'astronaut', 'knight', 'beekeeper', 'santa', 'bunny', 'witch', 'beach'],
-  theme: ['none', 'christmas', 'easter', 'halloween', 'summer'],
+  theme: ['none', 'christmas', 'easter', 'halloween', 'summer', 'space', 'castle', 'bees'],
 };
 
 // ---- Prestige rewards: one per Replant tier, up to tier 100 ----
@@ -187,7 +187,7 @@ export function unlockName(key) {
     case 'length': return 'Short overalls';
     case 'extra': return { scarf: 'Scarf', glasses: 'Glasses', freckles: 'Freckles', shades: 'Sunglasses', bowtie: 'Bow tie', eyepatch: 'Eye patch' }[v];
     case 'outfit': return { astronaut: 'Astronaut outfit', knight: 'Knight armour', beekeeper: 'Beekeeper suit', santa: 'Santa suit', bunny: 'Easter bunny suit', witch: 'Witch costume', beach: 'Beach outfit' }[v];
-    case 'theme': return { christmas: 'Snowy Christmas farm', easter: 'Easter egg farm', halloween: 'Halloween farm', summer: 'Summer sunflower farm' }[v];
+    case 'theme': return { christmas: 'Snowy Christmas farm', easter: 'Easter egg farm', halloween: 'Halloween farm', summer: 'Summer sunflower farm', space: 'Space Farm', castle: 'Castle Farm', bees: 'Bee Farm' }[v];
     default: return key;
   }
 }
@@ -211,6 +211,11 @@ export const SHOP = {
     { id: 'season_halloween', name: 'Halloween', desc: 'Jack-o\'-lanterns, bats and a spooky dusk, plus a witch costume.', grants: ['outfit:witch', 'theme:halloween'], price: 'A$9.99' },
     { id: 'season_summer', name: 'Summer', desc: 'Sunflowers and butterflies, plus a beach outfit.', grants: ['outfit:beach', 'theme:summer'], price: 'A$9.99' },
   ],
+  themes: [
+    { id: 'theme_space', name: 'Space Farm', desc: 'Starry skies, a rocket, moon cows and little green aliens. Goes with the Astronaut.', grants: ['theme:space'], price: 'A$9.99' },
+    { id: 'theme_castle', name: 'Castle Farm', desc: 'Banners, stone walls, torches and horses. Goes with the Knight.', grants: ['theme:castle'], price: 'A$9.99' },
+    { id: 'theme_bees', name: 'Bee Farm', desc: 'Hives, honey pots, wildflowers and busy bees. Goes with the Beekeeper.', grants: ['theme:bees'], price: 'A$9.99' },
+  ],
   outfits: [
     { id: 'outfit_astronaut', name: 'Astronaut', desc: 'Space suit and bubble helmet.', grants: ['outfit:astronaut'], price: 'A$9.99' },
     { id: 'outfit_knight', name: 'Knight', desc: 'Shining armour and a plumed helm.', grants: ['outfit:knight'], price: 'A$9.99' },
@@ -230,7 +235,29 @@ export const SHOP = {
   adsPerDay: 10,    // daily cap on rewarded ads
 };
 export const firstId = (packId) => packId + '_first';
-export const COSMETIC_PRODUCTS = [...SHOP.seasons, ...SHOP.outfits, ...SHOP.items];
+export const COSMETIC_PRODUCTS = [...SHOP.seasons, ...SHOP.themes, ...SHOP.outfits, ...SHOP.items];
+
+// ---- When seasonal packs are on sale (AEST): from 14 days before the holiday to its end ----
+// Returns { start, end } in ms for the window that is open at `now` or the next one to open.
+const SEASON_DAYS = {
+  season_christmas: (y) => [aestMidnight(y, 12, 11), aestMidnight(y, 12, 26)],
+  season_halloween: (y) => [aestMidnight(y, 10, 17), aestMidnight(y, 11, 1)],
+  season_summer: (y) => [aestMidnight(y, 11, 17), aestMidnight(y + 1, 1, 1)],   // Australian summer, into the new year
+  season_easter: (y) => { const [m, d] = easterDate(y); return [aestMidnight(y, m, d - 14), aestMidnight(y, m, d + 2)]; }, // to the end of Easter Monday
+};
+export function seasonWindow(id, now = Date.now()) {
+  const f = SEASON_DAYS[id];
+  if (!f) return null;
+  const y = aest(now).y;
+  for (const yy of [y - 1, y, y + 1]) { const [start, end] = f(yy); if (now < end) return { start, end }; }
+  return null;
+}
+// Can this product be bought right now? (Owned items always stay wearable.)
+export function productAvailable(id, now = Date.now()) {
+  const w = seasonWindow(id, now);
+  if (w) return now >= w.start && now < w.end;
+  return true;
+}
 // look key ('hat:pirate') -> product that grants it
 export const PREMIUM = new Map(COSMETIC_PRODUCTS.flatMap((p) => p.grants.map((g) => [g, p.id])));
 export const ALL_PRODUCT_IDS = [...SHOP.coinPacks.flatMap((p) => [p.id, firstId(p.id)]), ...COSMETIC_PRODUCTS.map((p) => p.id)];
