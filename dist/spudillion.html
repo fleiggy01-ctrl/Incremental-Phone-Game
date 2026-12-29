@@ -230,7 +230,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 22px; background: var
 
     <nav id="tabs">
       <button data-tab="upgrades" type="button"><span data-icon="upgrades"></span>Upgrades</button>
-      <button data-tab="items" type="button"><span data-icon="items"></span>Items</button>
+      <button data-tab="items" type="button"><span data-icon="items"></span>Tools</button>
       <button data-tab="skills" type="button"><span data-icon="skills"></span>Skills</button>
       <button data-tab="maps" type="button"><span data-icon="maps"></span>Maps</button>
       <button data-tab="daily" type="button"><span data-icon="daily"></span>Daily</button>
@@ -253,7 +253,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 22px; background: var
       <div class="legal">&copy; 2025 Busted Plugger Studios. All rights reserved.</div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '5';</script>
+  <script>window.SPUD_BUILD = '6';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -328,7 +328,7 @@ const GRID = { cols: 6, rows: 8, tile: 28, x: 12, y: 66 };
 const DOOR = { x: 160, y: 50 };          // storehouse door
 const HOME = { x: 96, y: 54 };           // where the farmer stands
 
-// ---- Items that pick on their own ----
+// ---- Tools that pick on their own ----
 const TOOLS = [
   { id: 'pitchfork', name: 'Pitchfork',     base: 25,    rate: 0.5,   growth: 1.15, desc: 'A trusty fork. Digs while you rest.' },
   { id: 'vacuum',    name: 'Spud Vacuum',   base: 300,   rate: 4,     growth: 1.15, desc: 'Sucks spuds right out of the dirt.' },
@@ -358,7 +358,7 @@ const tuneCost = (t, lvl) => Math.ceil(t.base * 40 * Math.pow(6, lvl));
 // ---- Skill tree (coins from hidden coins and daily challenges) ----
 const BRANCHES = [
   { id: 'hands', name: 'Hands', icon: 'hand' },
-  { id: 'tools', name: 'Items', icon: 'items' },
+  { id: 'tools', name: 'Tools', icon: 'items' },
   { id: 'haul',  name: 'Hauling', icon: 'cart' },
   { id: 'luck',  name: 'Fortune', icon: 'clover' },
 ];
@@ -366,17 +366,17 @@ const SKILLS = [
   { id: 'h1', b: 'hands', name: 'Calloused Hands', desc: '+25% hand dig power',          max: 10, base: 2, growth: 1.5 },
   { id: 'h2', b: 'hands', name: 'Lucky Streak',    desc: '+3% lucky dig chance',         max: 10, base: 3, growth: 1.55, req: 'h1' },
   { id: 'h3', b: 'hands', name: 'Spud Whisperer',  desc: 'Lucky digs pay +1x more',      max: 5,  base: 5, growth: 1.8,  req: 'h2' },
-  { id: 't1', b: 'tools', name: 'Sharp Tines',     desc: '+20% power for all items',     max: 10, base: 2, growth: 1.5 },
-  { id: 't2', b: 'tools', name: 'Overclock',       desc: 'All items x1.1 (stacks)',      max: 10, base: 4, growth: 1.6,  req: 't1' },
+  { id: 't1', b: 'tools', name: 'Sharp Tines',     desc: '+20% power for all tools',     max: 10, base: 2, growth: 1.5 },
+  { id: 't2', b: 'tools', name: 'Overclock',       desc: 'All tools x1.1 (stacks)',      max: 10, base: 4, growth: 1.6,  req: 't1' },
   { id: 't3', b: 'tools', name: 'Fork Mastery',    desc: 'Pitchforks +50% power',        max: 5,  base: 3, growth: 1.7,  req: 't1' },
   { id: 't4', b: 'tools', name: 'Suction Mastery', desc: 'Vacuums +50% power',           max: 5,  base: 4, growth: 1.7,  req: 't3' },
   { id: 't5', b: 'tools', name: 'Heavy Machinery', desc: 'Tractor and up +25% power',    max: 8,  base: 6, growth: 1.7,  req: 't2' },
   { id: 'c1', b: 'haul',  name: 'Big Pockets',     desc: '+20% basket size',             max: 10, base: 2, growth: 1.5 },
   { id: 'c2', b: 'haul',  name: 'Swift Feet',      desc: '-6% trip time',                max: 10, base: 3, growth: 1.55, req: 'c1' },
-  { id: 'c3', b: 'haul',  name: 'Dual Baskets',    desc: 'Items keep digging while you haul', max: 1, base: 12, growth: 1, req: 'c2' },
+  { id: 'c3', b: 'haul',  name: 'Dual Baskets',    desc: 'Tools keep digging while you haul', max: 1, base: 12, growth: 1, req: 'c2' },
   { id: 'f1', b: 'luck',  name: 'Market Savvy',    desc: '+15% cash per potato',         max: 10, base: 2, growth: 1.55 },
   { id: 'f2', b: 'luck',  name: 'Golden Spuds',    desc: '+10% cash per potato',         max: 10, base: 3, growth: 1.6,  req: 'f1' },
-  { id: 'f3', b: 'luck',  name: 'Offline Dreams',  desc: 'Offline items work 15 points harder (base 50%)',        max: 5,  base: 4, growth: 1.7,  req: 'f1' },
+  { id: 'f3', b: 'luck',  name: 'Offline Dreams',  desc: 'Offline tools work 15 points harder (base 50%)',        max: 5,  base: 4, growth: 1.7,  req: 'f1' },
   { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
 ];
 const skillCost = (s, lvl) => Math.ceil(s.base * Math.pow(s.growth, lvl));
@@ -523,7 +523,7 @@ const DAILY_TEMPLATES = [
   { id: 'taps',    text: (n) => `Dig ${n} times by hand`,                target: () => 150 },
   { id: 'trips',   text: (n) => `Make ${n} trips to the storehouse`,     target: () => 8 },
   { id: 'crit',    text: (n) => `Land ${n} lucky digs`,                  target: () => 6 },
-  { id: 'buy',     text: (n) => `Buy ${n} upgrades or items`,            target: () => 5 },
+  { id: 'buy',     text: (n) => `Buy ${n} upgrades or tools`,            target: () => 5 },
   { id: 'coin',    text: (n) => `Find ${n} hidden coins while digging`,    target: () => 2 },
 ];
 
@@ -1994,7 +1994,7 @@ function updateMeIcon() {
 }
 
 // ---------- panels ----------
-const TITLES = { upgrades: 'Upgrades', items: 'Items', maps: 'Maps', skills: 'Skill Tree', daily: 'Daily Challenges', ranks: 'Top 100 Pickers', me: 'My Farmer' };
+const TITLES = { upgrades: 'Upgrades', items: 'Tools', maps: 'Maps', skills: 'Skill Tree', daily: 'Daily Challenges', ranks: 'Top 100 Pickers', me: 'My Farmer' };
 
 function initTabs() {
   document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
@@ -2080,7 +2080,7 @@ function panelItems() {
   const root = el('div');
   const rows = [];
   root.appendChild(buyModeBar(() => update()));
-  root.appendChild(el('div', 'note', 'Items dig on their own. Every 10, 25, 50, 100… owned doubles that item. Tune-ups double it too.'));
+  root.appendChild(el('div', 'note', 'Tools dig on their own. Every 10, 25, 50, 100… owned doubles that tool. Tune-ups double it too.'));
   TOOLS.forEach((t) => {
     const row = el('div', 'row');
     const ic = el('canvas', 'ic');
@@ -2739,7 +2739,7 @@ function boot() {
 }
 
 function welcomeBack(off) {
-  modal(`<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p><p>Your items picked <b>${fmt(Math.floor(off.amt))}</b> potatoes${off.hauled ? ` and earned <b>${px('cash')}${fmt(off.cash)}</b>` : ' (they are waiting in your basket)'}.</p>`, 'Great');
+  modal(`<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p><p>Your tools picked <b>${fmt(Math.floor(off.amt))}</b> potatoes${off.hauled ? ` and earned <b>${px('cash')}${fmt(off.cash)}</b>` : ' (they are waiting in your basket)'}.</p>`, 'Great');
 }
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -2748,7 +2748,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '5';
+const BUILD = '6';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

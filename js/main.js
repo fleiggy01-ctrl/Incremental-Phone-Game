@@ -1,15 +1,15 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, mapDef, UNLOCKS, unlockName } from './data.js?v=5';
+import { W, H, GRID, DOOR, HOME, TOOLS, mapDef, UNLOCKS, unlockName } from './data.js?v=6';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
-} from './state.js?v=5';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=5';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } from './life.js?v=5';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals } from './ui.js?v=5';
-import { px, hydrateIcons } from './icons.js?v=5';
-import { sfx, unlockAudio } from './audio.js?v=5';
-import { submitScore } from './leaderboard.js?v=5';
-import { fmt, fmtTime, clamp } from './util.js?v=5';
+} from './state.js?v=6';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, HOUSE_STEPS, houseTier } from './sprites.js?v=6';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds } from './life.js?v=6';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals } from './ui.js?v=6';
+import { px, hydrateIcons } from './icons.js?v=6';
+import { sfx, unlockAudio } from './audio.js?v=6';
+import { submitScore } from './leaderboard.js?v=6';
+import { fmt, fmtTime, clamp } from './util.js?v=6';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -328,7 +328,7 @@ function boot() {
 }
 
 function welcomeBack(off) {
-  modal(`<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p><p>Your items picked <b>${fmt(Math.floor(off.amt))}</b> potatoes${off.hauled ? ` and earned <b>${px('cash')}${fmt(off.cash)}</b>` : ' (they are waiting in your basket)'}.</p>`, 'Great');
+  modal(`<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p><p>Your tools picked <b>${fmt(Math.floor(off.amt))}</b> potatoes${off.hauled ? ` and earned <b>${px('cash')}${fmt(off.cash)}</b>` : ' (they are waiting in your basket)'}.</p>`, 'Great');
 }
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -337,7 +337,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '5';
+const BUILD = '6';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

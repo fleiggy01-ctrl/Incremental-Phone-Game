@@ -2,16 +2,16 @@
 import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS,
-} from './data.js?v=5';
+} from './data.js?v=6';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount,
-} from './state.js?v=5';
-import { fmt, fmtTime } from './util.js?v=5';
-import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=5';
-import { loadBoard } from './leaderboard.js?v=5';
-import { px, portraitURL } from './icons.js?v=5';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=5';
+} from './state.js?v=6';
+import { fmt, fmtTime } from './util.js?v=6';
+import { drawPlayer, drawIcon, HOUSE_STEPS, houseTier } from './sprites.js?v=6';
+import { loadBoard } from './leaderboard.js?v=6';
+import { px, portraitURL } from './icons.js?v=6';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=6';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -133,7 +133,7 @@ export function updateMeIcon() {
 }
 
 // ---------- panels ----------
-const TITLES = { upgrades: 'Upgrades', items: 'Items', maps: 'Maps', skills: 'Skill Tree', daily: 'Daily Challenges', ranks: 'Top 100 Pickers', me: 'My Farmer' };
+const TITLES = { upgrades: 'Upgrades', items: 'Tools', maps: 'Maps', skills: 'Skill Tree', daily: 'Daily Challenges', ranks: 'Top 100 Pickers', me: 'My Farmer' };
 
 export function initTabs() {
   document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
@@ -219,7 +219,7 @@ function panelItems() {
   const root = el('div');
   const rows = [];
   root.appendChild(buyModeBar(() => update()));
-  root.appendChild(el('div', 'note', 'Items dig on their own. Every 10, 25, 50, 100… owned doubles that item. Tune-ups double it too.'));
+  root.appendChild(el('div', 'note', 'Tools dig on their own. Every 10, 25, 50, 100… owned doubles that tool. Tune-ups double it too.'));
   TOOLS.forEach((t) => {
     const row = el('div', 'row');
     const ic = el('canvas', 'ic');
