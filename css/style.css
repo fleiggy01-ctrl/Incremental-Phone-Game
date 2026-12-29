@@ -14,7 +14,7 @@
   --planks: repeating-linear-gradient(0deg, transparent 0 9px, rgba(0,0,0,.14) 9px 10px, transparent 10px 11px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; height: 100%; background: var(--wood-dd); color: var(--ink); overscroll-behavior: none;
+html, body { margin: 0; height: 100%; background: var(--planks), var(--wood-dd); color: var(--ink); overscroll-behavior: none;
   font: 700 14px/1.3 "Trebuchet MS", ui-rounded, system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
 button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
 /* Taps always land on the button itself, never on text or icons inside it. */
@@ -46,14 +46,14 @@ button:focus-visible { outline: 3px solid var(--gold-l); outline-offset: 1px; }
 .hudbtn .px { width: 24px; height: 24px; }
 
 /* ---------- stage ---------- */
-#stage { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+#stage { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; background: var(--planks), var(--wood-d); }
 #mapbar { display: flex; align-items: center; gap: 8px; padding: 6px 8px 4px; font-size: 13px; color: var(--cream); text-shadow: 1px 1px 0 var(--outline); }
 #mapname { white-space: nowrap; }
 .bar { position: relative; flex: 1; height: 16px; background: var(--wood-dd); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); }
 .bar i { position: absolute; inset: 2px auto 2px 2px; width: 0; max-width: calc(100% - 4px); background: var(--green); box-shadow: inset 0 3px 0 var(--green-l), inset 0 -2px 0 var(--green-d); }
 .bar em { position: absolute; inset: 0; text-align: center; font-style: normal; font-size: 11px; line-height: 16px; color: var(--cream); text-shadow: 1px 1px 0 var(--outline); }
-#canvaswrap { flex: 1; min-height: 0; padding: 0 6px; }
-#game { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; touch-action: none; display: block; }
+#canvaswrap { flex: 1; min-height: 0; overflow: hidden; box-shadow: 0 3px 0 var(--outline), 0 -3px 0 var(--outline); }
+#game { width: 100%; height: 100%; image-rendering: pixelated; touch-action: none; display: block; }
 #haul { position: relative; margin: 6px 8px; padding: 12px; border: 0; overflow: hidden; font-size: 16px; color: var(--cream);
   background: var(--planks), var(--wood); clip-path: var(--notch-lg);
   box-shadow: inset 0 0 0 3px var(--outline), inset 0 0 0 5px var(--wood-l), inset 0 -8px 0 0 var(--wood-d);
@@ -68,9 +68,16 @@ button:focus-visible { outline: 3px solid var(--gold-l); outline-offset: 1px; }
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 
 #toasts { position: absolute; left: 0; right: 0; top: 30px; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; z-index: 20; }
-.toast { background: var(--parch); color: var(--ink); padding: 7px 12px; max-width: 90%; text-align: center; clip-path: var(--notch);
+.toast { background: var(--parch); color: var(--ink); padding: 6px 6px 6px 12px; max-width: 92%; clip-path: var(--notch); pointer-events: auto; cursor: pointer;
+  display: flex; align-items: center; gap: 6px; text-align: left;
   box-shadow: inset 0 0 0 2px var(--outline), inset 0 -3px 0 2px var(--parch-d); animation: fade 2.6s forwards; }
-.toast .px { margin-right: 6px; }
+.toast.tip { box-shadow: inset 0 0 0 2px var(--outline), inset 0 0 0 4px var(--gold), inset 0 -3px 0 4px var(--parch-d); }
+.toast > .px { flex: none; width: 18px; height: 18px; }
+.toast .msg { flex: 1; }
+.toast .tclose { flex: none; width: 26px; height: 26px; padding: 0; border: 0; background: var(--wood-l); display: grid; place-items: center; clip-path: var(--notch);
+  box-shadow: inset 0 0 0 2px var(--outline), inset 0 -3px 0 0 rgba(0,0,0,.25); }
+.toast .tclose .px { width: 10px; height: 10px; }
+.toast.gone { opacity: 0; transition: opacity .15s; }
 @keyframes fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
 
 /* ---------- tab bar ---------- */
