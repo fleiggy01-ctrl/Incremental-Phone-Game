@@ -101,6 +101,8 @@ Made by Busted Plugger Studios.
 | App icon | `store/icon-512.png` | 512 x 512 PNG |
 | Feature graphic | `store/feature-graphic.png` | 1024 x 500 |
 | Phone screenshots | `store/screenshot-00.png` to `screenshot-07.png`, captioned (00 carries the tagline) | 2 to 8, 9:16, 1080 x 1920 |
+| Translated listings | `store/listings/<code>.md`: app name, short and full description and screenshot captions for es, pt, de, id, ru, hi, ja, ko, zh (machine-drafted; have a native speaker check) | Play Console → Grow → Store presence → Main store listing → Manage translations |
+| Translated screenshots | `store/screenshots/<code>-00.png` to `-07.png`: the game in that language with translated captions | Upload per language under the translated listing |
 
 **Privacy policy URL:** `https://bustedpluggerstudios.com/spudillion/privacy.html`
 

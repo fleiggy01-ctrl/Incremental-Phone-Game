@@ -4,7 +4,7 @@
 // diatonic chord progressions (I-V-vi-IV and similar, which are building blocks
 // of music, not anyone's song) with a soft pad, a bass line and a gentle
 // pentatonic melody chosen at random, so it never repeats exactly.
-import { G } from './state.js?v=42';
+import { G } from './state.js?v=43';
 
 let ctx = null, master = null, musicBus = null, sfxBus = null, melodyBus = null;
 
@@ -77,12 +77,39 @@ export const sfx = {
   coin: () => [988, 1319].forEach((f, i) => beep(f, f, i ? 0.3 : 0.08, 'square', 0.05, i * 0.08)),
   buy: () => beep(400, 700, 0.1, 'square', 0.04),
   unlock: () => [392, 523, 659, 784].forEach((f, i) => beep(f, f, 0.2, 'triangle', 0.07, i * 0.12)),
+  // interface: soft, short and quieter than the game sounds
+  open: () => beep(520, 640, 0.06, 'triangle', 0.035),
+  close: () => beep(640, 480, 0.06, 'triangle', 0.03),
+  tab: () => beep(740, 740, 0.035, 'triangle', 0.03),
+  denied: () => { beep(220, 200, 0.07, 'square', 0.035); beep(196, 180, 0.09, 'square', 0.03, 0.08); },
+  land: () => beep(1568, 1568, 0.05, 'triangle', 0.025),
+  sparkle: () => [1047, 1319, 1568, 2093].forEach((f, i) => beep(f, f, 0.12, 'triangle', 0.03, 0.05 + i * 0.06)),
+  // Replant: a slow rising arpeggio, like something growing
+  replant: () => [262, 330, 392, 523, 659, 784].forEach((f, i) => beep(f, f, 0.28, 'triangle', 0.06, i * 0.1)),
 };
 
+// Each farm look has its own musical mood: a home key, a tempo and a melody scale, so a lavender
+// field sounds a little different from a sandy one. Called when the farm changes.
+const MOODS = [
+  { key: 55, bpm: 76, penta: [0, 2, 4, 7, 9] },  // Mossy
+  { key: 53, bpm: 70, penta: [0, 2, 4, 7, 9] },  // Whispering
+  { key: 57, bpm: 80, penta: [0, 2, 4, 7, 9] },  // Crimson
+  { key: 60, bpm: 82, penta: [0, 2, 4, 7, 9] },  // Golden
+  { key: 57, bpm: 68, penta: [0, 3, 5, 7, 10] }, // Misty: minor pentatonic, slower
+  { key: 53, bpm: 64, penta: [0, 2, 4, 7, 9] },  // Sleepy: slowest
+  { key: 55, bpm: 74, penta: [0, 3, 5, 7, 10] }, // Thunder
+  { key: 60, bpm: 78, penta: [0, 2, 4, 7, 9] },  // Emerald
+  { key: 57, bpm: 72, penta: [0, 2, 5, 7, 9] },  // Dusty
+  { key: 53, bpm: 66, penta: [0, 3, 5, 7, 10] }, // Lonely
+  { key: 55, bpm: 68, penta: [0, 2, 4, 7, 11] }, // Starlit
+  { key: 60, bpm: 76, penta: [0, 2, 4, 7, 9] },  // Crooked
+];
+let mood = MOODS[0];
+export function setMusicMood(i) { mood = MOODS[((i % 12) + 12) % 12]; key = mood.key; }
+
 // ---------- music ----------
-const BPM = 76, BEAT = 60 / BPM, EIGHTH = BEAT / 2;
 const MAJOR = [0, 2, 4, 5, 7, 9, 11];
-const PENTA = [0, 2, 4, 7, 9];
+const beatLen = () => 60 / mood.bpm;
 const PROGRESSIONS = [[1, 5, 6, 4], [1, 4, 6, 5], [6, 4, 1, 5], [1, 6, 4, 5], [4, 1, 5, 6], [1, 4, 1, 5]];
 const KEYS = [53, 55, 57, 60]; // F, G, A, C (MIDI root of the pad octave)
 const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
@@ -115,7 +142,7 @@ function pad(notes, t, dur) {
 function melodyNote(t, chord) {
   // walk a two-octave pentatonic scale in small steps, landing on chord tones at bar starts
   const scale = [];
-  for (let o = 0; o < 3; o++) for (const p of PENTA) scale.push(key + 12 + o * 12 + p);
+  for (let o = 0; o < 3; o++) for (const p of mood.penta) scale.push(key + 12 + o * 12 + p);
   const moves = [-2, -1, -1, 0, 1, 1, 2];
   melIdx = Math.max(2, Math.min(scale.length - 3, melIdx + moves[Math.floor(Math.random() * moves.length)]));
   let n = scale[melIdx];
@@ -136,9 +163,11 @@ function schedule() {
     if (step % 64 === 0) {
       // every 8 bars, maybe move to a new progression or key
       if (Math.random() < 0.6) prog = PROGRESSIONS[Math.floor(Math.random() * PROGRESSIONS.length)];
-      if (Math.random() < 0.25) key = KEYS[Math.floor(Math.random() * KEYS.length)];
+      // now and then wander to a neighbouring key, always coming home to the farm's own key
+      key = Math.random() < 0.2 ? mood.key + (Math.random() < 0.5 ? 5 : -5) : mood.key;
     }
     const chord = chordNotes(prog[bar % 4]);
+    const BEAT = beatLen(), EIGHTH = BEAT / 2;
     const audible = !s.muted && s.music > 0;
     if (audible) {
       if (pos === 0) pad(chord, nextTime, BEAT * 4.2);
@@ -155,6 +184,6 @@ function schedule() {
 function startMusic() {
   if (timer) return;
   prog = PROGRESSIONS[Math.floor(Math.random() * PROGRESSIONS.length)];
-  key = KEYS[Math.floor(Math.random() * KEYS.length)];
+  key = mood.key;
   timer = setInterval(schedule, 100);
 }

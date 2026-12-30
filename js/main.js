@@ -1,27 +1,29 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName } from './data.js?v=42';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName } from './data.js?v=43';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
   startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush,
   startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, replantReady, seedsFor, replantMult,
-} from './state.js?v=42';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor } from './sprites.js?v=42';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=42';
-import { startTitle, stopTitle } from './title.js?v=42';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=42';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=42';
-import { initAlerts } from './alerts.js?v=42';
-import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys } from './i18n.js?v=42';
-import { gameNames } from './names.js?v=42';
-import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=42';
-import { px, hydrateIcons } from './icons.js?v=42';
-import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=42';
-import { isNative, initNative, buzz, askForReview } from './native.js?v=42';
-import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=42';
-import { initCloud, uploadNow } from './cloud.js?v=42';
-import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=42';
-import { submitScore } from './leaderboard.js?v=42';
-import { fmt, fmtTime, clamp, dayKey } from './util.js?v=42';
+} from './state.js?v=43';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor } from './sprites.js?v=43';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=43';
+import { startTitle, stopTitle } from './title.js?v=43';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=43';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=43';
+import { initAlerts } from './alerts.js?v=43';
+import { celebrate, countUp, setCoinLanding } from './fx.js?v=43';
+setCoinLanding(() => sfx.land());
+import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys } from './i18n.js?v=43';
+import { gameNames } from './names.js?v=43';
+import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=43';
+import { px, hydrateIcons } from './icons.js?v=43';
+import { sfx, unlockAudio, suspendAudio, resumeAudio, setMusicMood } from './audio.js?v=43';
+import { isNative, initNative, buzz, askForReview } from './native.js?v=43';
+import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=43';
+import { initCloud, uploadNow } from './cloud.js?v=43';
+import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=43';
+import { submitScore } from './leaderboard.js?v=43';
+import { numberInWords, fmt, fmtTime, clamp, dayKey } from './util.js?v=43';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -90,6 +92,7 @@ let golden = null, goldenNext = GOLDEN.every[0] / 2, goldenTipped = false;
 // Weather, the travelling merchant and pets (all decorative plus a small bonus).
 const between = ([a, b]) => a + Math.random() * (b - a);
 const stuck = { farm: -1, t: 0, told: false }; // for the Replant nudge
+let hauledHint = null; // the haul the "your farmer is hauling" tip was shown for
 let weatherNext = between(WEATHER_TIMING.every), merchant = null, merchantNext = between(MERCHANT.every), petNext = 30, managerT = 0;
 const rain = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), v: 0.8 + Math.random() * 0.5 }));
 const goldenWait = () => { const e = goldenTiming().every; return e[0] + Math.random() * (e[1] - e[0]); };
@@ -127,11 +130,13 @@ on((type, d) => {
     sfx.unlock(); buzz('heavy'); save();
     if (d.map === 9) setTimeout(askForReview, 4000); // reaching farm 10 is a happy moment
     const tier = houseTier(d.map), grew = tier > houseTier(d.map - 1);
-    modal(`<h3>${px('maps')} New map unlocked!</h3><p><b>${mapDef(d.map).name}</b> is open. Potatoes there pay more.</p>` +
+    // confetti and a banner first, then the details
+    celebrate('big', 'New farm unlocked!');
+    setTimeout(() => modal(`<h3>${px('maps')} New farm unlocked!</h3><p><b>${mapDef(d.map).name}</b> is open. Potatoes there pay more.</p>` +
       (basketBonus(d.map) > 0 ? `<p>${px('basket')} Your basket holds <b>${Math.round(basketBonus(d.map) * 100)}% more</b> there.</p>` : '') +
       (grew && Array.isArray(G.s.house) ? `<p>${px('house')} New farmhouse upgrade: <b>${HOUSE_STEPS[tier]}</b>. Switch it on in Me > House.</p>`
         : grew ? `<p>${px('house')} Your farmhouse there has a new upgrade: <b>${HOUSE_STEPS[tier]}</b>.</p>` : '') +
-      `<p>Open the <b>Maps</b> tab to head over.</p>`, 'Nice!');
+      `<p>Open the <b>Maps</b> tab to head over.</p>`, 'Nice!'), 1300);
   } else if (type === 'mapclear') {
     if (time - lastClearToast > 5) {
       lastClearToast = time;
@@ -160,7 +165,7 @@ function render() {
   const s = G.s, def = mapDef(s.map);
   // redrawn when the farm or the farmhouse choice (Me > House) changes
   const house = houseFor(s, s.map), bgKey = `${s.map}|${house[0]}|${house[1] ? house[1].join(',') : 'auto'}`;
-  if (bgMap !== bgKey) { bg = renderMapBg(def, house); bgMap = bgKey; }
+  if (bgMap !== bgKey) { bg = renderMapBg(def, house); bgMap = bgKey; setMusicMood(farmLook(s.map)); }
   const key = `${s.map}|${view.cw}|${view.ch}`;
   if (surroundKey !== key) { surroundKey = key; surround = renderSurround(def, view.cw, view.ch, view.ox, view.oy); }
   ctx.drawImage(surround, 0, 0);
@@ -417,7 +422,8 @@ canvas.addEventListener('pointerdown', (e) => {
     const h = $('haul'); h.classList.remove('shake'); void h.offsetWidth; h.classList.add('shake');
     if (time - lastHint > 2) { lastHint = time; toast('Basket full! Haul it to the storehouse.', 'basket', { tip: true }); }
   } else if (res.r === 'hauling') {
-    if (time - lastHint > 2) { lastHint = time; toast('Your farmer is hauling. Dig again when they get back.', 'walk', { tip: true }); }
+    // once per trip: tapping again during the same haul stays quiet
+    if (hauledHint !== G.haul) { hauledHint = G.haul; toast('Your farmer is hauling. Dig again when they get back.', 'walk', { tip: true }); }
   }
 });
 $('haul').addEventListener('animationend', (e) => { if (e.animationName === 'shake') $('haul').classList.remove('shake'); });
@@ -482,19 +488,28 @@ function boot() {
   coinStat.setAttribute('role', 'button');
   coinStat.setAttribute('aria-label', 'Skill Coins: open the Shop');
   coinStat.onclick = () => { unlockAudio(); openShop(); };
+  // cash and potato counters: tap to see the number in words ("3.20Qa = 3.20 quadrillion")
+  for (const [id, get] of [['cash', () => G.s.cash], ['total', () => G.s.total]]) {
+    const st = $(id).closest('.stat');
+    st.style.cursor = 'pointer';
+    st.onclick = () => { const w = numberInWords(get()); toast(w || 'Big numbers get short names. See Settings > Number guide.', id === 'cash' ? 'cash' : 'potato'); };
+  }
   $('settings').onclick = () => { unlockAudio(); openSettings(); };
   updateMuteButton();
   $('play').onclick = () => {
     unlockAudio();
     if (!G.s.seenIntro) {
+      // the creator sits in a card over the animated farm from the title screen
       const scr = document.createElement('div');
-      scr.className = 'fullscreen';
+      scr.className = 'fullscreen overscene';
+      const card = document.createElement('div');
+      card.className = 'creatorcard';
       const h = document.createElement('h2');
       h.textContent = 'Create your farmer';
-      scr.append(h, buildCreator({ first: true, doneText: 'Start picking!', onDone: () => { G.s.seenIntro = true; save(); scr.remove(); startGame(); } }));
+      card.append(h, buildCreator({ first: true, doneText: 'Start picking!', onDone: () => { G.s.seenIntro = true; save(); scr.remove(); $('title').classList.remove('creating'); $('title').classList.add('hide'); stopTitle(); startGame(); } }));
+      scr.appendChild(card);
       $('app').appendChild(scr);
-      $('title').classList.add('hide');
-      stopTitle();
+      $('title').classList.add('creating');
     } else {
       startGame();
       if (off) welcomeBack(off);
@@ -607,6 +622,14 @@ function welcomeBack(off) {
     + `<div class="wb"><div class="pot">${px('potato')}<b>${fmt(Math.floor(off.amt))}</b><small>potatoes picked</small></div>`
     + (off.hauled ? `<div class="cash">${px('cash')}<b>$${fmt(off.cash)}</b><small>earned</small></div>` : '') + '</div>'
     + (off.hauled ? '' : '<p class="note">They are waiting in your basket. Hire the Hired Hauler to sell them while you are away.</p>');
+  // the two numbers count up once the popup is on screen
+  const animate = () => {
+    const pot = document.querySelector('#modalinner .wb .pot b'), cash = document.querySelector('#modalinner .wb .cash b');
+    if (!pot) { if (tries++ < 600) setTimeout(animate, 100); return; } // waits behind other popups for up to a minute
+    countUp(pot, Math.floor(off.amt), (v) => fmt(Math.floor(v)));
+    if (cash) countUp(cash, off.cash, (v) => fmt(v), '$');
+  };
+  let tries = 0; setTimeout(animate, 50);
   if (!(off.cash > 0) || !adsAvailable()) { modal(html, 'Collect'); return; }
   choice(html, [
     { text: `Watch an ad: collect x2 ($${fmt(off.cash * 2)})`, onClick: async () => {
@@ -625,7 +648,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '42';
+const BUILD = '43';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

@@ -22,6 +22,19 @@ export function rng(seed) {
 }
 
 const SUF = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+// What each short number ending means (short scale); shown in Settings > Number guide
+export const NUMBER_NAMES = ['', 'thousand', 'million', 'billion', 'trillion', 'quadrillion', 'quintillion', 'sextillion', 'septillion', 'octillion', 'nonillion', 'decillion'];
+export const NUMBER_SUFFIXES = SUF;
+const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+export const tenTo = (e) => `10${String(e).split('').map((d) => SUP[d]).join('')}`;
+// "3.20Qa" -> "3.20Qa = 3.20 quadrillion"; small numbers -> null
+export function numberInWords(n) {
+  if (!(n >= 1000) || !isFinite(n)) return null;
+  const e = Math.floor(Math.log10(n) / 3);
+  if (e >= SUF.length) return `${fmt(n)} = ${(n / Math.pow(10, Math.floor(Math.log10(n)))).toFixed(2)} × ${tenTo(Math.floor(Math.log10(n)))}`;
+  const short = fmt(n);
+  return `${short} = ${short.slice(0, -SUF[e].length)} ${NUMBER_NAMES[e]}`;
+}
 
 export function fmt(n) {
   if (!isFinite(n)) return '∞';

@@ -2,7 +2,7 @@
 // because browsers block ES modules on file://.   Usage: node tools/build.mjs
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
-const order = ['util', 'lang_es', 'lang_pt', 'lang_de', 'lang_id', 'lang_ru', 'lang_hi', 'lang_ja', 'lang_ko', 'lang_zh', 'lang', 'i18n', 'data', 'state', 'native', 'sprites', 'icons', 'life', 'title', 'pixelfont', 'themes', 'shop', 'cloud', 'alerts', 'tutorial', 'leaderboard', 'audio', 'names', 'ui', 'main'];
+const order = ['util', 'lang_es', 'lang_pt', 'lang_de', 'lang_id', 'lang_ru', 'lang_hi', 'lang_ja', 'lang_ko', 'lang_zh', 'lang', 'i18n', 'data', 'state', 'native', 'sprites', 'icons', 'fx', 'life', 'title', 'pixelfont', 'themes', 'shop', 'cloud', 'alerts', 'tutorial', 'leaderboard', 'audio', 'names', 'ui', 'main'];
 let code = '';
 for (const m of order) {
   let src = read(`js/${m}.js`);
