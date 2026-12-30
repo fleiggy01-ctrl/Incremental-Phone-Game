@@ -994,6 +994,8 @@ export const LANG_ZH = {
   "nonillion": "百万亿亿亿",
   "decillion": "十亿亿亿亿",
   // audit
+  "Cloud save: on. Last saved just now.": "云存档：开启。刚刚已保存。",
+  "Cloud save: on. Last saved {0} ago.": "云存档：开启。{0}前已保存。",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "昼夜随你的时钟变化，天黑后窗户亮灯，还有萤火虫。",
   "New in Settings: high contrast, and day and night on or off.": "设置新增：高对比度，以及昼夜变化开关。",
   "Turn your phone on its side to play in landscape.": "把手机横过来，就能横屏游玩。",
@@ -1133,6 +1135,7 @@ export const LANG_ZH = {
   "Watch an ad: {0} Skill Coins": "看广告：{0} 技能币",
   "Only plays when you tap.": "只在你点击时播放。",
   "Stacks up to {0} hours.": "最多可叠加 {0} 小时。",
+  _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: '青苔', Whispering: '低语', Crimson: '赤红', Golden: '金色', Misty: '薄雾', Sleepy: '瞌睡', Thunder: '雷鸣', Emerald: '翡翠', Dusty: '尘土', Lonely: '孤独', Starlit: '星光', Crooked: '弯弯' },
   _noun: { Hollow: '山谷', Acres: '田野', Terrace: '梯田', Ridge: '山脊', Basin: '盆地', Glen: '幽谷', Commons: '公地', Bottoms: '洼地', Heath: '荒原', Orchard: '果园', Fen: '沼泽', Steppe: '草原' },
   _map: (adj, noun) => `${adj}${noun}`,

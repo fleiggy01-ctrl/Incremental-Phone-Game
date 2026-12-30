@@ -367,9 +367,9 @@ h2, h3, #sheettitle, .branch, .big, .buy, .chip, .seg button, .subtabs button, #
   #modalcard { zoom: calc(1.4 * var(--text)); }
 }
 
-/* languages: the pixel font covers Latin and Cyrillic; Hindi, Japanese, Korean and Chinese use
+/* languages: the pixel font covers Latin only (checked: it has no Cyrillic); Russian, Hindi, Japanese, Korean and Chinese use
    the phone's own fonts (Android's Noto fonts cover every language the game ships in) */
-html.nonlatin:is([lang=hi], [lang=ja], [lang=ko], [lang=zh]) { --pixel: system-ui, "Noto Sans", sans-serif; }
+html.nonlatin:is([lang=ru], [lang=hi], [lang=ja], [lang=ko], [lang=zh]) { --pixel: system-ui, "Noto Sans", sans-serif; }
 html.cjk .note, html.cjk small, html[lang=hi] .note, html[lang=hi] small { font-size: max(11px, 1em); }
 html[lang=hi] body { line-height: 1.45; }
 .langrow select { flex: 1; font: inherit; padding: 6px; background: var(--parch-l); color: var(--ink); border: 2px solid var(--outline); }
@@ -543,3 +543,5 @@ html.hc .alert { box-shadow: 0 0 0 2px #fff; }
 /* a skill that needs the one above it: a small pixel elbow arrow (the font has no ↳) */
 .subskill { display: inline-block; width: 9px; height: 9px; margin-right: 4px; background: var(--ink-dim); vertical-align: 0;
   clip-path: polygon(0 0, 2px 0, 2px 5px, 6px 5px, 6px 3px, 9px 6px, 6px 9px, 6px 7px, 0 7px); }
+.note.tipnote { padding: 6px 8px; background: var(--parch-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--gold); color: var(--ink); }
+.note.tipnote .px { vertical-align: -3px; margin-right: 2px; }

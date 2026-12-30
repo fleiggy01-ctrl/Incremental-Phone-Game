@@ -990,6 +990,8 @@ export const LANG_ID = {
   "nonillion": "noniliun",
   "decillion": "desiliun",
   // audit
+  "Cloud save: on. Last saved just now.": "Simpanan awan: aktif. Baru saja disimpan.",
+  "Cloud save: on. Last saved {0} ago.": "Simpanan awan: aktif. Disimpan {0} lalu.",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "Siang dan malam mengikuti jammu, dengan jendela menyala dan kunang-kunang saat gelap.",
   "New in Settings: high contrast, and day and night on or off.": "Baru di Pengaturan: kontras tinggi, serta siang dan malam aktif atau mati.",
   "Turn your phone on its side to play in landscape.": "Miringkan ponselmu untuk bermain dalam mode lanskap.",
@@ -1129,6 +1131,7 @@ export const LANG_ID = {
   "Watch an ad: {0} Skill Coins": "Tonton iklan: {0} Koin Skill",
   "Only plays when you tap.": "Hanya diputar saat kamu ketuk.",
   "Stacks up to {0} hours.": "Bisa ditumpuk sampai {0} jam.",
+  _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "Berlumut", Whispering: "Berbisik", Crimson: "Merah Tua", Golden: "Keemasan",
     Misty: "Berkabut", Sleepy: "Mengantuk", Thunder: "Petir", Emerald: "Zamrud",

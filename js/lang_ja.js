@@ -990,6 +990,8 @@ export const LANG_JA = {
   "nonillion": "百穣",
   "decillion": "十溝",
   // audit
+  "Cloud save: on. Last saved just now.": "クラウドセーブ: オン。たった今保存しました。",
+  "Cloud save: on. Last saved {0} ago.": "クラウドセーブ: オン。{0}前に保存しました。",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "昼と夜が時計どおりに変わり、暗くなると窓に明かりがともり、ホタルが飛びます。",
   "New in Settings: high contrast, and day and night on or off.": "設定に追加: ハイコントラストと、昼と夜のオン・オフ。",
   "Turn your phone on its side to play in landscape.": "スマホを横にすると横画面で遊べます。",
@@ -1129,6 +1131,7 @@ export const LANG_JA = {
   "Watch an ad: {0} Skill Coins": "広告を見る: スキルコイン {0}",
   "Only plays when you tap.": "タップしたときだけ再生されます。",
   "Stacks up to {0} hours.": "最大 {0} 時間まで重ねられます。",
+  _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",
     Misty: "霧の", Sleepy: "ねむりの", Thunder: "雷鳴の", Emerald: "エメラルドの",

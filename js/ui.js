@@ -3,27 +3,27 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=46';
+} from './data.js?v=47';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult,
   calReady, calIndex, claimCal, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
-} from './state.js?v=46';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=46';
-import { signCanvas } from './pixelfont.js?v=46';
-import { drawThemeSample } from './themes.js?v=46';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=46';
-import { LANGS, t } from './i18n.js?v=46';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp } from './fx.js?v=46';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=46';
-import { loadBoard } from './leaderboard.js?v=46';
-import { px, portraitURL } from './icons.js?v=46';
-import { isNative, buzz, applySystemBars } from './native.js?v=46';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=46';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=46';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=46';
+} from './state.js?v=47';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=47';
+import { signCanvas } from './pixelfont.js?v=47';
+import { drawThemeSample } from './themes.js?v=47';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=47';
+import { LANGS, t, currentLang } from './i18n.js?v=47';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=47';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=47';
+import { loadBoard } from './leaderboard.js?v=47';
+import { px, portraitURL } from './icons.js?v=47';
+import { isNative, buzz, applySystemBars } from './native.js?v=47';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=47';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=47';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=47';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -44,7 +44,23 @@ let tickHandle = 0;
 export const readTime = (msg) => Math.min(5500, Math.max(2000, 1500 + 45 * String(msg).length));
 // A message that is already on screen is never shown twice (repeated taps don't stack copies).
 const shownToasts = new Set();
+// While a panel is open, messages the player didn't just cause (weather, the merchant, tips) wait
+// until it closes, so they never cover the panel or its close button. Answers to a tap (a
+// purchase, "Not enough cash") still show at once. Waiting messages older than a minute are dropped.
+let lastInput = 0;
+document.addEventListener('pointerdown', () => { lastInput = performance.now(); }, true);
+document.addEventListener('keydown', () => { lastInput = performance.now(); }, true);
+const heldToasts = [];
+function releaseToasts() {
+  const now = Date.now(), list = heldToasts.splice(0).filter((h) => now - h.at < 60e3);
+  list.forEach((h, i) => setTimeout(() => toast(h.msg, h.icon, h.opts), 300 + i * 200));
+}
 export function toast(msg, icon, opts = {}) {
+  if (current && performance.now() - lastInput > 800) {
+    if (!heldToasts.some((h) => h.msg === msg)) heldToasts.push({ msg, icon, opts, at: Date.now() });
+    if (heldToasts.length > 3) heldToasts.shift();
+    return;
+  }
   if (shownToasts.has(msg)) return;
   shownToasts.add(msg);
   const t = el('div', 'toast' + (opts.tip ? ' tip' : ''));
@@ -63,6 +79,7 @@ export function toast(msg, icon, opts = {}) {
   t.style.animationDuration = life + 'ms';
   setTimeout(close, life);
 }
+setTrophyGate(() => !current && !modalOpen && !$('toasts').children.length);
 // Writes only when the content changes. Panels refresh 4x a second; rewriting a button's
 // contents while a finger is on it makes phones drop the tap.
 const setHTML = (e, html) => { if (e._html !== html) { e._html = html; e.innerHTML = html; } };
@@ -304,11 +321,13 @@ const plusLevels = (obj, id, n) => () => { const old = obj[id]; obj[id] = (old |
 function details(title, desc, rowsHtml, costLine) {
   modal(`<h3>${title}</h3><p class="note">${desc}</p>${rowsHtml ? `<div class="whatifs"><small>Next purchase</small>${rowsHtml}</div>` : ''}${costLine ? `<p class="note">${costLine}</p>` : ''}`, 'Close');
 }
-// once: how holding works
-function holdTip() {
-  if (G.s.holdTip || G.s.tut < 99) return; // not during the guided start: it has its own tips
-  G.s.holdTip = true; save();
-  toast('Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.', 'hand', { tip: true });
+// How holding works: a note at the top of Upgrades and Tools, the first 3 times they open
+// (inside the panel, so it never covers anything). Not during the guided start: it has its own tips.
+function holdTip(root) {
+  const n = G.s.holdTip === true ? 3 : Number(G.s.holdTip) || 0;
+  if (n >= 3 || G.s.tut < 99) return;
+  G.s.holdTip = n + 1; save();
+  root.appendChild(el('div', 'note tipnote', `${px('hand')} Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.`));
 }
 
 // The Me tab shows the player's own farmer.
@@ -332,6 +351,7 @@ export function closeSheet() {
   current = null;
   clearInterval(tickHandle);
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.remove('on'));
+  releaseToasts();
 }
 // What a farm adds besides cash: a farmhouse upgrade (farms 2-13), then a bigger basket there
 const farmPerk = (i) => (basketBonus(i) > 0 ? `${px('basket')} Basket +${Math.round(basketBonus(i) * 100)}%` : `${px('house')} ${HOUSE_STEPS[houseTier(i)]}`);
@@ -500,7 +520,7 @@ function panelUpgrades() {
   };
   root.appendChild(buyModeBar(() => update()));
   root.appendChild(managerSwitch());
-  holdTip();
+  holdTip(root);
   root.appendChild(el('div', 'branch', 'Hands'));
   UPGRADES.filter((u) => u.kind === 'hand').forEach((u) => root.appendChild(mk(u)));
   root.appendChild(el('div', 'branch', 'Hauling'));
@@ -513,7 +533,7 @@ function panelItems() {
   const root = el('div');
   const rows = [];
   root.appendChild(buyModeBar(() => update()));
-  holdTip();
+  holdTip(root);
   root.appendChild(el('div', 'note', 'Tools dig on their own. Every 10, 25, 50, 100… owned doubles that tool. Tune-ups double it too.'));
   // Show every tool up to one past the best one owned, so later tiers are a surprise.
   const shown = (idx) => idx <= Math.max(1, ...TOOLS.map((x, i) => ((G.s.tools[x.id] || 0) > 0 ? i + 1 : 0)));
@@ -1165,7 +1185,7 @@ function buildSettings(card, done) {
   const lrow = el('div', 'setting langrow', '<span>Language</span>');
   const sel = el('select', 'langsel');
   sel.setAttribute('data-noi18n', '');
-  for (const [code, name] of [['auto', 'Automatic'], ...LANGS]) { const o = el('option', '', name); o.value = code; sel.appendChild(o); }
+  for (const [code, name] of [['auto', t('Automatic')], ...LANGS]) { const o = el('option', '', name); o.value = code; sel.appendChild(o); }
   sel.value = st.lang || 'auto';
   sel.onchange = () => { st.lang = sel.value; save(); location.reload(); };
   lrow.appendChild(sel);
@@ -1214,7 +1234,7 @@ function myStats() {
   const days = Math.max(1, Math.ceil((Date.now() - (s.created || Date.now())) / 864e5));
   const claimed = achState().filter((r) => r.claimed).length;
   const rows = [
-    ['walk', 'Time played', fmtTime(s.playTime || 0)],
+    ['walk', 'Time played', fmtTime(s.playTime || 0), true],
     ['daily', 'Days farming', fmt(days)],
     ['potato', 'Potatoes picked', fmt(Math.floor(s.total))],
     ['potato', 'Since your last Replant', fmt(Math.floor(s.runTotal))],
@@ -1267,7 +1287,7 @@ function saveBackup() {
         try { p = JSON.parse(a.s); } catch (e) { p = null; }
         if (!p) continue;
         const sum = saveSummary(p);
-        const b = el('button', 'chip autosave', `${px('check')}<span>Autosave</span><small data-noi18n>${new Date(a.t).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })} · ${px('potato')}${fmt(sum.total)} · #${sum.farm}</small>`);
+        const b = el('button', 'chip autosave', `${px('check')}<span>Autosave</span><small data-noi18n>${new Date(a.t).toLocaleString(currentLang(), { weekday: 'short', hour: '2-digit', minute: '2-digit' })} · ${px('potato')}${fmt(sum.total)} · #${sum.farm}</small>`);
         b.onclick = () => { close(); confirmReplace(p); };
         card.appendChild(b);
       }
@@ -1311,7 +1331,8 @@ function cloudSection() {
   const note = el('div', 'note');
   const btn = el('button', 'chip', '');
   box.append(note, btn);
-  const ago = (t) => { const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : `${fmtTime(s)} ago`; };
+  // one unit only ("5m ago", "2h ago"), so the sentence has one number to translate around
+  const ago = (at) => { const s = Math.round((Date.now() - at) / 1000); return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)}m ago` : `${Math.floor(s / 3600)}h ago`; };
   const draw = () => {
     if (!box.isConnected && box._drawn) return;
     box._drawn = true;

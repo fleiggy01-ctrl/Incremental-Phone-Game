@@ -145,6 +145,8 @@
  "Clothes",
  "Cloud save loaded from Google Play Games.",
  "Cloud save: off. Sign in to Google Play Games to keep your farm safe and carry it to a new phone.",
+ "Cloud save: on. Last saved just now.",
+ "Cloud save: on. Last saved {0} ago.",
  "Cloud save: on. Last saved {0}.",
  "Cloud save: on. Saves every few minutes and when you leave the game.",
  "Cloud save: saving...",

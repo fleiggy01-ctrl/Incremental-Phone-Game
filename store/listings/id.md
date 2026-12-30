@@ -42,7 +42,7 @@ Dibuat oleh Busted Plugger Studios.
 **Screenshot captions:**
 - 00: Dari kentang mungil jadi raja
 - 01: Ketuk, gali, jual keranjang
-- 02: Hujan, cerah, pedagang keliling
+- 02: Siang, malam, hujan, pedagang keliling
 - 03: Alat yang menggali untukmu
 - 04: Dandani petanimu
 - 05: Bangun rumah ladang impian

@@ -42,7 +42,7 @@ Gemacht von Busted Plugger Studios.
 **Screenshot captions:**
 - 00: Vom Spud zum Kartoffelreich
 - 01: Tippen, graben, Korb verkaufen
-- 02: Regen, Sonne, fahrender Händler
+- 02: Tag, Nacht, Regen, fahrender Händler
 - 03: Geräte, die für dich graben
 - 04: Style deinen Bauern
 - 05: Bau dein Traum-Bauernhaus

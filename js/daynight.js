@@ -21,7 +21,7 @@ export function drawDayNight(c, t, phase, lights, bounds) {
   const w = bounds.x1 - bounds.x0, h = bounds.y1 - bounds.y0;
   if (warm > 0.01) { c.fillStyle = `rgba(255,150,70,${(0.10 * warm).toFixed(3)})`; c.fillRect(bounds.x0, bounds.y0, w, h); }
   if (night < 0.01) return;
-  c.fillStyle = `rgba(18,28,78,${(0.26 * night).toFixed(3)})`;
+  c.fillStyle = `rgba(18,28,78,${(0.3 * night).toFixed(3)})`;
   c.fillRect(bounds.x0, bounds.y0, w, h);
   // lit windows and lanterns, with a soft glow around them
   for (const [x, y, lw, lh, kind] of lights) {
