@@ -35,6 +35,8 @@ Builds: `npm run android:debug` / `npm run android:release`, or download them fr
 - Replant: from farm 12, start again in the Home Garden for Seed Potatoes. Each one makes hand digs, tools and the basket 10% stronger, forever. Skill Coins, skills, looks and purchases are kept.
 - 100 Replant tiers (one per Replant), each with a reward: capes, pets, auras, halos, boots, wings, sparkle trails, badges, gloves and belts in ten materials from Bronze to Cosmic. The Me tab shows the rewards earned plus the next one.
 - Late game: Legend skills (no level cap, open after the first Replant) and golden potatoes from farm 15 that start a 60-second Golden Rush (tools and basket x5).
+- Guided first five minutes, a daily gift calendar (missing a day never resets it), weather, a travelling merchant, animals you can pat, pets that dig, a Farm Manager Legend skill that buys for you, and a collection book.
+- Settings: text size (normal, large, larger). Wider layout on tablets.
 - Suggested upgrade: the Upgrades tab blinks and the best next upgrade is tagged, with the reason.
 - Maps: 98% picked unlocks the next one. Six hand-tuned maps, then an endless seeded generator. The farmhouse gains one small improvement on each new farm (13 steps, from patched shack to gilded roof).
 - Hidden Skill Coins: every hand dig has a flat 1% chance to turn one up (one roll per dig, however many potatoes it yields; nothing raises the chance). Skill Coins buy nodes in the 15-node skill tree.

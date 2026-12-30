@@ -1,6 +1,6 @@
 // Farm life: a few grazing animals and the occasional bird. Purely decorative.
 // Sprites face right and are drawn from text maps, outlined like the farmer, and cached.
-import { rng } from './util.js?v=23';
+import { rng } from './util.js?v=24';
 
 const OUTLINE = [42, 26, 18];
 const PAL = {
@@ -243,10 +243,25 @@ export function setupAnimals(def, regions, avoid = []) {
   }
 }
 
+// The animal at a farm point, if it can be patted now (each one has a 20 second cooldown).
+// Patting makes it hop. Returns the animal or null.
+export function patAt(x, y) {
+  for (const a of animals) {
+    const [w, h] = SIZE[a.kind];
+    if (Math.abs(x - a.x) <= w / 2 + 3 && y <= a.y + 3 && y >= a.y - h - 4) {
+      if (a.patT > 0) return null;
+      a.patT = 20; a.hop = 0.5;
+      return a;
+    }
+  }
+  return null;
+}
 export function updateAnimals(dt) {
   for (const a of animals) {
     const k = KINDS[a.kind];
     a.t -= dt; a.anim += dt;
+    if (a.patT > 0) a.patT -= dt;
+    if (a.hop > 0) a.hop = Math.max(0, a.hop - dt);
     if (a.mode === 'walk') {
       const dx = a.tx - a.x, dy = a.ty - a.y, dist = Math.hypot(dx, dy);
       const step = k.speed * dt;
@@ -284,7 +299,7 @@ export function drawAnimals(c) {
     else if (a.mode === 'graze') rows = hen && Math.floor(a.anim * 3) % 3 === 0 ? k.walk[0] : k.graze; // hens peck
     else rows = k.walk[0];
     const cv = sprite(rows, a.face < 0, pal, id);
-    const x = Math.round(a.x - cv.width / 2), y = Math.round(a.y - cv.height);
+    const x = Math.round(a.x - cv.width / 2), y = Math.round(a.y - cv.height - (a.hop > 0 ? Math.sin((0.5 - a.hop) * Math.PI * 2) * 3 : 0));
     c.fillStyle = 'rgba(0,0,0,.18)';
     c.fillRect(x + 2, y + cv.height - 2, cv.width - 4, 2);
     c.drawImage(cv, x, y);

@@ -1,23 +1,25 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, SHOP, eventNow, mapDef, UNLOCKS, unlockName } from './data.js?v=23';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, SHOP, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName } from './data.js?v=24';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
   startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush,
-} from './state.js?v=23';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier } from './sprites.js?v=23';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme } from './life.js?v=23';
-import { startTitle, stopTitle } from './title.js?v=23';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=23';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts } from './ui.js?v=23';
-import { initAlerts } from './alerts.js?v=23';
-import { px, hydrateIcons } from './icons.js?v=23';
-import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=23';
-import { isNative, initNative, buzz } from './native.js?v=23';
-import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=23';
-import { initCloud, uploadNow } from './cloud.js?v=23';
-import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=23';
-import { submitScore } from './leaderboard.js?v=23';
-import { fmt, fmtTime, clamp } from './util.js?v=23';
+  startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady,
+} from './state.js?v=24';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier } from './sprites.js?v=24';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=24';
+import { startTitle, stopTitle } from './title.js?v=24';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=24';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=24';
+import { initAlerts } from './alerts.js?v=24';
+import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=24';
+import { px, hydrateIcons } from './icons.js?v=24';
+import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=24';
+import { isNative, initNative, buzz, askForReview } from './native.js?v=24';
+import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=24';
+import { initCloud, uploadNow } from './cloud.js?v=24';
+import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=24';
+import { submitScore } from './leaderboard.js?v=24';
+import { fmt, fmtTime, clamp, dayKey } from './util.js?v=24';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -83,6 +85,10 @@ let bg = null, bgMap = -1;
 let time = 0, digT = 0, visAcc = 0, lastHint = 0, lastClearToast = -99;
 // Golden potato (farm 15 on): sprouts on a plot now and then; tap it for a Golden Rush.
 let golden = null, goldenNext = GOLDEN.every[0] / 2, goldenTipped = false;
+// Weather, the travelling merchant and pets (all decorative plus a small bonus).
+const between = ([a, b]) => a + Math.random() * (b - a);
+let weatherNext = between(WEATHER_TIMING.every), merchant = null, merchantNext = between(MERCHANT.every), petNext = 30, managerT = 0;
+const rain = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), v: 0.8 + Math.random() * 0.5 }));
 const goldenWait = () => { const e = goldenTiming().every; return e[0] + Math.random() * (e[1] - e[0]); };
 
 const plotCenter = (i) => ({ x: GRID.x + (i % GRID.cols) * GRID.tile + GRID.tile / 2, y: GRID.y + Math.floor(i / GRID.cols) * GRID.tile + 8 });
@@ -115,6 +121,7 @@ on((type, d) => {
     sfx.deliver();
   } else if (type === 'mapunlock') {
     sfx.unlock(); buzz('heavy'); save();
+    if (d.map === 9) setTimeout(askForReview, 4000); // reaching farm 10 is a happy moment
     const tier = houseTier(d.map), grew = tier > houseTier(d.map - 1);
     modal(`<h3>${px('maps')} New map unlocked!</h3><p><b>${mapDef(d.map).name}</b> is open. Potatoes there pay more.</p>` +
       (grew ? `<p>${px('house')} Your farmhouse there has a new upgrade: <b>${HOUSE_STEPS[tier]}</b>.</p>` : '') +
@@ -124,6 +131,8 @@ on((type, d) => {
       lastClearToast = time;
       toast(d.clears <= CLEAR_BONUS_MAX ? 'Map fully harvested! It regrows with +10% cash per potato.' : 'Map fully harvested! It regrows.');
     }
+  } else if (type === 'replant') {
+    if (G.s.replants === 1) setTimeout(askForReview, 6000);
   } else if (type === 'daily') {
     toast('New daily challenges are ready!');
   }
@@ -175,6 +184,17 @@ function render() {
   drawBirds(ctx);
   if (theme && theme !== 'none') drawThemeFront(ctx, theme, time, dtLast, bounds);
 
+  // weather
+  const wk = weatherNow();
+  if (wk === 'rain') {
+    ctx.fillStyle = 'rgba(40,60,110,0.18)'; ctx.fillRect(-view.ox, -view.oy, view.cw, view.ch);
+    ctx.fillStyle = 'rgba(200,225,255,0.75)';
+    for (const d of rain) { const x = -view.ox + ((d.x * view.cw + time * 10) % view.cw), y = -view.oy + ((d.y * view.ch + time * 140 * d.v) % view.ch); ctx.fillRect(Math.round(x), Math.round(y), 1, 3); }
+  } else if (wk === 'sun') {
+    ctx.fillStyle = `rgba(255,220,120,${(0.08 + 0.03 * Math.sin(time * 2)).toFixed(3)})`; ctx.fillRect(-view.ox, -view.oy, view.cw, view.ch);
+  }
+  if (merchant) drawMerchant();
+
   // effects
   for (const p of pops) p.coin ? drawCoin(ctx, p.x, p.y) : drawPotato(ctx, Math.round(p.x), Math.round(p.y));
   for (const f of floaters) {
@@ -195,6 +215,41 @@ function render() {
   ctx.restore();
 }
 
+// Travelling merchant beside the field, with a little cart. Blinks just before leaving.
+const MERCH_X = 118, MERCH_Y = 58;
+function drawMerchant() {
+  if (merchant.life < 5 && Math.floor(time * 8) % 2) return;
+  const R = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(MERCH_X + x, MERCH_Y + y, w, h); };
+  R('rgba(0,0,0,.2)', -2, 0, 22, 2);
+  // cart
+  R('#8a5a30', 8, -9, 12, 7); R('#a87444', 8, -9, 12, 2); R('#c0392b', 7, -13, 14, 4); R('#ffd84a', 9, -12, 2, 2); R('#3a8ae0', 13, -12, 2, 2); R('#5ac05a', 17, -12, 2, 2);
+  R('#2a1a10', 9, -2, 3, 3); R('#2a1a10', 16, -2, 3, 3);
+  // merchant
+  R('#6a3aa8', 0, -10, 6, 8); R('#f0b98d', 1, -15, 4, 5); R('#2a1a10', 2, -13, 1, 1); R('#2a1a10', 4, -13, 1, 1);
+  R('#3a2a6a', -1, -17, 8, 2); R('#3a2a6a', 1, -20, 4, 3); R('#ffd84a', 2, -18, 2, 1);
+  R('#4a2e1a', 1, -2, 2, 2); R('#4a2e1a', 4, -2, 2, 2);
+  // speech bubble
+  const bob = Math.round(Math.sin(time * 3) * 1);
+  R('#ffffff', 1, -29 + bob, 10, 7); R('#ffffff', 3, -22 + bob, 2, 1); R('#2a1a10', 5, -27 + bob, 2, 1); R('#2a1a10', 3, -27 + bob, 1, 3); R('#2a1a10', 8, -27 + bob, 1, 3);
+}
+// Test hook, only when the game is opened as a local file (never in the app or online).
+if (location.protocol === 'file:') window.__spud = { merchant: (kind = 'boost') => { merchant = { life: MERCHANT.stays, kind }; }, weather: (k) => startWeather(k) };
+function tapMerchant() {
+  const m = MERCHANT, k = merchant.kind;
+  const html = k === 'boost'
+    ? `<h3>${px('cart')} Travelling merchant</h3><p>"Pay me <b>${Math.round(m.cashShare * 100)}%</b> of your cash and I'll tune your tools: <b>x${m.boostMult} for ${m.boostSec / 60} minutes</b>."</p><p class="note">That's $${fmt(Math.floor(G.s.cash * m.cashShare))} right now.</p>`
+    : `<h3>${px('cart')} Travelling merchant</h3><p>"I'll trade you <b>an hour of earnings</b> for <b>${m.coinPrice} Skill Coins</b>."</p>`;
+  merchant.life = Math.max(merchant.life, 10);
+  choice(html, [
+    { text: k === 'boost' ? 'Deal!' : `Trade ${m.coinPrice} Skill Coins`, onClick: () => {
+      const r = merchantDeal(k);
+      if (!r) { toast(k === 'boost' ? 'You need some cash first.' : `You need ${m.coinPrice} Skill Coins.`, 'close'); return; }
+      merchant = null; merchantNext = between(m.every); sfx.coin(); buzz('medium');
+      toast(k === 'boost' ? `Tools x${m.boostMult} for ${m.boostSec / 60} minutes!` : `+$${fmt(r.cash)} from the merchant!`, 'star');
+    } },
+    { text: 'No thanks', alt: true, onClick: () => {} },
+  ]);
+}
 function drawGolden(p, life) {
   const x = Math.round(p.x), y = Math.round(p.y) - 2 - Math.round(Math.abs(Math.sin(time * 4)) * 2);
   const R = (c, xx, yy, w, h) => { ctx.fillStyle = c; ctx.fillRect(xx, yy, w, h); };
@@ -244,6 +299,28 @@ function update(dt) {
   // regrow plots
   for (const p of plots) if (p.g < 1) p.g = Math.min(1, p.g + dt / 1.4);
 
+  // weather and the travelling merchant (only while playing, not behind the title screen)
+  const playing = $('title').classList.contains('hide');
+  if (playing && !weatherNow()) {
+    weatherNext -= dt;
+    if (weatherNext <= 0) {
+      weatherNext = between(WEATHER_TIMING.every);
+      const kind = Math.random() < 0.5 ? 'rain' : 'sun';
+      startWeather(kind);
+      toast(`${WEATHER[kind].name}! ${WEATHER[kind].desc}`, kind === 'rain' ? 'clover' : 'star');
+    }
+  }
+  if (merchant) { merchant.life -= dt; if (merchant.life <= 0) { merchant = null; merchantNext = between(MERCHANT.every); } }
+  else if (playing && G.s.unlockedMax >= 1) { merchantNext -= dt; if (merchantNext <= 0) { merchant = { life: MERCHANT.stays, kind: Math.random() < 0.5 ? 'boost' : 'coins' }; toast('A travelling merchant has arrived! Tap them for a deal.', 'cart', { tip: true }); } }
+  // pets dig up a potato now and then
+  if (playing && G.s.look.pet && G.s.look.pet !== 'none') {
+    petNext -= dt;
+    if (petNext <= 0) { petNext = 25 + Math.random() * 15; const got = petDig(); if (got > 0) floater(HOME.x - 14, 46, `+${fmt(got)}`, '#ffe07a'); }
+  }
+  // Farm Manager buys every couple of seconds
+  managerT += dt;
+  if (managerT >= 2) { managerT = 0; if (managerOn() && managerBuy()) updateHud(); }
+
   // golden rush: optional ad for one more minute
   const ra = $('rushad'), showRa = rushLeft() > 0 && !G.rushExtended && adsAvailable();
   if (ra.hidden === showRa) ra.hidden = !showRa;
@@ -286,7 +363,12 @@ canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   unlockAudio();
   const p = toGame(e);
-  if (!inField(p)) return; // only the potato field digs
+  if (merchant && p.x >= MERCH_X - 4 && p.x <= MERCH_X + 22 && p.y >= MERCH_Y - 30 && p.y <= MERCH_Y + 3) { tapMerchant(); return; }
+  if (!inField(p)) {
+    const a = patAt(p.x, p.y);
+    if (a) { const c = patAnimal(); floater(a.x, a.y - 14, '♥', '#ff6a9a', 1.1); floater(a.x, a.y - 22, `+$${fmt(c)}`, '#8fe070'); sfx.buy(); buzz('light'); }
+    return; // only the potato field digs
+  }
   if (golden) {
     const g = plotCenter(golden.i);
     if (Math.abs(p.x - g.x) <= 12 && Math.abs(p.y - g.y) <= 12) {
@@ -344,13 +426,20 @@ function startGame() {
   $('title').classList.add('hide');
   stopTitle();
   releaseModals();
-  if (G.s.taps === 0) setTimeout(() => toast('Tap the field to dig potatoes. Fill your basket, then haul!', null, { tip: true }), 400);
+  // daily gift: offer it once a day, but not during the guided start
+  if (calReady() && !tutorialActive() && G.s.giftOffered !== dayKey()) {
+    G.s.giftOffered = dayKey(); save();
+    choice(`<h3>${px('star')} Your daily gift is ready!</h3><p>Open it in the Daily tab. A new gift every day you play.</p>`,
+      [{ text: 'Open it', onClick: () => openTab('daily') }, { text: 'Later', alt: true, onClick: () => {} }]);
+  }
+
 }
 
 function boot() {
   const had = load();
   ensureDaily();
   initAlerts();
+  applyTextSize();
   const off = had ? applyOffline() : null;
   layout();
   hydrateIcons();
@@ -394,6 +483,8 @@ function boot() {
   setInterval(() => submitScore(String(G.s.seed), G.s.name, G.s.total), 60000);
   setInterval(ensureDaily, 30000);
   setInterval(updateAlerts, 1000);
+  setInterval(() => tickTutorial(openTabName()), 200);
+  onTutorialDone(() => toast("You're a real farmer now! Keep upgrading, and hire the Hired Hauler to haul for you.", 'star', { tip: true }));
   updateAlerts();
   setInterval(checkLookUnlocks, 1000);
   document.addEventListener('visibilitychange', () => {
@@ -511,7 +602,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '23';
+const BUILD = '24';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

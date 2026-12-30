@@ -1,9 +1,9 @@
 // Headless economy check: a simple bot plays and we print when each map unlocks.
 import assert from 'node:assert/strict';
-import * as D from '../js/data.js?v=23';
-import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=23';
-import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=23';
-import { syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN } from '../js/state.js?v=23';
+import * as D from '../js/data.js?v=24';
+import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=24';
+import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=24';
+import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN } from '../js/state.js?v=24';
 
 // data sanity
 for (let i = 0; i < 300; i++) {
@@ -131,6 +131,23 @@ console.log('look unlocks:', D.UNLOCKS.length, 'first at', D.UNLOCKS[0].at, 'las
   G.s.upg = { hauler: 1 }; G.s.tools = { pitchfork: 400, vacuum: 200 }; recalc();
   assert.ok(G.st.bottleneck && ['basket', 'boots', 'conveyor'].includes(suggestedUpgrade().id));
   console.log('late game and suggestions: ok');
+}
+
+// daily gift, weather, merchant, Farm Manager
+{
+  G.s = newState(); G.haul = null; recalc();
+  assert.ok(calReady()); const g = claimCal(); assert.equal(g.coins, 10); assert.equal(G.s.coins, 10);
+  assert.equal(calReady(), false, 'one gift a day'); assert.equal(claimCal(), null);
+  G.s.cal.day = 'old'; const g2 = claimCal(); assert.ok(g2.cash > 0 && G.s.cash > 0, 'day 2 gives cash');
+  const hp = G.st.handPower; startWeather('rain'); assert.equal(G.st.handPower, hp * 2); G.weather.until = 0; tick(0.01); assert.equal(G.st.handPower, hp);
+  G.s.tools = { pitchfork: 10 }; recalc(); const tr = G.st.toolRate; G.s.cash = 1000;
+  assert.ok(merchantDeal('boost')); assert.equal(G.s.cash, 900); assert.equal(G.st.toolRate, tr * 3);
+  G.s.coins = 4; assert.equal(merchantDeal('coins'), null, 'needs 5 coins');
+  G.s.coins = 0; G.s.cash = 1e6; G.s.replants = 1; assert.equal(managerBuy(), 0, 'off until learned');
+  G.s.skills.L5 = 1; assert.ok(managerBuy() > 0 && G.s.cash < 1e6, 'Farm Manager buys');
+  G.s.settings.manager = false; const c = G.s.cash; managerBuy(); assert.equal(G.s.cash, c, 'switched off');
+  assert.ok(patAnimal() > 0);
+  console.log('gift, weather, merchant, Farm Manager: ok');
 }
 
 // hidden coins: ~1% per hand dig, independent of potatoes per dig

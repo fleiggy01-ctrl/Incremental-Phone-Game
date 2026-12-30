@@ -2,24 +2,25 @@
 import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
-  seasonWindow, productAvailable, eventNow, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=23';
+  seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
+} from './data.js?v=24';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult,
-} from './state.js?v=23';
-import { fmt, fmtTime, fmtCountdown } from './util.js?v=23';
-import { drawThemeSample } from './themes.js?v=23';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=23';
-import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites.js?v=23';
-import { loadBoard } from './leaderboard.js?v=23';
-import { px, portraitURL } from './icons.js?v=23';
-import { isNative, buzz, applySystemBars } from './native.js?v=23';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=23';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=23';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=23';
+  calReady, calIndex, claimCal, managerOn,
+} from './state.js?v=24';
+import { fmt, fmtTime, fmtCountdown } from './util.js?v=24';
+import { drawThemeSample } from './themes.js?v=24';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=24';
+import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites.js?v=24';
+import { loadBoard } from './leaderboard.js?v=24';
+import { px, portraitURL } from './icons.js?v=24';
+import { isNative, buzz, applySystemBars } from './native.js?v=24';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=24';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=24';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=24';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -175,7 +176,7 @@ export function updateMeIcon() {
 }
 
 // ---------- panels ----------
-const TITLES = { shop: 'Shop', upgrades: 'Upgrades', items: 'Tools', maps: 'Maps', skills: 'Skill Tree', daily: 'Daily Challenges', ranks: 'Top 100 Pickers', me: 'My Farmer' };
+const TITLES = { book: 'Collection Book', shop: 'Shop', upgrades: 'Upgrades', items: 'Tools', maps: 'Maps', skills: 'Skill Tree', daily: 'Daily Challenges', ranks: 'Top 100 Pickers', me: 'My Farmer' };
 
 export function initTabs() {
   document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
@@ -187,9 +188,10 @@ export function closeSheet() {
   clearInterval(tickHandle);
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.remove('on'));
 }
+export const openTabName = () => (current ? current.tab : null);
 export function openTab(tab, opts = {}) {
   if (current && current.tab === tab && !opts.focus && !opts.tab && !opts.group) { closeSheet(); return; }
-  const builders = { shop: panelShop, upgrades: panelUpgrades, items: panelItems, maps: panelMaps, skills: panelSkills, daily: panelDaily, ranks: panelRanks, me: panelMe };
+  const builders = { book: panelBook, shop: panelShop, upgrades: panelUpgrades, items: panelItems, maps: panelMaps, skills: panelSkills, daily: panelDaily, ranks: panelRanks, me: panelMe };
   const panel = builders[tab](opts);
   current = { tab, panel };
   $('sheettitle').textContent = TITLES[tab];
@@ -218,7 +220,7 @@ function badge(btn, on) {
 let sugTipped = null;
 export function updateAlerts() {
   badge(document.querySelector('#tabs [data-tab="me"]'), anyAlert('me:'));
-  badge(document.querySelector('#tabs [data-tab="daily"]'), hasAlert('daily:today') || hasAlert('daily:ach'));
+  badge(document.querySelector('#tabs [data-tab="daily"]'), hasAlert('daily:today') || hasAlert('daily:ach') || (calReady() && hasAlert('daily:gift')));
   // Starter Pack: say so once, when it first appears in the shop
   if (G.ready && !G.s.starterShown && G.s.unlockedMax >= SHOP.starter.fromMap && !ownsProduct(SHOP.starter.id) && isNative && document.getElementById('title').classList.contains('hide')) {
     G.s.starterShown = true; save();
@@ -252,6 +254,14 @@ function subTabs(defs, active, onPick, area) {
   return { el: bar, refresh };
 }
 
+// Farm Manager (Legend skill): a switch, shown once it's learned
+function managerSwitch() {
+  const b = el('button', 'chip manager', '');
+  const draw = () => { b.hidden = !(G.s.skills.L5 > 0); b.innerHTML = `${px('cart')} Farm Manager: ${managerOn() ? 'on, buying for you' : 'off'}`; b.classList.toggle('on', managerOn()); };
+  b.onclick = () => { G.s.settings.manager = !managerOn(); save(); draw(); };
+  draw();
+  return b;
+}
 function buyModeBar(onChange) {
   const bar = el('div', 'seg');
   const btns = BUY_MODES.map((m) => {
@@ -280,6 +290,7 @@ function panelUpgrades() {
   };
   const mk = (u) => {
     const row = el('div', 'row');
+    row.dataset.upg = u.id;
     const icons = { grip: 'hand', lucky: 'clover', value: 'chart', basket: 'basket', boots: 'boots', conveyor: 'chute', hauler: 'cart' };
     row.innerHTML = `<div class="ic">${px(icons[u.id], 'lg')}</div><div class="info"><b>${u.name}<span class="lvl"></span></b><small>${u.desc}</small><small class="eff"></small></div>`;
     const btn = el('button', 'buy', '');
@@ -301,6 +312,7 @@ function panelUpgrades() {
     return row;
   };
   root.appendChild(buyModeBar(() => update()));
+  root.appendChild(managerSwitch());
   root.appendChild(el('div', 'branch', 'Hands'));
   UPGRADES.filter((u) => u.kind === 'hand').forEach((u) => root.appendChild(mk(u)));
   root.appendChild(el('div', 'branch', 'Hauling'));
@@ -319,6 +331,7 @@ function panelItems() {
   const more = el('div', 'note');
   TOOLS.forEach((t, idx) => {
     const row = el('div', 'row');
+    row.dataset.tool = t.id;
     const ic = el('canvas', 'ic');
     ic.width = 30; ic.height = 30;
     const c = ic.getContext('2d');
@@ -481,14 +494,28 @@ function panelSkills() {
   return { el: root, update };
 }
 
+const giftText = (g) => (g.coins ? `${g.coins} Skill Coins` : g.cash ? (g.cashAmt ? `$${fmt(g.cashAmt)}` : `${g.cash} minutes of earnings`) : `cash x2 for ${g.boost} hours`);
 function panelDaily() {
   const outer = el('div');
-  const panes = { today: el('div', 'pane'), ach: el('div', 'pane') };
-  let active = achClaimable() && !G.s.daily.tasks.some((t) => !t.claimed && t.prog >= t.target) ? 'ach' : 'today';
-  const tabs = subTabs([['today', 'Challenges'], ['ach', 'Achievements']], active, (id) => { active = id; panes.today.hidden = id !== 'today'; panes.ach.hidden = id !== 'ach'; }, 'daily');
+  const panes = { gift: el('div', 'pane'), today: el('div', 'pane'), ach: el('div', 'pane') };
+  let active = calReady() ? 'gift' : achClaimable() && !G.s.daily.tasks.some((t) => !t.claimed && t.prog >= t.target) ? 'ach' : 'today';
+  const show = (id) => { active = id; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== id; };
+  const tabs = subTabs([['gift', 'Gift'], ['today', 'Challenges'], ['ach', 'Achievements']], active, show, 'daily');
   outer.appendChild(tabs.el);
-  outer.append(panes.today, panes.ach);
-  panes.today.hidden = active !== 'today'; panes.ach.hidden = active !== 'ach';
+  outer.append(panes.gift, panes.today, panes.ach);
+  show(active);
+  // daily gift calendar
+  const giftHead = panes.gift.appendChild(el('div', 'note'));
+  const cal = panes.gift.appendChild(el('div', 'cal'));
+  const giftBtn = panes.gift.appendChild(el('button', 'big wide', ''));
+  giftBtn.onclick = () => { const g = claimCal(); if (g) { sfx.coin(); buzz('medium'); toast(`Gift: ${giftText(g)}!`, 'star'); save(); update(); } };
+  const giftRows = () => {
+    const at = calIndex(), ready = calReady();
+    setText(giftHead, ready ? 'A gift is waiting! Come back every day you play for the next one. Missing a day never resets your calendar.' : 'Come back tomorrow for your next gift. Missing a day never resets your calendar.');
+    setHTML(cal, CALENDAR.map((g, i) => `<div class="calday${i < at || (i === at && !ready) ? ' got' : ''}${i === at && ready ? ' now' : ''}"><small>Day ${i + 1}</small>${px(g.coins ? 'coin' : g.cash ? 'cash' : 'star')}<b>${g.coins ? g.coins : g.cash ? g.cash + 'm' : 'x2'}</b></div>`).join(''));
+    setHTML(giftBtn, ready ? `Open today's gift: ${giftText(CALENDAR[at])}` : `${px('check')} Collected today`);
+    giftBtn.classList.toggle('no', !ready);
+  };
   const root = panes.today;
   const ev = el('div', 'note event');
   root.appendChild(ev);
@@ -519,6 +546,7 @@ function panelDaily() {
     ev.hidden = !e;
     if (e) setHTML(ev, `${px('star')} <b>${e.name}</b>: ${e.desc} Ends in ${fmtCountdown(e.ends - Date.now())}.`);
     achRows.forEach((f) => f());
+    giftRows();
     setText(achHead, `${achState().filter((r) => r.claimed).length} of ${achState().length} achievements claimed.`);
     markSeen(`daily:${active}`); tabs.refresh(); updateAlerts();
   };
@@ -754,6 +782,7 @@ export function toggleMute() {
   applyVolumes(); updateMuteButton(); save();
 }
 let settingsQueued = false;
+export function applyTextSize() { document.documentElement.style.setProperty('--text', String(G.s.settings.textSize || 1)); }
 export function openSettings() {
   if (settingsQueued) return;
   settingsQueued = true;
@@ -797,11 +826,15 @@ function buildSettings(card, done) {
     fsButton = fs;
     fs.onclick = () => toggleFullscreen();
   }
+  const ts = el('button', 'chip', '');
+  const tsLabel = () => { ts.innerHTML = `${px('fullscreen')} Text size: ${{ 1: 'normal', 1.15: 'large', 1.3: 'larger' }[st.textSize]}`; };
+  ts.onclick = () => { st.textSize = st.textSize === 1 ? 1.15 : st.textSize === 1.15 ? 1.3 : 1; applyTextSize(); tsLabel(); save(); };
+  tsLabel();
   const bat = el('button', 'chip', '');
   const batLabel = () => { bat.innerHTML = `${px('star')} Battery saver: ${st.battery ? 'on (30 fps)' : 'off'}`; };
   bat.onclick = () => { st.battery = !st.battery; batLabel(); save(); };
   batLabel();
-  card.append(mute, vib, fs, bat);
+  card.append(mute, vib, fs, bat, ts);
   if (!isNative && !fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
   if (isNative && cloud.available) card.appendChild(cloudSection());
   if (isNative) {
@@ -1068,6 +1101,58 @@ function panelShop({ focus, tab } = {}) {
   return { el: root, update, focus: focusFn };
 }
 
+// Collection book: everything there is to wear, with silhouettes for what's still to find.
+// Replant rewards and daily shop items not yet owned stay mystery silhouettes.
+function bookPreview(look, have) {
+  const cv = el('canvas', 'bookpic');
+  cv.width = 28; cv.height = 36;
+  const c = cv.getContext('2d');
+  drawPlayer(c, look, 6, 10, {});
+  if (!have) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#5a4030'; c.fillRect(0, 0, 28, 36); }
+  return cv;
+}
+function panelBook() {
+  const root = el('div', 'book');
+  const base = { ...G.s.look, outfit: 'none', theme: 'none', back: 'none', aura: 'none', halo: 'none', pet: 'none', boots: 'none', trail: 'none', badge: 'none', gloves: 'none', belt: 'none' };
+  const sections = [];
+  // picking unlocks
+  const pick = UNLOCKS.map((u) => {
+    const [slot, v] = u.key.split(':'), val = /^\d+$/.test(v) ? +v : v, key = slot === 'dye' ? 'shirt' : slot;
+    return { name: unlockName(u.key), have: G.s.total >= u.at, look: { ...base, [key]: val, ...(slot === 'dye' ? { pattern: 'plain' } : {}) }, hint: `${fmt(u.at)} potatoes` };
+  });
+  sections.push(['Unlocked by picking', pick]);
+  // shop items
+  const shopItems = COSMETIC_PRODUCTS.filter((p) => !p.grants.every((g) => g.startsWith('theme:'))).map((p) => {
+    const look = { ...base }; for (const g of p.grants) { const [sl, v] = g.split(':'); if (sl !== 'theme') look[sl] = /^\d+$/.test(v) ? +v : v; }
+    const have = ownsProduct(p.id), secret = !have && isDaily(p.id);
+    return { name: secret ? '???' : p.name, have, look, hint: have ? 'Owned' : secret ? 'Daily shop' : 'Shop Exclusive' };
+  });
+  sections.push(['Shop Exclusive looks', shopItems]);
+  // replant rewards: only earned ones are named
+  const tier = prestigeTier();
+  sections.push(['Replant rewards', PRESTIGE_ITEMS.map((it) => ({ name: it.tier <= tier ? it.name : '???', have: it.tier <= tier, look: { ...base, [it.slot]: it.val }, hint: `Tier ${it.tier}` }))]);
+  // themes
+  const themes = COSMETIC_PRODUCTS.filter((p) => p.grants.some((g) => g.startsWith('theme:')));
+  const themeRows = themes.map((p) => ({ name: ownsProduct(p.id) || !isDaily(p.id) ? unlockName(p.grants.find((g) => g.startsWith('theme:'))) : '???', have: ownsProduct(p.id), theme: p.grants.find((g) => g.startsWith('theme:')).slice(6) }));
+  const total = sections.reduce((a, [, l]) => a + l.length, 0) + themeRows.length;
+  const got = sections.reduce((a, [, l]) => a + l.filter((x) => x.have).length, 0) + themeRows.filter((x) => x.have).length;
+  root.appendChild(el('div', 'note', `You've collected <b>${got}</b> of <b>${total}</b>. Dark ones are still to find.`));
+  for (const [title, list] of sections) {
+    root.appendChild(el('div', 'branch', `${px('star')} ${title} <span class="lvl">${list.filter((x) => x.have).length}/${list.length}</span>`));
+    const grid = root.appendChild(el('div', 'bookgrid'));
+    for (const it of list) { const cell = el('div', 'bookcell' + (it.have ? '' : ' missing')); cell.appendChild(bookPreview(it.look, it.have)); cell.appendChild(el('small', '', it.have ? it.name : it.hint)); grid.appendChild(cell); }
+  }
+  root.appendChild(el('div', 'branch', `${px('star')} Farm themes <span class="lvl">${themeRows.filter((x) => x.have).length}/${themeRows.length}</span>`));
+  const tg = root.appendChild(el('div', 'bookgrid'));
+  for (const it of themeRows) {
+    const cell = el('div', 'bookcell' + (it.have ? '' : ' missing'));
+    const cv = el('canvas', 'bookpic'); cv.width = 28; cv.height = 36; drawThemeSample(cv.getContext('2d'), it.theme, 28, 36);
+    if (!it.have) { const c = cv.getContext('2d'); c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(70,50,35,0.85)'; c.fillRect(0, 0, 28, 36); }
+    cell.appendChild(cv); cell.appendChild(el('small', '', it.name)); tg.appendChild(cell);
+  }
+  return { el: root };
+}
+
 function panelMe({ group } = {}) {
   const root = el('div');
   const creator = buildCreator({ startGroup: group });
@@ -1077,6 +1162,9 @@ function panelMe({ group } = {}) {
   const stats = el('div', 'note');
   stats.innerHTML = `Digs by hand: ${fmt(G.s.taps)} · Trips: ${fmt(G.s.trips)} · Lucky digs: ${fmt(G.s.crits)} · Hidden Skill Coins found: ${fmt(G.s.coinsFound)}<br>Cash per potato here: ${fmt(valuePerPotato())}`;
   root.appendChild(stats);
+  const book = el('button', 'chip', `${px('star')} Collection book`);
+  book.onclick = () => openTab('book');
+  root.appendChild(book);
   const set = el('button', 'chip', `${px('gear')} Settings: sound, vibration, fullscreen`);
   set.onclick = openSettings;
   root.appendChild(set);

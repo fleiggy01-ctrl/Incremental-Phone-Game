@@ -1,9 +1,9 @@
 // Game state and all rules. No DOM access here so it can be tested in Node.
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
-  GOLDEN, ACHIEVEMENTS, eventNow, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
-} from './data.js?v=23';
-import { rng, dayKey, fmt } from './util.js?v=23';
+  GOLDEN, ACHIEVEMENTS, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
+} from './data.js?v=24';
+import { rng, dayKey, fmt } from './util.js?v=24';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -31,12 +31,15 @@ export function newState() {
     upg: {}, tools: {}, tune: {}, skills: {},
     look: { ...DEFAULT_LOOK },
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
-    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false },
+    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, manager: true, textSize: 1 },
     seenIntro: false, eventSeen: 0,
     boostUntil: 0,       // ad boost: cash x2 until this time (ms)
     jar: 0, jarLevel: 0, // Spud Jar
     ach: {},             // achievements claimed: id -> true
     rushes: 0, bestStreak: 0,
+    cal: { day: '', n: 0 }, // daily gift calendar
+    tut: 0,                 // guided start step (99 = done)
+    reviewAsked: 0,
   };
 }
 
@@ -59,7 +62,10 @@ export function recalc() {
   const sk = (id) => lvl(s.skills, id), up = (id) => lvl(s.upg, id);
   st.seedMult = 1 + SEED_BONUS * (s.seeds || 0);
   st.rush = G.rushUntil > Date.now() ? GOLDEN.mult : 1; // Golden Rush: tools and basket x5
-  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult * Math.pow(1.05, sk('L1'));
+  const w = G.weather && G.weather.until > Date.now() ? WEATHER[G.weather.kind] : null;
+  st.weatherHand = (w && w.hand) || 1; st.weatherTools = (w && w.tools) || 1;
+  st.merchant = G.merchantUntil > Date.now() ? MERCHANT.boostMult : 1;
+  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult * Math.pow(1.05, sk('L1')) * st.weatherHand;
   st.critChance = Math.min(0.75, 0.03 + 0.02 * up('lucky') + 0.03 * sk('h2'));
   st.critMult = 5 + sk('h3');
   st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult * Math.pow(1.05, sk('L3')) * st.rush);
@@ -72,7 +78,7 @@ export function recalc() {
   st.boost = (s.boostUntil || 0) > Date.now() ? SHOP.boost.mult : 1;
   st.starter = ownsProduct(SHOP.starter.id) ? SHOP.starter.cashMult : 1;
   st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2')) * Math.pow(1.05, sk('L4')) * st.boost * st.starter;
-  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * Math.pow(1.05, sk('L2')) * st.rush;
+  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * Math.pow(1.05, sk('L2')) * st.rush * st.weatherTools * st.merchant;
   st.toolRates = {};
   st.toolRate = 0;
   TOOLS.forEach((t, idx) => {
@@ -183,6 +189,8 @@ export function tick(dt) {
   const s = G.s;
   if (G.st.rush > 1 && G.rushUntil <= Date.now()) recalc(); // Golden Rush ended
   if (G.st.boost > 1 && (s.boostUntil || 0) <= Date.now()) recalc(); // cash boost ended
+  if ((G.st.weatherHand > 1 || G.st.weatherTools > 1) && !(G.weather && G.weather.until > Date.now())) recalc(); // weather passed
+  if (G.st.merchant > 1 && G.merchantUntil <= Date.now()) recalc(); // merchant boost ended
   if (G.haul) {
     G.haul.t += dt;
     if (!G.haul.delivered && G.haul.t >= G.haul.dur / 2) { G.haul.delivered = true; deliver(); }
@@ -352,10 +360,10 @@ export function replant() {
 }
 
 // ---------- cash boost (rewarded ad) ----------
-export function addBoost(now = Date.now()) {
+export function addBoost(now = Date.now(), hours = SHOP.boost.hours) {
   const b = SHOP.boost, s = G.s;
   const from = Math.max(now, s.boostUntil || 0);
-  s.boostUntil = Math.min(now + b.maxHours * 3600e3, from + b.hours * 3600e3);
+  s.boostUntil = Math.min(now + b.maxHours * 3600e3, from + hours * 3600e3);
   recalc();
   return s.boostUntil - now;
 }
@@ -366,6 +374,68 @@ export function creditOfflineDouble(off) {
   if (!off || !(off.cash > 0) || off.doubled) return 0;
   off.doubled = true; G.s.cash += off.cash; return off.cash;
 }
+
+// ---------- income (for gifts and trades) ----------
+// cash per second from tools plus about 3 hand digs a second, at least $1
+export const incomePerSec = () => Math.max(1, (G.st.toolRate + G.st.handPower * 3) * valuePerPotato());
+
+// ---------- daily gift calendar ----------
+export const calReady = () => (G.s.cal || {}).day !== dayKey();
+export const calIndex = () => ((G.s.cal && G.s.cal.n) || 0) % CALENDAR.length;
+export function claimCal() {
+  if (!calReady()) return null;
+  const g = CALENDAR[calIndex()], s = G.s, out = { ...g };
+  if (g.coins) { s.coins += g.coins; fillJar(g.coins); }
+  if (g.cash) { out.cashAmt = incomePerSec() * 60 * g.cash; s.cash += out.cashAmt; }
+  if (g.boost) addBoost(Date.now(), g.boost);
+  s.cal = { day: dayKey(), n: ((s.cal && s.cal.n) || 0) + 1 };
+  return out;
+}
+
+// ---------- weather and the travelling merchant ----------
+G.weather = null; G.merchantUntil = 0;
+export function startWeather(kind, now = Date.now()) { G.weather = { kind, until: now + 120e3 }; recalc(); }
+export const weatherNow = (now = Date.now()) => (G.weather && G.weather.until > now ? G.weather.kind : null);
+// offer 'boost': pay 10% of cash for tools x3 for 3 minutes; offer 'coins': 5 Skill Coins for an hour of cash
+export function merchantDeal(kind, now = Date.now()) {
+  const s = G.s, m = MERCHANT;
+  if (kind === 'boost') {
+    const cost = Math.floor(s.cash * m.cashShare);
+    if (cost < 1) return null;
+    s.cash -= cost; G.merchantUntil = now + m.boostSec * 1000; recalc();
+    return { cost };
+  }
+  if (s.coins < m.coinPrice) return null;
+  s.coins -= m.coinPrice;
+  const cash = incomePerSec() * 60 * m.coinCashMin; s.cash += cash;
+  return { cash };
+}
+
+// ---------- Farm Manager (Legend skill): buys for you ----------
+export const managerOn = () => (G.s.skills.L5 || 0) > 0 && G.s.settings.manager !== false;
+// Buys the suggested upgrade if it can, otherwise the cheapest useful thing. Returns how many it bought.
+export function managerBuy() {
+  if (!managerOn()) return 0;
+  let n = 0;
+  for (let k = 0; k < 40; k++) {
+    const sug = suggestedUpgrade();
+    if (sug && G.s.cash >= sug.cost) { if (buyUpgrade(sug.id)) { n++; continue; } }
+    if (sug) break; // saving up for the suggestion
+    const opts = [];
+    for (const id of ['grip', 'value', 'lucky']) { const u = UPGRADES.find((x) => x.id === id), l = lvl(G.s.upg, id); if (l < u.max) opts.push({ cost: upgCost(u, l), go: () => buyUpgrade(id) }); }
+    for (const t of TOOLS) if (t === TOOLS[0] || (G.s.tools[TOOLS[TOOLS.indexOf(t) - 1].id] || 0) > 0) opts.push({ cost: toolCost(t, lvl(G.s.tools, t.id)), go: () => buyTool(t.id) });
+    const best = opts.filter((o) => o.cost <= G.s.cash).sort((a, b) => a.cost - b.cost)[0];
+    if (!best || !best.go()) break;
+    n++;
+  }
+  return n;
+}
+
+// ---------- small farm bonuses ----------
+// patting an animal: a few seconds of income
+export function patAnimal() { const c = incomePerSec() * 3; G.s.cash += c; return c; }
+// a pet digs up a potato now and then (one hand dig into the basket)
+export const petDig = () => (G.haul || isFull() ? 0 : pick(G.st.handPower));
 
 // ---------- Spud Jar ----------
 // Fills with every Skill Coin earned in play (digging, challenges, achievements), up to its size.
@@ -485,6 +555,9 @@ function validate() {
   for (const k of ['seed', 'created', 'lastSeen']) s[k] = num(s[k], base[k]);
   s.unlockedMax = Math.max(0, Math.floor(num(s.unlockedMax)));
   if (!s.ach || typeof s.ach !== 'object') s.ach = {};
+  if (!s.cal || typeof s.cal !== 'object' || typeof s.cal.day !== 'string') s.cal = { day: '', n: 0 };
+  s.cal.n = Math.max(0, Math.floor(num(s.cal.n)));
+  s.tut = Math.floor(num(s.tut));
   s.seeds = Math.floor(s.seeds); s.replants = Math.floor(s.replants);
   s.bestMap = Math.max(Math.floor(s.bestMap), s.unlockedMax);
   s.runTotal = Math.min(s.runTotal, s.total);
@@ -505,6 +578,8 @@ function validate() {
   st.haptics = st.haptics !== false;
   st.immersive = st.immersive !== false;
   st.battery = st.battery === true;
+  st.textSize = [1, 1.15, 1.3].includes(num(st.textSize, 1)) ? num(st.textSize, 1) : 1;
+  st.manager = st.manager !== false;
   const d = s.daily;
   if (!Array.isArray(d.tasks)) d.tasks = [];
   d.tasks = d.tasks.filter((t) => t && typeof t.id === 'string' && Number.isFinite(+t.target) && +t.target > 0);
@@ -625,6 +700,7 @@ function migrate(p) {
   for (const t of Array.isArray(s.daily.tasks) ? s.daily.tasks : []) if (t && t.id === 'coin') t.text = `Find ${t.target} hidden Skill Coin${t.target === 1 ? '' : 's'} while digging`;
   if (p.lookUnlocks === undefined) s.lookUnlocks = unlockedCount();
   if (p.runTotal === undefined) s.runTotal = num(p.total); // saves from before Replant: this is their first run
+  if (p.tut === undefined && num(p.taps) > 0) s.tut = 99; // existing players skip the guided start
 }
 export function resetSave() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
