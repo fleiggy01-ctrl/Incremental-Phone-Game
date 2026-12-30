@@ -427,7 +427,8 @@ canvas.addEventListener('pointerdown', (e) => {
   }
 });
 $('haul').addEventListener('animationend', (e) => { if (e.animationName === 'shake') $('haul').classList.remove('shake'); });
-$('haul').addEventListener('click', () => { unlockAudio(); if (!startHaul()) toast(G.haul ? 'Already on the way' : 'Nothing to haul yet'); });
+// tapping Haul while the farmer is already on the way does nothing (no message, less clutter)
+$('haul').addEventListener('click', () => { unlockAudio(); if (!startHaul() && !G.haul) toast('Nothing to haul yet'); });
 
 // ---------- boot ----------
 let last = 0, lastHud = 0;
