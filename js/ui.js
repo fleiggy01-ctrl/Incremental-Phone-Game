@@ -3,25 +3,25 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=35';
+} from './data.js?v=36';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult,
   calReady, calIndex, claimCal, managerOn,
-} from './state.js?v=35';
-import { fmt, fmtTime, fmtCountdown } from './util.js?v=35';
-import { drawThemeSample } from './themes.js?v=35';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=35';
-import { LANGS } from './i18n.js?v=35';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=35';
-import { loadBoard } from './leaderboard.js?v=35';
-import { px, portraitURL } from './icons.js?v=35';
-import { isNative, buzz, applySystemBars } from './native.js?v=35';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=35';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=35';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=35';
+} from './state.js?v=36';
+import { fmt, fmtTime, fmtCountdown } from './util.js?v=36';
+import { drawThemeSample } from './themes.js?v=36';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=36';
+import { LANGS } from './i18n.js?v=36';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=36';
+import { loadBoard } from './leaderboard.js?v=36';
+import { px, portraitURL } from './icons.js?v=36';
+import { isNative, buzz, applySystemBars } from './native.js?v=36';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=36';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=36';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=36';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -220,7 +220,7 @@ export function initTabs() {
 }
 export function closeSheet() {
   $('sheet').hidden = true;
-  $('sheet').classList.remove('tall'); $('sheet').style.top = '';
+  $('sheet').classList.remove('tall'); $('sheet').style.top = ''; $('app').classList.remove('sheet-tall');
   current = null;
   clearInterval(tickHandle);
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.remove('on'));
@@ -251,6 +251,7 @@ export function openTab(tab, opts = {}) {
   body.scrollTop = 0;
   $('sheet').hidden = false;
   $('sheet').classList.toggle('tall', TALL_TABS.has(tab));
+  $('app').classList.toggle('sheet-tall', TALL_TABS.has(tab)); // the farm name bar would peek out above it
   sizeSheet();
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   clearInterval(tickHandle);

@@ -396,3 +396,4 @@ html[lang=hi] body { line-height: 1.45; }
 .modalx:active { transform: translateY(2px); }
 /* Me: taller sheet, as far below the top bar as it is above the haul button */
 #sheet.tall { height: auto; max-height: none; }
+#app.sheet-tall #mapbar { visibility: hidden; }
