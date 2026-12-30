@@ -3,29 +3,30 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=44';
+} from './data.js?v=45';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult,
-  calReady, calIndex, claimCal, managerOn, recalc,
-} from './state.js?v=44';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo } from './util.js?v=44';
-import { signCanvas } from './pixelfont.js?v=44';
-import { drawThemeSample } from './themes.js?v=44';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=44';
-import { LANGS } from './i18n.js?v=44';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp } from './fx.js?v=44';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=44';
-import { loadBoard } from './leaderboard.js?v=44';
-import { px, portraitURL } from './icons.js?v=44';
-import { isNative, buzz, applySystemBars } from './native.js?v=44';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=44';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=44';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=44';
+  calReady, calIndex, claimCal, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
+} from './state.js?v=45';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=45';
+import { signCanvas } from './pixelfont.js?v=45';
+import { drawThemeSample } from './themes.js?v=45';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=45';
+import { LANGS, t } from './i18n.js?v=45';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp } from './fx.js?v=45';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=45';
+import { loadBoard } from './leaderboard.js?v=45';
+import { px, portraitURL } from './icons.js?v=45';
+import { isNative, buzz, applySystemBars } from './native.js?v=45';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=45';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=45';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=45';
 
 const $ = (id) => document.getElementById(id);
+const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
 let buyMode = 1;
@@ -417,6 +418,8 @@ function subTabs(defs, active, onPick, area) {
       btns.forEach((x) => x.classList.toggle('on', x === b)); onPick(id); markSeen(`${area}:${id}`); refresh(); updateAlerts();
       lastSub[area] = id;
       $('sheetbody').scrollTop = scrollMemo[memoKey(area)] || 0;
+      // the new pane fades in
+      if (!reducedMotion()) $('sheetbody').querySelectorAll('.pane:not([hidden])').forEach((pn) => pn.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'ease-out' }));
     };
     bar.appendChild(b);
     return b;
@@ -1135,6 +1138,10 @@ function buildSettings(card, done) {
   const tsLabel = () => { ts.innerHTML = `${px('fullscreen')} Text size: ${{ 1: 'normal', 1.15: 'large', 1.3: 'larger' }[st.textSize]}`; };
   ts.onclick = () => { st.textSize = st.textSize === 1 ? 1.15 : st.textSize === 1.15 ? 1.3 : 1; applyTextSize(); tsLabel(); save(); };
   tsLabel();
+  const nums = el('button', 'chip', '');
+  const numsLabel = () => { nums.innerHTML = `${px('chart')} Numbers: ${st.numbers === 'sci' ? 'scientific' : 'letters'} <small data-noi18n>${st.numbers === 'sci' ? '3.20e15' : '3.20Qa'}</small>`; };
+  nums.onclick = () => { st.numbers = st.numbers === 'sci' ? 'letters' : 'sci'; setNumberStyle(st.numbers); numsLabel(); buzz('tick'); save(); updateHud(); };
+  numsLabel();
   const bat = el('button', 'chip', '');
   const batLabel = () => { bat.innerHTML = `${px('star')} Battery saver: ${st.battery ? 'on (30 fps)' : 'off'}`; };
   bat.onclick = () => { st.battery = !st.battery; batLabel(); save(); };
@@ -1147,13 +1154,15 @@ function buildSettings(card, done) {
   sel.value = st.lang || 'auto';
   sel.onchange = () => { st.lang = sel.value; save(); location.reload(); };
   lrow.appendChild(sel);
-  card.append(mute, vib, fs, bat, ts, lrow);
+  card.append(mute, vib, fs, bat, ts, nums, lrow);
   // number guide and credits open their own popups, then come back to Settings
   const guide = el('button', 'chip', `${px('chart')} Number guide`);
   guide.onclick = () => { done(); numberGuide(); };
   const about = el('button', 'chip', `${px('star')} About & credits`);
   about.onclick = () => { done(); aboutCredits(); };
-  card.append(guide, about);
+  const backup = el('button', 'chip', `${px('check')} Save backup`);
+  backup.onclick = () => { done(); saveBackup(); };
+  card.append(guide, backup, about);
 
   if (!isNative && !fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
   if (isNative && cloud.available) card.appendChild(cloudSection());
@@ -1184,6 +1193,86 @@ function numberGuide() {
   const rows = NUMBER_SUFFIXES.slice(1).map((sfx, i) => `<div class="numrow"><b>${sfx}</b><span>${NUMBER_NAMES[i + 1]}</span><small>${tenTo((i + 1) * 3)}</small></div>`).join('');
   modal(`<h3>${px('chart')} Number guide</h3><p class="note">Big numbers are shortened. Tap the cash or potato counter at the top to see a number in words.</p><div class="numgrid">${rows}</div>`, 'Close', openSettings);
 }
+// Me > My stats
+function myStats() {
+  const s = G.s, best = Math.max(s.bestMap || 0, s.unlockedMax);
+  const days = Math.max(1, Math.ceil((Date.now() - (s.created || Date.now())) / 864e5));
+  const claimed = achState().filter((r) => r.claimed).length;
+  const rows = [
+    ['walk', 'Time played', fmtTime(s.playTime || 0)],
+    ['daily', 'Days farming', fmt(days)],
+    ['potato', 'Potatoes picked', fmt(Math.floor(s.total))],
+    ['potato', 'Since your last Replant', fmt(Math.floor(s.runTotal))],
+    ['maps', 'Best farm', `#${best + 1} <span>${mapDef(best).name}</span>`, true],
+    ['potato', 'Replants', fmt(s.replants || 0)],
+    ['hand', 'Digs by hand', fmt(s.taps)],
+    ['clover', 'Lucky digs', fmt(s.crits)],
+    ['star', 'Golden Rushes', fmt(s.rushes || 0)],
+    ['basket', 'Trips to the storehouse', fmt(s.trips)],
+    ['coin', 'Hidden Skill Coins found', fmt(s.coinsFound)],
+    ['daily', 'Best daily streak', fmt(Math.max(s.bestStreak || 0, s.daily.streak || 0))],
+    ['ranks', 'Achievements claimed', `${claimed}/${achState().length}`],
+    ['star', 'Looks unlocked', `${unlockedCount()}/${UNLOCKS.length}`],
+    ['cash', 'Cash per potato here', fmt(valuePerPotato())],
+  ];
+  modal(`<h3>${px('chart')} My stats</h3><div class="statgrid">${rows.map(([ic, label, v, tr]) => `<div class="statrow">${px(ic)}<span>${label}</span><b${tr ? '' : ' data-noi18n'}>${v}</b></div>`).join('')}</div>`, 'Close');
+}
+
+// Settings > Save backup: a save code to copy somewhere safe, loading one, and the autosaves.
+function saveBackup() {
+  modalQueue.push((card, close) => {
+    const back = () => { close(); openSettings(); };
+    card.innerHTML = `<h3>${px('check')} Save backup</h3><p class="note">Copy this code and keep it somewhere safe, like a note or an email to yourself. Paste it here later to get this farm back, on this phone or another one.</p>`;
+    const out = el('textarea', 'savecode');
+    out.readOnly = true; out.rows = 3; out.value = exportCode(); out.setAttribute('data-noi18n', ''); out.setAttribute('aria-label', t('Your save code'));
+    out.onfocus = () => out.select();
+    const copy = el('button', 'big wide', `${px('check')} Copy code`);
+    copy.onclick = async () => {
+      let ok = false;
+      try { await navigator.clipboard.writeText(out.value); ok = true; } catch (e) { out.select(); try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } }
+      toast(ok ? 'Save code copied.' : 'Select the code and copy it.', ok ? 'check' : null);
+    };
+    card.append(out, copy);
+    card.appendChild(el('label', '', 'Load a save code'));
+    const inp = el('textarea', 'savecode');
+    inp.rows = 3; inp.placeholder = t('Paste a save code here'); inp.setAttribute('aria-label', t('Paste a save code here'));
+    const load = el('button', 'big wide alt', 'Load this code');
+    load.onclick = () => {
+      const p = readCode(inp.value);
+      if (!p) { denied(load, 'That is not a Spudillion save code. Check it was copied in full.'); return; }
+      close(); confirmReplace(p);
+    };
+    card.append(inp, load);
+    const list = autosaves();
+    if (list.length) {
+      card.appendChild(el('label', '', 'Autosaves on this phone'));
+      card.appendChild(el('div', 'note', 'The game keeps a copy of your farm every 10 minutes. Go back to one if something went wrong.'));
+      for (const a of list.slice().reverse()) {
+        let p = null;
+        try { p = JSON.parse(a.s); } catch (e) { p = null; }
+        if (!p) continue;
+        const sum = saveSummary(p);
+        const b = el('button', 'chip autosave', `${px('check')}<span>Autosave</span><small data-noi18n>${new Date(a.t).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })} · ${px('potato')}${fmt(sum.total)} · #${sum.farm}</small>`);
+        b.onclick = () => { close(); confirmReplace(p); };
+        card.appendChild(b);
+      }
+    }
+    const cl = el('button', 'big', 'Close');
+    cl.onclick = back;
+    card.appendChild(cl);
+    modalX = back;
+    modalBack = back;
+  });
+  showNextModal();
+}
+function confirmReplace(p) {
+  const sum = saveSummary(p);
+  choice(`<h3>${px('check')} Load this farm?</h3><p>It replaces the farm on this phone. The farm you have now is kept as an autosave, so you can come back to it.</p>`
+    + `<div class="statgrid"><div class="statrow">${px('potato')}<span>Potatoes picked</span><b data-noi18n>${fmt(sum.total)}</b></div><div class="statrow">${px('maps')}<span>Farms reached</span><b data-noi18n>${sum.farm}</b></div></div>`,
+  [{ text: 'Load it', onClick: () => { if (replaceSave(p)) location.reload(); else toast('Could not load that save. The phone may be out of storage.', 'close'); } },
+    { text: 'Keep my farm', alt: true, cancel: true, onClick: () => saveBackup() }]);
+}
+
 // Settings > About & credits
 const SUPPORT = 'support@bustedpluggerstudios.com';
 function aboutCredits() {
@@ -1514,8 +1603,8 @@ function panelMe({ group } = {}) {
   root.appendChild(creator);
   let seen = unlockedCount();
   const update = () => { const n = unlockedCount(); if (n !== seen) { seen = n; creator.refresh(); } creator.tick(); };
-  const stats = el('div', 'note');
-  stats.innerHTML = `Digs by hand: ${fmt(G.s.taps)} · Trips: ${fmt(G.s.trips)} · Lucky digs: ${fmt(G.s.crits)} · Hidden Skill Coins found: ${fmt(G.s.coinsFound)}<br>Cash per potato here: ${fmt(valuePerPotato())}`;
+  const stats = el('button', 'chip', `${px('chart')} My stats`);
+  stats.onclick = myStats;
   root.appendChild(stats);
   const book = el('button', 'chip', `${px('star')} Collection Book`);
   book.onclick = () => openTab('book');
