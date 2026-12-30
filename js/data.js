@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=33';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=34';
 
 export const GAME = {
   name: 'Spudillion',
@@ -64,7 +64,7 @@ export const BRANCHES = [
 export const SKILLS = [
   { id: 'h1', b: 'hands', name: 'Calloused Hands', desc: '+25% hand dig power',          max: 10, base: 2, growth: 1.5 },
   { id: 'h2', b: 'hands', name: 'Lucky Streak',    desc: '+3% lucky dig chance',         max: 10, base: 3, growth: 1.55, req: 'h1' },
-  { id: 'h3', b: 'hands', name: 'Spud Whisperer',  desc: 'Lucky digs pay +1x more',      max: 5,  base: 5, growth: 1.8,  req: 'h2' },
+  { id: 'h3', b: 'hands', name: 'Spud Whisperer',  desc: '+x1 lucky dig payout',        max: 5,  base: 5, growth: 1.8,  req: 'h2' },
   { id: 't1', b: 'tools', name: 'Sharp Tines',     desc: '+20% power for all tools',     max: 10, base: 2, growth: 1.5 },
   { id: 't2', b: 'tools', name: 'Overclock',       desc: 'All tools x1.1 (stacks)',      max: 10, base: 4, growth: 1.6,  req: 't1' },
   { id: 't3', b: 'tools', name: 'Fork Mastery',    desc: 'Pitchforks +50% power',        max: 5,  base: 3, growth: 1.7,  req: 't1' },

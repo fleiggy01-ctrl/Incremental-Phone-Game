@@ -3,25 +3,25 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=33';
+} from './data.js?v=34';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult,
   calReady, calIndex, claimCal, managerOn,
-} from './state.js?v=33';
-import { fmt, fmtTime, fmtCountdown } from './util.js?v=33';
-import { drawThemeSample } from './themes.js?v=33';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=33';
-import { LANGS } from './i18n.js?v=33';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=33';
-import { loadBoard } from './leaderboard.js?v=33';
-import { px, portraitURL } from './icons.js?v=33';
-import { isNative, buzz, applySystemBars } from './native.js?v=33';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=33';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=33';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=33';
+} from './state.js?v=34';
+import { fmt, fmtTime, fmtCountdown } from './util.js?v=34';
+import { drawThemeSample } from './themes.js?v=34';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=34';
+import { LANGS } from './i18n.js?v=34';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=34';
+import { loadBoard } from './leaderboard.js?v=34';
+import { px, portraitURL } from './icons.js?v=34';
+import { isNative, buzz, applySystemBars } from './native.js?v=34';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=34';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=34';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=34';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -147,7 +147,7 @@ export function updateHud() {
     fill = Math.min(100, (s.carried / st.capacity) * 100);
     setHaulIcon('basket');
     setText($('haultext'), s.carried <= 0 ? `Basket empty (0/${fmt(st.capacity)})`
-      : `Haul  ${fmt(carried)}/${fmt(st.capacity)}  (+$${fmt(s.carriedCash)})`);
+      : `Haul ${fmt(carried)}/${fmt(st.capacity)} (+$${fmt(s.carriedCash)})`);
   }
   const fw = fill.toFixed(0);
   if ($('haulfill')._w !== fw) { $('haulfill')._w = fw; $('haulfill').style.width = fw + '%'; }
@@ -512,7 +512,7 @@ function panelDaily() {
   const giftRows = () => {
     const at = calIndex(), ready = calReady();
     setText(giftHead, ready ? 'A gift is waiting! Come back every day you play for the next one. Missing a day never resets your calendar.' : 'Come back tomorrow for your next gift. Missing a day never resets your calendar.');
-    setHTML(cal, CALENDAR.map((g, i) => `<div class="calday${i < at || (i === at && !ready) ? ' got' : ''}${i === at && ready ? ' now' : ''}"><small>Day ${i + 1}</small>${px(g.coins ? 'coin' : g.cash ? 'cash' : 'star')}<b>${g.coins ? g.coins : g.cash ? g.cash + 'm' : 'x2'}</b></div>`).join(''));
+    setHTML(cal, CALENDAR.map((g, i) => `<div class="calday${i < at || (i === at && !ready) ? ' got' : ''}${i === at && ready ? ' now' : ''}"><small>Day ${i + 1}</small>${px(g.coins ? 'coin' : g.cash ? 'cash' : 'star')}<b>${g.coins ? g.coins : g.cash ? g.cash + ' min' : 'x2'}</b></div>`).join(''));
     setHTML(giftBtn, ready ? `Open today's gift: ${giftText(CALENDAR[at])}` : `${px('check')} Collected today`);
     giftBtn.classList.toggle('no', !ready);
   };
@@ -648,7 +648,7 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
     const nm = unlockName(lookKey(key, o));
     return nm && nm !== lookKey(key, o) && !OLD_CHIPS.has(o) ? nm.replace(/ Farm$/, '').toLowerCase() : short;
   };
-  const chipText = (o) => ({ flowercrown: 'flower crown', none: 'none', bowtie: 'bow tie', eyepatch: 'eye patch', beach: 'beach', space: 'space farm', castle: 'castle farm', bees: 'bee farm' }[o] || o);
+  const chipText = (o) => ({ flowercrown: 'flower crown', tophat: 'top hat', none: 'none', bowtie: 'bow tie', eyepatch: 'eye patch', beach: 'beach', space: 'space farm', castle: 'castle farm', bees: 'bee farm' }[o] || o);
   const refreshers = [];
   for (const [label, key, opts, kind] of groups) {
     if (first && key !== 'body' && key !== 'skin') continue;
@@ -1025,7 +1025,7 @@ const meGroupFor = (item) => {
 function panelShop({ focus, tab } = {}) {
   const root = el('div', 'shop');
   const rows = [];
-  if (!isNative) root.appendChild(el('div', 'note shopnote', 'The shop opens in the Android app. Everything here can only be bought there.'));
+  if (!isNative) root.appendChild(el('div', 'note shopnote', 'The Shop opens in the Android app. Everything here can only be bought there.'));
   const status = el('div', 'note');
   root.appendChild(status);
 
@@ -1080,7 +1080,7 @@ function panelShop({ focus, tab } = {}) {
         // daily offers only show on their day (owned ones live in the Me tab)
         row.hidden = isDaily(item.id) ? !onSale : !owned && !onSale;
         const ends = isDaily(item.id) ? dailyEnds(now) : timed && seasonWindow(item.id, now) && seasonWindow(item.id, now).end;
-        if (timed && !owned && onSale) setText(info.querySelector('.when'), `Leaves the shop in ${fmtCountdown(ends - now)}`);
+        if (timed && !owned && onSale) setText(info.querySelector('.when'), `Leaves the Shop in ${fmtCountdown(ends - now)}`);
         else if (timed && owned) setText(info.querySelector('.when'), 'Shop Exclusive · yours to keep');
         setHTML(btn, owned ? `Owned ${px('check')}<small>Wear it</small>` : shop.busy ? '…' : `Buy<small>${priceOf(item.id, item.price)}</small>`);
         btn.classList.toggle('no', !owned && (!isNative || shop.busy));
@@ -1097,7 +1097,7 @@ function panelShop({ focus, tab } = {}) {
 
   // ---- Themes ----
   section(panes.themes, "Today's theme", 'star', ROTATING_THEMES, 'Farm theme', null, dailyTimer('farm theme'));
-  section(panes.themes, 'Seasonal packs and holiday themes', 'star', [...SHOP.seasons, ...DATED_THEMES], 'Farm theme + outfit', 'These come to the shop two weeks before their day: Lunar New Year, Easter, the Winter Solstice (21 June), Halloween, Summer (from 17 November) and Christmas.');
+  section(panes.themes, 'Seasonal packs and holiday themes', 'star', [...SHOP.seasons, ...DATED_THEMES], 'Farm theme + outfit', 'These come to the Shop two weeks before their day: Lunar New Year, Easter, the Winter Solstice (21 June), Halloween, Summer (from 17 November) and Christmas.');
   section(panes.themes, 'Farm themes', 'star', SHOP.themes, 'Farm theme');
   // ---- Costumes ----
   section(panes.costumes, 'Full outfits', 'star', SHOP.outfits, 'Full outfit');
@@ -1276,7 +1276,7 @@ function panelMe({ group } = {}) {
   const stats = el('div', 'note');
   stats.innerHTML = `Digs by hand: ${fmt(G.s.taps)} · Trips: ${fmt(G.s.trips)} · Lucky digs: ${fmt(G.s.crits)} · Hidden Skill Coins found: ${fmt(G.s.coinsFound)}<br>Cash per potato here: ${fmt(valuePerPotato())}`;
   root.appendChild(stats);
-  const book = el('button', 'chip', `${px('star')} Collection book`);
+  const book = el('button', 'chip', `${px('star')} Collection Book`);
   book.onclick = () => openTab('book');
   root.appendChild(book);
   const set = el('button', 'chip', `${px('gear')} Settings: sound, vibration, fullscreen`);

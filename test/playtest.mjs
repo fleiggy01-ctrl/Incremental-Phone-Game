@@ -9,7 +9,7 @@ globalThis.Date = class extends RealDate {
   static now() { return simNow; }
 };
 
-const V = '?v=33';
+const V = '?v=34';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const { G } = S;
@@ -102,6 +102,7 @@ function play(name, p) {
   const daily = [];
   let tapTry = 0, tapOk = 0, tapFail = {};
   const replants = []; let bestRun = 0; const taskStat = {}; let goldenT = 0, rushes = 0, stallAt = '';
+  let farmT = 0, farmAt = -1; // play time on the current best farm (the game's Replant nudge fires at 20 min)
   let played = 0, stall = 0, maxStall = 0, stallTotal = 0, coinsDaily = 0, coinsDug = 0, offlineCash = 0;
   const dt = 0.1;
   for (let day = 0; day < DAYS; day++) {
@@ -127,12 +128,14 @@ function play(name, p) {
         // hauling by hand
         if (!G.st.hauler && !G.haul && S.isFull()) { fullFor += dt; if (fullFor >= p.haulDelay) { S.startHaul(); fullFor = 0; } }
         S.tick(dt);
+        if (farmAt !== G.s.unlockedMax) { farmAt = G.s.unlockedMax; farmT = 0; } else farmT += dt;
         if (G.s.map < G.s.unlockedMax) S.setMap(G.s.unlockedMax);
         shopT += dt;
         if (shopT >= p.shopEvery) {
           shopT = 0;
-          // replant once progress stalls (10 min with nothing bought) and it adds at least half the seeds owned
-          if (p.replant && S.replantReady() && t - lastBuyT >= 600 && S.seedsFor(G.s.runTotal) >= Math.max(1, G.s.seeds / 2)) {
+          // replant once progress stalls (10 min with nothing bought, or the game's "Stuck on this farm?" tip
+          // after 20 min on one farm) and it adds at least half the seeds owned
+          if (p.replant && S.replantReady() && (t - lastBuyT >= 600 || farmT >= 1200) && S.seedsFor(G.s.runTotal) >= Math.max(1, G.s.seeds / 2)) {
             const got = S.replant(); replants.push(`day ${day + 1}: +${got} (farm ${bestRun})`); bestRun = 0; lastBuyT = t;
           }
           bestRun = Math.max(bestRun, G.s.unlockedMax + 1);
