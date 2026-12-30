@@ -2,8 +2,8 @@
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
-} from './data.js?v=44';
-import { rng, dayKey, fmt } from './util.js?v=44';
+} from './data.js?v=45';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=45';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -30,12 +30,13 @@ export function newState() {
     upg: {}, tools: {}, tune: {}, skills: {},
     look: { ...DEFAULT_LOOK },
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
-    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, manager: true, textSize: 1, lang: 'auto' },
+    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, manager: true, textSize: 1, lang: 'auto', numbers: 'letters' },
     seenIntro: false, eventSeen: 0,
     boostUntil: 0,       // ad boost: cash x2 until this time (ms)
     jar: 0, jarLevel: 0, // Spud Jar
     ach: {},             // achievements claimed: id -> true
     rushes: 0, bestStreak: 0,
+    playTime: 0,         // seconds played with the game open (Me > My stats)
     cal: { day: '', n: 0 }, // daily gift calendar
     tut: 0,                 // guided start step (99 = done)
     reviewAsked: 0,
@@ -324,6 +325,22 @@ export function goldenTiming(now = Date.now()) {
   return { every: fest ? GOLDEN.every.map((x) => x / 2) : GOLDEN.every, fromMap: fest ? 0 : GOLDEN.fromMap };
 }
 export const rushLeft = (now = Date.now()) => Math.max(0, (G.rushUntil - now) / 1000);
+
+// ---------- pausing ----------
+// While the game is in the background, a Golden Rush, the weather and the merchant's boost wait
+// for the player, and carry on with exactly the time they had left. (Hauls already wait: they
+// only move while the game is drawing.) Ad and shop boosts run on the clock, as they say.
+let pausedAt = 0;
+export function pauseTimers(now = Date.now()) { if (!pausedAt) pausedAt = now; }
+export function resumeTimers(now = Date.now()) {
+  if (!pausedAt) return;
+  const at = pausedAt, gone = Math.max(0, now - at);
+  pausedAt = 0;
+  if (G.rushUntil > at) G.rushUntil += gone;
+  if (G.weather && G.weather.until > at) G.weather.until += gone;
+  if (G.merchantUntil > at) G.merchantUntil += gone;
+  recalc();
+}
 export const goldenUnlocked = (now = Date.now()) => G.s.unlockedMax >= goldenTiming(now).fromMap;
 
 // ---------- suggested upgrade ----------
@@ -540,7 +557,54 @@ export function applyOffline(now = Date.now()) {
 // ---------- save / load ----------
 export function save() {
   if (!G.ready) return;
-  try { G.s.lastSeen = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(G.s)); } catch (e) { /* storage full or blocked */ }
+  try {
+    G.s.lastSeen = Date.now();
+    const json = JSON.stringify(G.s);
+    localStorage.setItem(SAVE_KEY, json);
+    keepAutosave(json);
+  } catch (e) { /* storage full or blocked */ }
+}
+
+// ---------- autosaves and save codes ----------
+// Besides the save itself, the phone keeps a copy every 10 minutes (the last 3). If the save is
+// ever damaged, the game starts from the newest copy that still reads. Settings > Save backup
+// can also go back to one of them.
+const AUTO_KEY = SAVE_KEY + '_auto', AUTO_EVERY = 10 * 60e3, AUTO_KEEP = 3;
+const asSave = (json) => { try { const p = JSON.parse(json); return p && typeof p === 'object' && !Array.isArray(p) && typeof p.look === 'object' ? p : null; } catch (e) { return null; } };
+export function autosaves() {
+  try {
+    const l = JSON.parse(localStorage.getItem(AUTO_KEY) || '[]');
+    return Array.isArray(l) ? l.filter((a) => a && typeof a.t === 'number' && typeof a.s === 'string') : [];
+  } catch (e) { return []; }
+}
+function keepAutosave(json, force = false) {
+  const list = autosaves(), last = list[list.length - 1];
+  if (!force && last && Date.now() - last.t < AUTO_EVERY) return;
+  list.push({ t: Date.now(), s: json });
+  try { localStorage.setItem(AUTO_KEY, JSON.stringify(list.slice(-AUTO_KEEP))); } catch (e) { /* no room: the save itself matters more */ }
+}
+// What an autosave or save code holds, for the "are you sure" question
+export const saveSummary = (p) => ({ total: Math.max(0, num(p.total)), farm: Math.max(0, Math.floor(num(p.unlockedMax))) + 1, name: typeof p.name === 'string' ? p.name.slice(0, 16) : '' });
+// A save code: "SPUD1:" and the save as base64 (UTF-8, so any name survives the trip).
+export function exportCode() {
+  const json = JSON.stringify({ ...G.s, lastSeen: Date.now() });
+  return 'SPUD1:' + btoa(unescape(encodeURIComponent(json)));
+}
+// Returns the save inside a code, or null if it isn't one.
+export function readCode(code) {
+  const c = String(code || '').replace(/\s+/g, '');
+  if (!c.startsWith('SPUD1:')) return null;
+  try { return asSave(decodeURIComponent(escape(atob(c.slice(6))))); } catch (e) { return null; }
+}
+// Replace this phone's save (from a code or an autosave). The current farm goes into the
+// autosaves first, so this can be undone. The page reloads afterwards.
+export function replaceSave(p) {
+  try {
+    keepAutosave(JSON.stringify(G.s), true);
+    localStorage.setItem(SAVE_KEY, JSON.stringify(p));
+  } catch (e) { return false; }
+  G.ready = false; // nothing may overwrite it before the reload
+  return true;
 }
 // Stop writing to storage (used when another tab takes over the game).
 export function stopSaving() { G.ready = false; }
@@ -573,7 +637,7 @@ export function cleanHouse(h) {
 
 function validate() {
   const s = G.s, base = newState();
-  for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap', 'boostUntil', 'jar', 'jarLevel', 'rushes', 'bestStreak'])
+  for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap', 'boostUntil', 'jar', 'jarLevel', 'rushes', 'bestStreak', 'playTime'])
     s[k] = Math.max(0, num(s[k]));
   for (const k of ['seed', 'created', 'lastSeen']) s[k] = num(s[k], base[k]);
   s.unlockedMax = Math.max(0, Math.floor(num(s.unlockedMax)));
@@ -598,6 +662,7 @@ function validate() {
   const st = s.settings;
   for (const k of ['master', 'music', 'sfx']) st[k] = Math.min(1, Math.max(0, num(st[k], base.settings[k])));
   st.muted = !!st.muted;
+  st.numbers = st.numbers === 'sci' ? 'sci' : 'letters';
   st.haptics = st.haptics !== false;
   st.immersive = st.immersive !== false;
   st.battery = st.battery === true;
@@ -618,19 +683,23 @@ export function load() {
   const base = newState();
   G.s = base;
   if (raw) {
-    let p = null;
-    try { p = JSON.parse(raw); } catch (e) { p = null; }
-    if (p && typeof p === 'object') {
+    let p = asSave(raw);
+    if (!p) {
+      // keep the unreadable save instead of overwriting it
+      try { localStorage.setItem(SAVE_KEY + '_bak', raw); } catch (e) { /* ignore */ }
+      // damaged: start from the newest autosave that still reads (the damaged one is kept as _bak)
+      const list = autosaves();
+      for (let i = list.length - 1; i >= 0 && !p; i--) { p = asSave(list[i].s); if (p) G.restoredFrom = list[i].t; }
+    }
+    if (p) {
       G.s = { ...base, ...p, look: { ...base.look, ...p.look }, settings: { ...base.settings, ...p.settings }, daily: { ...base.daily, ...p.daily } };
       try { migrate(p); } catch (e) { /* keep going with what loaded */ }
       validate();
-    } else {
-      // keep the unreadable save instead of overwriting it
-      try { localStorage.setItem(SAVE_KEY + '_bak', raw); } catch (e) { /* ignore */ }
     }
   }
   loadIap();
   sanitizeLook();
+  setNumberStyle(G.s.settings.numbers);
   recalc();
   mapState(G.s.map);
   G.ready = true;
@@ -731,10 +800,10 @@ function migrate(p) {
 // settings, achievements already claimed and Replant tier rewards. Shop purchases live in their own
 // ledger, so bought outfits, items and themes stay too. Looks unlocked by picking potatoes go back
 // to locked (sanitizeLook takes off anything no longer unlocked).
-export const RESET_KEEPS = ['name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created'];
+export const RESET_KEEPS = ['name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip'];
 export function resetSave() {
   const old = G.s;
-  try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+  try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(AUTO_KEY); } catch (e) { /* ignore */ }
   G.s = newState();
   for (const k of RESET_KEEPS) if (old && old[k] !== undefined) G.s[k] = old[k];
   G.haul = null; sanitizeLook(); recalc(); mapState(0); G.ready = true;

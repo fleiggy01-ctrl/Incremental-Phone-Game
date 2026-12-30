@@ -482,6 +482,22 @@ html[lang=hi] body { line-height: 1.45; }
 @media (prefers-reduced-motion: reduce) { .trophy, .trophy.out, .buy.pop { animation: none; } }
 .whatif b i { display: inline-block; width: 10px; height: 8px; margin: 0 6px; background: var(--ink-dim); vertical-align: 1px;
   clip-path: polygon(0 3px, 5px 3px, 5px 0, 10px 4px, 5px 8px, 5px 5px, 0 5px); } /* a pixel arrow: before -> after */
+/* the title screen fades away over the farm */
+#title.fadeout { animation: titleout .38s ease-in forwards; pointer-events: none; }
+@keyframes titleout { to { opacity: 0; } }
+/* What's new, My stats, Save backup */
+.newlist, .statgrid { margin: 8px 0; text-align: left; }
+.newrow { display: flex; align-items: center; gap: 10px; padding: 6px 8px; margin-bottom: 4px; background: var(--parch-l); clip-path: var(--notch); font-size: 13.5px; }
+.newrow .px { flex: none; width: 20px; height: 20px; }
+.statrow { display: flex; align-items: center; gap: 8px; padding: 4px 8px; margin-bottom: 3px; background: var(--parch-l); clip-path: var(--notch); font-size: 13px; }
+.statrow .px { flex: none; width: 16px; height: 16px; }
+.statrow span { flex: 1; }
+.statrow b { font-family: var(--pixel); font-weight: 400; font-size: 18px; color: var(--green-d); white-space: nowrap; }
+textarea.savecode { display: block; width: 100%; margin: 6px 0; padding: 8px; resize: none; border: 0; font: 12px/1.3 ui-monospace, monospace; color: var(--ink);
+  background: var(--cream); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); word-break: break-all; user-select: text; -webkit-user-select: text; }
+.chip.autosave { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; }
+.chip.autosave small { margin-left: auto; font-size: 11.5px; }
+.chip.autosave small .px { width: 12px; height: 12px; vertical-align: -2px; }
 </style>
 </head>
 <body>
@@ -529,7 +545,7 @@ html[lang=hi] body { line-height: 1.45; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '44';</script>
+  <script>window.SPUD_BUILD = '45';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -570,10 +586,15 @@ function numberInWords(n) {
   return `${short} = ${short.slice(0, -SUF[e].length)} ${NUMBER_NAMES[e]}`;
 }
 
+// Number style (Settings): 'letters' (3.20Qa) or 'sci' (scientific, 3.20e15, from a million up).
+let sci = false;
+function setNumberStyle(style) { sci = style === 'sci'; }
+const numberStyle = () => (sci ? 'sci' : 'letters');
 function fmt(n) {
   if (!isFinite(n)) return '∞';
   if (n < 0) return '-' + fmt(-n);
   if (n < 1000) return n < 10 && n % 1 ? (Math.floor(n * 10) / 10).toString() : Math.floor(n).toString();
+  if (sci && n >= 1e6) return n.toExponential(2).replace('+', '');
   let e = Math.floor(Math.log10(n) / 3);
   if (e >= SUF.length) return n.toExponential(2).replace('+', '');
   let v = n / Math.pow(10, e * 3);
@@ -624,7 +645,7 @@ function easterDate(y) {
 }
 
 
-return {hashStr,rng,NUMBER_NAMES,NUMBER_SUFFIXES,tenTo,numberInWords,fmt,fmtTime,hsl,clamp,dayKey,AEST_OFFSET,aest,aestMidnight,aestDay,fmtCountdown,easterDate};
+return {hashStr,rng,NUMBER_NAMES,NUMBER_SUFFIXES,tenTo,numberInWords,setNumberStyle,numberStyle,fmt,fmtTime,hsl,clamp,dayKey,AEST_OFFSET,aest,aestMidnight,aestDay,fmtCountdown,easterDate};
 })();
 const M_lang_es = (() => {
 // Spanish translations for Spudillion. Keys are the English text; see js/i18n.js.
@@ -1619,6 +1640,53 @@ const LANG_ES = {
   "nonillion": "quintillón",
   "decillion": "mil quintillones",
   // audit
+  "[i0] What's new": "[i0] Novedades",
+  "Hold a Buy button to keep buying.": "Mantén pulsado un botón Comprar para seguir comprando.",
+  "Hold an upgrade, tool or skill to see exactly what the next one changes.": "Mantén pulsada una mejora, herramienta o talento para ver exactamente qué cambia la siguiente.",
+  "Buy buttons fill up as your cash grows.": "Los botones de comprar se llenan a medida que crece tu dinero.",
+  "A trophy pops up when you earn an achievement.": "Aparece un trofeo cuando consigues un logro.",
+  "New in Settings: number style and save backups.": "Novedad en Ajustes: estilo de números y copias de seguridad.",
+  "My stats: see your farming life in the Me tab.": "Mis datos: mira tu vida de granjero en la pestaña Yo.",
+  "Got it": "¡Entendido!",
+  "[i0] Farm restored": "[i0] Granja restaurada",
+  "Your save could not be read, so the game loaded your newest autosave, from:": "No se pudo leer tu partida, así que el juego cargó tu autoguardado más reciente, del:",
+  "OK": "OK",
+  "[i0] My stats": "[i0] Mis datos",
+  "Time played": "Tiempo de juego",
+  "Days farming": "Días de cultivo",
+  "Potatoes picked": "Papas recogidas",
+  "Since your last Replant": "Desde tu último Replantar",
+  "Best farm": "Mejor granja",
+  "Replants": "Replantes",
+  "Digs by hand": "Cavadas a mano",
+  "Lucky digs": "Cavadas de suerte",
+  "Golden Rushes": "Fiebres doradas",
+  "Trips to the storehouse": "Viajes al almacén",
+  "Hidden Skill Coins found": "Monedas de talento ocultas halladas",
+  "Best daily streak": "Mejor racha diaria",
+  "Achievements claimed": "Logros reclamados",
+  "Looks unlocked": "Looks desbloqueados",
+  "Cash per potato here": "Dinero por papa aquí",
+  "[i0] Save backup": "[i0] Copia de seguridad",
+  "Copy this code and keep it somewhere safe, like a note or an email to yourself. Paste it here later to get this farm back, on this phone or another one.": "Copia este código y guárdalo en un lugar seguro, como una nota o un correo a ti mismo. Pégalo aquí más tarde para recuperar esta granja, en este teléfono o en otro.",
+  "[i0] Copy code": "[i0] Copiar código",
+  "Save code copied.": "Código de partida copiado.",
+  "Select the code and copy it.": "Selecciona el código y cópialo.",
+  "Load a save code": "Cargar un código de partida",
+  "Paste a save code here": "Pega aquí un código de partida",
+  "Load this code": "Cargar este código",
+  "That is not a Spudillion save code. Check it was copied in full.": "Ese no es un código de partida de Spudillion. Revisa que se haya copiado completo.",
+  "Autosaves on this phone": "Autoguardados en este teléfono",
+  "The game keeps a copy of your farm every {0} minutes. Go back to one if something went wrong.": "El juego guarda una copia de tu granja cada {0} minutos. Vuelve a una si algo salió mal.",
+  "Autosave": "Autoguardado",
+  "[i0] Load this farm?": "[i0] ¿Cargar esta granja?",
+  "It replaces the farm on this phone. The farm you have now is kept as an autosave, so you can come back to it.": "Reemplaza la granja de este teléfono. La granja que tienes ahora se guarda como autoguardado, así que podrás volver a ella.",
+  "Farms reached": "Granjas alcanzadas",
+  "Load it": "Cargarla",
+  "Could not load that save. The phone may be out of storage.": "No se pudo cargar esa partida. Puede que el teléfono no tenga espacio.",
+  "Numbers: scientific": "Números: científicos",
+  "Numbers: letters": "Números: letras",
+  "Your save code": "Tu código de partida",
   "Achievement unlocked!": "¡Logro desbloqueado!",
   "{0} Skill Coins. Tap to claim.": "{0} monedas de talento. Toca para reclamar.",
   "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "Consejo: mantén pulsado un botón de Comprar para seguir comprando. Mantén pulsado un nombre para ver qué cambia la siguiente compra.",
@@ -2715,6 +2783,53 @@ const LANG_PT = {
   "nonillion": "nonilhão",
   "decillion": "decilhão",
   // audit
+  "[i0] What's new": "[i0] Novidades",
+  "Hold a Buy button to keep buying.": "Segure um botão Comprar para continuar comprando.",
+  "Hold an upgrade, tool or skill to see exactly what the next one changes.": "Segure uma melhoria, ferramenta ou habilidade para ver exatamente o que a próxima muda.",
+  "Buy buttons fill up as your cash grows.": "Os botões de comprar se enchem conforme seu dinheiro cresce.",
+  "A trophy pops up when you earn an achievement.": "Um troféu aparece quando você ganha uma conquista.",
+  "New in Settings: number style and save backups.": "Novo em Ajustes: estilo dos números e backups do save.",
+  "My stats: see your farming life in the Me tab.": "Minhas estatísticas: veja sua vida de fazendeiro na aba Eu.",
+  "Got it": "Entendi",
+  "[i0] Farm restored": "[i0] Fazenda restaurada",
+  "Your save could not be read, so the game loaded your newest autosave, from:": "Não foi possível ler seu save, então o jogo carregou seu autosave mais recente, de:",
+  "OK": "OK",
+  "[i0] My stats": "[i0] Minhas estatísticas",
+  "Time played": "Tempo de jogo",
+  "Days farming": "Dias de fazenda",
+  "Potatoes picked": "Batatas colhidas",
+  "Since your last Replant": "Desde o seu último Replantio",
+  "Best farm": "Melhor fazenda",
+  "Replants": "Replantios",
+  "Digs by hand": "Cavadas à mão",
+  "Lucky digs": "Cavadas da sorte",
+  "Golden Rushes": "Corridas Douradas",
+  "Trips to the storehouse": "Viagens ao celeiro",
+  "Hidden Skill Coins found": "Moedas de Habilidade escondidas achadas",
+  "Best daily streak": "Melhor sequência diária",
+  "Achievements claimed": "Conquistas resgatadas",
+  "Looks unlocked": "Visuais liberados",
+  "Cash per potato here": "Dinheiro por batata aqui",
+  "[i0] Save backup": "[i0] Backup do save",
+  "Copy this code and keep it somewhere safe, like a note or an email to yourself. Paste it here later to get this farm back, on this phone or another one.": "Copie este código e guarde em um lugar seguro, como uma nota ou um e-mail para você mesmo. Cole aqui depois para recuperar esta fazenda, neste celular ou em outro.",
+  "[i0] Copy code": "[i0] Copiar código",
+  "Save code copied.": "Código do save copiado.",
+  "Select the code and copy it.": "Selecione o código e copie.",
+  "Load a save code": "Carregar um código de save",
+  "Paste a save code here": "Cole um código de save aqui",
+  "Load this code": "Carregar este código",
+  "That is not a Spudillion save code. Check it was copied in full.": "Esse não é um código de save do Spudillion. Confira se foi copiado por inteiro.",
+  "Autosaves on this phone": "Autosaves neste celular",
+  "The game keeps a copy of your farm every {0} minutes. Go back to one if something went wrong.": "O jogo guarda uma cópia da sua fazenda a cada {0} minutos. Volte para uma delas se algo der errado.",
+  "Autosave": "Autosave",
+  "[i0] Load this farm?": "[i0] Carregar esta fazenda?",
+  "It replaces the farm on this phone. The farm you have now is kept as an autosave, so you can come back to it.": "Isto substitui a fazenda deste celular. A fazenda que você tem agora fica guardada como autosave, para você poder voltar a ela.",
+  "Farms reached": "Fazendas alcançadas",
+  "Load it": "Carregar",
+  "Could not load that save. The phone may be out of storage.": "Não foi possível carregar esse save. O celular pode estar sem espaço.",
+  "Numbers: scientific": "Números: científicos",
+  "Numbers: letters": "Números: letras",
+  "Your save code": "Seu código de save",
   "Achievement unlocked!": "Conquista desbloqueada!",
   "{0} Skill Coins. Tap to claim.": "{0} Moedas de Habilidade. Toque para resgatar.",
   "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "Dica: segure um botão Comprar para continuar comprando. Segure um nome para ver o que a próxima compra muda.",
@@ -3815,6 +3930,53 @@ const LANG_DE = {
   "nonillion": "Quintillion",
   "decillion": "Quintilliarde",
   // audit
+  "[i0] What's new": "[i0] Neuigkeiten",
+  "Hold a Buy button to keep buying.": "Halte einen Kaufen-Knopf gedrückt, um weiter zu kaufen.",
+  "Hold an upgrade, tool or skill to see exactly what the next one changes.": "Halte ein Upgrade, ein Gerät oder einen Skill gedrückt, um genau zu sehen, was das nächste ändert.",
+  "Buy buttons fill up as your cash grows.": "Kaufen-Knöpfe füllen sich, wenn dein Geld wächst.",
+  "A trophy pops up when you earn an achievement.": "Ein Pokal erscheint, wenn du einen Erfolg bekommst.",
+  "New in Settings: number style and save backups.": "Neu in den Einstellungen: Zahlenstil und Speicher-Backups.",
+  "My stats: see your farming life in the Me tab.": "Meine Stats: Sieh dein Farmerleben im Tab Ich.",
+  "Got it": "Verstanden",
+  "[i0] Farm restored": "[i0] Hof wiederhergestellt",
+  "Your save could not be read, so the game loaded your newest autosave, from:": "Dein Speicherstand konnte nicht gelesen werden, daher hat das Spiel deinen neuesten Autospeicherstand geladen, von:",
+  "OK": "OK",
+  "[i0] My stats": "[i0] Meine Stats",
+  "Time played": "Spielzeit",
+  "Days farming": "Tage auf dem Hof",
+  "Potatoes picked": "Kartoffeln geerntet",
+  "Since your last Replant": "Seit deiner letzten Neupflanzung",
+  "Best farm": "Bester Hof",
+  "Replants": "Neupflanzungen",
+  "Digs by hand": "Handgrabungen",
+  "Lucky digs": "Glücksgrabungen",
+  "Golden Rushes": "Goldrausch-Runden",
+  "Trips to the storehouse": "Fahrten zum Lager",
+  "Hidden Skill Coins found": "Versteckte Skill-Münzen gefunden",
+  "Best daily streak": "Beste Tagesserie",
+  "Achievements claimed": "Erfolge abgeholt",
+  "Looks unlocked": "Looks freigeschaltet",
+  "Cash per potato here": "Geld pro Kartoffel hier",
+  "[i0] Save backup": "[i0] Speicher-Backup",
+  "Copy this code and keep it somewhere safe, like a note or an email to yourself. Paste it here later to get this farm back, on this phone or another one.": "Kopiere diesen Code und bewahre ihn sicher auf, zum Beispiel in einer Notiz oder per E-Mail an dich selbst. Füge ihn später hier ein, um diesen Hof zurückzuholen, auf diesem Handy oder einem anderen.",
+  "[i0] Copy code": "[i0] Code kopieren",
+  "Save code copied.": "Speichercode kopiert.",
+  "Select the code and copy it.": "Wähle den Code aus und kopiere ihn.",
+  "Load a save code": "Einen Speichercode laden",
+  "Paste a save code here": "Füge hier einen Speichercode ein",
+  "Load this code": "Diesen Code laden",
+  "That is not a Spudillion save code. Check it was copied in full.": "Das ist kein Spudillion-Speichercode. Prüfe, ob er ganz kopiert wurde.",
+  "Autosaves on this phone": "Autospeicherstände auf diesem Handy",
+  "The game keeps a copy of your farm every {0} minutes. Go back to one if something went wrong.": "Das Spiel speichert alle {0} Minuten eine Kopie deines Hofs. Geh zu einer zurück, wenn etwas schiefgelaufen ist.",
+  "Autosave": "Autospeicherstand",
+  "[i0] Load this farm?": "[i0] Diesen Hof laden?",
+  "It replaces the farm on this phone. The farm you have now is kept as an autosave, so you can come back to it.": "Er ersetzt den Hof auf diesem Handy. Dein jetziger Hof wird als Autospeicherstand behalten, du kannst also zu ihm zurückkehren.",
+  "Farms reached": "Erreichte Höfe",
+  "Load it": "Laden",
+  "Could not load that save. The phone may be out of storage.": "Dieser Speicherstand konnte nicht geladen werden. Vielleicht ist das Handy voll.",
+  "Numbers: scientific": "Zahlen: wissenschaftlich",
+  "Numbers: letters": "Zahlen: Buchstaben",
+  "Your save code": "Dein Speichercode",
   "Achievement unlocked!": "Erfolg freigeschaltet!",
   "{0} Skill Coins. Tap to claim.": "{0} Skill-Münzen. Tippe zum Abholen.",
   "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "Tipp: Halte einen Kaufen-Knopf gedrückt, um weiter zu kaufen. Halte einen Namen gedrückt, um zu sehen, was der nächste Kauf ändert.",
@@ -4893,6 +5055,53 @@ const LANG_ID = {
   "nonillion": "noniliun",
   "decillion": "desiliun",
   // audit
+  "[i0] What's new": "[i0] Yang baru",
+  "Hold a Buy button to keep buying.": "Tahan tombol Beli untuk terus membeli.",
+  "Hold an upgrade, tool or skill to see exactly what the next one changes.": "Tahan upgrade, alat, atau skill untuk melihat apa persisnya yang berubah di tingkat berikutnya.",
+  "Buy buttons fill up as your cash grows.": "Tombol Beli terisi seiring uangmu bertambah.",
+  "A trophy pops up when you earn an achievement.": "Piala muncul saat kamu mendapat pencapaian.",
+  "New in Settings: number style and save backups.": "Baru di Pengaturan: gaya angka dan cadangan simpanan.",
+  "My stats: see your farming life in the Me tab.": "Statistikku: lihat perjalanan bertanimu di tab Aku.",
+  "Got it": "Mengerti",
+  "[i0] Farm restored": "[i0] Ladang dipulihkan",
+  "Your save could not be read, so the game loaded your newest autosave, from:": "Simpananmu tidak bisa dibaca, jadi game memuat autosimpan terbarumu, dari:",
+  "OK": "OK",
+  "[i0] My stats": "[i0] Statistikku",
+  "Time played": "Waktu bermain",
+  "Days farming": "Hari bertani",
+  "Potatoes picked": "Kentang terkumpul",
+  "Since your last Replant": "Sejak Tanam Ulang terakhir",
+  "Best farm": "Ladang terbaik",
+  "Replants": "Tanam Ulang",
+  "Digs by hand": "Gali manual",
+  "Lucky digs": "Galian hoki",
+  "Golden Rushes": "Ledakan Emas",
+  "Trips to the storehouse": "Perjalanan ke gudang",
+  "Hidden Skill Coins found": "Koin Skill tersembunyi ditemukan",
+  "Best daily streak": "Rentetan harian terbaik",
+  "Achievements claimed": "Pencapaian diklaim",
+  "Looks unlocked": "Penampilan terbuka",
+  "Cash per potato here": "Uang per kentang di sini",
+  "[i0] Save backup": "[i0] Cadangan simpanan",
+  "Copy this code and keep it somewhere safe, like a note or an email to yourself. Paste it here later to get this farm back, on this phone or another one.": "Salin kode ini dan simpan di tempat aman, misalnya di catatan atau email ke dirimu sendiri. Tempel di sini nanti untuk mendapatkan ladang ini kembali, di ponsel ini atau ponsel lain.",
+  "[i0] Copy code": "[i0] Salin kode",
+  "Save code copied.": "Kode simpanan disalin.",
+  "Select the code and copy it.": "Pilih kodenya lalu salin.",
+  "Load a save code": "Muat kode simpanan",
+  "Paste a save code here": "Tempel kode simpanan di sini",
+  "Load this code": "Muat kode ini",
+  "That is not a Spudillion save code. Check it was copied in full.": "Itu bukan kode simpanan Spudillion. Pastikan kode disalin lengkap.",
+  "Autosaves on this phone": "Autosimpan di ponsel ini",
+  "The game keeps a copy of your farm every {0} minutes. Go back to one if something went wrong.": "Game menyimpan salinan ladangmu setiap {0} menit. Kembalilah ke salah satunya jika ada yang salah.",
+  "Autosave": "Autosimpan",
+  "[i0] Load this farm?": "[i0] Muat ladang ini?",
+  "It replaces the farm on this phone. The farm you have now is kept as an autosave, so you can come back to it.": "Ini akan menggantikan ladang di ponsel ini. Ladangmu sekarang disimpan sebagai autosimpan, jadi kamu bisa kembali ke sana.",
+  "Farms reached": "Ladang dicapai",
+  "Load it": "Muat",
+  "Could not load that save. The phone may be out of storage.": "Simpanan itu tidak bisa dimuat. Penyimpanan ponsel mungkin penuh.",
+  "Numbers: scientific": "Angka: ilmiah",
+  "Numbers: letters": "Angka: huruf",
+  "Your save code": "Kode simpananmu",
   "Achievement unlocked!": "Pencapaian terbuka!",
   "{0} Skill Coins. Tap to claim.": "{0} Koin Skill. Ketuk untuk klaim.",
   "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "Tips: tahan tombol Beli untuk terus membeli. Tahan sebuah nama untuk melihat apa yang diubah pembelian berikutnya.",
@@ -5979,6 +6188,53 @@ const LANG_RU = {
   "nonillion": "нониллион",
   "decillion": "дециллион",
   // audit
+  "[i0] What's new": "[i0] Что нового",
+  "Hold a Buy button to keep buying.": "Удерживай кнопку «Купить», чтобы покупать снова и снова.",
+  "Hold an upgrade, tool or skill to see exactly what the next one changes.": "Удерживай улучшение, орудие или навык, чтобы увидеть, что изменится со следующим уровнем.",
+  "Buy buttons fill up as your cash grows.": "Кнопки покупки заполняются, пока растут твои деньги.",
+  "A trophy pops up when you earn an achievement.": "Когда ты получаешь достижение, появляется кубок.",
+  "New in Settings: number style and save backups.": "Новое в настройках: вид чисел и резервные копии сохранения.",
+  "My stats: see your farming life in the Me tab.": "Моя статистика: смотри свою фермерскую жизнь на вкладке «Я».",
+  "Got it": "Понятно",
+  "[i0] Farm restored": "[i0] Ферма восстановлена",
+  "Your save could not be read, so the game loaded your newest autosave, from:": "Сохранение не удалось прочитать, поэтому игра загрузила твоё последнее автосохранение от:",
+  "OK": "ОК",
+  "[i0] My stats": "[i0] Моя статистика",
+  "Time played": "Время в игре",
+  "Days farming": "Дней на ферме",
+  "Potatoes picked": "Собрано картошки",
+  "Since your last Replant": "С прошлой Пересадки",
+  "Best farm": "Лучшая ферма",
+  "Replants": "Пересадок",
+  "Digs by hand": "Копок руками",
+  "Lucky digs": "Удачных копок",
+  "Golden Rushes": "Золотых бумов",
+  "Trips to the storehouse": "Поездок на склад",
+  "Hidden Skill Coins found": "Найдено скрытых монет навыков",
+  "Best daily streak": "Лучшая серия дней",
+  "Achievements claimed": "Получено достижений",
+  "Looks unlocked": "Открыто нарядов",
+  "Cash per potato here": "Деньги за картошку здесь",
+  "[i0] Save backup": "[i0] Копия сохранения",
+  "Copy this code and keep it somewhere safe, like a note or an email to yourself. Paste it here later to get this farm back, on this phone or another one.": "Скопируй этот код и сохрани в надёжном месте, например в заметке или в письме самому себе. Позже вставь его здесь, чтобы вернуть эту ферму на этом телефоне или на другом.",
+  "[i0] Copy code": "[i0] Копировать код",
+  "Save code copied.": "Код сохранения скопирован.",
+  "Select the code and copy it.": "Выдели код и скопируй его.",
+  "Load a save code": "Загрузить код сохранения",
+  "Paste a save code here": "Вставь код сохранения сюда",
+  "Load this code": "Загрузить этот код",
+  "That is not a Spudillion save code. Check it was copied in full.": "Это не код сохранения Spudillion. Проверь, что он скопирован целиком.",
+  "Autosaves on this phone": "Автосохранения на этом телефоне",
+  "The game keeps a copy of your farm every {0} minutes. Go back to one if something went wrong.": "Игра хранит копию твоей фермы каждые {0} мин. Вернись к одной из них, если что-то пошло не так.",
+  "Autosave": "Автосохранение",
+  "[i0] Load this farm?": "[i0] Загрузить эту ферму?",
+  "It replaces the farm on this phone. The farm you have now is kept as an autosave, so you can come back to it.": "Она заменит ферму на этом телефоне. Текущая ферма сохранится как автосохранение, так что ты сможешь к ней вернуться.",
+  "Farms reached": "Достигнуто ферм",
+  "Load it": "Загрузить",
+  "Could not load that save. The phone may be out of storage.": "Не удалось загрузить это сохранение. Возможно, на телефоне закончилась память.",
+  "Numbers: scientific": "Числа: научные",
+  "Numbers: letters": "Числа: буквы",
+  "Your save code": "Твой код сохранения",
   "Achievement unlocked!": "Достижение получено!",
   "{0} Skill Coins. Tap to claim.": "Монет навыков: {0}. Нажми, чтобы забрать.",
   "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "Совет: удерживай кнопку «Купить», чтобы покупать дальше. Удерживай название, чтобы увидеть, что изменит следующая покупка.",
@@ -7083,6 +7339,53 @@ const LANG_HI = {
   "nonillion": "नॉनिलियन",
   "decillion": "डेसिलियन",
   // audit
+  "[i0] What's new": "[i0] नया क्या है",
+  "Hold a Buy button to keep buying.": "खरीदते रहने के लिए खरीदें बटन को दबाए रखें।",
+  "Hold an upgrade, tool or skill to see exactly what the next one changes.": "अगला स्तर क्या बदलेगा, यह ठीक से देखने के लिए किसी अपग्रेड, औज़ार या हुनर को दबाए रखें।",
+  "Buy buttons fill up as your cash grows.": "आपका कैश बढ़ने के साथ खरीदें बटन भरते जाते हैं।",
+  "A trophy pops up when you earn an achievement.": "उपलब्धि मिलने पर एक ट्रॉफ़ी दिखाई देती है।",
+  "New in Settings: number style and save backups.": "सेटिंग्स में नया: संख्या की शैली और सेव बैकअप।",
+  "My stats: see your farming life in the Me tab.": "मेरे आँकड़े: मैं टैब में अपनी खेती का सफ़र देखें।",
+  "Got it": "समझ गया",
+  "[i0] Farm restored": "[i0] फ़ार्म वापस मिल गया",
+  "Your save could not be read, so the game loaded your newest autosave, from:": "आपका सेव पढ़ा नहीं जा सका, इसलिए गेम ने आपका सबसे नया ऑटोसेव लोड किया, इस समय का:",
+  "OK": "ठीक है",
+  "[i0] My stats": "[i0] मेरे आँकड़े",
+  "Time played": "खेलने का समय",
+  "Days farming": "खेती के दिन",
+  "Potatoes picked": "चुने गए आलू",
+  "Since your last Replant": "पिछले रीप्लांट के बाद से",
+  "Best farm": "सबसे अच्छा फ़ार्म",
+  "Replants": "रीप्लांट",
+  "Digs by hand": "हाथ से खुदाई",
+  "Lucky digs": "लकी खुदाई",
+  "Golden Rushes": "सुनहरी दौड़",
+  "Trips to the storehouse": "गोदाम के चक्कर",
+  "Hidden Skill Coins found": "मिले छुपे हुनर सिक्के",
+  "Best daily streak": "सबसे ज़्यादा लगातार दिन",
+  "Achievements claimed": "लिए गए उपलब्धि इनाम",
+  "Looks unlocked": "लुक खुले",
+  "Cash per potato here": "यहाँ हर आलू पर कैश",
+  "[i0] Save backup": "[i0] सेव बैकअप",
+  "Copy this code and keep it somewhere safe, like a note or an email to yourself. Paste it here later to get this farm back, on this phone or another one.": "इस कोड को कॉपी करें और कहीं सुरक्षित रखें, जैसे नोट में या अपने ही ईमेल में। बाद में इसे यहाँ पेस्ट करके यह फ़ार्म वापस पाएँ, इसी फ़ोन पर या किसी दूसरे फ़ोन पर।",
+  "[i0] Copy code": "[i0] कोड कॉपी करें",
+  "Save code copied.": "सेव कोड कॉपी हो गया।",
+  "Select the code and copy it.": "कोड चुनें और उसे कॉपी करें।",
+  "Load a save code": "सेव कोड लोड करें",
+  "Paste a save code here": "सेव कोड यहाँ पेस्ट करें",
+  "Load this code": "यह कोड लोड करें",
+  "That is not a Spudillion save code. Check it was copied in full.": "यह Spudillion का सेव कोड नहीं है। जाँच लें कि पूरा कॉपी हुआ है।",
+  "Autosaves on this phone": "इस फ़ोन के ऑटोसेव",
+  "The game keeps a copy of your farm every {0} minutes. Go back to one if something went wrong.": "गेम हर {0} मिनट में आपके फ़ार्म की एक कॉपी रखता है। कुछ गड़बड़ हो जाए तो किसी एक पर वापस जाएँ।",
+  "Autosave": "ऑटोसेव",
+  "[i0] Load this farm?": "[i0] यह फ़ार्म लोड करें?",
+  "It replaces the farm on this phone. The farm you have now is kept as an autosave, so you can come back to it.": "यह इस फ़ोन के फ़ार्म की जगह ले लेगा। अभी वाला फ़ार्म ऑटोसेव के रूप में रखा जाएगा, ताकि आप उस पर लौट सकें।",
+  "Farms reached": "पहुँचे हुए फ़ार्म",
+  "Load it": "लोड करें",
+  "Could not load that save. The phone may be out of storage.": "वह सेव लोड नहीं हो सका। हो सकता है फ़ोन की स्टोरेज भर गई हो।",
+  "Numbers: scientific": "संख्याएँ: वैज्ञानिक",
+  "Numbers: letters": "संख्याएँ: अक्षर",
+  "Your save code": "आपका सेव कोड",
   "Achievement unlocked!": "उपलब्धि मिली!",
   "{0} Skill Coins. Tap to claim.": "{0} हुनर सिक्के। लेने के लिए टैप करें।",
   "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "सुझाव: खरीदते रहने के लिए खरीदें बटन दबाए रखें। अगली खरीद से क्या बदलेगा, देखने के लिए किसी नाम को दबाए रखें।",
@@ -8187,6 +8490,53 @@ const LANG_JA = {
   "nonillion": "百穣",
   "decillion": "十溝",
   // audit
+  "[i0] What's new": "[i0] 新機能",
+  "Hold a Buy button to keep buying.": "買うボタンを長押しすると、買いつづけられます。",
+  "Hold an upgrade, tool or skill to see exactly what the next one changes.": "アップグレード・道具・スキルを長押しすると、次のレベルで何が変わるかがわかります。",
+  "Buy buttons fill up as your cash grows.": "現金がふえると、買うボタンがだんだんいっぱいになります。",
+  "A trophy pops up when you earn an achievement.": "実績を達成すると、トロフィーが飛び出します。",
+  "New in Settings: number style and save backups.": "設定に新機能: 数字の表示スタイルとセーブのバックアップ。",
+  "My stats: see your farming life in the Me tab.": "マイ記録: 「自分」タブで農場の歴史を見られます。",
+  "Got it": "わかった",
+  "[i0] Farm restored": "[i0] 農場をもどしました",
+  "Your save could not be read, so the game loaded your newest autosave, from:": "セーブを読み込めなかったので、いちばん新しいオートセーブを読み込みました。日時:",
+  "OK": "OK",
+  "[i0] My stats": "[i0] マイ記録",
+  "Time played": "プレイ時間",
+  "Days farming": "農場の日数",
+  "Potatoes picked": "収穫したじゃがいも",
+  "Since your last Replant": "前回の植え替えから",
+  "Best farm": "最高の農場",
+  "Replants": "植え替え回数",
+  "Digs by hand": "手掘り",
+  "Lucky digs": "ラッキー掘り",
+  "Golden Rushes": "ゴールデンラッシュ",
+  "Trips to the storehouse": "倉庫へ運んだ回数",
+  "Hidden Skill Coins found": "見つけた隠しスキルコイン",
+  "Best daily streak": "最高の連続日数",
+  "Achievements claimed": "受け取った実績",
+  "Looks unlocked": "ルック解放",
+  "Cash per potato here": "ここのじゃがいも1個の現金",
+  "[i0] Save backup": "[i0] セーブのバックアップ",
+  "Copy this code and keep it somewhere safe, like a note or an email to yourself. Paste it here later to get this farm back, on this phone or another one.": "このコードをコピーして、メモや自分あてのメールなど、安全な場所に保管してください。あとでここに貼りつけると、このスマホでも別のスマホでも農場をもどせます。",
+  "[i0] Copy code": "[i0] コードをコピー",
+  "Save code copied.": "セーブコードをコピーしました。",
+  "Select the code and copy it.": "コードを選んでコピーしてください。",
+  "Load a save code": "セーブコードを読み込む",
+  "Paste a save code here": "ここにセーブコードを貼りつけ",
+  "Load this code": "このコードを読み込む",
+  "That is not a Spudillion save code. Check it was copied in full.": "Spudillion のセーブコードではありません。最後まで全部コピーできているか確認してね。",
+  "Autosaves on this phone": "このスマホのオートセーブ",
+  "The game keeps a copy of your farm every {0} minutes. Go back to one if something went wrong.": "ゲームは {0} 分ごとに農場のコピーを残します。何かあったら、どれかにもどせます。",
+  "Autosave": "オートセーブ",
+  "[i0] Load this farm?": "[i0] この農場を読み込む?",
+  "It replaces the farm on this phone. The farm you have now is kept as an autosave, so you can come back to it.": "このスマホの農場がおきかわります。いまの農場はオートセーブとして残るので、あとでもどれます。",
+  "Farms reached": "到達した農場",
+  "Load it": "読み込む",
+  "Could not load that save. The phone may be out of storage.": "セーブを読み込めませんでした。スマホの空き容量がたりないかもしれません。",
+  "Numbers: scientific": "数字: 科学表記",
+  "Numbers: letters": "数字: 文字",
+  "Your save code": "あなたのセーブコード",
   "Achievement unlocked!": "実績解除!",
   "{0} Skill Coins. Tap to claim.": "スキルコイン {0} 枚。タップして受け取る。",
   "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "ヒント: 買うボタンを長押しすると買い続けます。名前を長押しすると、次に買ったら何が変わるか見られます。",
@@ -9273,6 +9623,53 @@ const LANG_KO = {
   "nonillion": "백양",
   "decillion": "10구",
   // audit
+  "[i0] What's new": "[i0] 새 소식",
+  "Hold a Buy button to keep buying.": "구매 버튼을 길게 누르면 계속 살 수 있어요.",
+  "Hold an upgrade, tool or skill to see exactly what the next one changes.": "업그레이드, 도구, 스킬을 길게 누르면 다음 단계에서 무엇이 달라지는지 정확히 볼 수 있어요.",
+  "Buy buttons fill up as your cash grows.": "현금이 늘면 구매 버튼이 채워져요.",
+  "A trophy pops up when you earn an achievement.": "업적을 달성하면 트로피가 짠 하고 나타나요.",
+  "New in Settings: number style and save backups.": "설정에 새로 생겼어요: 숫자 표시 방식과 저장 백업.",
+  "My stats: see your farming life in the Me tab.": "내 기록: 나 탭에서 나의 농사 이야기를 볼 수 있어요.",
+  "Got it": "알겠어요",
+  "[i0] Farm restored": "[i0] 농장을 되찾았어요",
+  "Your save could not be read, so the game loaded your newest autosave, from:": "저장 데이터를 읽을 수 없어서 가장 최근 자동 저장을 불러왔어요. 시각:",
+  "OK": "확인",
+  "[i0] My stats": "[i0] 내 기록",
+  "Time played": "플레이 시간",
+  "Days farming": "농사 일수",
+  "Potatoes picked": "캔 감자",
+  "Since your last Replant": "마지막 다시 심기 이후",
+  "Best farm": "최고 농장",
+  "Replants": "다시 심기 횟수",
+  "Digs by hand": "직접 캐기",
+  "Lucky digs": "행운 캐기",
+  "Golden Rushes": "골든 러시",
+  "Trips to the storehouse": "창고 운반 횟수",
+  "Hidden Skill Coins found": "찾은 숨은 스킬 코인",
+  "Best daily streak": "최고 연속 일수",
+  "Achievements claimed": "받은 업적",
+  "Looks unlocked": "열린 모습",
+  "Cash per potato here": "여기서 감자당 현금",
+  "[i0] Save backup": "[i0] 저장 백업",
+  "Copy this code and keep it somewhere safe, like a note or an email to yourself. Paste it here later to get this farm back, on this phone or another one.": "이 코드를 복사해서 메모나 내게 보내는 이메일처럼 안전한 곳에 보관하세요. 나중에 여기에 붙여넣으면 이 폰이나 다른 폰에서 이 농장을 되찾을 수 있어요.",
+  "[i0] Copy code": "[i0] 코드 복사",
+  "Save code copied.": "저장 코드를 복사했어요.",
+  "Select the code and copy it.": "코드를 선택해서 복사하세요.",
+  "Load a save code": "저장 코드 불러오기",
+  "Paste a save code here": "여기에 저장 코드를 붙여넣으세요",
+  "Load this code": "이 코드 불러오기",
+  "That is not a Spudillion save code. Check it was copied in full.": "Spudillion 저장 코드가 아니에요. 전부 복사했는지 확인해 주세요.",
+  "Autosaves on this phone": "이 폰의 자동 저장",
+  "The game keeps a copy of your farm every {0} minutes. Go back to one if something went wrong.": "게임이 {0}분마다 농장 사본을 보관해요. 문제가 생기면 하나를 골라 되돌릴 수 있어요.",
+  "Autosave": "자동 저장",
+  "[i0] Load this farm?": "[i0] 이 농장을 불러올까요?",
+  "It replaces the farm on this phone. The farm you have now is kept as an autosave, so you can come back to it.": "이 폰의 농장이 바뀌어요. 지금 농장은 자동 저장으로 남아 있어서 다시 돌아올 수 있어요.",
+  "Farms reached": "도달한 농장",
+  "Load it": "불러오기",
+  "Could not load that save. The phone may be out of storage.": "저장 데이터를 불러오지 못했어요. 폰 저장 공간이 부족할 수 있어요.",
+  "Numbers: scientific": "숫자: 과학식",
+  "Numbers: letters": "숫자: 알파벳",
+  "Your save code": "내 저장 코드",
   "Achievement unlocked!": "업적 달성!",
   "{0} Skill Coins. Tap to claim.": "스킬 코인 {0}개. 탭해서 받으세요.",
   "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "팁: 구매 버튼을 길게 누르면 계속 구매해요. 이름을 길게 누르면 다음 구매로 무엇이 바뀌는지 볼 수 있어요.",
@@ -10355,6 +10752,53 @@ const LANG_ZH = {
   "nonillion": "百万亿亿亿",
   "decillion": "十亿亿亿亿",
   // audit
+  "[i0] What's new": "[i0] 新内容",
+  "Hold a Buy button to keep buying.": "按住购买按钮，可以一直购买。",
+  "Hold an upgrade, tool or skill to see exactly what the next one changes.": "按住升级、工具或技能，就能看到下一级会带来什么变化。",
+  "Buy buttons fill up as your cash grows.": "现金增加时，购买按钮会慢慢充满。",
+  "A trophy pops up when you earn an achievement.": "获得成就时，会弹出一座奖杯。",
+  "New in Settings: number style and save backups.": "设置里的新功能：数字样式和存档备份。",
+  "My stats: see your farming life in the Me tab.": "我的统计：在“我”页面查看你的农场生活。",
+  "Got it": "知道了",
+  "[i0] Farm restored": "[i0] 农场已恢复",
+  "Your save could not be read, so the game loaded your newest autosave, from:": "你的存档无法读取，所以游戏载入了最新的自动存档，时间：",
+  "OK": "确定",
+  "[i0] My stats": "[i0] 我的统计",
+  "Time played": "游戏时长",
+  "Days farming": "种田天数",
+  "Potatoes picked": "已挖土豆",
+  "Since your last Replant": "上次重种以来",
+  "Best farm": "最佳农场",
+  "Replants": "重种次数",
+  "Digs by hand": "手挖次数",
+  "Lucky digs": "幸运挖",
+  "Golden Rushes": "黄金狂潮",
+  "Trips to the storehouse": "去仓库的次数",
+  "Hidden Skill Coins found": "找到的隐藏技能币",
+  "Best daily streak": "最长每日连续天数",
+  "Achievements claimed": "已领取成就",
+  "Looks unlocked": "已解锁造型",
+  "Cash per potato here": "这里每个土豆的现金",
+  "[i0] Save backup": "[i0] 存档备份",
+  "Copy this code and keep it somewhere safe, like a note or an email to yourself. Paste it here later to get this farm back, on this phone or another one.": "复制这段代码，保存在安全的地方，比如备忘录或发给自己的邮件。以后在这里粘贴，就能在这部手机或另一部手机上找回这个农场。",
+  "[i0] Copy code": "[i0] 复制代码",
+  "Save code copied.": "存档代码已复制。",
+  "Select the code and copy it.": "请选中代码并复制。",
+  "Load a save code": "载入存档代码",
+  "Paste a save code here": "在这里粘贴存档代码",
+  "Load this code": "载入这个代码",
+  "That is not a Spudillion save code. Check it was copied in full.": "这不是 Spudillion 的存档代码。请检查是否完整复制。",
+  "Autosaves on this phone": "这部手机上的自动存档",
+  "The game keeps a copy of your farm every {0} minutes. Go back to one if something went wrong.": "游戏每 {0} 分钟保存一份农场副本。出了问题，可以回到其中一份。",
+  "Autosave": "自动存档",
+  "[i0] Load this farm?": "[i0] 载入这个农场？",
+  "It replaces the farm on this phone. The farm you have now is kept as an autosave, so you can come back to it.": "它会替换这部手机上的农场。你现在的农场会保存为自动存档，之后可以回来。",
+  "Farms reached": "到达的农场",
+  "Load it": "载入",
+  "Could not load that save. The phone may be out of storage.": "无法载入这个存档。手机存储空间可能不足。",
+  "Numbers: scientific": "数字：科学计数",
+  "Numbers: letters": "数字：字母",
+  "Your save code": "你的存档代码",
   "Achievement unlocked!": "成就达成!",
   "{0} Skill Coins. Tap to claim.": "{0} 个技能币。点击领取。",
   "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "提示:按住购买按钮可以连续购买。按住名称可以查看下一次购买会带来什么变化。",
@@ -10718,6 +11162,17 @@ const TOOLS = [
   { id: 'singularity', name: 'Spud Singularity', base: 6.4e16, rate: 1.4e10, growth: 1.15, desc: 'All potatoes, everywhere, all at once.' },
 ];
 // Owning this many of one tool doubles it, each time.
+// "What's new" after an update (shown once, to players who already had a farm). [icon, text]
+const WHATS_NEW = [
+  { build: 45, items: [
+    ['upgrades', 'Hold a Buy button to keep buying.'],
+    ['chart', 'Hold an upgrade, tool or skill to see exactly what the next one changes.'],
+    ['cash', 'Buy buttons fill up as your cash grows.'],
+    ['ranks', 'A trophy pops up when you earn an achievement.'],
+    ['gear', 'New in Settings: number style and save backups.'],
+    ['star', 'My stats: see your farming life in the Me tab.'],
+  ] },
+];
 const MILESTONES = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 600, 700, 800, 900, 1000, 1250, 1500, 1750, 2000, 2500, 3000];
 const TUNE_MAX = 8;
 
@@ -11177,13 +11632,13 @@ const WEATHER_TIMING = { every: [480, 900], lasts: 120 };
 const MERCHANT = { every: [600, 1200], stays: 60, boostMult: 3, boostSec: 180, cashShare: 0.1, coinPrice: 5, coinCashMin: 60 };
 
 
-return {GAME,W,H,GRID,DOOR,HOME,TOOLS,MILESTONES,TUNE_MAX,UPGRADES,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,PRESTIGE_MAX,PRESTIGE_FAMILIES,PRESTIGE_MATERIALS,PRESTIGE_PETS,prestigeItem,PRESTIGE_ITEMS,PRESTIGE_SLOTS,prestigeFor,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,DAILY_THEMES,THEME_DATES,DATED_THEMES,DAILY_ITEMS,dailyTheme,ROTATING_THEMES,dailyItem,dailyEnds,isDaily,SHOP,firstId,COSMETIC_PRODUCTS,seasonWindow,productAvailable,PREMIUM,ALL_PRODUCT_IDS,COIN_CHANCE,coinValue,GOLDEN,basketBonus,ADJ,NOUN,DECOR_SIZE,mapTarget,mapValue,farmLook,mapDef,DAILY_TEMPLATES,EVENTS,eventNow,ACHIEVEMENTS,CALENDAR,WEATHER,WEATHER_TIMING,MERCHANT};
+return {GAME,W,H,GRID,DOOR,HOME,TOOLS,WHATS_NEW,MILESTONES,TUNE_MAX,UPGRADES,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,PRESTIGE_MAX,PRESTIGE_FAMILIES,PRESTIGE_MATERIALS,PRESTIGE_PETS,prestigeItem,PRESTIGE_ITEMS,PRESTIGE_SLOTS,prestigeFor,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,DAILY_THEMES,THEME_DATES,DATED_THEMES,DAILY_ITEMS,dailyTheme,ROTATING_THEMES,dailyItem,dailyEnds,isDaily,SHOP,firstId,COSMETIC_PRODUCTS,seasonWindow,productAvailable,PREMIUM,ALL_PRODUCT_IDS,COIN_CHANCE,coinValue,GOLDEN,basketBonus,ADJ,NOUN,DECOR_SIZE,mapTarget,mapValue,farmLook,mapDef,DAILY_TEMPLATES,EVENTS,eventNow,ACHIEVEMENTS,CALENDAR,WEATHER,WEATHER_TIMING,MERCHANT};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
 const { TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS, GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX, } = M_data;
 
-const { rng, dayKey, fmt } = M_util;
+const { rng, dayKey, fmt, setNumberStyle } = M_util;
 
 
 const SAVE_KEY = 'spudillion_save_v1';
@@ -11211,12 +11666,13 @@ function newState() {
     upg: {}, tools: {}, tune: {}, skills: {},
     look: { ...DEFAULT_LOOK },
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
-    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, manager: true, textSize: 1, lang: 'auto' },
+    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, manager: true, textSize: 1, lang: 'auto', numbers: 'letters' },
     seenIntro: false, eventSeen: 0,
     boostUntil: 0,       // ad boost: cash x2 until this time (ms)
     jar: 0, jarLevel: 0, // Spud Jar
     ach: {},             // achievements claimed: id -> true
     rushes: 0, bestStreak: 0,
+    playTime: 0,         // seconds played with the game open (Me > My stats)
     cal: { day: '', n: 0 }, // daily gift calendar
     tut: 0,                 // guided start step (99 = done)
     reviewAsked: 0,
@@ -11505,6 +11961,22 @@ function goldenTiming(now = Date.now()) {
   return { every: fest ? GOLDEN.every.map((x) => x / 2) : GOLDEN.every, fromMap: fest ? 0 : GOLDEN.fromMap };
 }
 const rushLeft = (now = Date.now()) => Math.max(0, (G.rushUntil - now) / 1000);
+
+// ---------- pausing ----------
+// While the game is in the background, a Golden Rush, the weather and the merchant's boost wait
+// for the player, and carry on with exactly the time they had left. (Hauls already wait: they
+// only move while the game is drawing.) Ad and shop boosts run on the clock, as they say.
+let pausedAt = 0;
+function pauseTimers(now = Date.now()) { if (!pausedAt) pausedAt = now; }
+function resumeTimers(now = Date.now()) {
+  if (!pausedAt) return;
+  const at = pausedAt, gone = Math.max(0, now - at);
+  pausedAt = 0;
+  if (G.rushUntil > at) G.rushUntil += gone;
+  if (G.weather && G.weather.until > at) G.weather.until += gone;
+  if (G.merchantUntil > at) G.merchantUntil += gone;
+  recalc();
+}
 const goldenUnlocked = (now = Date.now()) => G.s.unlockedMax >= goldenTiming(now).fromMap;
 
 // ---------- suggested upgrade ----------
@@ -11721,7 +12193,54 @@ function applyOffline(now = Date.now()) {
 // ---------- save / load ----------
 function save() {
   if (!G.ready) return;
-  try { G.s.lastSeen = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(G.s)); } catch (e) { /* storage full or blocked */ }
+  try {
+    G.s.lastSeen = Date.now();
+    const json = JSON.stringify(G.s);
+    localStorage.setItem(SAVE_KEY, json);
+    keepAutosave(json);
+  } catch (e) { /* storage full or blocked */ }
+}
+
+// ---------- autosaves and save codes ----------
+// Besides the save itself, the phone keeps a copy every 10 minutes (the last 3). If the save is
+// ever damaged, the game starts from the newest copy that still reads. Settings > Save backup
+// can also go back to one of them.
+const AUTO_KEY = SAVE_KEY + '_auto', AUTO_EVERY = 10 * 60e3, AUTO_KEEP = 3;
+const asSave = (json) => { try { const p = JSON.parse(json); return p && typeof p === 'object' && !Array.isArray(p) && typeof p.look === 'object' ? p : null; } catch (e) { return null; } };
+function autosaves() {
+  try {
+    const l = JSON.parse(localStorage.getItem(AUTO_KEY) || '[]');
+    return Array.isArray(l) ? l.filter((a) => a && typeof a.t === 'number' && typeof a.s === 'string') : [];
+  } catch (e) { return []; }
+}
+function keepAutosave(json, force = false) {
+  const list = autosaves(), last = list[list.length - 1];
+  if (!force && last && Date.now() - last.t < AUTO_EVERY) return;
+  list.push({ t: Date.now(), s: json });
+  try { localStorage.setItem(AUTO_KEY, JSON.stringify(list.slice(-AUTO_KEEP))); } catch (e) { /* no room: the save itself matters more */ }
+}
+// What an autosave or save code holds, for the "are you sure" question
+const saveSummary = (p) => ({ total: Math.max(0, num(p.total)), farm: Math.max(0, Math.floor(num(p.unlockedMax))) + 1, name: typeof p.name === 'string' ? p.name.slice(0, 16) : '' });
+// A save code: "SPUD1:" and the save as base64 (UTF-8, so any name survives the trip).
+function exportCode() {
+  const json = JSON.stringify({ ...G.s, lastSeen: Date.now() });
+  return 'SPUD1:' + btoa(unescape(encodeURIComponent(json)));
+}
+// Returns the save inside a code, or null if it isn't one.
+function readCode(code) {
+  const c = String(code || '').replace(/\s+/g, '');
+  if (!c.startsWith('SPUD1:')) return null;
+  try { return asSave(decodeURIComponent(escape(atob(c.slice(6))))); } catch (e) { return null; }
+}
+// Replace this phone's save (from a code or an autosave). The current farm goes into the
+// autosaves first, so this can be undone. The page reloads afterwards.
+function replaceSave(p) {
+  try {
+    keepAutosave(JSON.stringify(G.s), true);
+    localStorage.setItem(SAVE_KEY, JSON.stringify(p));
+  } catch (e) { return false; }
+  G.ready = false; // nothing may overwrite it before the reload
+  return true;
 }
 // Stop writing to storage (used when another tab takes over the game).
 function stopSaving() { G.ready = false; }
@@ -11754,7 +12273,7 @@ function cleanHouse(h) {
 
 function validate() {
   const s = G.s, base = newState();
-  for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap', 'boostUntil', 'jar', 'jarLevel', 'rushes', 'bestStreak'])
+  for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap', 'boostUntil', 'jar', 'jarLevel', 'rushes', 'bestStreak', 'playTime'])
     s[k] = Math.max(0, num(s[k]));
   for (const k of ['seed', 'created', 'lastSeen']) s[k] = num(s[k], base[k]);
   s.unlockedMax = Math.max(0, Math.floor(num(s.unlockedMax)));
@@ -11779,6 +12298,7 @@ function validate() {
   const st = s.settings;
   for (const k of ['master', 'music', 'sfx']) st[k] = Math.min(1, Math.max(0, num(st[k], base.settings[k])));
   st.muted = !!st.muted;
+  st.numbers = st.numbers === 'sci' ? 'sci' : 'letters';
   st.haptics = st.haptics !== false;
   st.immersive = st.immersive !== false;
   st.battery = st.battery === true;
@@ -11799,19 +12319,23 @@ function load() {
   const base = newState();
   G.s = base;
   if (raw) {
-    let p = null;
-    try { p = JSON.parse(raw); } catch (e) { p = null; }
-    if (p && typeof p === 'object') {
+    let p = asSave(raw);
+    if (!p) {
+      // keep the unreadable save instead of overwriting it
+      try { localStorage.setItem(SAVE_KEY + '_bak', raw); } catch (e) { /* ignore */ }
+      // damaged: start from the newest autosave that still reads (the damaged one is kept as _bak)
+      const list = autosaves();
+      for (let i = list.length - 1; i >= 0 && !p; i--) { p = asSave(list[i].s); if (p) G.restoredFrom = list[i].t; }
+    }
+    if (p) {
       G.s = { ...base, ...p, look: { ...base.look, ...p.look }, settings: { ...base.settings, ...p.settings }, daily: { ...base.daily, ...p.daily } };
       try { migrate(p); } catch (e) { /* keep going with what loaded */ }
       validate();
-    } else {
-      // keep the unreadable save instead of overwriting it
-      try { localStorage.setItem(SAVE_KEY + '_bak', raw); } catch (e) { /* ignore */ }
     }
   }
   loadIap();
   sanitizeLook();
+  setNumberStyle(G.s.settings.numbers);
   recalc();
   mapState(G.s.map);
   G.ready = true;
@@ -11912,16 +12436,16 @@ function migrate(p) {
 // settings, achievements already claimed and Replant tier rewards. Shop purchases live in their own
 // ledger, so bought outfits, items and themes stay too. Looks unlocked by picking potatoes go back
 // to locked (sanitizeLook takes off anything no longer unlocked).
-const RESET_KEEPS = ['name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created'];
+const RESET_KEEPS = ['name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip'];
 function resetSave() {
   const old = G.s;
-  try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+  try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(AUTO_KEY); } catch (e) { /* ignore */ }
   G.s = newState();
   for (const k of RESET_KEEPS) if (old && old[k] !== undefined) G.s[k] = old[k];
   G.haul = null; sanitizeLook(); recalc(); mapState(0); G.ready = true;
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,prestigeTier,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,goldenUnlocked,suggestedUpgrade,seedsFor,replantReady,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,calReady,calIndex,claimCal,startWeather,weatherNow,merchantDeal,managerOn,managerBuy,patAnimal,petDig,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,cleanHouse,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,RESET_KEEPS,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,prestigeTier,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,pauseTimers,resumeTimers,goldenUnlocked,suggestedUpgrade,seedsFor,replantReady,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,calReady,calIndex,claimCal,startWeather,weatherNow,merchantDeal,managerOn,managerBuy,patAnimal,petDig,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,autosaves,saveSummary,exportCode,readCode,replaceSave,stopSaving,cleanHouse,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,RESET_KEEPS,resetSave};
 })();
 const M_native = (() => {
 // Android app integration (Capacitor). Everything here is a no-op in a normal browser.
@@ -14868,7 +15392,7 @@ function unlockAudio() {
       startMusic();
     }
     // iOS can leave the context 'suspended' or 'interrupted' (calls, lock screen); a tap may resume it.
-    if (ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {});
+    if (ctx.state !== 'running' && !document.hidden) resumeAudio();
   } catch (e) { ctx = null; }
 }
 
@@ -14887,17 +15411,39 @@ function applyVolumes() {
   sfxBus.gain.setTargetAtTime(s.sfx, t, 0.05);
 }
 
-// Called by the Android app when it goes to the background / comes back.
-function suspendAudio() { if (ctx) ctx.suspend().catch(() => {}); }
-function resumeAudio() { if (ctx && !document.hidden) ctx.resume().catch(() => {}); }
+// Going to the background / coming back (Android app and browser tabs): the sound fades out
+// over a quarter of a second, then stops; coming back it fades in over most of a second.
+let fadeTimer = 0, faded = false;
+function suspendAudio() {
+  if (!ctx || faded) return;
+  faded = true;
+  clearTimeout(fadeTimer);
+  const t = ctx.currentTime;
+  master.gain.cancelScheduledValues(t);
+  master.gain.setValueAtTime(master.gain.value, t);
+  master.gain.linearRampToValueAtTime(0, t + 0.25);
+  fadeTimer = setTimeout(() => { if (faded) ctx.suspend().catch(() => {}); }, 300);
+}
+function resumeAudio() {
+  if (!ctx || document.hidden) return;
+  clearTimeout(fadeTimer);
+  const wasFaded = faded;
+  faded = false;
+  ctx.resume().then(() => {
+    if (!wasFaded) return;
+    const t = ctx.currentTime, st = G.s.settings;
+    master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(0, t);
+    master.gain.linearRampToValueAtTime(st.muted ? 0 : st.master, t + 0.8);
+  }).catch(() => { faded = wasFaded; });
+}
 
 document.addEventListener('visibilitychange', () => {
   if (!ctx) return;
-  if (document.hidden) ctx.suspend().catch(() => {});
-  else ctx.resume().catch(() => {});
+  if (document.hidden) suspendAudio(); else resumeAudio();
 });
 // Any tap retries a resume, for browsers that refuse to resume without a gesture.
-document.addEventListener('pointerdown', () => { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); }, true);
+document.addEventListener('pointerdown', () => { if (ctx && (ctx.state !== 'running' || faded)) resumeAudio(); }, true);
 
 // ---------- sound effects ----------
 function beep(f0, f1, dur, type = 'square', vol = 0.05, delay = 0) {
@@ -15057,9 +15603,9 @@ const M_ui = (() => {
 // DOM side: HUD, tabs, panels, character creator, modals.
 const { GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS: O, TUNE_MAX, COIN_CHANCE, MILESTONES, mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS, seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily, } = M_data;
 
-const { G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress, claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday, replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade, boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult, calReady, calIndex, claimCal, managerOn, recalc, } = M_state;
+const { G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress, claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday, replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade, boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult, calReady, calIndex, claimCal, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary, } = M_state;
 
-const { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo } = M_util;
+const { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } = M_util;
 
 const { signCanvas } = M_pixelfont;
 
@@ -15067,7 +15613,7 @@ const { drawThemeSample } = M_themes;
 
 const { ME_GROUPS, hasAlert, anyAlert, markSeen } = M_alerts;
 
-const { LANGS } = M_i18n;
+const { LANGS, t } = M_i18n;
 
 const { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp } = M_fx;
 
@@ -15087,6 +15633,7 @@ const { cloud, signInCloud, uploadNow, onCloudChange } = M_cloud;
 
 
 const $ = (id) => document.getElementById(id);
+const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
 let buyMode = 1;
@@ -15478,6 +16025,8 @@ function subTabs(defs, active, onPick, area) {
       btns.forEach((x) => x.classList.toggle('on', x === b)); onPick(id); markSeen(`${area}:${id}`); refresh(); updateAlerts();
       lastSub[area] = id;
       $('sheetbody').scrollTop = scrollMemo[memoKey(area)] || 0;
+      // the new pane fades in
+      if (!reducedMotion()) $('sheetbody').querySelectorAll('.pane:not([hidden])').forEach((pn) => pn.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'ease-out' }));
     };
     bar.appendChild(b);
     return b;
@@ -16196,6 +16745,10 @@ function buildSettings(card, done) {
   const tsLabel = () => { ts.innerHTML = `${px('fullscreen')} Text size: ${{ 1: 'normal', 1.15: 'large', 1.3: 'larger' }[st.textSize]}`; };
   ts.onclick = () => { st.textSize = st.textSize === 1 ? 1.15 : st.textSize === 1.15 ? 1.3 : 1; applyTextSize(); tsLabel(); save(); };
   tsLabel();
+  const nums = el('button', 'chip', '');
+  const numsLabel = () => { nums.innerHTML = `${px('chart')} Numbers: ${st.numbers === 'sci' ? 'scientific' : 'letters'} <small data-noi18n>${st.numbers === 'sci' ? '3.20e15' : '3.20Qa'}</small>`; };
+  nums.onclick = () => { st.numbers = st.numbers === 'sci' ? 'letters' : 'sci'; setNumberStyle(st.numbers); numsLabel(); buzz('tick'); save(); updateHud(); };
+  numsLabel();
   const bat = el('button', 'chip', '');
   const batLabel = () => { bat.innerHTML = `${px('star')} Battery saver: ${st.battery ? 'on (30 fps)' : 'off'}`; };
   bat.onclick = () => { st.battery = !st.battery; batLabel(); save(); };
@@ -16208,13 +16761,15 @@ function buildSettings(card, done) {
   sel.value = st.lang || 'auto';
   sel.onchange = () => { st.lang = sel.value; save(); location.reload(); };
   lrow.appendChild(sel);
-  card.append(mute, vib, fs, bat, ts, lrow);
+  card.append(mute, vib, fs, bat, ts, nums, lrow);
   // number guide and credits open their own popups, then come back to Settings
   const guide = el('button', 'chip', `${px('chart')} Number guide`);
   guide.onclick = () => { done(); numberGuide(); };
   const about = el('button', 'chip', `${px('star')} About & credits`);
   about.onclick = () => { done(); aboutCredits(); };
-  card.append(guide, about);
+  const backup = el('button', 'chip', `${px('check')} Save backup`);
+  backup.onclick = () => { done(); saveBackup(); };
+  card.append(guide, backup, about);
 
   if (!isNative && !fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
   if (isNative && cloud.available) card.appendChild(cloudSection());
@@ -16245,6 +16800,86 @@ function numberGuide() {
   const rows = NUMBER_SUFFIXES.slice(1).map((sfx, i) => `<div class="numrow"><b>${sfx}</b><span>${NUMBER_NAMES[i + 1]}</span><small>${tenTo((i + 1) * 3)}</small></div>`).join('');
   modal(`<h3>${px('chart')} Number guide</h3><p class="note">Big numbers are shortened. Tap the cash or potato counter at the top to see a number in words.</p><div class="numgrid">${rows}</div>`, 'Close', openSettings);
 }
+// Me > My stats
+function myStats() {
+  const s = G.s, best = Math.max(s.bestMap || 0, s.unlockedMax);
+  const days = Math.max(1, Math.ceil((Date.now() - (s.created || Date.now())) / 864e5));
+  const claimed = achState().filter((r) => r.claimed).length;
+  const rows = [
+    ['walk', 'Time played', fmtTime(s.playTime || 0)],
+    ['daily', 'Days farming', fmt(days)],
+    ['potato', 'Potatoes picked', fmt(Math.floor(s.total))],
+    ['potato', 'Since your last Replant', fmt(Math.floor(s.runTotal))],
+    ['maps', 'Best farm', `#${best + 1} <span>${mapDef(best).name}</span>`, true],
+    ['potato', 'Replants', fmt(s.replants || 0)],
+    ['hand', 'Digs by hand', fmt(s.taps)],
+    ['clover', 'Lucky digs', fmt(s.crits)],
+    ['star', 'Golden Rushes', fmt(s.rushes || 0)],
+    ['basket', 'Trips to the storehouse', fmt(s.trips)],
+    ['coin', 'Hidden Skill Coins found', fmt(s.coinsFound)],
+    ['daily', 'Best daily streak', fmt(Math.max(s.bestStreak || 0, s.daily.streak || 0))],
+    ['ranks', 'Achievements claimed', `${claimed}/${achState().length}`],
+    ['star', 'Looks unlocked', `${unlockedCount()}/${UNLOCKS.length}`],
+    ['cash', 'Cash per potato here', fmt(valuePerPotato())],
+  ];
+  modal(`<h3>${px('chart')} My stats</h3><div class="statgrid">${rows.map(([ic, label, v, tr]) => `<div class="statrow">${px(ic)}<span>${label}</span><b${tr ? '' : ' data-noi18n'}>${v}</b></div>`).join('')}</div>`, 'Close');
+}
+
+// Settings > Save backup: a save code to copy somewhere safe, loading one, and the autosaves.
+function saveBackup() {
+  modalQueue.push((card, close) => {
+    const back = () => { close(); openSettings(); };
+    card.innerHTML = `<h3>${px('check')} Save backup</h3><p class="note">Copy this code and keep it somewhere safe, like a note or an email to yourself. Paste it here later to get this farm back, on this phone or another one.</p>`;
+    const out = el('textarea', 'savecode');
+    out.readOnly = true; out.rows = 3; out.value = exportCode(); out.setAttribute('data-noi18n', ''); out.setAttribute('aria-label', t('Your save code'));
+    out.onfocus = () => out.select();
+    const copy = el('button', 'big wide', `${px('check')} Copy code`);
+    copy.onclick = async () => {
+      let ok = false;
+      try { await navigator.clipboard.writeText(out.value); ok = true; } catch (e) { out.select(); try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } }
+      toast(ok ? 'Save code copied.' : 'Select the code and copy it.', ok ? 'check' : null);
+    };
+    card.append(out, copy);
+    card.appendChild(el('label', '', 'Load a save code'));
+    const inp = el('textarea', 'savecode');
+    inp.rows = 3; inp.placeholder = t('Paste a save code here'); inp.setAttribute('aria-label', t('Paste a save code here'));
+    const load = el('button', 'big wide alt', 'Load this code');
+    load.onclick = () => {
+      const p = readCode(inp.value);
+      if (!p) { denied(load, 'That is not a Spudillion save code. Check it was copied in full.'); return; }
+      close(); confirmReplace(p);
+    };
+    card.append(inp, load);
+    const list = autosaves();
+    if (list.length) {
+      card.appendChild(el('label', '', 'Autosaves on this phone'));
+      card.appendChild(el('div', 'note', 'The game keeps a copy of your farm every 10 minutes. Go back to one if something went wrong.'));
+      for (const a of list.slice().reverse()) {
+        let p = null;
+        try { p = JSON.parse(a.s); } catch (e) { p = null; }
+        if (!p) continue;
+        const sum = saveSummary(p);
+        const b = el('button', 'chip autosave', `${px('check')}<span>Autosave</span><small data-noi18n>${new Date(a.t).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })} · ${px('potato')}${fmt(sum.total)} · #${sum.farm}</small>`);
+        b.onclick = () => { close(); confirmReplace(p); };
+        card.appendChild(b);
+      }
+    }
+    const cl = el('button', 'big', 'Close');
+    cl.onclick = back;
+    card.appendChild(cl);
+    modalX = back;
+    modalBack = back;
+  });
+  showNextModal();
+}
+function confirmReplace(p) {
+  const sum = saveSummary(p);
+  choice(`<h3>${px('check')} Load this farm?</h3><p>It replaces the farm on this phone. The farm you have now is kept as an autosave, so you can come back to it.</p>`
+    + `<div class="statgrid"><div class="statrow">${px('potato')}<span>Potatoes picked</span><b data-noi18n>${fmt(sum.total)}</b></div><div class="statrow">${px('maps')}<span>Farms reached</span><b data-noi18n>${sum.farm}</b></div></div>`,
+  [{ text: 'Load it', onClick: () => { if (replaceSave(p)) location.reload(); else toast('Could not load that save. The phone may be out of storage.', 'close'); } },
+    { text: 'Keep my farm', alt: true, cancel: true, onClick: () => saveBackup() }]);
+}
+
 // Settings > About & credits
 const SUPPORT = 'support@bustedpluggerstudios.com';
 function aboutCredits() {
@@ -16575,8 +17210,8 @@ function panelMe({ group } = {}) {
   root.appendChild(creator);
   let seen = unlockedCount();
   const update = () => { const n = unlockedCount(); if (n !== seen) { seen = n; creator.refresh(); } creator.tick(); };
-  const stats = el('div', 'note');
-  stats.innerHTML = `Digs by hand: ${fmt(G.s.taps)} · Trips: ${fmt(G.s.trips)} · Lucky digs: ${fmt(G.s.crits)} · Hidden Skill Coins found: ${fmt(G.s.coinsFound)}<br>Cash per potato here: ${fmt(valuePerPotato())}`;
+  const stats = el('button', 'chip', `${px('chart')} My stats`);
+  stats.onclick = myStats;
   root.appendChild(stats);
   const book = el('button', 'chip', `${px('star')} Collection Book`);
   book.onclick = () => openTab('book');
@@ -16593,9 +17228,9 @@ return {readTime,toast,backPressed,releaseModals,modal,choice,updateHud,updateMe
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
-const { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName } = M_data;
+const { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW } = M_data;
 
-const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, replantReady, seedsFor, replantMult, achState, } = M_state;
+const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, } = M_state;
 
 const { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor } = M_sprites;
 
@@ -16843,7 +17478,16 @@ function render() {
     drawPixelText(ctx, `${t('GOLDEN RUSH')} X${GOLDEN.mult}  ${Math.ceil(rl)}S`, W / 2, GRID.y - 3, Math.floor(time * 4) % 2 ? '#ffe060' : '#ffffff', '#3a2000');
   }
   ctx.restore();
+  // a new farm (Maps, Replant) fades in from dark
+  if (s.map !== fadeMap) { if (fadeMap >= 0) fadeT = FADE; fadeMap = s.map; }
+  if (fadeT > 0) {
+    fadeT = Math.max(0, fadeT - dtLast);
+    ctx.fillStyle = `rgba(24,16,10,${(fadeT / FADE).toFixed(3)})`;
+    ctx.fillRect(0, 0, view.cw, view.ch);
+  }
 }
+let fadeMap = -1, fadeT = 0;
+const FADE = 0.45;
 
 // Travelling merchant beside the field, with a little cart. Blinks just before leaving.
 const MERCH_X = 118, MERCH_Y = 58;
@@ -16971,6 +17615,7 @@ function update(dt) {
       if (gain >= Math.max(1, (G.s.seeds || 0) / 2)) { stuck.told = true; toast(`Stuck on this farm? Replant in the Maps tab for +${fmt(gain)} Seed Potatoes and come back stronger.`, 'potato', { tip: true }); }
     }
   }
+  if (playing && !document.hidden) G.s.playTime = (G.s.playTime || 0) + dt;
   // a newly earned achievement slides in from the top
   if (playing) { achT += dt; if (achT >= 1) { achT = 0; checkTrophies(); } }
   // Farm Manager buys every couple of seconds
@@ -17075,16 +17720,23 @@ function frame(ts) {
   const dt = Math.min(0.25, (ts - last) / 1000 || 0);
   last = ts;
   update(dt);
-  if (!titleEl.classList.contains('hide')) return; // the title screen covers the farm: no need to draw it
+  if (!titleEl.classList.contains('hide') && !titleEl.classList.contains('fadeout')) return; // the title screen covers the farm: no need to draw it
   render();
   // the HUD is text and bars: 15 updates a second is plenty and saves style/layout work
   if (ts - lastHud > 66) { lastHud = ts; updateHud(); }
 }
 
+const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function startGame() {
-  $('title').classList.add('hide');
-  stopTitle();
+  const tt = $('title');
+  // the title screen fades away over the farm (the farm starts drawing underneath straight away)
+  if (!tt.classList.contains('hide') && !reducedMotion()) {
+    tt.classList.add('fadeout');
+    setTimeout(() => { tt.classList.add('hide'); tt.classList.remove('fadeout'); stopTitle(); }, 380);
+  } else { tt.classList.add('hide'); stopTitle(); }
   releaseModals();
+  if (G.restoredFrom) modal(`<h3>${px('check')} Farm restored</h3><p>Your save could not be read, so the game loaded your newest autosave, from:</p><p class="note" data-noi18n>${new Date(G.restoredFrom).toLocaleString()}</p>`, 'OK');
+  whatsNew();
   // daily gift: offer it once a day, but not during the guided start
   if (calReady() && !tutorialActive() && G.s.giftOffered !== dayKey()) {
     G.s.giftOffered = dayKey(); save();
@@ -17094,8 +17746,21 @@ function startGame() {
 
 }
 
+// After an update: a short list of what's new (once). New players don't see it.
+let hadSave = false;
+function whatsNew() {
+  const s = G.s, now = Number(BUILD);
+  if (!hadSave || s.tut < 99) { if (!s.seenBuild) { s.seenBuild = now; save(); } return; }
+  const fresh = WHATS_NEW.filter((w) => w.build > (s.seenBuild || 0) && w.build <= now);
+  s.seenBuild = now; save();
+  if (!fresh.length) return;
+  const items = fresh.flatMap((w) => w.items).map(([icon, text]) => `<div class="newrow">${px(icon)}<span>${text}</span></div>`).join('');
+  modal(`<h3>${px('star')} What's new</h3><div class="newlist">${items}</div>`, 'Got it');
+}
+
 function boot() {
   const had = load();
+  hadSave = had;
   pickLang(G.s.settings.lang);
   setNames(gameNames());
   setMapWords(ADJ, NOUN);
@@ -17162,8 +17827,9 @@ function boot() {
   updateAlerts();
   setInterval(checkLookUnlocks, 1000);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { save(); return; }
+    if (document.hidden) { save(); pauseTimers(); return; }
     // Back from the background without a reload: pay out the time away.
+    resumeTimers();
     const back = applyOffline();
     if (back) welcomeBack(back);
   });
@@ -17202,9 +17868,10 @@ function boot() {
       if (document.querySelector('.fullscreen')) return true; // first-run creator: stay put
       return backPressed();
     },
-    onPause: () => { save(); uploadNow(); suspendAudio(); },
+    onPause: () => { save(); uploadNow(); suspendAudio(); pauseTimers(); },
     onResume: () => {
       resumeAudio();
+      resumeTimers();
       const back = applyOffline();
       if (back) welcomeBack(back);
     },
@@ -17284,7 +17951,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '44';
+const BUILD = '45';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

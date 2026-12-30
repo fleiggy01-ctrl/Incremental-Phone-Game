@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=44';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=45';
 
 export const GAME = {
   name: 'Spudillion',
@@ -35,6 +35,17 @@ export const TOOLS = [
   { id: 'singularity', name: 'Spud Singularity', base: 6.4e16, rate: 1.4e10, growth: 1.15, desc: 'All potatoes, everywhere, all at once.' },
 ];
 // Owning this many of one tool doubles it, each time.
+// "What's new" after an update (shown once, to players who already had a farm). [icon, text]
+export const WHATS_NEW = [
+  { build: 45, items: [
+    ['upgrades', 'Hold a Buy button to keep buying.'],
+    ['chart', 'Hold an upgrade, tool or skill to see exactly what the next one changes.'],
+    ['cash', 'Buy buttons fill up as your cash grows.'],
+    ['ranks', 'A trophy pops up when you earn an achievement.'],
+    ['gear', 'New in Settings: number style and save backups.'],
+    ['star', 'My stats: see your farming life in the Me tab.'],
+  ] },
+];
 export const MILESTONES = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 600, 700, 800, 900, 1000, 1250, 1500, 1750, 2000, 2500, 3000];
 export const TUNE_MAX = 8;
 

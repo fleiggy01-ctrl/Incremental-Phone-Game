@@ -4,7 +4,7 @@
 // diatonic chord progressions (I-V-vi-IV and similar, which are building blocks
 // of music, not anyone's song) with a soft pad, a bass line and a gentle
 // pentatonic melody chosen at random, so it never repeats exactly.
-import { G } from './state.js?v=44';
+import { G } from './state.js?v=45';
 
 let ctx = null, master = null, musicBus = null, sfxBus = null, melodyBus = null;
 
@@ -24,7 +24,7 @@ export function unlockAudio() {
       startMusic();
     }
     // iOS can leave the context 'suspended' or 'interrupted' (calls, lock screen); a tap may resume it.
-    if (ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {});
+    if (ctx.state !== 'running' && !document.hidden) resumeAudio();
   } catch (e) { ctx = null; }
 }
 
@@ -43,17 +43,39 @@ export function applyVolumes() {
   sfxBus.gain.setTargetAtTime(s.sfx, t, 0.05);
 }
 
-// Called by the Android app when it goes to the background / comes back.
-export function suspendAudio() { if (ctx) ctx.suspend().catch(() => {}); }
-export function resumeAudio() { if (ctx && !document.hidden) ctx.resume().catch(() => {}); }
+// Going to the background / coming back (Android app and browser tabs): the sound fades out
+// over a quarter of a second, then stops; coming back it fades in over most of a second.
+let fadeTimer = 0, faded = false;
+export function suspendAudio() {
+  if (!ctx || faded) return;
+  faded = true;
+  clearTimeout(fadeTimer);
+  const t = ctx.currentTime;
+  master.gain.cancelScheduledValues(t);
+  master.gain.setValueAtTime(master.gain.value, t);
+  master.gain.linearRampToValueAtTime(0, t + 0.25);
+  fadeTimer = setTimeout(() => { if (faded) ctx.suspend().catch(() => {}); }, 300);
+}
+export function resumeAudio() {
+  if (!ctx || document.hidden) return;
+  clearTimeout(fadeTimer);
+  const wasFaded = faded;
+  faded = false;
+  ctx.resume().then(() => {
+    if (!wasFaded) return;
+    const t = ctx.currentTime, st = G.s.settings;
+    master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(0, t);
+    master.gain.linearRampToValueAtTime(st.muted ? 0 : st.master, t + 0.8);
+  }).catch(() => { faded = wasFaded; });
+}
 
 document.addEventListener('visibilitychange', () => {
   if (!ctx) return;
-  if (document.hidden) ctx.suspend().catch(() => {});
-  else ctx.resume().catch(() => {});
+  if (document.hidden) suspendAudio(); else resumeAudio();
 });
 // Any tap retries a resume, for browsers that refuse to resume without a gesture.
-document.addEventListener('pointerdown', () => { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); }, true);
+document.addEventListener('pointerdown', () => { if (ctx && (ctx.state !== 'running' || faded)) resumeAudio(); }, true);
 
 // ---------- sound effects ----------
 function beep(f0, f1, dur, type = 'square', vol = 0.05, delay = 0) {
