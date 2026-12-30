@@ -3,33 +3,38 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=43';
+} from './data.js?v=44';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult,
-  calReady, calIndex, claimCal, managerOn,
-} from './state.js?v=43';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo } from './util.js?v=43';
-import { signCanvas } from './pixelfont.js?v=43';
-import { drawThemeSample } from './themes.js?v=43';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=43';
-import { LANGS } from './i18n.js?v=43';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp } from './fx.js?v=43';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=43';
-import { loadBoard } from './leaderboard.js?v=43';
-import { px, portraitURL } from './icons.js?v=43';
-import { isNative, buzz, applySystemBars } from './native.js?v=43';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=43';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=43';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=43';
+  calReady, calIndex, claimCal, managerOn, recalc,
+} from './state.js?v=44';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo } from './util.js?v=44';
+import { signCanvas } from './pixelfont.js?v=44';
+import { drawThemeSample } from './themes.js?v=44';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=44';
+import { LANGS } from './i18n.js?v=44';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp } from './fx.js?v=44';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=44';
+import { loadBoard } from './leaderboard.js?v=44';
+import { px, portraitURL } from './icons.js?v=44';
+import { isNative, buzz, applySystemBars } from './native.js?v=44';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=44';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=44';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=44';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
 let buyMode = 1;
 let current = null;   // { tab, panel }
+// Panels remember their sub-tab and how far down they were scrolled (until the game closes).
+const lastSub = {};     // area ('shop', 'daily', 'me') -> sub-tab id
+const scrollMemo = {};  // 'tab:sub' -> scrollTop
+const memoKey = (tab) => `${tab}:${lastSub[tab] || ''}`;
+function rememberScroll() { if (current) scrollMemo[memoKey(current.tab)] = $('sheetbody').scrollTop; }
 let tickHandle = 0;
 
 // ---------- toasts / modal ----------
@@ -207,11 +212,103 @@ function setHaulIcon(name) {
 let lastDenied = 0;
 function denied(btn, msg = 'Not enough cash yet') {
   btn.classList.remove('nope'); void btn.offsetWidth; btn.classList.add('nope');
-  sfx.denied();
+  sfx.denied(); buzz('denied');
   if (msg && Date.now() - lastDenied > 1200) { lastDenied = Date.now(); toast(msg); }
 }
 const cashTag = (n) => `${px('cash')}${fmt(n)}`;
 const coinTag = (n) => `${px('coin')}${fmt(n)}`;
+
+// A Buy button the player can't afford yet fills up as the money comes in, and gives a little
+// pop when it turns green. blocked: maxed or locked (greyed, no fill).
+function afford(btn, have, cost, blocked = false) {
+  const no = blocked || !(have >= cost);
+  btn.classList.toggle('no', no);
+  const fill = no && !blocked && cost > 0 ? (Math.floor(Math.min(1, Math.max(0, have / cost)) * 40) / 40).toFixed(3) : '';
+  if (btn._fill !== fill) { btn._fill = fill; btn.classList.toggle('filling', !!fill); btn.style.setProperty('--fill', fill || '0'); }
+  if (btn._wasShort && !no) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
+  btn._wasShort = no && !blocked;
+}
+document.addEventListener('animationend', (e) => { if (e.animationName === 'pop') e.target.classList.remove('pop'); });
+
+// Hold a Buy, Learn or Tune-up button to keep buying, faster the longer it's held.
+// act(repeat) buys once and returns true. On a repeat a failed buy just stops (no message).
+let lastBuyFx = 0;
+function bought() {
+  const now = performance.now();
+  if (now - lastBuyFx < 90) return; // fast repeats: not every purchase needs a sound
+  lastBuyFx = now; sfx.buy(); buzz('medium');
+}
+function holdToBuy(btn, act) {
+  let timer = 0, n = 0, x0 = 0, y0 = 0;
+  const stop = () => { clearTimeout(timer); timer = 0; };
+  const step = () => {
+    if (!btn.isConnected || !act(true)) { stop(); return; }
+    n++;
+    timer = setTimeout(step, Math.max(45, 220 * Math.pow(0.85, n)));
+  };
+  btn.addEventListener('pointerdown', (e) => {
+    n = 0; x0 = e.clientX; y0 = e.clientY; stop();
+    try { btn.setPointerCapture(e.pointerId); } catch (err) { /* not supported */ }
+    timer = setTimeout(step, 420);
+  });
+  btn.addEventListener('pointermove', (e) => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) btn.addEventListener(ev, stop);
+  // the click that ends a hold doesn't buy one more
+  btn.onclick = () => { if (n > 0) { n = 0; return; } act(false); };
+}
+
+// Hold an upgrade, tool or skill (not its button) to see exactly what the next purchase changes.
+function longPress(target, fn) {
+  let timer = 0, x0 = 0, y0 = 0;
+  const stop = () => { clearTimeout(timer); timer = 0; };
+  target.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    x0 = e.clientX; y0 = e.clientY; stop();
+    timer = setTimeout(() => { timer = 0; buzz('tick'); fn(); }, 450);
+  });
+  target.addEventListener('pointermove', (e) => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 8) stop(); });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) target.addEventListener(ev, stop);
+  target.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+const STAT_LINES = [
+  ['handPower', 'Potatoes per dig', (v) => fmt(v)],
+  ['critChance', 'Lucky dig chance', (v) => `${Math.round(v * 100)}%`],
+  ['critMult', 'Lucky digs pay', (v) => `x${fmt(v)}`],
+  ['valueMult', 'Cash per potato', (v) => `x${v.toFixed(2)}`],
+  ['capacity', 'Basket holds', (v) => fmt(v)],
+  ['trip', 'Round trip (seconds)', (v) => v.toFixed(2)],
+  ['toolRate', 'Tools dig per second', (v) => fmt(v)],
+  ['haulLimit', 'Most hauled per second', (v) => fmt(v)],
+];
+const BOOL_LINES = [['hauler', 'Hired Hauler'], ['dual', 'Dual Baskets']];
+// What changing the save (change() returns an undo) does to the numbers, as "before → after" rows.
+function whatIf(change) {
+  const snap = () => ({ ...G.st });
+  const before = snap();
+  const undo = change();
+  recalc();
+  const after = snap();
+  undo();
+  recalc();
+  const rows = [];
+  for (const [k, label, f] of STAT_LINES) {
+    const a = f(before[k]), b = f(after[k]);
+    if (a !== b) rows.push(`<div class="whatif"><span>${label}</span><b data-noi18n>${a}<i aria-label="to"></i>${b}</b></div>`);
+  }
+  for (const [k, label] of BOOL_LINES) if (!before[k] && after[k]) rows.push(`<div class="whatif"><span>${label}</span><b><span>Off</span><i aria-label="to"></i><span>On</span></b></div>`);
+  return rows.join('');
+}
+// change one level map (G.s.upg, tools, tune, skills) by n for a what-if, and put it back after
+const plusLevels = (obj, id, n) => () => { const old = obj[id]; obj[id] = (old || 0) + n; return () => { if (old === undefined) delete obj[id]; else obj[id] = old; }; };
+function details(title, desc, rowsHtml, costLine) {
+  modal(`<h3>${title}</h3><p class="note">${desc}</p>${rowsHtml ? `<div class="whatifs"><small>Next purchase</small>${rowsHtml}</div>` : ''}${costLine ? `<p class="note">${costLine}</p>` : ''}`, 'Close');
+}
+// once: how holding works
+function holdTip() {
+  if (G.s.holdTip) return;
+  G.s.holdTip = true; save();
+  toast('Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.', 'hand', { tip: true });
+}
 
 // The Me tab shows the player's own farmer.
 export function updateMeIcon() {
@@ -227,6 +324,7 @@ export function initTabs() {
   $('sheetclose').onclick = closeSheet;
 }
 export function closeSheet() {
+  rememberScroll();
   if (!$('sheet').hidden) sfx.close();
   $('sheet').hidden = true;
   $('sheet').classList.remove('tall'); $('sheet').style.top = '';
@@ -253,7 +351,8 @@ window.addEventListener('resize', () => requestAnimationFrame(sizeSheet));
 export const openTabName = () => (current ? current.tab : null);
 export function openTab(tab, opts = {}) {
   if (current && current.tab === tab && !opts.focus && !opts.tab && !opts.group) { closeSheet(); return; }
-  sfx.open();
+  sfx.open(); buzz('tick');
+  rememberScroll();
   const builders = { book: panelBook, shop: panelShop, upgrades: panelUpgrades, items: panelItems, maps: panelMaps, skills: panelSkills, daily: panelDaily, ranks: panelRanks, me: panelMe };
   const panel = builders[tab](opts);
   current = { tab, panel };
@@ -268,6 +367,8 @@ export function openTab(tab, opts = {}) {
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   clearInterval(tickHandle);
   if (panel.update) { panel.update(); tickHandle = setInterval(panel.update, 250); }
+  // back where the player left it, unless this was opened to show something in particular
+  if (!opts.focus && !opts.tab && !opts.group) body.scrollTop = scrollMemo[memoKey(tab)] || 0;
   if (panel.focus) requestAnimationFrame(panel.focus);
   updateAlerts();
 }
@@ -310,12 +411,19 @@ function subTabs(defs, active, onPick, area) {
   const btns = defs.map(([id, label]) => {
     const b = el('button', id === active ? 'on' : '', label);
     b.type = 'button';
-    b.onclick = () => { if (!b.classList.contains('on')) sfx.tab(); btns.forEach((x) => x.classList.toggle('on', x === b)); onPick(id); markSeen(`${area}:${id}`); refresh(); updateAlerts(); };
+    b.onclick = () => {
+      if (!b.classList.contains('on')) { sfx.tab(); buzz('tick'); }
+      rememberScroll();
+      btns.forEach((x) => x.classList.toggle('on', x === b)); onPick(id); markSeen(`${area}:${id}`); refresh(); updateAlerts();
+      lastSub[area] = id;
+      $('sheetbody').scrollTop = scrollMemo[memoKey(area)] || 0;
+    };
     bar.appendChild(b);
     return b;
   });
   const refresh = () => defs.forEach(([id], i) => badge(btns[i], hasAlert(`${area}:${id}`)));
   refresh();
+  lastSub[area] = active;
   return { el: bar, refresh };
 }
 
@@ -331,7 +439,7 @@ function buyModeBar(onChange) {
   const bar = el('div', 'seg');
   const btns = BUY_MODES.map((m) => {
     const b = el('button', m === buyMode ? 'on' : '', m === 'max' ? 'Max' : 'x' + m);
-    b.onclick = () => { buyMode = m; btns.forEach((x, i) => x.classList.toggle('on', BUY_MODES[i] === m)); onChange(); };
+    b.onclick = () => { if (buyMode !== m) buzz('tick'); buyMode = m; btns.forEach((x, i) => x.classList.toggle('on', BUY_MODES[i] === m)); onChange(); };
     bar.appendChild(b);
     return b;
   });
@@ -360,7 +468,17 @@ function panelUpgrades() {
     row.innerHTML = `<div class="ic">${px(icons[u.id], 'lg')}</div><div class="info"><b>${u.name}<span class="lvl"></span></b><small>${u.desc}</small><small class="eff"></small></div>`;
     const btn = el('button', 'buy', '');
     row.appendChild(btn);
-    btn.onclick = () => { if (buyUpgrade(u.id, buyMode)) { sfx.buy(); buzz('medium'); update(); } else denied(btn); };
+    holdToBuy(btn, (repeat) => {
+      if (buyUpgrade(u.id, buyMode)) { bought(); update(); return true; }
+      if (!repeat && (G.s.upg[u.id] || 0) < u.max) denied(btn);
+      return false;
+    });
+    longPress(row, () => {
+      const owned = G.s.upg[u.id] || 0;
+      if (owned >= u.max) { details(u.name, u.desc, '', 'Fully upgraded.'); return; }
+      const b = bulkCost((l) => upgCost(u, l), owned, u.max, G.s.cash, buyMode);
+      details(u.name, u.desc, whatIf(plusLevels(G.s.upg, u.id, b.n)), `Buy${b.n > 1 ? ' x' + b.n : ''}: $${fmt(b.total)}. You have $${fmt(G.s.cash)}.`);
+    });
     rows.push(() => {
       const owned = G.s.upg[u.id] || 0;
       const maxed = owned >= u.max;
@@ -371,12 +489,13 @@ function panelUpgrades() {
       setText(row.querySelector('.eff'), isSug ? sug.reason : effect(u.id));
       const b = bulkCost((l) => upgCost(u, l), owned, u.max, G.s.cash, buyMode);
       setHTML(btn, maxed ? 'MAX' : `Buy${b.n > 1 ? ' x' + b.n : ''}<small>${cashTag(b.total)}</small>`);
-      btn.classList.toggle('no', maxed || b.total > G.s.cash);
+      afford(btn, G.s.cash, b.total, maxed);
     });
     return row;
   };
   root.appendChild(buyModeBar(() => update()));
   root.appendChild(managerSwitch());
+  holdTip();
   root.appendChild(el('div', 'branch', 'Hands'));
   UPGRADES.filter((u) => u.kind === 'hand').forEach((u) => root.appendChild(mk(u)));
   root.appendChild(el('div', 'branch', 'Hauling'));
@@ -389,6 +508,7 @@ function panelItems() {
   const root = el('div');
   const rows = [];
   root.appendChild(buyModeBar(() => update()));
+  holdTip();
   root.appendChild(el('div', 'note', 'Tools dig on their own. Every 10, 25, 50, 100… owned doubles that tool. Tune-ups double it too.'));
   // Show every tool up to one past the best one owned, so later tiers are a surprise.
   const shown = (idx) => idx <= Math.max(1, ...TOOLS.map((x, i) => ((G.s.tools[x.id] || 0) > 0 ? i + 1 : 0)));
@@ -409,11 +529,25 @@ function panelItems() {
     const tune = el('button', 'buy alt', '');
     col.append(btn, tune);
     row.appendChild(col);
-    btn.onclick = () => {
+    holdToBuy(btn, (repeat) => {
       const first = !(G.s.tools[t.id] > 0);
-      if (buyTool(t.id, buyMode)) { sfx.buy(); buzz('medium'); update(); if (first) { celebrate('small', 'New tool!'); sfx.sparkle(); } } else denied(btn);
-    };
-    tune.onclick = () => { if (tuneTool(t.id)) { sfx.buy(); buzz('medium'); update(); } else denied(tune, (G.s.tools[t.id] || 0) ? null : `Buy a ${t.name} first`); };
+      if (buyTool(t.id, buyMode)) { bought(); update(); if (first) { celebrate('small', 'New tool!'); sfx.sparkle(); } return true; }
+      if (!repeat) denied(btn);
+      return false;
+    });
+    holdToBuy(tune, (repeat) => {
+      if (tuneTool(t.id)) { bought(); update(); return true; }
+      if (!repeat && (G.s.tune[t.id] || 0) < TUNE_MAX) denied(tune, (G.s.tools[t.id] || 0) ? null : `Buy a ${t.name} first`);
+      return false;
+    });
+    longPress(row, () => {
+      const n = G.s.tools[t.id] || 0, tl = G.s.tune[t.id] || 0;
+      const b = bulkCost((l) => toolCost(t, l), n, Infinity, G.s.cash, buyMode);
+      const next = MILESTONES.find((m) => m > n);
+      let html = whatIf(plusLevels(G.s.tools, t.id, b.n));
+      if (n && tl < TUNE_MAX) html += `<small>Next tune-up (${fmt(tuneCost(t, tl))})</small>` + whatIf(plusLevels(G.s.tune, t.id, 1));
+      details(t.name, next ? `${t.desc}</p><p class="note">Owning ${next} doubles it.` : t.desc, html, `Buy${b.n > 1 ? ' x' + b.n : ''}: $${fmt(b.total)}. You have $${fmt(G.s.cash)}.`);
+    });
     rows.push(() => {
       row.hidden = !shown(idx);
       if (row.hidden) return;
@@ -423,10 +557,10 @@ function panelItems() {
       setText(row.querySelector('.eff'), `${fmt(G.st.toolRates[t.id])}/s total${next ? ` · x2 at ${next}` : ''}`);
       const b = bulkCost((l) => toolCost(t, l), n, Infinity, G.s.cash, buyMode);
       setHTML(btn, `Buy${b.n > 1 ? ' x' + b.n : ''}<small>${cashTag(b.total)}</small>`);
-      btn.classList.toggle('no', b.total > G.s.cash);
+      afford(btn, G.s.cash, b.total);
       const tc = tuneCost(t, tl);
       setHTML(tune, tl >= TUNE_MAX ? 'Tuned MAX' : `Tune-up ${tl}/${TUNE_MAX} ${cashTag(tc)}`);
-      tune.classList.toggle('no', tl >= TUNE_MAX || !n || G.s.cash < tc);
+      afford(tune, G.s.cash, tc, tl >= TUNE_MAX || !n);
     });
     root.appendChild(row);
   });
@@ -541,11 +675,18 @@ function panelSkills() {
       row.innerHTML = `<div class="info"><b>${indent}${sk.name}<span class="lvl"></span></b><small>${sk.desc}</small><small class="req"></small></div>`;
       const btn = el('button', 'buy coin', '');
       row.appendChild(btn);
-      btn.onclick = () => {
-        if (buySkill(sk.id)) { sfx.buy(); update(); return; }
+      holdToBuy(btn, (repeat) => {
+        if (buySkill(sk.id)) { bought(); update(); return true; }
+        if (repeat) return false;
         const st = skillState(sk.id);
         denied(btn, !st.unlocked ? (sk.replant && !G.s.replants ? 'Replant once (Maps tab) to open Legend skills' : `Learn ${SKILLS.find((x) => x.id === sk.req).name} first`) : st.maxed ? null : 'Not enough Skill Coins. Find hidden Skill Coins while digging by hand.');
-      };
+        return false;
+      });
+      longPress(row, () => {
+        const st = skillState(sk.id);
+        details(sk.name, sk.desc, st.maxed ? '' : whatIf(plusLevels(G.s.skills, sk.id, 1)),
+          st.maxed ? 'Fully learned.' : `Learn: ${fmt(st.cost)} Skill Coins. You have ${fmt(G.s.coins)}.`);
+      });
       rows.push(() => {
         const st = skillState(sk.id);
         row.classList.toggle('locked', !st.unlocked);
@@ -554,7 +695,7 @@ function panelSkills() {
         setText(row.querySelector('.lvl'), sk.max === Infinity ? ` Lv ${st.l}` : ` ${st.l}/${sk.max}`);
         setText(row.querySelector('.req'), overflow ? 'Fastest trip reached: extra speed adds basket size' : st.unlocked ? '' : sk.replant && !G.s.replants ? 'Opens after your first Replant' : `Needs ${SKILLS.find((x) => x.id === sk.req).name}`);
         setHTML(btn, st.maxed ? 'MAX' : `Learn<small>${coinTag(st.cost)}</small>`);
-        btn.classList.toggle('no', st.maxed || !st.unlocked || G.s.coins < st.cost);
+        afford(btn, G.s.coins, st.cost, st.maxed || !st.unlocked);
       });
       root.appendChild(row);
     });
@@ -564,10 +705,11 @@ function panelSkills() {
 }
 
 const giftText = (g) => (g.coins ? `${g.coins} Skill Coins` : g.cash ? (g.cashAmt ? `$${fmt(g.cashAmt)}` : `${g.cash} minutes of earnings`) : `cash x2 for ${g.boost} hours`);
-function panelDaily() {
+function panelDaily({ tab } = {}) {
   const outer = el('div');
   const panes = { gift: el('div', 'pane'), today: el('div', 'pane'), ach: el('div', 'pane') };
-  let active = calReady() ? 'gift' : achClaimable() && !G.s.daily.tasks.some((t) => !t.claimed && t.prog >= t.target) ? 'ach' : 'today';
+  const taskReady = G.s.daily.tasks.some((t) => !t.claimed && t.prog >= t.target);
+  let active = panes[tab] ? tab : calReady() ? 'gift' : taskReady ? 'today' : achClaimable() ? 'ach' : panes[lastSub.daily] ? lastSub.daily : 'today';
   const show = (id) => { active = id; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== id; };
   const tabs = subTabs([['gift', 'Gift'], ['today', 'Challenges'], ['ach', 'Achievements']], active, show, 'daily');
   outer.appendChild(tabs.el);
@@ -685,7 +827,7 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
   for (const g of [...Object.keys(ME_GROUPS), 'house']) panes[g] = el('div', 'pane');
   let tabs = null;
   if (!first) {
-    activeGroup = startGroup && panes[startGroup] ? startGroup : [...Object.keys(ME_GROUPS), 'house'].find((g) => hasAlert(`me:${g}`)) || 'farmer';
+    activeGroup = startGroup && panes[startGroup] ? startGroup : [...Object.keys(ME_GROUPS), 'house'].find((g) => hasAlert(`me:${g}`)) || (panes[lastSub.me] ? lastSub.me : 'farmer');
     tabs = subTabs([['farmer', 'Farmer'], ['clothes', 'Clothes'], ['extras', 'Extras'], ['costumes', 'Costumes'], ['themes', 'Themes'], ['house', 'House']], activeGroup,
       (g) => { activeGroup = g; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== g; legend.hidden = g === 'house'; redraw(); }, 'me');
     head.appendChild(tabs.el);
@@ -1132,7 +1274,7 @@ function panelShop({ focus, tab } = {}) {
   const panes = Object.fromEntries(TABS.map(([id]) => [id, el('div', 'pane')]));
   const focusItem = focus && COSMETIC_PRODUCTS.find((p) => p.id === focus);
   // always opens on Coins; tabs with news keep their ! until the player opens them
-  let active = tab || (focusItem && productTab(focusItem)) || 'coins';
+  let active = tab || (focusItem && productTab(focusItem)) || (panes[lastSub.shop] ? lastSub.shop : 'coins');
   const tabs = subTabs(TABS, active, (id) => { active = id; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== id; }, 'shop');
   root.appendChild(tabs.el);
   for (const [k, pn] of Object.entries(panes)) { pn.hidden = k !== active; root.appendChild(pn); }

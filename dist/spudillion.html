@@ -455,6 +455,33 @@ html[lang=hi] body { line-height: 1.45; }
 .stat b, #mappct { font-family: 'Pixel', var(--pixel); }
 /* gift calendar: the amount stays on one line, shrinking a little for longer words ("30 Min.") */
 .calday b { white-space: nowrap; font-size: clamp(10px, 3.2vw, 13px); }
+/* Buy buttons fill up as the money comes in, and pop when they turn green */
+.buy.no.filling { background: linear-gradient(90deg, #8f9a5c calc(var(--fill) * 100%), #a89070 0); }
+.buy.coin.no.filling { background: linear-gradient(90deg, #bba15a calc(var(--fill) * 100%), #a89070 0); }
+.buy.pop { animation: pop .32s ease-out; }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.12); filter: brightness(1.25); } 100% { transform: scale(1); } }
+/* long-press details: "before → after" rows */
+.whatifs { margin: 8px 0; text-align: left; }
+.whatifs > small { display: block; margin: 6px 0 2px; color: var(--ink-dim); font-size: 12px; }
+.whatif { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 4px 8px; margin-bottom: 3px; background: var(--parch-l); clip-path: var(--notch); font-size: 13px; }
+.whatif b { font-family: var(--pixel); font-weight: 400; font-size: 18px; color: var(--green-d); white-space: nowrap; }
+/* achievement trophy: slides down from the top */
+.trophy { position: absolute; left: 50%; top: 32px; z-index: 62; display: flex; align-items: center; gap: 10px; min-width: 62%; max-width: 92%;
+  padding: 8px 14px 10px 10px; border: 0; background: var(--gold); color: var(--cream); text-align: left; font: inherit; cursor: pointer;
+  clip-path: var(--notch); box-shadow: inset 0 0 0 3px var(--outline), inset 0 3px 0 3px var(--gold-l), inset 0 -4px 0 3px var(--gold-d);
+  transform: translate(-50%, 0); animation: trophyin .35s cubic-bezier(.2,1.4,.5,1); }
+.trophy.out { animation: trophyout .26s ease-in forwards; }
+.trophy .cup { flex: none; width: 34px; height: 34px; display: grid; place-items: center; background: var(--wood-dd); clip-path: var(--notch); }
+.trophy .cup .px { width: 24px; height: 24px; }
+.trophy .tx { display: flex; flex-direction: column; min-width: 0; text-shadow: 1px 1px 0 var(--outline); }
+.trophy small { font-size: 11px; color: var(--gold-l); }
+.trophy b { font-family: var(--pixel); font-weight: 400; font-size: 20px; line-height: 1; }
+.trophy em { font-style: normal; font-size: 11.5px; }
+@keyframes trophyin { from { transform: translate(-50%, -120%); opacity: 0; } }
+@keyframes trophyout { to { transform: translate(-50%, -120%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .trophy, .trophy.out, .buy.pop { animation: none; } }
+.whatif b i { display: inline-block; width: 10px; height: 8px; margin: 0 6px; background: var(--ink-dim); vertical-align: 1px;
+  clip-path: polygon(0 3px, 5px 3px, 5px 0, 10px 4px, 5px 8px, 5px 5px, 0 5px); } /* a pixel arrow: before -> after */
 </style>
 </head>
 <body>
@@ -502,7 +529,7 @@ html[lang=hi] body { line-height: 1.45; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '43';</script>
+  <script>window.SPUD_BUILD = '44';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -1592,6 +1619,27 @@ const LANG_ES = {
   "nonillion": "quintillón",
   "decillion": "mil quintillones",
   // audit
+  "Achievement unlocked!": "¡Logro desbloqueado!",
+  "{0} Skill Coins. Tap to claim.": "{0} monedas de talento. Toca para reclamar.",
+  "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "Consejo: mantén pulsado un botón de Comprar para seguir comprando. Mantén pulsado un nombre para ver qué cambia la siguiente compra.",
+  "Next purchase": "Siguiente compra",
+  "Potatoes per dig": "Papas por cavada",
+  "Lucky dig chance": "Probabilidad de cavada de suerte",
+  "Lucky digs pay": "Las cavadas de suerte pagan",
+  "Cash per potato": "Dinero por papa",
+  "Basket holds": "La cesta aguanta",
+  "Round trip (seconds)": "Ida y vuelta (segundos)",
+  "Tools dig per second": "Las herramientas cavan por segundo",
+  "Most hauled per second": "Máximo llevado por segundo",
+  "Off": "No",
+  "On": "Sí",
+  "Buy: {0}. You have {1}.": "Comprar: {0}. Tienes {1}.",
+  "Buy {0}: {1}. You have {2}.": "Comprar {0}: {1}. Tienes {2}.",
+  "Fully upgraded.": "Mejora al máximo.",
+  "Fully learned.": "Aprendido al máximo.",
+  "Learn: {0} Skill Coins. You have {1}.": "Aprender: {0} monedas de talento. Tienes {1}.",
+  "Next tune-up ({0})": "Siguiente ajuste ({0})",
+  "Owning {0} doubles it.": "Tener {0} la duplica.",
   "Dig and haul until you have {0}, then buy {1}.": "Cava y lleva hasta tener {0}, y luego compra {1}.",
   "[i0] Special offers": "[i0] Ofertas especiales",
   "potatoes picked": "papas recogidas",
@@ -2667,6 +2715,27 @@ const LANG_PT = {
   "nonillion": "nonilhão",
   "decillion": "decilhão",
   // audit
+  "Achievement unlocked!": "Conquista desbloqueada!",
+  "{0} Skill Coins. Tap to claim.": "{0} Moedas de Habilidade. Toque para resgatar.",
+  "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "Dica: segure um botão Comprar para continuar comprando. Segure um nome para ver o que a próxima compra muda.",
+  "Next purchase": "Próxima compra",
+  "Potatoes per dig": "Batatas por cavada",
+  "Lucky dig chance": "Chance de cavada da sorte",
+  "Lucky digs pay": "Cavadas da sorte pagam",
+  "Cash per potato": "Dinheiro por batata",
+  "Basket holds": "A cesta comporta",
+  "Round trip (seconds)": "Ida e volta (segundos)",
+  "Tools dig per second": "Ferramentas cavam por segundo",
+  "Most hauled per second": "Máximo levado por segundo",
+  "Off": "Não",
+  "On": "Sim",
+  "Buy: {0}. You have {1}.": "Comprar: {0}. Você tem {1}.",
+  "Buy {0}: {1}. You have {2}.": "Comprar {0}: {1}. Você tem {2}.",
+  "Fully upgraded.": "Melhoria no máximo.",
+  "Fully learned.": "Aprendida no máximo.",
+  "Learn: {0} Skill Coins. You have {1}.": "Aprender: {0} Moedas de Habilidade. Você tem {1}.",
+  "Next tune-up ({0})": "Próximo ajuste ({0})",
+  "Owning {0} doubles it.": "Ter {0} dobra o efeito.",
   "Dig and haul until you have {0}, then buy {1}.": "Cave e leve até ter {0}, depois compre {1}.",
   "[i0] Special offers": "[i0] Ofertas especiais",
   "potatoes picked": "batatas colhidas",
@@ -3746,6 +3815,27 @@ const LANG_DE = {
   "nonillion": "Quintillion",
   "decillion": "Quintilliarde",
   // audit
+  "Achievement unlocked!": "Erfolg freigeschaltet!",
+  "{0} Skill Coins. Tap to claim.": "{0} Skill-Münzen. Tippe zum Abholen.",
+  "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "Tipp: Halte einen Kaufen-Knopf gedrückt, um weiter zu kaufen. Halte einen Namen gedrückt, um zu sehen, was der nächste Kauf ändert.",
+  "Next purchase": "Nächster Kauf",
+  "Potatoes per dig": "Kartoffeln pro Grabung",
+  "Lucky dig chance": "Chance auf Glücksgrabung",
+  "Lucky digs pay": "Glücksgrabungen zahlen",
+  "Cash per potato": "Geld pro Kartoffel",
+  "Basket holds": "Korb fasst",
+  "Round trip (seconds)": "Hin und zurück (Sekunden)",
+  "Tools dig per second": "Werkzeuge graben pro Sekunde",
+  "Most hauled per second": "Höchstens getragen pro Sekunde",
+  "Off": "Aus",
+  "On": "An",
+  "Buy: {0}. You have {1}.": "Kaufen: {0}. Du hast {1}.",
+  "Buy {0}: {1}. You have {2}.": "Kaufen {0}: {1}. Du hast {2}.",
+  "Fully upgraded.": "Voll ausgebaut.",
+  "Fully learned.": "Voll gelernt.",
+  "Learn: {0} Skill Coins. You have {1}.": "Lernen: {0} Skill-Münzen. Du hast {1}.",
+  "Next tune-up ({0})": "Nächstes Tuning ({0})",
+  "Owning {0} doubles it.": "Mit {0} Stück verdoppelt es sich.",
   "Dig and haul until you have {0}, then buy {1}.": "Grabe und bring weg, bis du {0} hast, dann kauf {1}.",
   "[i0] Special offers": "[i0] Sonderangebote",
   "potatoes picked": "Kartoffeln geerntet",
@@ -4803,6 +4893,27 @@ const LANG_ID = {
   "nonillion": "noniliun",
   "decillion": "desiliun",
   // audit
+  "Achievement unlocked!": "Pencapaian terbuka!",
+  "{0} Skill Coins. Tap to claim.": "{0} Koin Skill. Ketuk untuk klaim.",
+  "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "Tips: tahan tombol Beli untuk terus membeli. Tahan sebuah nama untuk melihat apa yang diubah pembelian berikutnya.",
+  "Next purchase": "Pembelian berikutnya",
+  "Potatoes per dig": "Kentang per galian",
+  "Lucky dig chance": "Peluang galian hoki",
+  "Lucky digs pay": "Galian hoki membayar",
+  "Cash per potato": "Uang per kentang",
+  "Basket holds": "Keranjang muat",
+  "Round trip (seconds)": "Pulang-pergi (detik)",
+  "Tools dig per second": "Alat menggali per detik",
+  "Most hauled per second": "Paling banyak diangkut per detik",
+  "Off": "Mati",
+  "On": "Nyala",
+  "Buy: {0}. You have {1}.": "Beli: {0}. Uangmu {1}.",
+  "Buy {0}: {1}. You have {2}.": "Beli {0}: {1}. Uangmu {2}.",
+  "Fully upgraded.": "Sudah maksimal.",
+  "Fully learned.": "Sudah dipelajari penuh.",
+  "Learn: {0} Skill Coins. You have {1}.": "Pelajari: {0} Koin Skill. Kamu punya {1}.",
+  "Next tune-up ({0})": "Tune-up berikutnya ({0})",
+  "Owning {0} doubles it.": "Punya {0} membuatnya dua kali lipat.",
   "Dig and haul until you have {0}, then buy {1}.": "Gali dan angkut sampai punya {0}, lalu beli {1}.",
   "[i0] Special offers": "[i0] Penawaran spesial",
   "potatoes picked": "kentang dipetik",
@@ -5868,6 +5979,27 @@ const LANG_RU = {
   "nonillion": "нониллион",
   "decillion": "дециллион",
   // audit
+  "Achievement unlocked!": "Достижение получено!",
+  "{0} Skill Coins. Tap to claim.": "Монет навыков: {0}. Нажми, чтобы забрать.",
+  "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "Совет: удерживай кнопку «Купить», чтобы покупать дальше. Удерживай название, чтобы увидеть, что изменит следующая покупка.",
+  "Next purchase": "Следующая покупка",
+  "Potatoes per dig": "Картошки за копку",
+  "Lucky dig chance": "Шанс удачной копки",
+  "Lucky digs pay": "Удачная копка даёт",
+  "Cash per potato": "Денег за картошку",
+  "Basket holds": "В корзину входит",
+  "Round trip (seconds)": "Рейс туда-обратно (секунды)",
+  "Tools dig per second": "Инструменты копают в секунду",
+  "Most hauled per second": "Больше всего везётся в секунду",
+  "Off": "Выкл",
+  "On": "Вкл",
+  "Buy: {0}. You have {1}.": "Купить: {0}. У тебя {1}.",
+  "Buy {0}: {1}. You have {2}.": "Купить {0}: {1}. У тебя {2}.",
+  "Fully upgraded.": "Улучшено до предела.",
+  "Fully learned.": "Изучено до предела.",
+  "Learn: {0} Skill Coins. You have {1}.": "Изучить: монет навыков {0}. У тебя {1}.",
+  "Next tune-up ({0})": "Следующий тюнинг ({0})",
+  "Owning {0} doubles it.": "При {0} шт. эффект удваивается.",
   "Dig and haul until you have {0}, then buy {1}.": "Копай и отвози, пока не будет {0}, потом купи {1}.",
   "[i0] Special offers": "[i0] Особые предложения",
   "potatoes picked": "картошки собрано",
@@ -6951,6 +7083,27 @@ const LANG_HI = {
   "nonillion": "नॉनिलियन",
   "decillion": "डेसिलियन",
   // audit
+  "Achievement unlocked!": "उपलब्धि मिली!",
+  "{0} Skill Coins. Tap to claim.": "{0} हुनर सिक्के। लेने के लिए टैप करें।",
+  "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "सुझाव: खरीदते रहने के लिए खरीदें बटन दबाए रखें। अगली खरीद से क्या बदलेगा, देखने के लिए किसी नाम को दबाए रखें।",
+  "Next purchase": "अगली खरीद",
+  "Potatoes per dig": "हर खुदाई में आलू",
+  "Lucky dig chance": "लकी खुदाई का मौका",
+  "Lucky digs pay": "लकी खुदाई का इनाम",
+  "Cash per potato": "हर आलू का कैश",
+  "Basket holds": "टोकरी में आता है",
+  "Round trip (seconds)": "आना-जाना (सेकंड)",
+  "Tools dig per second": "औज़ार हर सेकंड खोदते हैं",
+  "Most hauled per second": "हर सेकंड ज़्यादा से ज़्यादा ढुलाई",
+  "Off": "बंद",
+  "On": "चालू",
+  "Buy: {0}. You have {1}.": "खरीदें: {0}। आपके पास {1} है।",
+  "Buy {0}: {1}. You have {2}.": "खरीदें {0}: {1}। आपके पास {2} है।",
+  "Fully upgraded.": "पूरा अपग्रेड हो गया।",
+  "Fully learned.": "पूरा सीख लिया।",
+  "Learn: {0} Skill Coins. You have {1}.": "सीखें: {0} हुनर सिक्के। आपके पास {1} हैं।",
+  "Next tune-up ({0})": "अगला ट्यून-अप ({0})",
+  "Owning {0} doubles it.": "{0} होने पर यह दोगुना हो जाता है।",
   "Dig and haul until you have {0}, then buy {1}.": "खोदते और ढोते रहें जब तक {0} न हो जाएँ, फिर {1} खरीदें।",
   "[i0] Special offers": "[i0] ख़ास ऑफ़र",
   "potatoes picked": "आलू तोड़े",
@@ -8034,6 +8187,27 @@ const LANG_JA = {
   "nonillion": "百穣",
   "decillion": "十溝",
   // audit
+  "Achievement unlocked!": "実績解除!",
+  "{0} Skill Coins. Tap to claim.": "スキルコイン {0} 枚。タップして受け取る。",
+  "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "ヒント: 買うボタンを長押しすると買い続けます。名前を長押しすると、次に買ったら何が変わるか見られます。",
+  "Next purchase": "次の購入",
+  "Potatoes per dig": "1回で掘れる数",
+  "Lucky dig chance": "ラッキー掘りの確率",
+  "Lucky digs pay": "ラッキー掘りの倍率",
+  "Cash per potato": "じゃがいも1個の現金",
+  "Basket holds": "かごの容量",
+  "Round trip (seconds)": "往復(秒)",
+  "Tools dig per second": "道具が1秒に掘る数",
+  "Most hauled per second": "1秒に運べる最大数",
+  "Off": "オフ",
+  "On": "オン",
+  "Buy: {0}. You have {1}.": "買う: {0}。所持金 {1}。",
+  "Buy {0}: {1}. You have {2}.": "買う {0}: {1}。所持金 {2}。",
+  "Fully upgraded.": "最大まで強化しました。",
+  "Fully learned.": "最大まで覚えました。",
+  "Learn: {0} Skill Coins. You have {1}.": "覚える: スキルコイン {0} 枚。所持 {1} 枚。",
+  "Next tune-up ({0})": "次のチューニング ({0})",
+  "Owning {0} doubles it.": "{0} 個で効果が2倍になります。",
   "Dig and haul until you have {0}, then buy {1}.": "{0} たまるまで掘って運び、{1} を買おう。",
   "[i0] Special offers": "[i0] 特別オファー",
   "potatoes picked": "収穫したじゃがいも",
@@ -9099,6 +9273,27 @@ const LANG_KO = {
   "nonillion": "백양",
   "decillion": "10구",
   // audit
+  "Achievement unlocked!": "업적 달성!",
+  "{0} Skill Coins. Tap to claim.": "스킬 코인 {0}개. 탭해서 받으세요.",
+  "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "팁: 구매 버튼을 길게 누르면 계속 구매해요. 이름을 길게 누르면 다음 구매로 무엇이 바뀌는지 볼 수 있어요.",
+  "Next purchase": "다음 구매",
+  "Potatoes per dig": "캘 때마다 감자",
+  "Lucky dig chance": "행운 캐기 확률",
+  "Lucky digs pay": "행운 캐기 배율",
+  "Cash per potato": "감자당 현금",
+  "Basket holds": "바구니 용량",
+  "Round trip (seconds)": "왕복 (초)",
+  "Tools dig per second": "도구가 초당 캐는 양",
+  "Most hauled per second": "초당 최대 운반량",
+  "Off": "끔",
+  "On": "켬",
+  "Buy: {0}. You have {1}.": "구매: {0}. 보유 {1}.",
+  "Buy {0}: {1}. You have {2}.": "구매 {0}: {1}. 보유 {2}.",
+  "Fully upgraded.": "최대로 업그레이드했어요.",
+  "Fully learned.": "최대로 배웠어요.",
+  "Learn: {0} Skill Coins. You have {1}.": "배우기: 스킬 코인 {0}개. 보유 {1}개.",
+  "Next tune-up ({0})": "다음 튜닝 ({0})",
+  "Owning {0} doubles it.": "{0}개를 가지면 효과가 두 배가 돼요.",
   "Dig and haul until you have {0}, then buy {1}.": "{0}이 모일 때까지 캐고 운반한 다음 {1}을 사요.",
   "[i0] Special offers": "[i0] 특별 혜택",
   "potatoes picked": "캔 감자",
@@ -10160,6 +10355,27 @@ const LANG_ZH = {
   "nonillion": "百万亿亿亿",
   "decillion": "十亿亿亿亿",
   // audit
+  "Achievement unlocked!": "成就达成!",
+  "{0} Skill Coins. Tap to claim.": "{0} 个技能币。点击领取。",
+  "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.": "提示:按住购买按钮可以连续购买。按住名称可以查看下一次购买会带来什么变化。",
+  "Next purchase": "下一次购买",
+  "Potatoes per dig": "每次挖的土豆",
+  "Lucky dig chance": "幸运挖掘几率",
+  "Lucky digs pay": "幸运挖掘倍数",
+  "Cash per potato": "每个土豆的现金",
+  "Basket holds": "篮子可装",
+  "Round trip (seconds)": "往返(秒)",
+  "Tools dig per second": "工具每秒挖",
+  "Most hauled per second": "每秒最多运送",
+  "Off": "关",
+  "On": "开",
+  "Buy: {0}. You have {1}.": "购买:{0}。你有 {1}。",
+  "Buy {0}: {1}. You have {2}.": "购买 {0}:{1}。你有 {2}。",
+  "Fully upgraded.": "已升到满级。",
+  "Fully learned.": "已学到满级。",
+  "Learn: {0} Skill Coins. You have {1}.": "学习:{0} 个技能币。你有 {1} 个。",
+  "Next tune-up ({0})": "下一次调校 ({0})",
+  "Owning {0} doubles it.": "拥有 {0} 个时效果翻倍。",
   "Dig and haul until you have {0}, then buy {1}.": "挖土豆并运走，攒到 {0} 后购买{1}。",
   "[i0] Special offers": "[i0] 特别优惠",
   "potatoes picked": "挖到的土豆",
@@ -11721,13 +11937,20 @@ const P = isNative ? C.Plugins : {};
 const quiet = (p) => { if (p && p.catch) p.catch(() => {}); };
 
 // ---------- vibration ----------
-// kind: 'light' (dig), 'medium' (coin, purchase), 'heavy' (big moments)
+// kind: 'tick' (tabs and switches), 'light' (dig), 'medium' (coin, purchase),
+// 'heavy' (big moments), 'milestone' (new farm, new tool: a firm pattern), 'denied' (a soft double buzz)
+const PATTERNS = { tick: 5, light: 8, medium: 20, heavy: 40, milestone: [30, 50, 30, 50, 60], denied: [10, 70, 10] };
+let lastTick = 0;
 function buzz(kind = 'light') {
   if (!G.s.settings.haptics) return;
+  if (kind === 'tick') { const now = Date.now(); if (now - lastTick < 60) return; lastTick = now; }
   if (isNative && P.Haptics) {
-    quiet(P.Haptics.impact({ style: kind === 'heavy' ? 'HEAVY' : kind === 'medium' ? 'MEDIUM' : 'LIGHT' }));
+    const H = P.Haptics;
+    if (kind === 'milestone') quiet(H.notification({ type: 'SUCCESS' }));
+    else if (kind === 'denied') { quiet(H.impact({ style: 'LIGHT' })); setTimeout(() => quiet(H.impact({ style: 'LIGHT' })), 80); }
+    else quiet(H.impact({ style: kind === 'heavy' ? 'HEAVY' : kind === 'medium' ? 'MEDIUM' : 'LIGHT' }));
   } else if (navigator.vibrate) {
-    try { navigator.vibrate(kind === 'heavy' ? 40 : kind === 'medium' ? 20 : 8); } catch (e) { /* not allowed */ }
+    try { navigator.vibrate(PATTERNS[kind] || 8); } catch (e) { /* not allowed */ }
   }
 }
 
@@ -12635,6 +12858,8 @@ const { px } = M_icons;
 
 const { t } = M_i18n;
 
+const { buzz } = M_native;
+
 
 const $ = (id) => document.getElementById(id);
 const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -12709,6 +12934,7 @@ function bump(el) {
 // ---------- confetti and a banner for milestones ----------
 // kind: 'big' (new farm), 'small' (new tool, Replant reward). title: banner text (English; translated here).
 function celebrate(kind = 'small', title = '') {
+  buzz('milestone');
   if (reduced()) return;
   const app = $('app'), r = app.getBoundingClientRect();
   const cv = document.createElement('canvas');
@@ -12761,7 +12987,78 @@ function countUp(el, to, fmt, prefix = '', ms = 900) {
   requestAnimationFrame(step);
 }
 
-return {setCoinLanding,setCoinRefresh,coinDisplay,celebrate,countUp};
+// ---------- achievement trophy ----------
+// A gold card slides down from the top when an achievement is earned. One at a time; tap it to
+// go and claim the reward. name and sub are English (translated here).
+const trophies = [];
+let trophyUp = false;
+function trophy(name, sub, onTap) { trophies.push({ name, sub, onTap }); nextTrophy(); }
+function nextTrophy() {
+  if (trophyUp || !trophies.length) return;
+  const { name, sub, onTap } = trophies.shift();
+  trophyUp = true;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'trophy';
+  b.innerHTML = `<span class="cup">${px('ranks')}</span><span class="tx"><small></small><b></b><em></em></span>`;
+  b.querySelector('small').textContent = t('Achievement unlocked!');
+  b.querySelector('b').textContent = t(name);
+  b.querySelector('em').textContent = t(sub);
+  $('app').appendChild(b);
+  buzz('milestone');
+  let gone = false;
+  const done = () => {
+    if (gone) return;
+    gone = true;
+    b.classList.add('out');
+    setTimeout(() => { b.remove(); trophyUp = false; nextTrophy(); }, 260);
+  };
+  b.onclick = () => { done(); if (onTap) onTap(); };
+  setTimeout(done, 3600);
+}
+
+// ---------- dig feel ----------
+// Every hand dig kicks up a little puff of soil; a lucky dig adds sparkles and a short screen shake.
+// Drawn by main.js on the farm canvas (game units, so the pixels stay chunky).
+const digFx = { bits: [], shake: 0 };
+function soilPuff(x, y, col, lucky) {
+  const n = lucky ? 9 : 7;
+  for (let i = 0; i < n; i++) {
+    const a = Math.PI * (1.1 + 0.8 * (i / (n - 1))) + (Math.random() - 0.5) * 0.3;
+    const v = 16 + Math.random() * 14;
+    digFx.bits.push({ x, y: y + 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, life: 0.35 + Math.random() * 0.15, s: 1 + (Math.random() < 0.4 ? 1 : 0), col: i % 2 ? col : '#e2cc9e' }); // soil and light dust
+  }
+  if (lucky) {
+    for (let i = 0; i < 8; i++) {
+      const a = Math.random() * Math.PI * 2, r = 4 + Math.random() * 9;
+      digFx.bits.push({ x: x + Math.cos(a) * r, y: y - 4 + Math.sin(a) * r * 0.7, vx: 0, vy: -8, life: 0.4 + Math.random() * 0.35, spark: true, col: Math.random() < 0.5 ? '#ffe46a' : '#ffffff' });
+    }
+    if (!reduced()) digFx.shake = 0.22;
+  }
+  if (digFx.bits.length > 120) digFx.bits.splice(0, digFx.bits.length - 120);
+}
+function stepDigFx(dt) {
+  digFx.shake = Math.max(0, digFx.shake - dt);
+  for (const b of digFx.bits) { b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt; if (!b.spark) { b.vy += 50 * dt; b.vx *= 0.9; } }
+  for (let i = digFx.bits.length - 1; i >= 0; i--) if (digFx.bits[i].life <= 0) digFx.bits.splice(i, 1);
+}
+// how far to nudge the farm this frame (whole pixels)
+const shakeOffset = () => (digFx.shake > 0 ? Math.round((Math.random() - 0.5) * 4 * Math.min(1, digFx.shake / 0.1)) : 0);
+function drawDigFx(c) {
+  for (const b of digFx.bits) {
+    c.globalAlpha = Math.min(1, b.life / 0.2);
+    c.fillStyle = b.col;
+    if (b.spark) {
+      // a 4-point twinkle
+      const x = Math.round(b.x), y = Math.round(b.y), big = Math.floor(b.life * 12) % 2;
+      c.fillRect(x, y, 1, 1);
+      if (big) { c.fillRect(x - 1, y, 3, 1); c.fillRect(x, y - 1, 1, 3); }
+    } else c.fillRect(Math.round(b.x), Math.round(b.y), b.s, b.s);
+  }
+  c.globalAlpha = 1;
+}
+
+return {setCoinLanding,setCoinRefresh,coinDisplay,celebrate,countUp,trophy,digFx,soilPuff,stepDigFx,shakeOffset,drawDigFx};
 })();
 const M_life = (() => {
 // Farm life: a few grazing animals and the occasional bird. Purely decorative.
@@ -14760,7 +15057,7 @@ const M_ui = (() => {
 // DOM side: HUD, tabs, panels, character creator, modals.
 const { GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS: O, TUNE_MAX, COIN_CHANCE, MILESTONES, mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS, seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily, } = M_data;
 
-const { G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress, claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday, replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade, boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult, calReady, calIndex, claimCal, managerOn, } = M_state;
+const { G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress, claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday, replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade, boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult, calReady, calIndex, claimCal, managerOn, recalc, } = M_state;
 
 const { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo } = M_util;
 
@@ -14794,6 +15091,11 @@ const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls)
 
 let buyMode = 1;
 let current = null;   // { tab, panel }
+// Panels remember their sub-tab and how far down they were scrolled (until the game closes).
+const lastSub = {};     // area ('shop', 'daily', 'me') -> sub-tab id
+const scrollMemo = {};  // 'tab:sub' -> scrollTop
+const memoKey = (tab) => `${tab}:${lastSub[tab] || ''}`;
+function rememberScroll() { if (current) scrollMemo[memoKey(current.tab)] = $('sheetbody').scrollTop; }
 let tickHandle = 0;
 
 // ---------- toasts / modal ----------
@@ -14971,11 +15273,103 @@ function setHaulIcon(name) {
 let lastDenied = 0;
 function denied(btn, msg = 'Not enough cash yet') {
   btn.classList.remove('nope'); void btn.offsetWidth; btn.classList.add('nope');
-  sfx.denied();
+  sfx.denied(); buzz('denied');
   if (msg && Date.now() - lastDenied > 1200) { lastDenied = Date.now(); toast(msg); }
 }
 const cashTag = (n) => `${px('cash')}${fmt(n)}`;
 const coinTag = (n) => `${px('coin')}${fmt(n)}`;
+
+// A Buy button the player can't afford yet fills up as the money comes in, and gives a little
+// pop when it turns green. blocked: maxed or locked (greyed, no fill).
+function afford(btn, have, cost, blocked = false) {
+  const no = blocked || !(have >= cost);
+  btn.classList.toggle('no', no);
+  const fill = no && !blocked && cost > 0 ? (Math.floor(Math.min(1, Math.max(0, have / cost)) * 40) / 40).toFixed(3) : '';
+  if (btn._fill !== fill) { btn._fill = fill; btn.classList.toggle('filling', !!fill); btn.style.setProperty('--fill', fill || '0'); }
+  if (btn._wasShort && !no) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
+  btn._wasShort = no && !blocked;
+}
+document.addEventListener('animationend', (e) => { if (e.animationName === 'pop') e.target.classList.remove('pop'); });
+
+// Hold a Buy, Learn or Tune-up button to keep buying, faster the longer it's held.
+// act(repeat) buys once and returns true. On a repeat a failed buy just stops (no message).
+let lastBuyFx = 0;
+function bought() {
+  const now = performance.now();
+  if (now - lastBuyFx < 90) return; // fast repeats: not every purchase needs a sound
+  lastBuyFx = now; sfx.buy(); buzz('medium');
+}
+function holdToBuy(btn, act) {
+  let timer = 0, n = 0, x0 = 0, y0 = 0;
+  const stop = () => { clearTimeout(timer); timer = 0; };
+  const step = () => {
+    if (!btn.isConnected || !act(true)) { stop(); return; }
+    n++;
+    timer = setTimeout(step, Math.max(45, 220 * Math.pow(0.85, n)));
+  };
+  btn.addEventListener('pointerdown', (e) => {
+    n = 0; x0 = e.clientX; y0 = e.clientY; stop();
+    try { btn.setPointerCapture(e.pointerId); } catch (err) { /* not supported */ }
+    timer = setTimeout(step, 420);
+  });
+  btn.addEventListener('pointermove', (e) => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) btn.addEventListener(ev, stop);
+  // the click that ends a hold doesn't buy one more
+  btn.onclick = () => { if (n > 0) { n = 0; return; } act(false); };
+}
+
+// Hold an upgrade, tool or skill (not its button) to see exactly what the next purchase changes.
+function longPress(target, fn) {
+  let timer = 0, x0 = 0, y0 = 0;
+  const stop = () => { clearTimeout(timer); timer = 0; };
+  target.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    x0 = e.clientX; y0 = e.clientY; stop();
+    timer = setTimeout(() => { timer = 0; buzz('tick'); fn(); }, 450);
+  });
+  target.addEventListener('pointermove', (e) => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 8) stop(); });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) target.addEventListener(ev, stop);
+  target.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+const STAT_LINES = [
+  ['handPower', 'Potatoes per dig', (v) => fmt(v)],
+  ['critChance', 'Lucky dig chance', (v) => `${Math.round(v * 100)}%`],
+  ['critMult', 'Lucky digs pay', (v) => `x${fmt(v)}`],
+  ['valueMult', 'Cash per potato', (v) => `x${v.toFixed(2)}`],
+  ['capacity', 'Basket holds', (v) => fmt(v)],
+  ['trip', 'Round trip (seconds)', (v) => v.toFixed(2)],
+  ['toolRate', 'Tools dig per second', (v) => fmt(v)],
+  ['haulLimit', 'Most hauled per second', (v) => fmt(v)],
+];
+const BOOL_LINES = [['hauler', 'Hired Hauler'], ['dual', 'Dual Baskets']];
+// What changing the save (change() returns an undo) does to the numbers, as "before → after" rows.
+function whatIf(change) {
+  const snap = () => ({ ...G.st });
+  const before = snap();
+  const undo = change();
+  recalc();
+  const after = snap();
+  undo();
+  recalc();
+  const rows = [];
+  for (const [k, label, f] of STAT_LINES) {
+    const a = f(before[k]), b = f(after[k]);
+    if (a !== b) rows.push(`<div class="whatif"><span>${label}</span><b data-noi18n>${a}<i aria-label="to"></i>${b}</b></div>`);
+  }
+  for (const [k, label] of BOOL_LINES) if (!before[k] && after[k]) rows.push(`<div class="whatif"><span>${label}</span><b><span>Off</span><i aria-label="to"></i><span>On</span></b></div>`);
+  return rows.join('');
+}
+// change one level map (G.s.upg, tools, tune, skills) by n for a what-if, and put it back after
+const plusLevels = (obj, id, n) => () => { const old = obj[id]; obj[id] = (old || 0) + n; return () => { if (old === undefined) delete obj[id]; else obj[id] = old; }; };
+function details(title, desc, rowsHtml, costLine) {
+  modal(`<h3>${title}</h3><p class="note">${desc}</p>${rowsHtml ? `<div class="whatifs"><small>Next purchase</small>${rowsHtml}</div>` : ''}${costLine ? `<p class="note">${costLine}</p>` : ''}`, 'Close');
+}
+// once: how holding works
+function holdTip() {
+  if (G.s.holdTip) return;
+  G.s.holdTip = true; save();
+  toast('Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.', 'hand', { tip: true });
+}
 
 // The Me tab shows the player's own farmer.
 function updateMeIcon() {
@@ -14991,6 +15385,7 @@ function initTabs() {
   $('sheetclose').onclick = closeSheet;
 }
 function closeSheet() {
+  rememberScroll();
   if (!$('sheet').hidden) sfx.close();
   $('sheet').hidden = true;
   $('sheet').classList.remove('tall'); $('sheet').style.top = '';
@@ -15017,7 +15412,8 @@ window.addEventListener('resize', () => requestAnimationFrame(sizeSheet));
 const openTabName = () => (current ? current.tab : null);
 function openTab(tab, opts = {}) {
   if (current && current.tab === tab && !opts.focus && !opts.tab && !opts.group) { closeSheet(); return; }
-  sfx.open();
+  sfx.open(); buzz('tick');
+  rememberScroll();
   const builders = { book: panelBook, shop: panelShop, upgrades: panelUpgrades, items: panelItems, maps: panelMaps, skills: panelSkills, daily: panelDaily, ranks: panelRanks, me: panelMe };
   const panel = builders[tab](opts);
   current = { tab, panel };
@@ -15032,6 +15428,8 @@ function openTab(tab, opts = {}) {
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   clearInterval(tickHandle);
   if (panel.update) { panel.update(); tickHandle = setInterval(panel.update, 250); }
+  // back where the player left it, unless this was opened to show something in particular
+  if (!opts.focus && !opts.tab && !opts.group) body.scrollTop = scrollMemo[memoKey(tab)] || 0;
   if (panel.focus) requestAnimationFrame(panel.focus);
   updateAlerts();
 }
@@ -15074,12 +15472,19 @@ function subTabs(defs, active, onPick, area) {
   const btns = defs.map(([id, label]) => {
     const b = el('button', id === active ? 'on' : '', label);
     b.type = 'button';
-    b.onclick = () => { if (!b.classList.contains('on')) sfx.tab(); btns.forEach((x) => x.classList.toggle('on', x === b)); onPick(id); markSeen(`${area}:${id}`); refresh(); updateAlerts(); };
+    b.onclick = () => {
+      if (!b.classList.contains('on')) { sfx.tab(); buzz('tick'); }
+      rememberScroll();
+      btns.forEach((x) => x.classList.toggle('on', x === b)); onPick(id); markSeen(`${area}:${id}`); refresh(); updateAlerts();
+      lastSub[area] = id;
+      $('sheetbody').scrollTop = scrollMemo[memoKey(area)] || 0;
+    };
     bar.appendChild(b);
     return b;
   });
   const refresh = () => defs.forEach(([id], i) => badge(btns[i], hasAlert(`${area}:${id}`)));
   refresh();
+  lastSub[area] = active;
   return { el: bar, refresh };
 }
 
@@ -15095,7 +15500,7 @@ function buyModeBar(onChange) {
   const bar = el('div', 'seg');
   const btns = BUY_MODES.map((m) => {
     const b = el('button', m === buyMode ? 'on' : '', m === 'max' ? 'Max' : 'x' + m);
-    b.onclick = () => { buyMode = m; btns.forEach((x, i) => x.classList.toggle('on', BUY_MODES[i] === m)); onChange(); };
+    b.onclick = () => { if (buyMode !== m) buzz('tick'); buyMode = m; btns.forEach((x, i) => x.classList.toggle('on', BUY_MODES[i] === m)); onChange(); };
     bar.appendChild(b);
     return b;
   });
@@ -15124,7 +15529,17 @@ function panelUpgrades() {
     row.innerHTML = `<div class="ic">${px(icons[u.id], 'lg')}</div><div class="info"><b>${u.name}<span class="lvl"></span></b><small>${u.desc}</small><small class="eff"></small></div>`;
     const btn = el('button', 'buy', '');
     row.appendChild(btn);
-    btn.onclick = () => { if (buyUpgrade(u.id, buyMode)) { sfx.buy(); buzz('medium'); update(); } else denied(btn); };
+    holdToBuy(btn, (repeat) => {
+      if (buyUpgrade(u.id, buyMode)) { bought(); update(); return true; }
+      if (!repeat && (G.s.upg[u.id] || 0) < u.max) denied(btn);
+      return false;
+    });
+    longPress(row, () => {
+      const owned = G.s.upg[u.id] || 0;
+      if (owned >= u.max) { details(u.name, u.desc, '', 'Fully upgraded.'); return; }
+      const b = bulkCost((l) => upgCost(u, l), owned, u.max, G.s.cash, buyMode);
+      details(u.name, u.desc, whatIf(plusLevels(G.s.upg, u.id, b.n)), `Buy${b.n > 1 ? ' x' + b.n : ''}: $${fmt(b.total)}. You have $${fmt(G.s.cash)}.`);
+    });
     rows.push(() => {
       const owned = G.s.upg[u.id] || 0;
       const maxed = owned >= u.max;
@@ -15135,12 +15550,13 @@ function panelUpgrades() {
       setText(row.querySelector('.eff'), isSug ? sug.reason : effect(u.id));
       const b = bulkCost((l) => upgCost(u, l), owned, u.max, G.s.cash, buyMode);
       setHTML(btn, maxed ? 'MAX' : `Buy${b.n > 1 ? ' x' + b.n : ''}<small>${cashTag(b.total)}</small>`);
-      btn.classList.toggle('no', maxed || b.total > G.s.cash);
+      afford(btn, G.s.cash, b.total, maxed);
     });
     return row;
   };
   root.appendChild(buyModeBar(() => update()));
   root.appendChild(managerSwitch());
+  holdTip();
   root.appendChild(el('div', 'branch', 'Hands'));
   UPGRADES.filter((u) => u.kind === 'hand').forEach((u) => root.appendChild(mk(u)));
   root.appendChild(el('div', 'branch', 'Hauling'));
@@ -15153,6 +15569,7 @@ function panelItems() {
   const root = el('div');
   const rows = [];
   root.appendChild(buyModeBar(() => update()));
+  holdTip();
   root.appendChild(el('div', 'note', 'Tools dig on their own. Every 10, 25, 50, 100… owned doubles that tool. Tune-ups double it too.'));
   // Show every tool up to one past the best one owned, so later tiers are a surprise.
   const shown = (idx) => idx <= Math.max(1, ...TOOLS.map((x, i) => ((G.s.tools[x.id] || 0) > 0 ? i + 1 : 0)));
@@ -15173,11 +15590,25 @@ function panelItems() {
     const tune = el('button', 'buy alt', '');
     col.append(btn, tune);
     row.appendChild(col);
-    btn.onclick = () => {
+    holdToBuy(btn, (repeat) => {
       const first = !(G.s.tools[t.id] > 0);
-      if (buyTool(t.id, buyMode)) { sfx.buy(); buzz('medium'); update(); if (first) { celebrate('small', 'New tool!'); sfx.sparkle(); } } else denied(btn);
-    };
-    tune.onclick = () => { if (tuneTool(t.id)) { sfx.buy(); buzz('medium'); update(); } else denied(tune, (G.s.tools[t.id] || 0) ? null : `Buy a ${t.name} first`); };
+      if (buyTool(t.id, buyMode)) { bought(); update(); if (first) { celebrate('small', 'New tool!'); sfx.sparkle(); } return true; }
+      if (!repeat) denied(btn);
+      return false;
+    });
+    holdToBuy(tune, (repeat) => {
+      if (tuneTool(t.id)) { bought(); update(); return true; }
+      if (!repeat && (G.s.tune[t.id] || 0) < TUNE_MAX) denied(tune, (G.s.tools[t.id] || 0) ? null : `Buy a ${t.name} first`);
+      return false;
+    });
+    longPress(row, () => {
+      const n = G.s.tools[t.id] || 0, tl = G.s.tune[t.id] || 0;
+      const b = bulkCost((l) => toolCost(t, l), n, Infinity, G.s.cash, buyMode);
+      const next = MILESTONES.find((m) => m > n);
+      let html = whatIf(plusLevels(G.s.tools, t.id, b.n));
+      if (n && tl < TUNE_MAX) html += `<small>Next tune-up (${fmt(tuneCost(t, tl))})</small>` + whatIf(plusLevels(G.s.tune, t.id, 1));
+      details(t.name, next ? `${t.desc}</p><p class="note">Owning ${next} doubles it.` : t.desc, html, `Buy${b.n > 1 ? ' x' + b.n : ''}: $${fmt(b.total)}. You have $${fmt(G.s.cash)}.`);
+    });
     rows.push(() => {
       row.hidden = !shown(idx);
       if (row.hidden) return;
@@ -15187,10 +15618,10 @@ function panelItems() {
       setText(row.querySelector('.eff'), `${fmt(G.st.toolRates[t.id])}/s total${next ? ` · x2 at ${next}` : ''}`);
       const b = bulkCost((l) => toolCost(t, l), n, Infinity, G.s.cash, buyMode);
       setHTML(btn, `Buy${b.n > 1 ? ' x' + b.n : ''}<small>${cashTag(b.total)}</small>`);
-      btn.classList.toggle('no', b.total > G.s.cash);
+      afford(btn, G.s.cash, b.total);
       const tc = tuneCost(t, tl);
       setHTML(tune, tl >= TUNE_MAX ? 'Tuned MAX' : `Tune-up ${tl}/${TUNE_MAX} ${cashTag(tc)}`);
-      tune.classList.toggle('no', tl >= TUNE_MAX || !n || G.s.cash < tc);
+      afford(tune, G.s.cash, tc, tl >= TUNE_MAX || !n);
     });
     root.appendChild(row);
   });
@@ -15305,11 +15736,18 @@ function panelSkills() {
       row.innerHTML = `<div class="info"><b>${indent}${sk.name}<span class="lvl"></span></b><small>${sk.desc}</small><small class="req"></small></div>`;
       const btn = el('button', 'buy coin', '');
       row.appendChild(btn);
-      btn.onclick = () => {
-        if (buySkill(sk.id)) { sfx.buy(); update(); return; }
+      holdToBuy(btn, (repeat) => {
+        if (buySkill(sk.id)) { bought(); update(); return true; }
+        if (repeat) return false;
         const st = skillState(sk.id);
         denied(btn, !st.unlocked ? (sk.replant && !G.s.replants ? 'Replant once (Maps tab) to open Legend skills' : `Learn ${SKILLS.find((x) => x.id === sk.req).name} first`) : st.maxed ? null : 'Not enough Skill Coins. Find hidden Skill Coins while digging by hand.');
-      };
+        return false;
+      });
+      longPress(row, () => {
+        const st = skillState(sk.id);
+        details(sk.name, sk.desc, st.maxed ? '' : whatIf(plusLevels(G.s.skills, sk.id, 1)),
+          st.maxed ? 'Fully learned.' : `Learn: ${fmt(st.cost)} Skill Coins. You have ${fmt(G.s.coins)}.`);
+      });
       rows.push(() => {
         const st = skillState(sk.id);
         row.classList.toggle('locked', !st.unlocked);
@@ -15318,7 +15756,7 @@ function panelSkills() {
         setText(row.querySelector('.lvl'), sk.max === Infinity ? ` Lv ${st.l}` : ` ${st.l}/${sk.max}`);
         setText(row.querySelector('.req'), overflow ? 'Fastest trip reached: extra speed adds basket size' : st.unlocked ? '' : sk.replant && !G.s.replants ? 'Opens after your first Replant' : `Needs ${SKILLS.find((x) => x.id === sk.req).name}`);
         setHTML(btn, st.maxed ? 'MAX' : `Learn<small>${coinTag(st.cost)}</small>`);
-        btn.classList.toggle('no', st.maxed || !st.unlocked || G.s.coins < st.cost);
+        afford(btn, G.s.coins, st.cost, st.maxed || !st.unlocked);
       });
       root.appendChild(row);
     });
@@ -15328,10 +15766,11 @@ function panelSkills() {
 }
 
 const giftText = (g) => (g.coins ? `${g.coins} Skill Coins` : g.cash ? (g.cashAmt ? `$${fmt(g.cashAmt)}` : `${g.cash} minutes of earnings`) : `cash x2 for ${g.boost} hours`);
-function panelDaily() {
+function panelDaily({ tab } = {}) {
   const outer = el('div');
   const panes = { gift: el('div', 'pane'), today: el('div', 'pane'), ach: el('div', 'pane') };
-  let active = calReady() ? 'gift' : achClaimable() && !G.s.daily.tasks.some((t) => !t.claimed && t.prog >= t.target) ? 'ach' : 'today';
+  const taskReady = G.s.daily.tasks.some((t) => !t.claimed && t.prog >= t.target);
+  let active = panes[tab] ? tab : calReady() ? 'gift' : taskReady ? 'today' : achClaimable() ? 'ach' : panes[lastSub.daily] ? lastSub.daily : 'today';
   const show = (id) => { active = id; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== id; };
   const tabs = subTabs([['gift', 'Gift'], ['today', 'Challenges'], ['ach', 'Achievements']], active, show, 'daily');
   outer.appendChild(tabs.el);
@@ -15449,7 +15888,7 @@ function buildCreator({ onDone, doneText, first = false, startGroup = null } = {
   for (const g of [...Object.keys(ME_GROUPS), 'house']) panes[g] = el('div', 'pane');
   let tabs = null;
   if (!first) {
-    activeGroup = startGroup && panes[startGroup] ? startGroup : [...Object.keys(ME_GROUPS), 'house'].find((g) => hasAlert(`me:${g}`)) || 'farmer';
+    activeGroup = startGroup && panes[startGroup] ? startGroup : [...Object.keys(ME_GROUPS), 'house'].find((g) => hasAlert(`me:${g}`)) || (panes[lastSub.me] ? lastSub.me : 'farmer');
     tabs = subTabs([['farmer', 'Farmer'], ['clothes', 'Clothes'], ['extras', 'Extras'], ['costumes', 'Costumes'], ['themes', 'Themes'], ['house', 'House']], activeGroup,
       (g) => { activeGroup = g; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== g; legend.hidden = g === 'house'; redraw(); }, 'me');
     head.appendChild(tabs.el);
@@ -15896,7 +16335,7 @@ function panelShop({ focus, tab } = {}) {
   const panes = Object.fromEntries(TABS.map(([id]) => [id, el('div', 'pane')]));
   const focusItem = focus && COSMETIC_PRODUCTS.find((p) => p.id === focus);
   // always opens on Coins; tabs with news keep their ! until the player opens them
-  let active = tab || (focusItem && productTab(focusItem)) || 'coins';
+  let active = tab || (focusItem && productTab(focusItem)) || (panes[lastSub.shop] ? lastSub.shop : 'coins');
   const tabs = subTabs(TABS, active, (id) => { active = id; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== id; }, 'shop');
   root.appendChild(tabs.el);
   for (const [k, pn] of Object.entries(panes)) { pn.hidden = k !== active; root.appendChild(pn); }
@@ -16156,7 +16595,7 @@ const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
 const { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName } = M_data;
 
-const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, replantReady, seedsFor, replantMult, } = M_state;
+const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, replantReady, seedsFor, replantMult, achState, } = M_state;
 
 const { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor } = M_sprites;
 
@@ -16170,7 +16609,7 @@ const { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMut
 
 const { initAlerts } = M_alerts;
 
-const { celebrate, countUp, setCoinLanding } = M_fx;
+const { celebrate, countUp, setCoinLanding, trophy, soilPuff, stepDigFx, drawDigFx, shakeOffset } = M_fx;
 
 setCoinLanding(() => sfx.land());
 const { t, pickLang, setNames, setMapWords, startTranslating, collectKeys } = M_i18n;
@@ -16268,6 +16707,7 @@ let weatherNext = between(WEATHER_TIMING.every), merchant = null, merchantNext =
 const rain = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), v: 0.8 + Math.random() * 0.5 }));
 const goldenWait = () => { const e = goldenTiming().every; return e[0] + Math.random() * (e[1] - e[0]); };
 
+const HOP = 0.16; // a hand-dug plot hops for this long (seconds)
 const plotCenter = (i) => ({ x: GRID.x + (i % GRID.cols) * GRID.tile + GRID.tile / 2, y: GRID.y + Math.floor(i / GRID.cols) * GRID.tile + 8 });
 
 function floater(x, y, text, color = '#fff', life = 0.9, coin = false) { floaters.push({ x, y, text, color, life, max: life, coin }); }
@@ -16283,9 +16723,10 @@ function pickGrown(near) {
   for (const i of grown) { const p = plotCenter(i), d = (p.x - near.x) ** 2 + (p.y - near.y) ** 2; if (d < bd) { bd = d; best = i; } }
   return best;
 }
-function digPlot(i) {
+function digPlot(i, hand = false) {
   if (i < 0) return;
   plots[i].g = 0;
+  if (hand) plots[i].hop = HOP;
   const p = plotCenter(i);
   popPotatoes(p.x, p.y, 3);
   return p;
@@ -16298,7 +16739,7 @@ on((type, d) => {
     floater(DOOR.x, 20, `+$${fmt(d.cash)}`, '#8fe070', 1.4);
     sfx.deliver();
   } else if (type === 'mapunlock') {
-    sfx.unlock(); buzz('heavy'); save();
+    sfx.unlock(); save();
     if (d.map === 9) setTimeout(askForReview, 4000); // reaching farm 10 is a happy moment
     const tier = houseTier(d.map), grew = tier > houseTier(d.map - 1);
     // confetti and a banner first, then the details
@@ -16341,7 +16782,8 @@ function render() {
   if (surroundKey !== key) { surroundKey = key; surround = renderSurround(def, view.cw, view.ch, view.ox, view.oy); }
   ctx.drawImage(surround, 0, 0);
   ctx.save();
-  ctx.translate(view.ox, view.oy);
+  const sh = shakeOffset();
+  ctx.translate(view.ox + sh, view.oy + (sh ? shakeOffset() : 0));
   ctx.drawImage(bg, 0, 0);
   const theme = s.look.theme;
   const bounds = { x0: -view.ox, x1: view.cw - view.ox, y0: -view.oy, y1: view.ch - view.oy };
@@ -16350,7 +16792,10 @@ function render() {
   drawAnimals(ctx);
 
   // plots
-  for (let i = 0; i < N; i++) { const p = plotCenter(i); drawPlot(ctx, p.x, p.y, plots[i].g, def.pal, time); }
+  for (let i = 0; i < N; i++) {
+    const p = plotCenter(i), h = plots[i].hop > 0 ? Math.round(Math.sin((1 - plots[i].hop / HOP) * Math.PI) * 2) : 0;
+    drawPlot(ctx, p.x, p.y - h, plots[i].g, def.pal, time);
+  }
   if (golden) drawGolden(plotCenter(golden.i), golden.life);
 
   // item actors
@@ -16380,6 +16825,7 @@ function render() {
   if (merchant) drawMerchant();
 
   // effects
+  drawDigFx(ctx);
   for (const p of pops) p.coin ? drawCoin(ctx, p.x, p.y) : drawPotato(ctx, Math.round(p.x), Math.round(p.y));
   for (const f of floaters) {
     ctx.globalAlpha = clamp(f.life / (f.max * 0.5), 0, 1);
@@ -16465,6 +16911,20 @@ function drawFarmer() {
   }
 }
 
+// ---------- achievement trophies ----------
+// Achievements already earned before this check existed are marked shown quietly, so an update
+// never shows a pile of old trophies at once.
+let achT = 0;
+function checkTrophies() {
+  const s = G.s, quiet = !s.achShown || typeof s.achShown !== 'object';
+  if (quiet) s.achShown = {};
+  for (const r of achState()) {
+    if (!r.done || r.claimed || s.achShown[r.a.id]) continue;
+    s.achShown[r.a.id] = 1;
+    if (!quiet) { sfx.sparkle(); trophy(r.a.name, `+${r.a.coins} Skill Coins. Tap to claim.`, () => openTab('daily', { tab: 'ach' })); }
+  }
+}
+
 // ---------- update ----------
 let dtLast = 0.016;
 function update(dt) {
@@ -16481,7 +16941,8 @@ function update(dt) {
   updateBirds(dt, tree && { x: tree.x + 10, y: tree.y + 5 }, { x0: -view.ox, x1: view.cw - view.ox, y0: -view.oy });
 
   // regrow plots
-  for (const p of plots) if (p.g < 1) p.g = Math.min(1, p.g + dt / 1.4);
+  for (const p of plots) { if (p.g < 1) p.g = Math.min(1, p.g + dt / 1.4); if (p.hop > 0) p.hop -= dt; }
+  stepDigFx(dt);
 
   // weather and the travelling merchant (only while playing, not behind the title screen)
   const playing = $('title').classList.contains('hide');
@@ -16510,6 +16971,8 @@ function update(dt) {
       if (gain >= Math.max(1, (G.s.seeds || 0) / 2)) { stuck.told = true; toast(`Stuck on this farm? Replant in the Maps tab for +${fmt(gain)} Seed Potatoes and come back stronger.`, 'potato', { tip: true }); }
     }
   }
+  // a newly earned achievement slides in from the top
+  if (playing) { achT += dt; if (achT >= 1) { achT = 0; checkTrophies(); } }
   // Farm Manager buys every couple of seconds
   managerT += dt;
   if (managerT >= 2) { managerT = 0; if (managerOn() && managerBuy()) updateHud(); }
@@ -16577,8 +17040,9 @@ canvas.addEventListener('pointerdown', (e) => {
   if (res.r === 'ok') {
     digT = 0.12;
     const i = pickGrown(p);
-    const pc = digPlot(i);
+    const pc = digPlot(i, true);
     const at = pc || p;
+    soilPuff(at.x, at.y, mapDef(G.s.map).pal.soil, res.crit);
     floater(at.x, at.y - 6, res.crit ? `+${fmt(res.got)}!` : `+${fmt(res.got)}`, res.crit ? '#ffd84a' : '#fff');
     res.crit ? sfx.crit() : sfx.dig();
     buzz(res.crit ? 'medium' : 'light');
@@ -16820,7 +17284,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '43';
+const BUILD = '44';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }
