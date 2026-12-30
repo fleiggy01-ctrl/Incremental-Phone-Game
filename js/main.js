@@ -1,27 +1,27 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName } from './data.js?v=38';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName } from './data.js?v=39';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
   startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush,
   startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, replantReady, seedsFor, replantMult,
-} from './state.js?v=38';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor } from './sprites.js?v=38';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=38';
-import { startTitle, stopTitle } from './title.js?v=38';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=38';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=38';
-import { initAlerts } from './alerts.js?v=38';
-import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys } from './i18n.js?v=38';
-import { gameNames } from './names.js?v=38';
-import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=38';
-import { px, hydrateIcons } from './icons.js?v=38';
-import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=38';
-import { isNative, initNative, buzz, askForReview } from './native.js?v=38';
-import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=38';
-import { initCloud, uploadNow } from './cloud.js?v=38';
-import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=38';
-import { submitScore } from './leaderboard.js?v=38';
-import { fmt, fmtTime, clamp, dayKey } from './util.js?v=38';
+} from './state.js?v=39';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor } from './sprites.js?v=39';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=39';
+import { startTitle, stopTitle } from './title.js?v=39';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=39';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=39';
+import { initAlerts } from './alerts.js?v=39';
+import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys } from './i18n.js?v=39';
+import { gameNames } from './names.js?v=39';
+import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=39';
+import { px, hydrateIcons } from './icons.js?v=39';
+import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=39';
+import { isNative, initNative, buzz, askForReview } from './native.js?v=39';
+import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=39';
+import { initCloud, uploadNow } from './cloud.js?v=39';
+import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=39';
+import { submitScore } from './leaderboard.js?v=39';
+import { fmt, fmtTime, clamp, dayKey } from './util.js?v=39';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -625,7 +625,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '38';
+const BUILD = '39';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }
