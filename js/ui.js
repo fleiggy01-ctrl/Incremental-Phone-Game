@@ -1,27 +1,27 @@
 // DOM side: HUD, tabs, panels, character creator, modals.
 import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
-  mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
+  mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=36';
+} from './data.js?v=38';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult,
   calReady, calIndex, claimCal, managerOn,
-} from './state.js?v=36';
-import { fmt, fmtTime, fmtCountdown } from './util.js?v=36';
-import { drawThemeSample } from './themes.js?v=36';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=36';
-import { LANGS } from './i18n.js?v=36';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=36';
-import { loadBoard } from './leaderboard.js?v=36';
-import { px, portraitURL } from './icons.js?v=36';
-import { isNative, buzz, applySystemBars } from './native.js?v=36';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=36';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=36';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=36';
+} from './state.js?v=38';
+import { fmt, fmtTime, fmtCountdown } from './util.js?v=38';
+import { drawThemeSample } from './themes.js?v=38';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=38';
+import { LANGS } from './i18n.js?v=38';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=38';
+import { loadBoard } from './leaderboard.js?v=38';
+import { px, portraitURL } from './icons.js?v=38';
+import { isNative, buzz, applySystemBars } from './native.js?v=38';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=38';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=38';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=38';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -220,22 +220,24 @@ export function initTabs() {
 }
 export function closeSheet() {
   $('sheet').hidden = true;
-  $('sheet').classList.remove('tall'); $('sheet').style.top = ''; $('app').classList.remove('sheet-tall');
+  $('sheet').classList.remove('tall'); $('sheet').style.top = '';
   current = null;
   clearInterval(tickHandle);
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.remove('on'));
 }
-// Me is taller: its top sits as far below the top bar as its bottom sits above the haul button.
-const TALL_TABS = new Set(['me']);
+// What a farm adds besides cash: a farmhouse upgrade (farms 2-13), then a bigger basket there
+const farmPerk = (i) => (basketBonus(i) > 0 ? `${px('basket')} Basket +${Math.round(basketBonus(i) * 100)}%` : `${px('house')} ${HOUSE_STEPS[houseTier(i)]}`);
+// Every panel is the same size: its top sits as far below the farm name bar as its bottom sits
+// above the haul button.
 function sizeSheet() {
   const sh = $('sheet');
-  if (!sh.classList.contains('tall') || sh.hidden) { sh.style.top = ''; return; }
+  if (sh.hidden) { sh.style.top = ''; return; }
   sh.style.top = '';
   // measured from the layout, not the slide-in animation: the sheet's bottom is its CSS 'bottom'
   const box = sh.offsetParent.getBoundingClientRect(), z = parseFloat(getComputedStyle(sh).zoom) || 1;
   const sheetBottom = box.bottom - parseFloat(getComputedStyle(sh).bottom) * z;
   const gap = Math.max(4, $('haul').getBoundingClientRect().top - sheetBottom);
-  sh.style.top = `${($('hud').getBoundingClientRect().bottom - box.top + gap) / z}px`;
+  sh.style.top = `${($('mapbar').getBoundingClientRect().bottom - box.top + gap) / z}px`;
 }
 window.addEventListener('resize', () => requestAnimationFrame(sizeSheet));
 export const openTabName = () => (current ? current.tab : null);
@@ -250,8 +252,7 @@ export function openTab(tab, opts = {}) {
   body.appendChild(panel.el);
   body.scrollTop = 0;
   $('sheet').hidden = false;
-  $('sheet').classList.toggle('tall', TALL_TABS.has(tab));
-  $('app').classList.toggle('sheet-tall', TALL_TABS.has(tab)); // the farm name bar would peek out above it
+  $('sheet').classList.add('tall');
   sizeSheet();
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   clearInterval(tickHandle);
@@ -468,7 +469,7 @@ function panelMaps() {
   const rp = replantCard();
   root.appendChild(rp.el);
   rp.el.hidden = G.s.unlockedMax < 5 && !G.s.replants; // nothing to plan for on the first few farms
-  root.appendChild(el('div', 'note', 'Maps never run out. Each one pays more per potato, and your farmhouse gets a little nicer on every new farm.'));
+  root.appendChild(el('div', 'note', 'Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm 13, and from farm 14 your basket holds 10% more on every new farm.'));
   const list = el('div');
   root.appendChild(list);
   let builtKey = '', progress = [];
@@ -481,7 +482,7 @@ function panelMaps() {
       const row = el('div', 'row' + (locked ? ' locked' : ''));
       row.innerHTML = `<div class="ic">${px(locked ? 'lock' : 'maps', 'lg')}</div><div class="info"><b>${def.name}<span class="lvl"> #${i + 1}</span></b>` +
         (locked ? `<small>Pick 98% of the previous map to unlock</small><small>${fmt(def.target)} potatoes · cash x${fmt(def.value)}</small>`
-          : `<small class="prog"></small><small>Cash x${fmt(def.value)} · ${px('house')} ${HOUSE_STEPS[houseTier(i)]}</small>`) + '</div>';
+          : `<small class="prog"></small><small>Cash x${fmt(def.value)} · ${farmPerk(i)}</small>`) + '</div>';
       if (!locked) {
         progress.push([i, row.querySelector('.prog')]);
         const b = el('button', 'buy', i === s.map ? 'Here' : 'Go');

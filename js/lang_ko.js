@@ -961,6 +961,9 @@ export const LANG_KO = {
   "· tier {0}": "· {0}단계",
   "· {0} at {1}": "· {1}에서 {0}",
   // audit
+  "Cash {0} · [i0] Basket {1}": "현금 {0} · [i0] 바구니 {1}",
+  "[i0] Your basket holds <1>{0} more</1> there.": "[i0] 그곳에서는 바구니에 <1>{0} 더</1> 담겨요.",
+  "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} your basket holds {2} more on every new farm.": "지도는 끝이 없어요. 새 지도일수록 감자 하나당 더 많이 벌어요. 농가는 농장 {0}까지 새 농장마다 더 멋져지고, 농장 {1}부터는 새 농장마다 바구니에 {2} 더 담겨요.",
   "{0} lucky dig payout": "행운 캐기 보상 {0}",
   "{0} min": "{0}분",
   "Stuck on this farm? Replant in the Maps tab for {0} Seed Potatoes and come back stronger.": "이 농장에서 막혔나요? 지도 탭에서 다시 심기로 씨감자 {0}개를 받고 더 강해져서 돌아와요.",

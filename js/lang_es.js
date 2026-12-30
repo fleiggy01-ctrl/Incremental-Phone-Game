@@ -961,6 +961,9 @@ export const LANG_ES = {
   "Sparkle Trail": "Estela brillante",
   "Wings": "Alas",
   // audit
+  "Cash {0} · [i0] Basket {1}": "Dinero {0} · [i0] Cesta {1}",
+  "[i0] Your basket holds <1>{0} more</1> there.": "[i0] Allí tu cesta lleva <1>{0} más</1>.",
+  "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} your basket holds {2} more on every new farm.": "Los mapas nunca se acaban. Cada uno paga más por papa. Tu casa de campo mejora en cada granja nueva hasta la granja {0}, y desde la granja {1} tu cesta lleva {2} más en cada granja nueva.",
   "{0} lucky dig payout": "{0} al pago de cavada de suerte",
   "{0} min": "{0} min",
   "Stuck on this farm? Replant in the Maps tab for {0} Seed Potatoes and come back stronger.": "¿Atascado en esta granja? Replanta en la pestaña Mapas por {0} papas semilla y vuelve más fuerte.",

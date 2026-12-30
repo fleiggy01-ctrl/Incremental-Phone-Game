@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=36';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=38';
 
 export const GAME = {
   name: 'Spudillion',
@@ -345,6 +345,10 @@ export const coinValue = () => 1; // the same on every map
 export const GOLDEN = { fromMap: 14, every: [120, 240], lasts: 20, rush: 60, mult: 5 };
 
 // ---- Procedural maps. Hand-tuned first six, then an endless generator. ----
+// Farms after the last farmhouse upgrade (Gilded roof, farm 13): from farm 14 the basket holds
+// 10% more on that farm, +10% more on each farm after (farm 14: +10%, farm 20: +70%). Helps the
+// late game, where tools dig faster than the basket can carry. Returns a fraction (0.1 = +10%).
+export const basketBonus = (i) => 0.1 * Math.max(0, i - 12);
 const HAND_MAPS = [
   { name: 'Home Garden',      pal: { g1: '#5fa341', g2: '#548f38', soil: '#8a5a34', soil2: '#6f4627', leaf: '#3f9a3a', leaf2: '#2f7a2c', canopy: '#2f7d32', trunk: '#6b4423', rock: '#9a9a9a', flower: '#f4d03f', fence: '#c9a063', roof: '#b03a2e', wall: '#a8743f' } },
   { name: 'Sunny Meadow',     pal: { g1: '#9bc24a', g2: '#8bb23c', soil: '#93613a', soil2: '#774b2b', leaf: '#4aa63a', leaf2: '#378a2c', canopy: '#5aa83a', trunk: '#7a5230', rock: '#b0aa98', flower: '#ffffff', fence: '#d8b878', roof: '#c0562e', wall: '#b88a50' } },

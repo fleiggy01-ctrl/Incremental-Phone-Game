@@ -394,6 +394,5 @@ html[lang=hi] body { line-height: 1.45; }
   background: var(--wood-l); border: 0; clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline), inset 0 -3px 0 2px var(--wood-d); }
 .modalx .px { width: 14px; height: 14px; }
 .modalx:active { transform: translateY(2px); }
-/* Me: taller sheet, as far below the top bar as it is above the haul button */
+/* every panel: as far below the farm name bar as it is above the haul button (top set in sizeSheet) */
 #sheet.tall { height: auto; max-height: none; }
-#app.sheet-tall #mapbar { visibility: hidden; }

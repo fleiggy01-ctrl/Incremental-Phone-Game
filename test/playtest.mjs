@@ -9,7 +9,7 @@ globalThis.Date = class extends RealDate {
   static now() { return simNow; }
 };
 
-const V = '?v=36';
+const V = '?v=38';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const { G } = S;

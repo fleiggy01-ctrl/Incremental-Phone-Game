@@ -1,9 +1,9 @@
 // Headless economy check: a simple bot plays and we print when each map unlocks.
 import assert from 'node:assert/strict';
-import * as D from '../js/data.js?v=36';
-import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=36';
-import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=36';
-import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN, cleanHouse, resetSave } from '../js/state.js?v=36';
+import * as D from '../js/data.js?v=38';
+import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=38';
+import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=38';
+import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN, cleanHouse, resetSave } from '../js/state.js?v=38';
 
 // data sanity
 for (let i = 0; i < 300; i++) {
@@ -196,6 +196,10 @@ globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v
   assert.equal(applyOffline(Date.now()), null, 'missing lastSeen is safe');
 }
 {
+  // farms after the Gilded roof (farm 13): the basket holds 10% more per farm from farm 14
+  G.s = newState(); G.s.unlockedMax = 20; G.s.map = 12; recalc(); const cap13 = G.st.capacity;
+  G.s.map = 13; recalc(); assert.ok(Math.abs(G.st.capacity / cap13 - 1.1) < 0.01, 'farm 14: basket +10%');
+  G.s.map = 19; recalc(); assert.ok(Math.abs(G.st.capacity / cap13 - 1.7) < 0.01, 'farm 20: basket +70%');
   // Me > House: build-31 picks (numbers) become sides; junk is dropped
   assert.deepEqual(cleanHouse([1, 3, 5, 7, 9, 'x', 99, '3R']), ['1L', '1R', '3L', '3R', '5L', '5R', '7L', '7R', 9]);
   assert.equal(cleanHouse('no'), null);
