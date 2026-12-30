@@ -961,6 +961,10 @@ export const LANG_JA = {
   "· tier {0}": "· 段階 {0}",
   "· {0} at {1}": "· {1} で {0}",
   // audit
+  "potatoes picked": "収穫したじゃがいも",
+  "earned": "かせいだお金",
+  "Your farm kept busy while you were away for <0>{0}</0>!": "<0>{0}</0> の間も、畑はがんばって働いていました!",
+  "Your farm kept busy while you were away for <0>{0} {1}</0>!": "<0>{0} {1}</0> の間も、畑はがんばって働いていました!",
   "Cash {0} · [i0] Basket {1}": "現金 {0} · [i0] かご {1}",
   "[i0] Your basket holds <1>{0} more</1> there.": "[i0] そこではかごに <1>{0} 多く</1> 入ります。",
   "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} your basket holds {2} more on every new farm.": "マップはなくなりません。新しいマップほどじゃがいも1個の値段が上がります。農家は畑 {0} まで新しい畑ごとにすてきになり、畑 {1} からは新しい畑ごとにかごに {2} 多く入ります。",

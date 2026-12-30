@@ -961,6 +961,10 @@ export const LANG_KO = {
   "· tier {0}": "· {0}단계",
   "· {0} at {1}": "· {1}에서 {0}",
   // audit
+  "potatoes picked": "캔 감자",
+  "earned": "번 돈",
+  "Your farm kept busy while you were away for <0>{0}</0>!": "<0>{0}</0> 동안 자리를 비운 사이에도 농장은 열심히 일했어요!",
+  "Your farm kept busy while you were away for <0>{0} {1}</0>!": "<0>{0} {1}</0> 동안 자리를 비운 사이에도 농장은 열심히 일했어요!",
   "Cash {0} · [i0] Basket {1}": "현금 {0} · [i0] 바구니 {1}",
   "[i0] Your basket holds <1>{0} more</1> there.": "[i0] 그곳에서는 바구니에 <1>{0} 더</1> 담겨요.",
   "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} your basket holds {2} more on every new farm.": "지도는 끝이 없어요. 새 지도일수록 감자 하나당 더 많이 벌어요. 농가는 농장 {0}까지 새 농장마다 더 멋져지고, 농장 {1}부터는 새 농장마다 바구니에 {2} 더 담겨요.",

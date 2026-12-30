@@ -396,3 +396,11 @@ html[lang=hi] body { line-height: 1.45; }
 .modalx:active { transform: translateY(2px); }
 /* every panel: as far below the farm name bar as it is above the haul button (top set in sizeSheet) */
 #sheet.tall { height: auto; max-height: none; }
+
+/* welcome back: bright, sunny stat boxes with outlined numbers */
+.wbhi { margin: 0 0 8px; color: var(--ink); }
+.wbhi b { color: var(--green-d); white-space: nowrap; }
+.wb > div.pot { background: linear-gradient(#fff6c4, #ffe07a); box-shadow: inset 0 0 0 2px var(--gold-d), inset 0 -3px 0 2px var(--gold); }
+.wb > div.cash { background: linear-gradient(#e8f8d8, #9ae070); box-shadow: inset 0 0 0 2px var(--green-d), inset 0 -3px 0 2px var(--green); }
+.wb > div.pot b, .wb > div.cash b { color: var(--cream); font-size: 22px; text-shadow: 2px 0 0 var(--outline), -2px 0 0 var(--outline), 0 2px 0 var(--outline), 0 -2px 0 var(--outline), 2px 2px 0 var(--outline); }
+.wb > div.pot small, .wb > div.cash small { color: var(--ink); font-weight: 700; }

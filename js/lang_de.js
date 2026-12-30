@@ -965,6 +965,10 @@ export const LANG_DE = {
   es: '',
   // farm names: adjective stem + ending that matches the noun's gender (e / er / es)
   // audit
+  "potatoes picked": "Kartoffeln geerntet",
+  "earned": "verdient",
+  "Your farm kept busy while you were away for <0>{0}</0>!": "Deine Farm war fleißig, während du <0>{0}</0> weg warst!",
+  "Your farm kept busy while you were away for <0>{0} {1}</0>!": "Deine Farm war fleißig, während du <0>{0} {1}</0> weg warst!",
   "Cash {0} · [i0] Basket {1}": "Geld {0} · [i0] Korb {1}",
   "[i0] Your basket holds <1>{0} more</1> there.": "[i0] Dort fasst dein Korb <1>{0} mehr</1>.",
   "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} your basket holds {2} more on every new farm.": "Karten gehen nie aus. Jede zahlt mehr pro Kartoffel. Dein Bauernhaus wird auf jeder neuen Farm bis Farm {0} schöner, und ab Farm {1} fasst dein Korb auf jeder neuen Farm {2} mehr.",

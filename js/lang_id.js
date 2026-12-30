@@ -961,6 +961,10 @@ export const LANG_ID = {
   "· tier {0}": "· tingkat {0}",
   "· {0} at {1}": "· {0} di {1}",
   // audit
+  "potatoes picked": "kentang dipetik",
+  "earned": "didapat",
+  "Your farm kept busy while you were away for <0>{0}</0>!": "Ladangmu tetap sibuk selama kamu pergi <0>{0}</0>!",
+  "Your farm kept busy while you were away for <0>{0} {1}</0>!": "Ladangmu tetap sibuk selama kamu pergi <0>{0} {1}</0>!",
   "Cash {0} · [i0] Basket {1}": "Uang {0} · [i0] Keranjang {1}",
   "[i0] Your basket holds <1>{0} more</1> there.": "[i0] Di sana keranjangmu muat <1>{0} lebih banyak</1>.",
   "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} your basket holds {2} more on every new farm.": "Peta tidak pernah habis. Tiap peta membayar lebih per kentang. Rumah ladangmu makin bagus di tiap ladang baru sampai ladang {0}, dan mulai ladang {1} keranjangmu muat {2} lebih banyak di tiap ladang baru.",
