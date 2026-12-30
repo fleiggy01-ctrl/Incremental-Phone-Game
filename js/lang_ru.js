@@ -961,6 +961,7 @@ export const LANG_RU = {
 "· tier {0}": "· ступень {0}",
 "· {0} at {1}": "· {0} на {1}",
   // audit
+  "[i0] Special offers": "[i0] Особые предложения",
   "potatoes picked": "картошки собрано",
   "earned": "заработано",
   "Your farm kept busy while you were away for <0>{0}</0>!": "Твоя ферма трудилась, пока тебя не было <0>{0}</0>!",

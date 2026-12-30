@@ -965,6 +965,7 @@ export const LANG_ZH = {
   es: '\u200b',
   // farm names: "<adjective><noun>"
   // audit
+  "[i0] Special offers": "[i0] 特别优惠",
   "potatoes picked": "挖到的土豆",
   "earned": "赚到",
   "Your farm kept busy while you were away for <0>{0}</0>!": "你离开的 <0>{0}</0> 里，农场一直在忙碌！",
