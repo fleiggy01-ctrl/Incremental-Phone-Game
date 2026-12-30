@@ -961,6 +961,9 @@ export const LANG_HI = {
   "· tier {0}": "· स्तर {0}",
   "· {0} at {1}": "· {1} पर {0}",
   // audit
+  "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} potatoes sprout back faster.": "नक्शे कभी खत्म नहीं होते। हर एक में आलू के ज़्यादा पैसे मिलते हैं। फ़ार्म {0} तक हर नए फ़ार्म पर आपका फ़ार्महाउस और अच्छा होता है, और फ़ार्म {1} से आलू तेज़ी से फिर उगते हैं।",
+  "Cash {0} · [i0] Sprouts {1} faster": "कैश {0} · [i0] अंकुर {1} तेज़",
+  "[i0] Potatoes there sprout back <1>{0} faster</1>.": "[i0] वहाँ आलू <1>{0} तेज़ी से</1> फिर उगते हैं।",
   "{0} lucky dig payout": "लकी खुदाई की कमाई {0}",
   "{0} min": "{0} मिनट",
   "Stuck on this farm? Replant in the Maps tab for {0} Seed Potatoes and come back stronger.": "इस फ़ार्म पर अटक गए? नक्शे टैब में रीप्लांट करें, {0} बीज आलू पाएँ और ज़्यादा ताक़तवर बनकर लौटें।",

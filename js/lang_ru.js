@@ -961,6 +961,9 @@ export const LANG_RU = {
 "· tier {0}": "· ступень {0}",
 "· {0} at {1}": "· {0} на {1}",
   // audit
+  "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} potatoes sprout back faster.": "Карты никогда не кончаются. Каждая платит больше за картошку. Дом на ферме становится лучше на каждой новой ферме до фермы {0}, а с фермы {1} картошка всходит быстрее.",
+  "Cash {0} · [i0] Sprouts {1} faster": "Деньги {0} · [i0] Всходы на {1} быстрее",
+  "[i0] Potatoes there sprout back <1>{0} faster</1>.": "[i0] Там картошка всходит <1>на {0} быстрее</1>.",
   "{0} lucky dig payout": "{0} к выплате за удачную копку",
   "{0} min": "{0} мин",
   "Stuck on this farm? Replant in the Maps tab for {0} Seed Potatoes and come back stronger.": "Застрял на этой ферме? Сделай пересадку во вкладке «Карты» за {0} семенной картошки и вернись сильнее.",

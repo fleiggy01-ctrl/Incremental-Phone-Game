@@ -961,6 +961,9 @@ export const LANG_ID = {
   "· tier {0}": "· tingkat {0}",
   "· {0} at {1}": "· {0} di {1}",
   // audit
+  "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} potatoes sprout back faster.": "Peta tidak pernah habis. Tiap peta membayar lebih per kentang. Rumah ladangmu makin bagus di tiap ladang baru sampai ladang {0}, dan mulai ladang {1} kentang tumbuh lagi lebih cepat.",
+  "Cash {0} · [i0] Sprouts {1} faster": "Uang {0} · [i0] Tunas {1} lebih cepat",
+  "[i0] Potatoes there sprout back <1>{0} faster</1>.": "[i0] Kentang di sana tumbuh lagi <1>{0} lebih cepat</1>.",
   "{0} lucky dig payout": "{0} bayaran galian beruntung",
   "{0} min": "{0} mnt",
   "Stuck on this farm? Replant in the Maps tab for {0} Seed Potatoes and come back stronger.": "Mentok di ladang ini? Tanam Ulang di tab Peta untuk {0} Kentang Bibit dan kembali lebih kuat.",

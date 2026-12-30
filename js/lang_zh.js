@@ -965,6 +965,9 @@ export const LANG_ZH = {
   es: '\u200b',
   // farm names: "<adjective><noun>"
   // audit
+  "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} potatoes sprout back faster.": "地图永无止境。每张地图的土豆都更值钱。到农场 {0} 为止，每个新农场的农舍都会更漂亮；从农场 {1} 起，土豆重新发芽更快。",
+  "Cash {0} · [i0] Sprouts {1} faster": "现金 {0} · [i0] 发芽快 {1}",
+  "[i0] Potatoes there sprout back <1>{0} faster</1>.": "[i0] 那里的土豆重新发芽 <1>快 {0}</1>。",
   "{0} lucky dig payout": "幸运挖掘奖励 {0}",
   "{0} min": "{0}分钟",
   "Stuck on this farm? Replant in the Maps tab for {0} Seed Potatoes and come back stronger.": "在这块农场卡住了？去地图页重种，获得 {0} 种薯，变得更强再回来。",

@@ -1,27 +1,27 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName } from './data.js?v=36';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, sproutBonus, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName } from './data.js?v=37';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
   startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush,
   startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, replantReady, seedsFor, replantMult,
-} from './state.js?v=36';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor } from './sprites.js?v=36';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=36';
-import { startTitle, stopTitle } from './title.js?v=36';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=36';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=36';
-import { initAlerts } from './alerts.js?v=36';
-import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys } from './i18n.js?v=36';
-import { gameNames } from './names.js?v=36';
-import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=36';
-import { px, hydrateIcons } from './icons.js?v=36';
-import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=36';
-import { isNative, initNative, buzz, askForReview } from './native.js?v=36';
-import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=36';
-import { initCloud, uploadNow } from './cloud.js?v=36';
-import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=36';
-import { submitScore } from './leaderboard.js?v=36';
-import { fmt, fmtTime, clamp, dayKey } from './util.js?v=36';
+} from './state.js?v=37';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor } from './sprites.js?v=37';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=37';
+import { startTitle, stopTitle } from './title.js?v=37';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=37';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=37';
+import { initAlerts } from './alerts.js?v=37';
+import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys } from './i18n.js?v=37';
+import { gameNames } from './names.js?v=37';
+import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=37';
+import { px, hydrateIcons } from './icons.js?v=37';
+import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=37';
+import { isNative, initNative, buzz, askForReview } from './native.js?v=37';
+import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=37';
+import { initCloud, uploadNow } from './cloud.js?v=37';
+import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=37';
+import { submitScore } from './leaderboard.js?v=37';
+import { fmt, fmtTime, clamp, dayKey } from './util.js?v=37';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -128,6 +128,7 @@ on((type, d) => {
     if (d.map === 9) setTimeout(askForReview, 4000); // reaching farm 10 is a happy moment
     const tier = houseTier(d.map), grew = tier > houseTier(d.map - 1);
     modal(`<h3>${px('maps')} New map unlocked!</h3><p><b>${mapDef(d.map).name}</b> is open. Potatoes there pay more.</p>` +
+      (sproutBonus(d.map) > 0 ? `<p>${px('potato')} Potatoes there sprout back <b>${Math.round(sproutBonus(d.map) * 100)}% faster</b>.</p>` : '') +
       (grew && Array.isArray(G.s.house) ? `<p>${px('house')} New farmhouse upgrade: <b>${HOUSE_STEPS[tier]}</b>. Switch it on in Me > House.</p>`
         : grew ? `<p>${px('house')} Your farmhouse there has a new upgrade: <b>${HOUSE_STEPS[tier]}</b>.</p>` : '') +
       `<p>Open the <b>Maps</b> tab to head over.</p>`, 'Nice!');
@@ -304,7 +305,8 @@ function update(dt) {
   updateBirds(dt, tree && { x: tree.x + 10, y: tree.y + 5 }, { x0: -view.ox, x1: view.cw - view.ox, y0: -view.oy });
 
   // regrow plots
-  for (const p of plots) if (p.g < 1) p.g = Math.min(1, p.g + dt / 1.4);
+  const sprout = (1 + sproutBonus(G.s.map)) / 1.4; // farms past the last farmhouse upgrade sprout faster
+  for (const p of plots) if (p.g < 1) p.g = Math.min(1, p.g + dt * sprout);
 
   // weather and the travelling merchant (only while playing, not behind the title screen)
   const playing = $('title').classList.contains('hide');
@@ -624,7 +626,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '36';
+const BUILD = '37';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }
