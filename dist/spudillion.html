@@ -409,6 +409,14 @@ html[lang=hi] body { line-height: 1.45; }
 .modalx:active { transform: translateY(2px); }
 /* every panel: as far below the farm name bar as it is above the haul button (top set in sizeSheet) */
 #sheet.tall { height: auto; max-height: none; }
+
+/* welcome back: bright, sunny stat boxes with outlined numbers */
+.wbhi { margin: 0 0 8px; color: var(--ink); }
+.wbhi b { color: var(--green-d); white-space: nowrap; }
+.wb > div.pot { background: linear-gradient(#fff6c4, #ffe07a); box-shadow: inset 0 0 0 2px var(--gold-d), inset 0 -3px 0 2px var(--gold); }
+.wb > div.cash { background: linear-gradient(#e8f8d8, #9ae070); box-shadow: inset 0 0 0 2px var(--green-d), inset 0 -3px 0 2px var(--green); }
+.wb > div.pot b, .wb > div.cash b { color: var(--cream); font-size: 22px; text-shadow: 2px 0 0 var(--outline), -2px 0 0 var(--outline), 0 2px 0 var(--outline), 0 -2px 0 var(--outline), 2px 2px 0 var(--outline); }
+.wb > div.pot small, .wb > div.cash small { color: var(--ink); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -456,7 +464,7 @@ html[lang=hi] body { line-height: 1.45; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '39';</script>
+  <script>window.SPUD_BUILD = '40';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -1504,6 +1512,10 @@ const LANG_ES = {
   "Sparkle Trail": "Estela brillante",
   "Wings": "Alas",
   // audit
+  "potatoes picked": "papas recogidas",
+  "earned": "ganado",
+  "Your farm kept busy while you were away for <0>{0}</0>!": "¡Tu granja siguió trabajando mientras no estabas: <0>{0}</0>!",
+  "Your farm kept busy while you were away for <0>{0} {1}</0>!": "¡Tu granja siguió trabajando mientras no estabas: <0>{0} {1}</0>!",
   "Cash {0} · [i0] Basket {1}": "Dinero {0} · [i0] Cesta {1}",
   "[i0] Your basket holds <1>{0} more</1> there.": "[i0] Allí tu cesta lleva <1>{0} más</1>.",
   "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} your basket holds {2} more on every new farm.": "Los mapas nunca se acaban. Cada uno paga más por papa. Tu casa de campo mejora en cada granja nueva hasta la granja {0}, y desde la granja {1} tu cesta lleva {2} más en cada granja nueva.",
@@ -2544,6 +2556,10 @@ const LANG_PT = {
   "· {0} at {1}": "· {0} com {1}",
   // farm names: nouns carry their gender/number (m, f, mp, fp); adjectives have all four forms
   // audit
+  "potatoes picked": "batatas colhidas",
+  "earned": "ganho",
+  "Your farm kept busy while you were away for <0>{0}</0>!": "Sua fazenda continuou trabalhando enquanto você esteve fora por <0>{0}</0>!",
+  "Your farm kept busy while you were away for <0>{0} {1}</0>!": "Sua fazenda continuou trabalhando enquanto você esteve fora por <0>{0} {1}</0>!",
   "Cash {0} · [i0] Basket {1}": "Dinheiro {0} · [i0] Cesta {1}",
   "[i0] Your basket holds <1>{0} more</1> there.": "[i0] Lá sua cesta leva <1>{0} a mais</1>.",
   "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} your basket holds {2} more on every new farm.": "Os mapas nunca acabam. Cada um paga mais por batata. Sua casa da fazenda melhora a cada fazenda nova até a fazenda {0}, e a partir da fazenda {1} sua cesta leva {2} a mais em cada fazenda nova.",
@@ -3588,6 +3604,10 @@ const LANG_DE = {
   es: '',
   // farm names: adjective stem + ending that matches the noun's gender (e / er / es)
   // audit
+  "potatoes picked": "Kartoffeln geerntet",
+  "earned": "verdient",
+  "Your farm kept busy while you were away for <0>{0}</0>!": "Deine Farm war fleißig, während du <0>{0}</0> weg warst!",
+  "Your farm kept busy while you were away for <0>{0} {1}</0>!": "Deine Farm war fleißig, während du <0>{0} {1}</0> weg warst!",
   "Cash {0} · [i0] Basket {1}": "Geld {0} · [i0] Korb {1}",
   "[i0] Your basket holds <1>{0} more</1> there.": "[i0] Dort fasst dein Korb <1>{0} mehr</1>.",
   "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} your basket holds {2} more on every new farm.": "Karten gehen nie aus. Jede zahlt mehr pro Kartoffel. Dein Bauernhaus wird auf jeder neuen Farm bis Farm {0} schöner, und ab Farm {1} fasst dein Korb auf jeder neuen Farm {2} mehr.",
@@ -4610,6 +4630,10 @@ const LANG_ID = {
   "· tier {0}": "· tingkat {0}",
   "· {0} at {1}": "· {0} di {1}",
   // audit
+  "potatoes picked": "kentang dipetik",
+  "earned": "didapat",
+  "Your farm kept busy while you were away for <0>{0}</0>!": "Ladangmu tetap sibuk selama kamu pergi <0>{0}</0>!",
+  "Your farm kept busy while you were away for <0>{0} {1}</0>!": "Ladangmu tetap sibuk selama kamu pergi <0>{0} {1}</0>!",
   "Cash {0} · [i0] Basket {1}": "Uang {0} · [i0] Keranjang {1}",
   "[i0] Your basket holds <1>{0} more</1> there.": "[i0] Di sana keranjangmu muat <1>{0} lebih banyak</1>.",
   "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} your basket holds {2} more on every new farm.": "Peta tidak pernah habis. Tiap peta membayar lebih per kentang. Rumah ladangmu makin bagus di tiap ladang baru sampai ladang {0}, dan mulai ladang {1} keranjangmu muat {2} lebih banyak di tiap ladang baru.",
@@ -5640,6 +5664,10 @@ const LANG_RU = {
 "· tier {0}": "· ступень {0}",
 "· {0} at {1}": "· {0} на {1}",
   // audit
+  "potatoes picked": "картошки собрано",
+  "earned": "заработано",
+  "Your farm kept busy while you were away for <0>{0}</0>!": "Твоя ферма трудилась, пока тебя не было <0>{0}</0>!",
+  "Your farm kept busy while you were away for <0>{0} {1}</0>!": "Твоя ферма трудилась, пока тебя не было <0>{0} {1}</0>!",
   "Cash {0} · [i0] Basket {1}": "Деньги {0} · [i0] Корзина {1}",
   "[i0] Your basket holds <1>{0} more</1> there.": "[i0] Там корзина вмещает <1>на {0} больше</1>.",
   "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} your basket holds {2} more on every new farm.": "Карты никогда не кончаются. Каждая платит больше за картошку. Дом на ферме становится лучше на каждой новой ферме до фермы {0}, а с фермы {1} корзина вмещает на {2} больше на каждой новой ферме.",
@@ -6688,6 +6716,10 @@ const LANG_HI = {
   "· tier {0}": "· स्तर {0}",
   "· {0} at {1}": "· {1} पर {0}",
   // audit
+  "potatoes picked": "आलू तोड़े",
+  "earned": "कमाए",
+  "Your farm kept busy while you were away for <0>{0}</0>!": "आपके <0>{0}</0> दूर रहने के दौरान आपका फ़ार्म काम करता रहा!",
+  "Your farm kept busy while you were away for <0>{0} {1}</0>!": "आपके <0>{0} {1}</0> दूर रहने के दौरान आपका फ़ार्म काम करता रहा!",
   "Cash {0} · [i0] Basket {1}": "कैश {0} · [i0] टोकरी {1}",
   "[i0] Your basket holds <1>{0} more</1> there.": "[i0] वहाँ आपकी टोकरी में <1>{0} ज़्यादा</1> आता है।",
   "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} your basket holds {2} more on every new farm.": "नक्शे कभी खत्म नहीं होते। हर एक में आलू के ज़्यादा पैसे मिलते हैं। फ़ार्म {0} तक हर नए फ़ार्म पर आपका फ़ार्महाउस और अच्छा होता है, और फ़ार्म {1} से हर नए फ़ार्म पर टोकरी में {2} ज़्यादा आता है।",
@@ -7736,6 +7768,10 @@ const LANG_JA = {
   "· tier {0}": "· 段階 {0}",
   "· {0} at {1}": "· {1} で {0}",
   // audit
+  "potatoes picked": "収穫したじゃがいも",
+  "earned": "かせいだお金",
+  "Your farm kept busy while you were away for <0>{0}</0>!": "<0>{0}</0> の間も、畑はがんばって働いていました!",
+  "Your farm kept busy while you were away for <0>{0} {1}</0>!": "<0>{0} {1}</0> の間も、畑はがんばって働いていました!",
   "Cash {0} · [i0] Basket {1}": "現金 {0} · [i0] かご {1}",
   "[i0] Your basket holds <1>{0} more</1> there.": "[i0] そこではかごに <1>{0} 多く</1> 入ります。",
   "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} your basket holds {2} more on every new farm.": "マップはなくなりません。新しいマップほどじゃがいも1個の値段が上がります。農家は畑 {0} まで新しい畑ごとにすてきになり、畑 {1} からは新しい畑ごとにかごに {2} 多く入ります。",
@@ -8766,6 +8802,10 @@ const LANG_KO = {
   "· tier {0}": "· {0}단계",
   "· {0} at {1}": "· {1}에서 {0}",
   // audit
+  "potatoes picked": "캔 감자",
+  "earned": "번 돈",
+  "Your farm kept busy while you were away for <0>{0}</0>!": "<0>{0}</0> 동안 자리를 비운 사이에도 농장은 열심히 일했어요!",
+  "Your farm kept busy while you were away for <0>{0} {1}</0>!": "<0>{0} {1}</0> 동안 자리를 비운 사이에도 농장은 열심히 일했어요!",
   "Cash {0} · [i0] Basket {1}": "현금 {0} · [i0] 바구니 {1}",
   "[i0] Your basket holds <1>{0} more</1> there.": "[i0] 그곳에서는 바구니에 <1>{0} 더</1> 담겨요.",
   "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} your basket holds {2} more on every new farm.": "지도는 끝이 없어요. 새 지도일수록 감자 하나당 더 많이 벌어요. 농가는 농장 {0}까지 새 농장마다 더 멋져지고, 농장 {1}부터는 새 농장마다 바구니에 {2} 더 담겨요.",
@@ -9792,6 +9832,10 @@ const LANG_ZH = {
   es: '\u200b',
   // farm names: "<adjective><noun>"
   // audit
+  "potatoes picked": "挖到的土豆",
+  "earned": "赚到",
+  "Your farm kept busy while you were away for <0>{0}</0>!": "你离开的 <0>{0}</0> 里，农场一直在忙碌！",
+  "Your farm kept busy while you were away for <0>{0} {1}</0>!": "你离开的 <0>{0} {1}</0> 里，农场一直在忙碌！",
   "Cash {0} · [i0] Basket {1}": "现金 {0} · [i0] 篮子 {1}",
   "[i0] Your basket holds <1>{0} more</1> there.": "[i0] 在那里篮子能多装 <1>{0}</1>。",
   "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} your basket holds {2} more on every new farm.": "地图永无止境。每张地图的土豆都更值钱。到农场 {0} 为止，每个新农场的农舍都会更漂亮；从农场 {1} 起，每个新农场的篮子多装 {2}。",
@@ -16158,9 +16202,9 @@ function sizeTitleArt() {
 }
 
 function welcomeBack(off) {
-  const html = `<h3>${px('house')} Welcome back!</h3><p>You were away <b>${fmtTime(off.elapsed)}</b>.</p>`
-    + `<div class="wb"><div>${px('potato')}<b>${fmt(Math.floor(off.amt))}</b><small>potatoes picked</small></div>`
-    + (off.hauled ? `<div>${px('cash')}<b>$${fmt(off.cash)}</b><small>earned</small></div>` : '') + '</div>'
+  const html = `<h3>${px('house')} Welcome back!</h3><p class="wbhi">Your farm kept busy while you were away for <b>${fmtTime(off.elapsed)}</b>!</p>`
+    + `<div class="wb"><div class="pot">${px('potato')}<b>${fmt(Math.floor(off.amt))}</b><small>potatoes picked</small></div>`
+    + (off.hauled ? `<div class="cash">${px('cash')}<b>$${fmt(off.cash)}</b><small>earned</small></div>` : '') + '</div>'
     + (off.hauled ? '' : '<p class="note">They are waiting in your basket. Hire the Hired Hauler to sell them while you are away.</p>');
   if (!(off.cash > 0) || !adsAvailable()) { modal(html, 'Collect'); return; }
   choice(html, [
@@ -16180,7 +16224,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '39';
+const BUILD = '40';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

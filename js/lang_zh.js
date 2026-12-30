@@ -965,6 +965,10 @@ export const LANG_ZH = {
   es: '\u200b',
   // farm names: "<adjective><noun>"
   // audit
+  "potatoes picked": "挖到的土豆",
+  "earned": "赚到",
+  "Your farm kept busy while you were away for <0>{0}</0>!": "你离开的 <0>{0}</0> 里，农场一直在忙碌！",
+  "Your farm kept busy while you were away for <0>{0} {1}</0>!": "你离开的 <0>{0} {1}</0> 里，农场一直在忙碌！",
   "Cash {0} · [i0] Basket {1}": "现金 {0} · [i0] 篮子 {1}",
   "[i0] Your basket holds <1>{0} more</1> there.": "[i0] 在那里篮子能多装 <1>{0}</1>。",
   "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} your basket holds {2} more on every new farm.": "地图永无止境。每张地图的土豆都更值钱。到农场 {0} 为止，每个新农场的农舍都会更漂亮；从农场 {1} 起，每个新农场的篮子多装 {2}。",

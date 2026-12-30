@@ -962,6 +962,10 @@ export const LANG_PT = {
   "· {0} at {1}": "· {0} com {1}",
   // farm names: nouns carry their gender/number (m, f, mp, fp); adjectives have all four forms
   // audit
+  "potatoes picked": "batatas colhidas",
+  "earned": "ganho",
+  "Your farm kept busy while you were away for <0>{0}</0>!": "Sua fazenda continuou trabalhando enquanto você esteve fora por <0>{0}</0>!",
+  "Your farm kept busy while you were away for <0>{0} {1}</0>!": "Sua fazenda continuou trabalhando enquanto você esteve fora por <0>{0} {1}</0>!",
   "Cash {0} · [i0] Basket {1}": "Dinheiro {0} · [i0] Cesta {1}",
   "[i0] Your basket holds <1>{0} more</1> there.": "[i0] Lá sua cesta leva <1>{0} a mais</1>.",
   "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} your basket holds {2} more on every new farm.": "Os mapas nunca acabam. Cada um paga mais por batata. Sua casa da fazenda melhora a cada fazenda nova até a fazenda {0}, e a partir da fazenda {1} sua cesta leva {2} a mais em cada fazenda nova.",
