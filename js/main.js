@@ -1,27 +1,27 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName } from './data.js?v=33';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName } from './data.js?v=34';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
   startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush,
-  startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady,
-} from './state.js?v=33';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor } from './sprites.js?v=33';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=33';
-import { startTitle, stopTitle } from './title.js?v=33';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=33';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=33';
-import { initAlerts } from './alerts.js?v=33';
-import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys } from './i18n.js?v=33';
-import { gameNames } from './names.js?v=33';
-import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=33';
-import { px, hydrateIcons } from './icons.js?v=33';
-import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=33';
-import { isNative, initNative, buzz, askForReview } from './native.js?v=33';
-import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=33';
-import { initCloud, uploadNow } from './cloud.js?v=33';
-import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=33';
-import { submitScore } from './leaderboard.js?v=33';
-import { fmt, fmtTime, clamp, dayKey } from './util.js?v=33';
+  startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, replantReady, seedsFor, replantMult,
+} from './state.js?v=34';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor } from './sprites.js?v=34';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=34';
+import { startTitle, stopTitle } from './title.js?v=34';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=34';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=34';
+import { initAlerts } from './alerts.js?v=34';
+import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys } from './i18n.js?v=34';
+import { gameNames } from './names.js?v=34';
+import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=34';
+import { px, hydrateIcons } from './icons.js?v=34';
+import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=34';
+import { isNative, initNative, buzz, askForReview } from './native.js?v=34';
+import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=34';
+import { initCloud, uploadNow } from './cloud.js?v=34';
+import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=34';
+import { submitScore } from './leaderboard.js?v=34';
+import { fmt, fmtTime, clamp, dayKey } from './util.js?v=34';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -89,6 +89,7 @@ let time = 0, digT = 0, visAcc = 0, lastHint = 0, lastClearToast = -99;
 let golden = null, goldenNext = GOLDEN.every[0] / 2, goldenTipped = false;
 // Weather, the travelling merchant and pets (all decorative plus a small bonus).
 const between = ([a, b]) => a + Math.random() * (b - a);
+const stuck = { farm: -1, t: 0, told: false }; // for the Replant nudge
 let weatherNext = between(WEATHER_TIMING.every), merchant = null, merchantNext = between(MERCHANT.every), petNext = 30, managerT = 0;
 const rain = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), v: 0.8 + Math.random() * 0.5 }));
 const goldenWait = () => { const e = goldenTiming().every; return e[0] + Math.random() * (e[1] - e[0]); };
@@ -323,6 +324,15 @@ function update(dt) {
     petNext -= dt;
     if (petNext <= 0) { petNext = 25 + Math.random() * 15; const got = petDig(); if (got > 0) floater(HOME.x - 14, 46, `+${fmt(got)}`, '#ffe07a'); }
   }
+  // stuck on a farm for 20 minutes of play with a worthwhile Replant ready: say so, once per farm
+  if (playing) {
+    if (stuck.farm !== G.s.unlockedMax) { stuck.farm = G.s.unlockedMax; stuck.t = 0; stuck.told = false; }
+    stuck.t += dt;
+    if (!stuck.told && stuck.t > 1200 && replantReady()) {
+      const gain = seedsFor(G.s.runTotal) * replantMult();
+      if (gain >= Math.max(1, (G.s.seeds || 0) / 2)) { stuck.told = true; toast(`Stuck on this farm? Replant in the Maps tab for +${fmt(gain)} Seed Potatoes and come back stronger.`, 'potato', { tip: true }); }
+    }
+  }
   // Farm Manager buys every couple of seconds
   managerT += dt;
   if (managerT >= 2) { managerT = 0; if (managerOn() && managerBuy()) updateHud(); }
@@ -398,7 +408,7 @@ canvas.addEventListener('pointerdown', (e) => {
     if (res.coin) {
       pops.push({ x: at.x, y: at.y - 4, vx: 0, vy: -55, life: 0.9, coin: true });
       floater(at.x, at.y - 18, `+${res.coin}`, '#ffd84a', 1.6, true);
-      toast(`Hidden Skill Coin! +${res.coin} for the skill tree`, 'coin');
+      toast(`Hidden Skill Coin! +${res.coin} for the Skill Tree`, 'coin');
       sfx.coin(); buzz('heavy'); save();
     }
   } else if (res.r === 'full') {
@@ -469,7 +479,7 @@ function boot() {
   const coinStat = $('coins').closest('.stat');
   coinStat.classList.add('tappable');
   coinStat.setAttribute('role', 'button');
-  coinStat.setAttribute('aria-label', 'Skill Coins: open the shop');
+  coinStat.setAttribute('aria-label', 'Skill Coins: open the Shop');
   coinStat.onclick = () => { unlockAudio(); openShop(); };
   $('settings').onclick = () => { unlockAudio(); openSettings(); };
   updateMuteButton();
@@ -614,7 +624,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '33';
+const BUILD = '34';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }
