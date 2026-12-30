@@ -100,6 +100,7 @@ function showNextModal() {
   card.innerHTML = '';
   card.scrollTop = 0;
   modalBack = null; modalX = null;
+  $('modalx').hidden = false;
   modalQueue.shift()(card, closeModal);
   liftTitle(card);
   // default back action: press the popup's main button
@@ -134,9 +135,11 @@ export function modal(html, buttonText = 'OK', onClose) {
 // A popup with several answers. The back button does nothing here: the player has to pick.
 // buttons: [{ text, onClick, alt, danger, cancel }] (alt = secondary styling; cancel = what the X does.
 // Without a cancel button the X only closes the popup, and nothing is chosen.)
-export function choice(html, buttons) {
+// opts.noX: no X at all, the answer buttons are the only way out (the travelling merchant).
+export function choice(html, buttons, opts = {}) {
   modalQueue.push((card, close) => {
     card.innerHTML = html;
+    if (opts.noX) $('modalx').hidden = true;
     for (const bt of buttons) {
       const b = el('button', `big wide${bt.alt ? ' alt' : ''}${bt.danger ? ' danger' : ''}`, bt.text);
       b.onclick = () => { close(); bt.onClick(); };

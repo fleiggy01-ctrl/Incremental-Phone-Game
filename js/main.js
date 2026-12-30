@@ -255,7 +255,7 @@ function tapMerchant() {
       toast(k === 'boost' ? `Tools x${m.boostMult} for ${m.boostSec / 60} minutes!` : `+$${fmt(r.cash)} from the merchant!`, 'star');
     } },
     { text: 'No thanks', alt: true, cancel: true, onClick: () => {} },
-  ]);
+  ], { noX: true }); // the merchant keeps its own "No thanks" instead of an X
 }
 function drawGolden(p, life) {
   const x = Math.round(p.x), y = Math.round(p.y) - 2 - Math.round(Math.abs(Math.sin(time * 4)) * 2);

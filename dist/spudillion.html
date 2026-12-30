@@ -14261,6 +14261,7 @@ function showNextModal() {
   card.innerHTML = '';
   card.scrollTop = 0;
   modalBack = null; modalX = null;
+  $('modalx').hidden = false;
   modalQueue.shift()(card, closeModal);
   liftTitle(card);
   // default back action: press the popup's main button
@@ -14295,9 +14296,11 @@ function modal(html, buttonText = 'OK', onClose) {
 // A popup with several answers. The back button does nothing here: the player has to pick.
 // buttons: [{ text, onClick, alt, danger, cancel }] (alt = secondary styling; cancel = what the X does.
 // Without a cancel button the X only closes the popup, and nothing is chosen.)
-function choice(html, buttons) {
+// opts.noX: no X at all, the answer buttons are the only way out (the travelling merchant).
+function choice(html, buttons, opts = {}) {
   modalQueue.push((card, close) => {
     card.innerHTML = html;
+    if (opts.noX) $('modalx').hidden = true;
     for (const bt of buttons) {
       const b = el('button', `big wide${bt.alt ? ' alt' : ''}${bt.danger ? ' danger' : ''}`, bt.text);
       b.onclick = () => { close(); bt.onClick(); };
@@ -15772,7 +15775,7 @@ function tapMerchant() {
       toast(k === 'boost' ? `Tools x${m.boostMult} for ${m.boostSec / 60} minutes!` : `+$${fmt(r.cash)} from the merchant!`, 'star');
     } },
     { text: 'No thanks', alt: true, cancel: true, onClick: () => {} },
-  ]);
+  ], { noX: true }); // the merchant keeps its own "No thanks" instead of an X
 }
 function drawGolden(p, life) {
   const x = Math.round(p.x), y = Math.round(p.y) - 2 - Math.round(Math.abs(Math.sin(time * 4)) * 2);
