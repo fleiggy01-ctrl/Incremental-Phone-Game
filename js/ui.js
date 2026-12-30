@@ -3,25 +3,25 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=40';
+} from './data.js?v=41';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult,
   calReady, calIndex, claimCal, managerOn,
-} from './state.js?v=40';
-import { fmt, fmtTime, fmtCountdown } from './util.js?v=40';
-import { drawThemeSample } from './themes.js?v=40';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=40';
-import { LANGS } from './i18n.js?v=40';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=40';
-import { loadBoard } from './leaderboard.js?v=40';
-import { px, portraitURL } from './icons.js?v=40';
-import { isNative, buzz, applySystemBars } from './native.js?v=40';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=40';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=40';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=40';
+} from './state.js?v=41';
+import { fmt, fmtTime, fmtCountdown } from './util.js?v=41';
+import { drawThemeSample } from './themes.js?v=41';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=41';
+import { LANGS } from './i18n.js?v=41';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=41';
+import { loadBoard } from './leaderboard.js?v=41';
+import { px, portraitURL } from './icons.js?v=41';
+import { isNative, buzz, applySystemBars } from './native.js?v=41';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=41';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=41';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=41';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -1192,7 +1192,9 @@ function panelShop({ focus, tab } = {}) {
   // starter pack: from farm 2 until bought
   {
     const sp = SHOP.starter;
-    const head = panes.coins.appendChild(el('div', 'branch', `${px('star')} Starter Pack`));
+    // one heading for the one-off offers below it (Starter Pack, Spud Jar)
+    panes.coins.appendChild(el('div', 'branch', `${px('star')} Special offers`));
+    const head = { hidden: false };
     const row = el('div', 'row starter');
     row.dataset.product = sp.id;
     row.appendChild(shopPreview(sp.grants));
@@ -1211,7 +1213,6 @@ function panelShop({ focus, tab } = {}) {
   // Spud Jar
   {
     const j = SHOP.jar;
-    panes.coins.appendChild(el('div', 'branch', `${px('coin')} Spud Jar`));
     const row = el('div', 'row jar');
     row.innerHTML = `<div class="ic">${px('coin', 'lg')}</div><div class="info"><b>Spud Jar <span class="lvl jl"></span></b><small>Fills with a Skill Coin for every Skill Coin you earn while playing. Open it to keep them all.</small><div class="bar"><i></i><em></em></div><small class="jn"></small></div>`;
     const btn = el('button', 'buy', '');

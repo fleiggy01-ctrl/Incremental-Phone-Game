@@ -965,6 +965,7 @@ export const LANG_DE = {
   es: '',
   // farm names: adjective stem + ending that matches the noun's gender (e / er / es)
   // audit
+  "[i0] Special offers": "[i0] Sonderangebote",
   "potatoes picked": "Kartoffeln geerntet",
   "earned": "verdient",
   "Your farm kept busy while you were away for <0>{0}</0>!": "Deine Farm war fleißig, während du <0>{0}</0> weg warst!",

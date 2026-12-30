@@ -961,6 +961,7 @@ export const LANG_JA = {
   "· tier {0}": "· 段階 {0}",
   "· {0} at {1}": "· {1} で {0}",
   // audit
+  "[i0] Special offers": "[i0] 特別オファー",
   "potatoes picked": "収穫したじゃがいも",
   "earned": "かせいだお金",
   "Your farm kept busy while you were away for <0>{0}</0>!": "<0>{0}</0> の間も、畑はがんばって働いていました!",

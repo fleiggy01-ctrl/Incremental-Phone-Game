@@ -961,6 +961,7 @@ export const LANG_KO = {
   "· tier {0}": "· {0}단계",
   "· {0} at {1}": "· {1}에서 {0}",
   // audit
+  "[i0] Special offers": "[i0] 특별 혜택",
   "potatoes picked": "캔 감자",
   "earned": "번 돈",
   "Your farm kept busy while you were away for <0>{0}</0>!": "<0>{0}</0> 동안 자리를 비운 사이에도 농장은 열심히 일했어요!",

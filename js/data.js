@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=40';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=41';
 
 export const GAME = {
   name: 'Spudillion',
@@ -353,9 +353,9 @@ const HAND_MAPS = [
   { name: 'Home Garden',      pal: { g1: '#5fa341', g2: '#548f38', soil: '#8a5a34', soil2: '#6f4627', leaf: '#3f9a3a', leaf2: '#2f7a2c', canopy: '#2f7d32', trunk: '#6b4423', rock: '#9a9a9a', flower: '#f4d03f', fence: '#c9a063', roof: '#b03a2e', wall: '#a8743f' } },
   { name: 'Sunny Meadow',     pal: { g1: '#9bc24a', g2: '#8bb23c', soil: '#93613a', soil2: '#774b2b', leaf: '#4aa63a', leaf2: '#378a2c', canopy: '#5aa83a', trunk: '#7a5230', rock: '#b0aa98', flower: '#ffffff', fence: '#d8b878', roof: '#c0562e', wall: '#b88a50' } },
   { name: 'Riverside Fields', pal: { g1: '#4fa58a', g2: '#44937a', soil: '#7d5a40', soil2: '#634430', leaf: '#35a070', leaf2: '#27805a', canopy: '#2a8a6a', trunk: '#5a4a38', rock: '#8aa0a8', flower: '#7ec8f0', fence: '#b09a78', roof: '#2e6fa0', wall: '#9a8060' } },
-  { name: 'Autumn Hollow',    pal: { g1: '#b88a38', g2: '#a87a2e', soil: '#6e4428', soil2: '#55331c', leaf: '#c8782a', leaf2: '#a85c1c', canopy: '#d0642a', trunk: '#5a3a20', rock: '#8a7a6a', flower: '#e8503a', fence: '#8a6a40', roof: '#8a3a22', wall: '#8a5a30' } },
+  { name: 'Autumn Hollow',    pal: { g1: '#b88a38', g2: '#a87a2e', soil: '#7c5232', soil2: '#654128', leaf: '#c8782a', leaf2: '#a85c1c', canopy: '#d0642a', trunk: '#5a3a20', rock: '#8a7a6a', flower: '#e8503a', fence: '#8a6a40', roof: '#8a3a22', wall: '#8a5a30' } },
   { name: 'Frostbite Hills',  pal: { g1: '#dbe9ef', g2: '#c8dce6', soil: '#6a5a5a', soil2: '#4e4242', leaf: '#4a8a7a', leaf2: '#35705f', canopy: '#2f6a5f', trunk: '#5a4a40', rock: '#9aaab8', flower: '#8ad0f0', fence: '#9a8a78', roof: '#4a6a8a', wall: '#8a7a68' } },
-  { name: 'Ember Flats',      pal: { g1: '#4e3f3f', g2: '#433535', soil: '#2a1f1f', soil2: '#1c1414', leaf: '#d0502a', leaf2: '#a03a1a', canopy: '#6a3030', trunk: '#2a2020', rock: '#6a5a5a', flower: '#ff8a2a', fence: '#6a5040', roof: '#6a2a2a', wall: '#5a4036' } },
+  { name: 'Ember Flats',      pal: { g1: '#c98a5e', g2: '#b97b50', soil: '#8a5236', soil2: '#74422b', leaf: '#5f9a3a', leaf2: '#4a7e2c', canopy: '#a8502e', trunk: '#5a3424', rock: '#b09080', flower: '#ffb02a', fence: '#8a6048', roof: '#a8402a', wall: '#c8a080' } },
 ];
 export const ADJ = ['Mossy', 'Whispering', 'Crimson', 'Golden', 'Misty', 'Sleepy', 'Thunder', 'Emerald', 'Dusty', 'Lonely', 'Starlit', 'Crooked'];
 export const NOUN = ['Hollow', 'Acres', 'Terrace', 'Ridge', 'Basin', 'Glen', 'Commons', 'Bottoms', 'Heath', 'Orchard', 'Fen', 'Steppe'];
@@ -369,6 +369,22 @@ export const mapTarget = (i) => Math.min(1e300, Math.round(8000 * Math.pow(8, i)
 export const mapValue = (i) => Math.min(1e200, Math.pow(2.5, i));
 
 const cache = new Map();
+// Farm looks by the first word of the name: grass [hue, saturation, lightness], soil, and the hues
+// of tree tops, flowers, roof and walls.
+const FARM_LOOKS = [
+  { g: [95, 40, 46], soil: [28, 38, 37], canopy: 110, flower: 330, roof: 8, wall: 32 },     // Mossy
+  { g: [80, 26, 58], soil: [30, 30, 41], canopy: 95, flower: 285, roof: 200, wall: 40 },    // Whispering: sage
+  { g: [88, 38, 50], soil: [14, 36, 40], canopy: 0, flower: 350, roof: 352, wall: 28 },     // Crimson: red clay, maples
+  { g: [48, 55, 56], soil: [30, 40, 39], canopy: 70, flower: 15, roof: 212, wall: 36 },     // Golden: wheat
+  { g: [158, 24, 62], soil: [25, 22, 43], canopy: 170, flower: 200, roof: 222, wall: 205 },  // Misty: mint
+  { g: [266, 22, 66], soil: [24, 28, 41], canopy: 280, flower: 300, roof: 252, wall: 30 },  // Sleepy: lavender field
+  { g: [175, 28, 46], soil: [25, 26, 37], canopy: 160, flower: 52, roof: 48, wall: 190 },   // Thunder: stormy teal
+  { g: [140, 44, 45], soil: [26, 40, 37], canopy: 145, flower: 45, roof: 18, wall: 34 },    // Emerald
+  { g: [38, 40, 63], soil: [28, 42, 45], canopy: 85, flower: 10, roof: 190, wall: 30 },     // Dusty: sand
+  { g: [68, 25, 56], soil: [30, 30, 41], canopy: 80, flower: 200, roof: 28, wall: 45 },     // Lonely: pale olive
+  { g: [195, 30, 58], soil: [25, 25, 39], canopy: 185, flower: 55, roof: 238, wall: 210 },  // Starlit: twilight blue-green
+  { g: [32, 52, 53], soil: [20, 40, 37], canopy: 22, flower: 50, roof: 200, wall: 30 },     // Crooked: autumn
+];
 export function mapDef(i) {
   if (cache.has(i)) return cache.get(i);
   const r = rng('spud-map-' + i);
@@ -381,12 +397,15 @@ export function mapDef(i) {
     const idx = k % 144, round = Math.floor(k / 144);
     name = `${ADJ[idx % 12]} ${NOUN[(idx * 5 + Math.floor(idx / 12)) % 12]}`;
     if (round > 0) name += round < ROMAN.length ? ROMAN[round] : ` ${round + 1}`;
-    const h = r() * 360, s = 30 + r() * 25, l = 34 + r() * 16;
-    const hh = (h + 140 + r() * 80) % 360;
+    // the look follows the name's first word (Mossy, Golden, Misty…), with a little variety per farm;
+    // grass and soil stay light enough to be easy on the eyes, and soil always looks like soil
+    const t = FARM_LOOKS[idx % 12], j = (n) => (r() - 0.5) * n;
+    const h = t.g[0] + j(12), gs = t.g[1] + j(6), gl = t.g[2] + j(5), sl = t.soil[2] + j(4);
+    const H = (v) => ((v % 360) + 360) % 360;
     pal = {
-      g1: hsl(h, s, l), g2: hsl(h, s, l - 4), soil: hsl(h + 25, 35, 30), soil2: hsl(h + 25, 35, 23),
-      leaf: hsl(h + 10, 50, 36), leaf2: hsl(h + 10, 50, 28), canopy: hsl(h - 10, 45, 30), trunk: hsl(25, 40, 25),
-      rock: hsl(h, 8, 58), flower: hsl(hh, 80, 62), fence: hsl(h + 30, 30, 55), roof: hsl(hh, 50, 40), wall: hsl(h + 30, 30, 42),
+      g1: hsl(H(h), gs, gl), g2: hsl(H(h), gs, gl - 5), soil: hsl(t.soil[0], t.soil[1], sl), soil2: hsl(t.soil[0], t.soil[1], sl - 7),
+      leaf: hsl(105 + j(20), 48, 40), leaf2: hsl(105, 48, 31), canopy: hsl(t.canopy, 42, 36), trunk: hsl(25, 38, 30),
+      rock: hsl(H(h), 8, 64), flower: hsl(t.flower, 80, 64), fence: hsl(30, 28, 62), roof: hsl(t.roof, 52, 44), wall: hsl(t.wall, 26, 56),
     };
   }
   // Decor in the yard to the left of the storehouse.

@@ -961,6 +961,7 @@ export const LANG_HI = {
   "· tier {0}": "· स्तर {0}",
   "· {0} at {1}": "· {1} पर {0}",
   // audit
+  "[i0] Special offers": "[i0] ख़ास ऑफ़र",
   "potatoes picked": "आलू तोड़े",
   "earned": "कमाए",
   "Your farm kept busy while you were away for <0>{0}</0>!": "आपके <0>{0}</0> दूर रहने के दौरान आपका फ़ार्म काम करता रहा!",
