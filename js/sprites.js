@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=31';
-import { rng } from './util.js?v=31';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=32';
+import { rng } from './util.js?v=32';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -670,7 +670,7 @@ export function renderMapBg(def, house = [houseTier(def.i), null]) {
   for (let i = 0; i < 60; i++) { const x = Math.floor(r() * W), y = Math.floor(r() * 62); rect(c, p.g2, x, y, 1, 3); rect(c, p.g2, x + 2, y + 1, 1, 2); }
   // path
   rect(c, 'rgba(210,180,130,.55)', 8, 56, 176, 6);
-  rect(c, 'rgba(210,180,130,.55)', 152, 46, 16, 12);
+  rect(c, 'rgba(210,180,130,.55)', 152, 46, 16, 10); // door path: ends where the main path starts (y 56), so the see-through colours don't double up
   drawHouse(c, p, house[0], house[1]);
   // field
   const fx = GRID.x - 4, fy = GRID.y - 4, fw = GRID.cols * GRID.tile + 8, fh = GRID.rows * GRID.tile + 8;
