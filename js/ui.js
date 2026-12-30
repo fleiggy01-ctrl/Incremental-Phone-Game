@@ -3,25 +3,25 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=25';
+} from './data.js?v=26';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult,
   calReady, calIndex, claimCal, managerOn,
-} from './state.js?v=25';
-import { fmt, fmtTime, fmtCountdown } from './util.js?v=25';
-import { drawThemeSample } from './themes.js?v=25';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=25';
-import { LANGS } from './i18n.js?v=25';
-import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites.js?v=25';
-import { loadBoard } from './leaderboard.js?v=25';
-import { px, portraitURL } from './icons.js?v=25';
-import { isNative, buzz, applySystemBars } from './native.js?v=25';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=25';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=25';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=25';
+} from './state.js?v=26';
+import { fmt, fmtTime, fmtCountdown } from './util.js?v=26';
+import { drawThemeSample } from './themes.js?v=26';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=26';
+import { LANGS } from './i18n.js?v=26';
+import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites.js?v=26';
+import { loadBoard } from './leaderboard.js?v=26';
+import { px, portraitURL } from './icons.js?v=26';
+import { isNative, buzz, applySystemBars } from './native.js?v=26';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=26';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=26';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=26';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
