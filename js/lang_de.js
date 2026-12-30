@@ -994,6 +994,16 @@ export const LANG_DE = {
   "nonillion": "Quintillion",
   "decillion": "Quintilliarde",
   // audit
+  "Sound": "Ton",
+  "Display": "Anzeige",
+  "Game": "Spiel",
+  "Your data": "Deine Daten",
+  "[i0] Send feedback": "[i0] Feedback senden",
+  "Write your message here:": "Schreib deine Nachricht hier:",
+  "Phone": "Handy",
+  "Something went wrong": "Etwas ist schiefgelaufen",
+  "Your farm is saved. Restart the game to carry on. If this keeps happening, please email us from Settings > Send feedback.": "Dein Hof ist gespeichert. Starte das Spiel neu, um weiterzuspielen. Wenn das öfter passiert, schreib uns über Einstellungen > Feedback senden.",
+  "Restart": "Neu starten",
   "Cloud save: on. Last saved just now.": "Cloud-Speicher: an. Gerade eben gespeichert.",
   "Cloud save: on. Last saved {0} ago.": "Cloud-Speicher: an. Vor {0} gespeichert.",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "Tag und Nacht folgen deiner Uhr, mit hellen Fenstern und Glühwürmchen im Dunkeln.",
@@ -1135,6 +1145,7 @@ export const LANG_DE = {
   "Watch an ad: {0} Skill Coins": "Werbung ansehen: {0} Skill-Münzen",
   "Only plays when you tap.": "Läuft nur, wenn du tippst.",
   "Stacks up to {0} hours.": "Stapelbar bis {0} Stunden.",
+  _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },
   _noun: { Hollow: ['Mulde', 'e'], Acres: ['Äcker', 'e'], Terrace: ['Terrasse', 'e'], Ridge: ['Grat', 'er'], Basin: ['Becken', 'es'], Glen: ['Tal', 'es'], Commons: ['Allmende', 'e'], Bottoms: ['Auen', 'e'], Heath: ['Heide', 'e'], Orchard: ['Obstgarten', 'er'], Fen: ['Moor', 'es'], Steppe: ['Steppe', 'e'] },

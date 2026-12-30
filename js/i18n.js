@@ -4,7 +4,7 @@
 // Frostbite Hills" share one key. Keys are looked up in the language's table (js/lang.js);
 // anything missing stays in English, so the game never shows a blank.
 // Text split by <b> and similar tags is translated as a whole, with the tags kept in place.
-import { LANG_TABLES } from './lang.js?v=47';
+import { LANG_TABLES } from './lang.js?v=48';
 
 export const LANGS = [
   ['en', 'English'], ['es', 'Español'], ['pt', 'Português'], ['de', 'Deutsch'], ['id', 'Bahasa Indonesia'],
@@ -89,7 +89,14 @@ function timeVal(v) {
   const m = table && table._time && v.match(TIME);
   return m && table._time[m[3]] ? m[1] + table._time[m[3]].replace('{0}', m[2]) : null;
 }
-const fillVal = (v) => (table && (table[v] || mapName(v) || timeVal(v))) || v;
+// Numbers inside text use the language's own punctuation (the table's _num): "3,20K" and "1.750"
+// in German, "1 750" in Russian. Versions ("v1.0.0") and ranks ("#3") are left alone.
+function localNum(v) {
+  const n = table && table._num;
+  if (!n || !/^[+\-−]?(?:A?\$|[x×])?\d/.test(v)) return v;
+  return v.replace(/\d[\d.,]*\d/g, (m) => m.replace(/[.,]/g, (c) => (c === '.' ? n.dec : n.group)));
+}
+const fillVal = (v) => (table && (table[v] || mapName(v) || localNum(timeVal(v) || v))) || v;
 function fill(tpl, vals) { return tpl.replace(/\{(\d+)\}/g, (_, i) => (vals[+i] != null ? fillVal(vals[+i]) : '')); }
 
 // Loose match: the same words with icon and tag markers numbered differently, or bold missing.

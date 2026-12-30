@@ -1,30 +1,30 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost } from './data.js?v=47';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost } from './data.js?v=48';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
   startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush,
   startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers,
-} from './state.js?v=47';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } from './sprites.js?v=47';
-import { dayPhase, drawDayNight } from './daynight.js?v=47';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=47';
-import { startTitle, stopTitle } from './title.js?v=47';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=47';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=47';
-import { initAlerts } from './alerts.js?v=47';
-import { celebrate, countUp, setCoinLanding, trophy, soilPuff, stepDigFx, drawDigFx, shakeOffset } from './fx.js?v=47';
+} from './state.js?v=48';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } from './sprites.js?v=48';
+import { dayPhase, drawDayNight } from './daynight.js?v=48';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=48';
+import { startTitle, stopTitle } from './title.js?v=48';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=48';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=48';
+import { initAlerts } from './alerts.js?v=48';
+import { celebrate, countUp, setCoinLanding, trophy, soilPuff, stepDigFx, drawDigFx, shakeOffset } from './fx.js?v=48';
 setCoinLanding(() => sfx.land());
-import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js?v=47';
-import { gameNames } from './names.js?v=47';
-import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=47';
-import { px, hydrateIcons } from './icons.js?v=47';
-import { sfx, unlockAudio, suspendAudio, resumeAudio, setMusicMood, ambient, setRain } from './audio.js?v=47';
-import { isNative, initNative, buzz, askForReview } from './native.js?v=47';
-import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=47';
-import { initCloud, uploadNow } from './cloud.js?v=47';
-import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=47';
-import { submitScore } from './leaderboard.js?v=47';
-import { numberInWords, fmt, fmtTime, clamp, dayKey } from './util.js?v=47';
+import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js?v=48';
+import { gameNames } from './names.js?v=48';
+import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=48';
+import { px, hydrateIcons } from './icons.js?v=48';
+import { sfx, unlockAudio, suspendAudio, resumeAudio, setMusicMood, ambient, setRain } from './audio.js?v=48';
+import { isNative, initNative, buzz, askForReview } from './native.js?v=48';
+import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=48';
+import { initCloud, uploadNow } from './cloud.js?v=48';
+import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=48';
+import { submitScore } from './leaderboard.js?v=48';
+import { numberInWords, fmt, fmtTime, clamp, dayKey } from './util.js?v=48';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -101,7 +101,8 @@ const goldenWait = () => { const e = goldenTiming().every; return e[0] + Math.ra
 const HOP = 0.16; // a hand-dug plot hops for this long (seconds)
 const plotCenter = (i) => ({ x: GRID.x + (i % GRID.cols) * GRID.tile + GRID.tile / 2, y: GRID.y + Math.floor(i / GRID.cols) * GRID.tile + 8 });
 
-function floater(x, y, text, color = '#fff', life = 0.9, coin = false) { floaters.push({ x, y, text, color, life, max: life, coin }); }
+// numbers on the farm use the language's punctuation too (t() turns 3.20K into 3,20K in German)
+function floater(x, y, text, color = '#fff', life = 0.9, coin = false) { floaters.push({ x, y, text: /\d/.test(text) ? t(text) : text, color, life, max: life, coin }); }
 function popPotatoes(x, y, n) {
   for (let i = 0; i < n; i++) pops.push({ x, y, vx: (Math.random() - 0.5) * 50, vy: -40 - Math.random() * 40, life: 0.6 });
 }
@@ -269,7 +270,7 @@ function drawMerchant() {
   R('#ffffff', 1, -29 + bob, 10, 7); R('#ffffff', 3, -22 + bob, 2, 1); R('#2a1a10', 5, -27 + bob, 2, 1); R('#2a1a10', 3, -27 + bob, 1, 3); R('#2a1a10', 8, -27 + bob, 1, 3);
 }
 // Test hook, only when the game is opened as a local file (never in the app or online).
-if (location.protocol === 'file:') window.__spud = { merchant: (kind = 'boost') => { merchant = { life: MERCHANT.stays, kind }; }, weather: (k) => startWeather(k), hour: undefined, toast: (m) => toast(m) };
+if (location.protocol === 'file:') window.__spud = { merchant: (kind = 'boost') => { merchant = { life: MERCHANT.stays, kind }; }, weather: (k) => startWeather(k), hour: undefined, toast: (m) => toast(m), G };
 function tapMerchant() {
   const m = MERCHANT, k = merchant.kind;
   const html = k === 'boost'
@@ -734,12 +735,46 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
   navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache is optional */ });
 }
 
+// ---------- safety net ----------
+// If something in the code goes wrong, the farm is saved straight away. Only if the game can't
+// carry on (an error while starting, or errors over and over) does it show a calm message with
+// a Restart button. Errors from other scripts (browser extensions) are ignored.
+let booted = false, crashShown = false;
+const recentErrors = [];
+function onError(err, file) {
+  if (file && !/spudillion|\/js\/|^file:|capacitor|localhost/i.test(file)) return;
+  try { save(); } catch (e) { /* keep going */ }
+  const now = Date.now();
+  recentErrors.push(now);
+  while (recentErrors.length && now - recentErrors[0] > 10e3) recentErrors.shift();
+  if (crashShown || (booted && recentErrors.length < 5)) return;
+  crashShown = true;
+  const tr = (x) => { try { return t(x); } catch (e) { return x; } };
+  const box = document.createElement('div');
+  box.id = 'crash';
+  box.innerHTML = '<div class="card"><h3></h3><p></p><button class="big" type="button"></button></div>';
+  box.querySelector('h3').textContent = tr('Something went wrong');
+  box.querySelector('p').textContent = tr('Your farm is saved. Restart the game to carry on. If this keeps happening, please email us from Settings > Send feedback.');
+  const b = box.querySelector('button');
+  b.textContent = tr('Restart');
+  b.onclick = () => location.reload();
+  (document.getElementById('app') || document.body).appendChild(box);
+  console.error(err);
+}
+window.addEventListener('error', (e) => onError(e.error || e.message, e.filename));
+window.addEventListener('unhandledrejection', (e) => {
+  // a refused promise in a plugin (ads, store, cloud) is not a reason to stop the game
+  const r = e.reason;
+  if (r && /ads|admob|purchase|billing|revenuecat|games|cloud|network|fetch/i.test(String(r.message || r))) return;
+  onError(r, '');
+});
+
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '47';
+const BUILD = '48';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }
 }
 if (stale) location.reload();
-else boot();
+else { boot(); booted = true; }

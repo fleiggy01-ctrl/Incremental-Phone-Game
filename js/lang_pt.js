@@ -991,6 +991,16 @@ export const LANG_PT = {
   "nonillion": "nonilhão",
   "decillion": "decilhão",
   // audit
+  "Sound": "Som",
+  "Display": "Tela",
+  "Game": "Jogo",
+  "Your data": "Seus dados",
+  "[i0] Send feedback": "[i0] Enviar opinião",
+  "Write your message here:": "Escreva sua mensagem aqui:",
+  "Phone": "Celular",
+  "Something went wrong": "Algo deu errado",
+  "Your farm is saved. Restart the game to carry on. If this keeps happening, please email us from Settings > Send feedback.": "Sua fazenda está salva. Reinicie o jogo para continuar. Se isso continuar acontecendo, escreva para nós em Ajustes > Enviar opinião.",
+  "Restart": "Reiniciar",
   "Cloud save: on. Last saved just now.": "Save na nuvem: ligado. Salvo agora mesmo.",
   "Cloud save: on. Last saved {0} ago.": "Save na nuvem: ligado. Salvo há {0}.",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "O dia e a noite seguem o seu relógio, com janelas acesas e vaga-lumes no escuro.",
@@ -1133,6 +1143,7 @@ export const LANG_PT = {
   "Only plays when you tap.": "Só toca quando você toca.",
   "Stacks up to {0} hours.": "Acumula até {0} horas.",
   _pl: 's', // plural ending for words like "papa{2}"
+  _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "Musgoso", f: "Musgosa", mp: "Musgosos", fp: "Musgosas" },

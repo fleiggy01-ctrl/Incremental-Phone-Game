@@ -74,6 +74,13 @@ function potatoAt(x, y, box, cx, cy) {
   const ch = POTATO[gy][gx];
   return ch === '.' ? null : [...PAL[ch], 255];
 }
+// The potato as a single-colour shape (white, transparent where the face details are).
+function monoAt(x, y, box, cx, cy) {
+  const s = box / 24, gx = Math.floor((x - (cx - box / 2)) / s), gy = Math.floor((y - (cy - box / 2)) / s);
+  if (gx < 0 || gy < 0 || gx >= 24 || gy >= 24) return [0, 0, 0, 0];
+  const ch = POTATO[gy][gx];
+  return ch === '.' || ch === 'e' || ch === 'm' || ch === 'c' ? [0, 0, 0, 0] : [255, 255, 255, 255];
+}
 // Background: grass with a strip of soil at the bottom, in chunky pixels.
 function backgroundAt(x, y, size) {
   const s = size / 24, gx = Math.floor(x / s), gy = Math.floor(y / s);
@@ -102,6 +109,9 @@ if (existsSync(new URL('android/app/src/main/res/', root))) {
     // adaptive layers (108dp canvas, launcher masks to the centre ~72dp): keep the potato inside the safe zone
     write(`android/app/src/main/res/mipmap-${d}/ic_launcher_foreground.png`, png(layer, (x, y) => potatoAt(x, y, layer * 0.62, layer / 2, layer * 0.53) || [0, 0, 0, 0]));
     write(`android/app/src/main/res/mipmap-${d}/ic_launcher_background.png`, png(layer, (x, y) => backgroundAt(x, y, layer)));
+    // themed icon (Android 13+): one colour, the phone tints it. Only the shape counts, so the eyes,
+    // mouth and cheeks are cut out to keep the face readable.
+    write(`android/app/src/main/res/mipmap-${d}/ic_launcher_monochrome.png`, png(layer, (x, y) => monoAt(x, y, layer * 0.62, layer / 2, layer * 0.53)));
   }
 }
 console.log('icons written');
