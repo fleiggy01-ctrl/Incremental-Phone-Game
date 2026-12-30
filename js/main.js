@@ -1,25 +1,27 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, SHOP, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName } from './data.js?v=24';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName } from './data.js?v=25';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
   startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush,
   startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady,
-} from './state.js?v=24';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier } from './sprites.js?v=24';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=24';
-import { startTitle, stopTitle } from './title.js?v=24';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=24';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=24';
-import { initAlerts } from './alerts.js?v=24';
-import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=24';
-import { px, hydrateIcons } from './icons.js?v=24';
-import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=24';
-import { isNative, initNative, buzz, askForReview } from './native.js?v=24';
-import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=24';
-import { initCloud, uploadNow } from './cloud.js?v=24';
-import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=24';
-import { submitScore } from './leaderboard.js?v=24';
-import { fmt, fmtTime, clamp, dayKey } from './util.js?v=24';
+} from './state.js?v=25';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier } from './sprites.js?v=25';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=25';
+import { startTitle, stopTitle } from './title.js?v=25';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=25';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=25';
+import { initAlerts } from './alerts.js?v=25';
+import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys } from './i18n.js?v=25';
+import { gameNames } from './names.js?v=25';
+import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=25';
+import { px, hydrateIcons } from './icons.js?v=25';
+import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=25';
+import { isNative, initNative, buzz, askForReview } from './native.js?v=25';
+import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=25';
+import { initCloud, uploadNow } from './cloud.js?v=25';
+import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=25';
+import { submitScore } from './leaderboard.js?v=25';
+import { fmt, fmtTime, clamp, dayKey } from './util.js?v=25';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -206,11 +208,11 @@ function render() {
   const bl = boostLeft();
   if (bl > 0 && rushLeft() <= 0) {
     const h = Math.floor(bl / 3600), m = Math.floor((bl % 3600) / 60), sec = Math.floor(bl % 60);
-    drawPixelText(ctx, `CASH X${SHOP.boost.mult}  ${h ? h + ':' + String(m).padStart(2, '0') : m}:${String(sec).padStart(2, '0')}`, W / 2, GRID.y - 3, '#9aff7a', '#103a10');
+    drawPixelText(ctx, `${t('CASH')} X${SHOP.boost.mult}  ${h ? h + ':' + String(m).padStart(2, '0') : m}:${String(sec).padStart(2, '0')}`, W / 2, GRID.y - 3, '#9aff7a', '#103a10');
   }
   const rl = rushLeft();
   if (rl > 0) {
-    drawPixelText(ctx, `GOLDEN RUSH X${GOLDEN.mult}  ${Math.ceil(rl)}S`, W / 2, GRID.y - 3, Math.floor(time * 4) % 2 ? '#ffe060' : '#ffffff', '#3a2000');
+    drawPixelText(ctx, `${t('GOLDEN RUSH')} X${GOLDEN.mult}  ${Math.ceil(rl)}S`, W / 2, GRID.y - 3, Math.floor(time * 4) % 2 ? '#ffe060' : '#ffffff', '#3a2000');
   }
   ctx.restore();
 }
@@ -374,7 +376,7 @@ canvas.addEventListener('pointerdown', (e) => {
     if (Math.abs(p.x - g.x) <= 12 && Math.abs(p.y - g.y) <= 12) {
       golden = null; goldenNext = goldenWait();
       startRush();
-      floater(g.x, g.y - 10, 'GOLDEN RUSH!', '#ffd84a', 1.6);
+      floater(g.x, g.y - 10, t('GOLDEN RUSH!'), '#ffd84a', 1.6);
       sfx.crit(); buzz('heavy');
       toast(`Golden Rush! Tools and basket x${GOLDEN.mult} for ${GOLDEN.rush} seconds.`, 'star');
       return;
@@ -437,6 +439,12 @@ function startGame() {
 
 function boot() {
   const had = load();
+  pickLang(G.s.settings.lang);
+  setNames(gameNames());
+  setMapWords(ADJ, NOUN);
+  // building translation tables: '#collect' on a local file records every English phrase shown
+  if (location.protocol === 'file:' && location.hash === '#collect') window.__keys = collectKeys();
+  startTranslating();
   ensureDaily();
   initAlerts();
   applyTextSize();
@@ -558,10 +566,10 @@ const titleArt = {};
 function drawTitleArt() {
   const set = (id, cv) => { const img = $(id); img.src = cv.toDataURL(); titleArt[id] = cv; };
   set('logo-img', logoCanvas('Spudillion'));
-  set('tag-img', signCanvas(['From humble spud', 'to potato empire']));
-  set('play-img', buttonCanvas('Play'));
-  set('legal-img', creditCanvas([`© ${GAME.year} Busted Plugger Studios`, 'All rights reserved']));
-  const press = buttonCanvas('Play', true).toDataURL(), rest = $('play-img').src;
+  set('tag-img', signCanvas([t('From humble spud'), t('to potato empire')]));
+  set('play-img', buttonCanvas(t('Play')));
+  set('legal-img', creditCanvas([`© ${GAME.year} Busted Plugger Studios`, t('All rights reserved')]));
+  const press = buttonCanvas(t('Play'), true).toDataURL(), rest = $('play-img').src;
   $('play').addEventListener('pointerdown', () => { $('play-img').src = press; });
   for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) $('play').addEventListener(ev, () => { $('play-img').src = rest; });
   sizeTitleArt();
@@ -602,7 +610,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '24';
+const BUILD = '25';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

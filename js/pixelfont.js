@@ -60,6 +60,16 @@ const pixCache = new Map();
 export function drawPixelText(c, text, x, y, color = '#fff', outline = '#2a1a10') {
   const key = text + color + outline;
   let cv = pixCache.get(key);
+  if (!cv && !hasGlyphs(text)) {
+    // other alphabets: the phone's font, small and outlined like the pixel text
+    const f = 'bold 9px system-ui, "Noto Sans", sans-serif', meas = document.createElement('canvas').getContext('2d');
+    meas.font = f;
+    cv = document.createElement('canvas'); cv.width = Math.ceil(meas.measureText(text).width) + 4; cv.height = 13;
+    const cc = cv.getContext('2d');
+    cc.font = f; cc.textBaseline = 'alphabetic'; cc.lineWidth = 2.5; cc.strokeStyle = outline; cc.fillStyle = color;
+    cc.strokeText(text, 2, 10); cc.fillText(text, 2, 10);
+    pixCache.set(key, cv);
+  }
   if (!cv) {
     const chars = [...String(text).toUpperCase()].map((ch) => G[ch] || G[' ']);
     const w = chars.reduce((a, g) => a + g[0].length + 1, 0) + 1, h = 9;
@@ -88,7 +98,23 @@ export function drawPixelText(c, text, x, y, color = '#fff', outline = '#2a1a10'
 }
 
 // A pixel mask (rows of 0/1) for one line of text.
+// Text the pixel font can't draw (other alphabets, accents): drawn with the phone's font at the
+// same height, then snapped to pixels so it still looks like pixel art.
+const hasGlyphs = (text) => [...text.toUpperCase()].every((ch) => G[ch]);
+function fontMask(text, h) {
+  const cv = document.createElement('canvas'), c = cv.getContext('2d');
+  const font = `bold ${h}px system-ui, "Noto Sans", sans-serif`;
+  c.font = font;
+  const w = Math.max(1, Math.ceil(c.measureText(text).width));
+  cv.width = w; cv.height = h + Math.ceil(h * 0.3);
+  c.font = font; c.textBaseline = 'alphabetic'; c.fillStyle = '#000';
+  c.fillText(text, 0, h);
+  const d = c.getImageData(0, 0, cv.width, cv.height).data;
+  const m = Array.from({ length: cv.height }, (_, y) => Uint8Array.from({ length: w }, (_, x) => (d[(y * w + x) * 4 + 3] > 110 ? 1 : 0)));
+  return { m, w, h: cv.height };
+}
 function lineMask(text, scale = 1, gap = 1) {
+  if (!hasGlyphs(text)) return fontMask(text, Math.max(11, 7 * scale));
   const glyphs = [...text.toUpperCase()].map((ch) => G[ch] || G[' ']);
   const w = glyphs.reduce((s, g) => s + g[0].length * scale + gap * scale, -gap * scale);
   const h = 7 * scale;
@@ -176,7 +202,8 @@ export function logoCanvas(text = 'Spudillion') {
 // Ropes only make sense when the board hangs from something, so they are off by default.
 export function signCanvas(lines, { ropes = false } = {}) {
   const masks = lines.map((l) => lineMask(l, 1, 1));
-  const tw = Math.max(...masks.map((m) => m.w)), LH = 9;
+  // LH: 9 for the pixel font; taller for lines drawn with the phone's font (other alphabets)
+  const tw = Math.max(...masks.map((m) => m.w)), LH = Math.max(9, ...masks.map((m) => m.h + 1));
   const W = tw + 16, H = masks.length * LH + 9, top = ropes ? 4 : 0;
   const [cv, c] = canvas(W, H + top);
   const R = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
@@ -225,7 +252,8 @@ export function buttonCanvas(label = 'Play', pressed = false) {
 // ---- small credit text: cream with a dark outline ----
 export function creditCanvas(lines) {
   const masks = lines.map((l) => lineMask(l, 1, 1));
-  const tw = Math.max(...masks.map((m) => m.w)), LH = 9;
+  // LH: 9 for the pixel font; taller for lines drawn with the phone's font (other alphabets)
+  const tw = Math.max(...masks.map((m) => m.w)), LH = Math.max(9, ...masks.map((m) => m.h + 1));
   const W = tw + 4, H = masks.length * LH + 2;
   const [cv, c] = canvas(W, H);
   masks.forEach((mk, i) => {

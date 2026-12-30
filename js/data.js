@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=24';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=25';
 
 export const GAME = {
   name: 'Spudillion',
@@ -353,8 +353,8 @@ const HAND_MAPS = [
   { name: 'Frostbite Hills',  pal: { g1: '#dbe9ef', g2: '#c8dce6', soil: '#6a5a5a', soil2: '#4e4242', leaf: '#4a8a7a', leaf2: '#35705f', canopy: '#2f6a5f', trunk: '#5a4a40', rock: '#9aaab8', flower: '#8ad0f0', fence: '#9a8a78', roof: '#4a6a8a', wall: '#8a7a68' } },
   { name: 'Ember Flats',      pal: { g1: '#4e3f3f', g2: '#433535', soil: '#2a1f1f', soil2: '#1c1414', leaf: '#d0502a', leaf2: '#a03a1a', canopy: '#6a3030', trunk: '#2a2020', rock: '#6a5a5a', flower: '#ff8a2a', fence: '#6a5040', roof: '#6a2a2a', wall: '#5a4036' } },
 ];
-const ADJ = ['Mossy', 'Whispering', 'Crimson', 'Golden', 'Misty', 'Sleepy', 'Thunder', 'Emerald', 'Dusty', 'Lonely', 'Starlit', 'Crooked'];
-const NOUN = ['Hollow', 'Acres', 'Terrace', 'Ridge', 'Basin', 'Glen', 'Commons', 'Bottoms', 'Heath', 'Orchard', 'Fen', 'Steppe'];
+export const ADJ = ['Mossy', 'Whispering', 'Crimson', 'Golden', 'Misty', 'Sleepy', 'Thunder', 'Emerald', 'Dusty', 'Lonely', 'Starlit', 'Crooked'];
+export const NOUN = ['Hollow', 'Acres', 'Terrace', 'Ridge', 'Basin', 'Glen', 'Commons', 'Bottoms', 'Heath', 'Orchard', 'Fen', 'Steppe'];
 const ROMAN = ['', ' II', ' III', ' IV', ' V', ' VI', ' VII', ' VIII', ' IX', ' X'];
 
 const DECOR = ['tree', 'bush', 'rock', 'flowers', 'pond', 'scarecrow', 'well', 'barrel', 'hay', 'stump', 'mushroom'];
