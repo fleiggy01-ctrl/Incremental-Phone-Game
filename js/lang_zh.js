@@ -964,6 +964,11 @@ export const LANG_ZH = {
   s: '\u200b',
   es: '\u200b',
   // farm names: "<adjective><noun>"
+  // shop: ad rewards
+  "[i0] Ad rewards: {0} of {1} left today": "[i0] 广告奖励：今天还剩 {0}/{1} 次",
+  "Watch an ad: {0} Skill Coins": "看广告：{0} 技能币",
+  "Only plays when you tap.": "只在你点击时播放。",
+  "Stacks up to {0} hours.": "最多可叠加 {0} 小时。",
   _adj: { Mossy: '青苔', Whispering: '低语', Crimson: '赤红', Golden: '金色', Misty: '薄雾', Sleepy: '瞌睡', Thunder: '雷鸣', Emerald: '翡翠', Dusty: '尘土', Lonely: '孤独', Starlit: '星光', Crooked: '弯弯' },
   _noun: { Hollow: '山谷', Acres: '田野', Terrace: '梯田', Ridge: '山脊', Basin: '盆地', Glen: '幽谷', Commons: '公地', Bottoms: '洼地', Heath: '荒原', Orchard: '果园', Fen: '沼泽', Steppe: '草原' },
   _map: (adj, noun) => `${adj}${noun}`,

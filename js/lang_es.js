@@ -960,6 +960,11 @@ export const LANG_ES = {
   "Halo": "Halo",
   "Sparkle Trail": "Estela brillante",
   "Wings": "Alas",
+  // shop: ad rewards
+  "[i0] Ad rewards: {0} of {1} left today": "[i0] Premios por anuncios: quedan {0} de {1} hoy",
+  "Watch an ad: {0} Skill Coins": "Mira un anuncio: {0} monedas de talento",
+  "Only plays when you tap.": "Solo se reproduce cuando tocas.",
+  "Stacks up to {0} hours.": "Se acumula hasta {0} horas.",
   _pl: 's', // plural ending for words like "papa{2}"
   _adj: {
     Mossy: { m: 'Musgoso', f: 'Musgosa' }, Whispering: { m: 'Susurrante', f: 'Susurrante' },
