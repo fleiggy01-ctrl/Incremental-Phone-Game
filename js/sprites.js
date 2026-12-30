@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=26';
-import { rng } from './util.js?v=26';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=27';
+import { rng } from './util.js?v=27';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -625,7 +625,8 @@ export function drawHouse(c, p, tier) {
   // door
   rect(c, '#4a2e18', 152, 34, 16, 16); rect(c, '#6a4a2a', 153, 35, 14, 15); rect(c, '#f1c40f', 164, 42, 2, 2);
   if (has(6)) { rect(c, trim, 151, 33, 18, 1); rect(c, trim, 151, 34, 1, 16); rect(c, trim, 168, 34, 1, 16); }
-  if (has(5)) { rect(c, '#3a3a3a', 171, 36, 3, 1); rect(c, '#ffd84a', 171, 37, 3, 3); rect(c, '#fff8c0', 172, 38, 1, 1); }
+  // door lantern: hangs from a small bracket on the door frame (later the porch post), below the window
+  if (has(5)) { rect(c, '#3a3a3a', 169, 37, 2, 1); rect(c, '#3a3a3a', 170, 38, 3, 1); rect(c, '#ffd84a', 170, 39, 3, 3); rect(c, '#fff8c0', 171, 40, 1, 1); rect(c, '#3a3a3a', 170, 42, 3, 1); }
   // windows: 7x7 panes with a centred cross, the same height on both sides and mirrored around
   // the door (x 160), so shutters never touch the corner trim, the porch posts or the lantern
   const win = (x, y, shutters) => {
