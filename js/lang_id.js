@@ -960,6 +960,13 @@ export const LANG_ID = {
   "· cleared {0}x": "· selesai {0}x",
   "· tier {0}": "· tingkat {0}",
   "· {0} at {1}": "· {0} di {1}",
+  // Me > House sides, reset in Settings
+  "Left": "Kiri",
+  "Right": "Kanan",
+  "Shutters": "Daun jendela",
+  "This starts your farm over. It can't be undone.": "Ini memulai ladangmu dari awal. Tidak bisa dibatalkan.",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>Yang tetap ada:</0> baju, item, dan tema yang dibeli di Toko, hadiah Tanam Ulang, dan pencapaian yang sudah diklaim.[i1]<2>Yang hilang:</2> uang, Koin Skill, upgrade, alat, skill, ladang, Kentang Bibit, dan penampilan yang dibuka dengan memanen kentang. Simpanan awanmu juga diganti.",
+  "Your farmhouse looks like this on every farm. Tap Left or Right to put windows, flower boxes, lanterns and shutters on either side or both, or tap Automatic to go back.": "Rumah ladangmu terlihat seperti ini di setiap ladang. Ketuk Kiri atau Kanan untuk memasang jendela, kotak bunga, lentera, dan daun jendela di salah satu sisi atau keduanya, atau ketuk Otomatis untuk kembali.",
   // Me > House, and popups split by paragraph
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"Aku tukar penghasilan satu jam dengan {0} Koin Skill.\"",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"Bayar aku {0} dari uangmu, dan aku akan menyetel alatmu: {1} selama {2} menit.\"",

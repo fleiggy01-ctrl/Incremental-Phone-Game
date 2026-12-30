@@ -960,6 +960,13 @@ export const LANG_RU = {
 "· cleared {0}x": "· пройдено {0}x",
 "· tier {0}": "· ступень {0}",
 "· {0} at {1}": "· {0} на {1}",
+  // Me > House sides, reset in Settings
+  "Left": "Слева",
+  "Right": "Справа",
+  "Shutters": "Ставни",
+  "This starts your farm over. It can't be undone.": "Так твоя ферма начнётся заново. Это нельзя отменить.",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>Останется:</0> наряды, вещи и темы, купленные в магазине, награды Пересадки и полученные достижения.[i1]<2>Пропадёт:</2> деньги, монеты навыков, улучшения, орудия, навыки, фермы, семенная картошка и наряды, открытые за выкопанную картошку. Облачное сохранение тоже заменится.",
+  "Your farmhouse looks like this on every farm. Tap Left or Right to put windows, flower boxes, lanterns and shutters on either side or both, or tap Automatic to go back.": "Твой дом выглядит так на каждой ферме. Нажми «Слева» или «Справа», чтобы поставить стеклянные окна, ящики с цветами, фонари у двери и ставни с одной стороны или с обеих, или нажми «Авто», чтобы вернуться.",
   // Me > House, and popups split by paragraph
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "«Я обменяю час твоего дохода на монеты навыков: {0}».",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "«Заплати мне {0} своих денег, и я настрою твои орудия: {1} на {2} мин.»",

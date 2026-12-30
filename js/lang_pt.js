@@ -961,6 +961,13 @@ export const LANG_PT = {
   "· tier {0}": "· nível {0}",
   "· {0} at {1}": "· {0} com {1}",
   // farm names: nouns carry their gender/number (m, f, mp, fp); adjectives have all four forms
+  // Me > House sides, reset in Settings
+  "Left": "Esquerda",
+  "Right": "Direita",
+  "Shutters": "Venezianas",
+  "This starts your farm over. It can't be undone.": "Isso reinicia sua fazenda. Não dá para desfazer.",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>Você mantém:</0> roupas, itens e temas comprados na Loja, recompensas de Replantio e conquistas resgatadas.[i1]<2>Você perde:</2> dinheiro, Moedas de Habilidade, melhorias, ferramentas, habilidades, fazendas, Batatas-semente e visuais liberados ao colher batatas. Seu save na nuvem também é substituído.",
+  "Your farmhouse looks like this on every farm. Tap Left or Right to put windows, flower boxes, lanterns and shutters on either side or both, or tap Automatic to go back.": "Sua casa da fazenda fica assim em todas as fazendas. Toque em Esquerda ou Direita para colocar janelas, jardineiras de flores, lanternas e venezianas de um lado, do outro ou dos dois, ou toque em Automático para voltar.",
   // Me > House, and popups split by paragraph
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"Eu troco uma hora de ganhos por {0} Moedas de Habilidade.\"",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"Me pague {0} do seu dinheiro e eu ajusto suas ferramentas: {1} por {2} minutos.\"",

@@ -960,6 +960,13 @@ export const LANG_HI = {
   "· cleared {0}x": "· {0} बार पूरा किया",
   "· tier {0}": "· स्तर {0}",
   "· {0} at {1}": "· {1} पर {0}",
+  // Me > House sides, reset in Settings
+  "Left": "बायाँ",
+  "Right": "दायाँ",
+  "Shutters": "शटर",
+  "This starts your farm over. It can't be undone.": "इससे आपका फ़ार्म फिर से शुरू हो जाएगा। इसे वापस नहीं किया जा सकता।",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>आपके पास रहेंगे:</0> दुकान से ख़रीदी हुई पोशाकें, चीज़ें और थीम, रीप्लांट इनाम और ले लिए गए अचीवमेंट।[i1]<2>आप खोएँगे:</2> कैश, हुनर सिक्के, अपग्रेड, औज़ार, हुनर, फ़ार्म, बीज आलू और आलू चुनकर खुले लुक। आपका क्लाउड सेव भी बदल जाएगा।",
+  "Your farmhouse looks like this on every farm. Tap Left or Right to put windows, flower boxes, lanterns and shutters on either side or both, or tap Automatic to go back.": "हर फ़ार्म पर आपका फ़ार्महाउस ऐसा दिखता है। शीशे की खिड़की, फूलों का डिब्बा, दरवाज़े की लालटेन और शटर को एक तरफ़ या दोनों तरफ़ लगाने के लिए बायाँ या दायाँ पर टैप करें, या वापस जाने के लिए अपने आप पर टैप करें।",
   // Me > House, and popups split by paragraph
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"मैं एक घंटे की कमाई के बदले तुम्हें {0} हुनर सिक्के दूँगा।\"",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"मुझे अपनी नकदी में से {0} दो, और मैं तुम्हारे औज़ार ट्यून कर दूँगा: {1}, {2} मिनट के लिए।\"",

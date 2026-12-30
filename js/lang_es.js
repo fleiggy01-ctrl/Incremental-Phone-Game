@@ -960,6 +960,13 @@ export const LANG_ES = {
   "Halo": "Halo",
   "Sparkle Trail": "Estela brillante",
   "Wings": "Alas",
+  // Me > House sides, reset in Settings
+  "Left": "Izquierda",
+  "Right": "Derecha",
+  "Shutters": "Postigos",
+  "This starts your farm over. It can't be undone.": "Esto reinicia tu granja. No se puede deshacer.",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>Conservas:</0> trajes, artículos y temas comprados en la Tienda, recompensas de Replantar y logros reclamados.[i1]<2>Pierdes:</2> dinero, monedas de talento, mejoras, herramientas, talentos, granjas, papas semilla y looks desbloqueados al recoger papas. Tu partida en la nube también se reemplaza.",
+  "Your farmhouse looks like this on every farm. Tap Left or Right to put windows, flower boxes, lanterns and shutters on either side or both, or tap Automatic to go back.": "Tu casa de campo se ve así en todas las granjas. Toca Izquierda o Derecha para poner ventanas, jardineras, faroles y postigos a un lado, al otro o a ambos, o toca Automático para volver.",
   // Me > House, and popups split by paragraph
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"Te cambio una hora de ganancias por {0} monedas de talento.\"",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"Págame {0} de tu dinero y ajusto tus herramientas: {1} durante {2} minutos.\"",

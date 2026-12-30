@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=32';
-import { rng } from './util.js?v=32';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=33';
+import { rng } from './util.js?v=33';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -603,9 +603,24 @@ export const houseTier = (map) => Math.min(map, HOUSE_STEPS.length - 1);
 // The farmhouse on a farm: automatic (one more upgrade on each new farm) or the player's own pick
 // from Me > House, used on every farm. Returns [highest step allowed, picked steps or null].
 export const houseFor = (s, map) => (Array.isArray(s.house) ? [houseTier(s.unlockedMax), s.house] : [houseTier(map), null]);
+// Things that come in a left and a right (Me > House can show either side or both). In the picked
+// list they are '1L', '1R'…; everything else is just its step number.
+export const HOUSE_PAIRS = [1, 3, 5, 7]; // glass window, flower box, door lantern, shutters
+// The automatic farmhouse as a picked list: the left window first, the right one with "Second window"
+export function autoHouse(tier) {
+  const out = [];
+  for (let n = 1; n <= tier; n++) {
+    if (!HOUSE_PAIRS.includes(n)) { out.push(n); continue; }
+    if (n === 1) out.push('1L'); else if (n === 3) out.push('3L'); else out.push(`${n}L`, `${n}R`);
+  }
+  if (tier >= 7) out.push('1R', ...(tier >= 3 ? ['3R'] : []));
+  return out;
+}
 
 export function drawHouse(c, p, tier, pick = null) {
-  const has = (n) => (pick ? n <= tier && pick.includes(n) : tier >= n);
+  const list = pick || autoHouse(tier);
+  const has = (n) => n <= tier && list.includes(n);
+  const side = (n, sd) => n <= tier && list.includes(`${n}${sd}`); // sd: 'L' or 'R'
   const trim = '#f0e8d8';
   rect(c, 'rgba(0,0,0,.2)', 134, 48, 54, 4);
   // walls: rough uneven planks at first, neat boards later
@@ -633,8 +648,8 @@ export function drawHouse(c, p, tier, pick = null) {
   if (has(6)) { rect(c, trim, 151, 33, 18, 1); rect(c, trim, 151, 34, 1, 16); rect(c, trim, 168, 34, 1, 16); }
   // door lanterns: a matching pair on brackets either side of the door frame (on the porch posts
   // from the awning on), below the windows and flower box
-  if (has(5)) {
-    for (const [bx, lx] of [[169, 170], [149, 147]]) {
+  for (const [sd, bx, lx] of [['R', 169, 170], ['L', 149, 147]]) {
+    if (side(5, sd)) {
       rect(c, '#3a3a3a', bx, 39, 2, 1); rect(c, '#3a3a3a', lx, 40, 3, 1);
       rect(c, '#ffd84a', lx, 41, 3, 3); rect(c, '#fff8c0', lx + 1, 42, 1, 1); rect(c, '#3a3a3a', lx, 44, 3, 1);
     }
@@ -646,13 +661,13 @@ export function drawHouse(c, p, tier, pick = null) {
     rect(c, '#bfe3f0', x, y, 7, 7); rect(c, '#6a4a2a', x + 3, y, 1, 7); rect(c, '#6a4a2a', x, y + 3, 7, 1); rect(c, 'rgba(255,255,255,.6)', x + 1, y + 1, 2, 1);
     if (shutters) { rect(c, p.roof, x - 1, y, 1, 7); rect(c, p.roof, x + 7, y, 1, 7); }
   };
-  if (has(1)) win(140, 28, has(7));
-  else { rect(c, '#2a1a10', 140, 29, 7, 5); rect(c, p.wall, 143, 29, 1, 5); }
-  if (has(7)) win(173, 28, true);
-  // flower box under each window (the second one comes with the second window)
+  if (side(1, 'L')) win(140, 28, side(7, 'L'));
+  else if (!pick && tier < 1) { rect(c, '#2a1a10', 140, 29, 7, 5); rect(c, p.wall, 143, 29, 1, 5); } // the shack's boarded-up window
+  if (side(1, 'R')) win(173, 28, side(7, 'R'));
+  // flower box under each window (automatic: the second one comes with the second window)
   const box = (x) => { rect(c, '#7a4a28', x - 1, 36, 9, 3); rect(c, '#e85a8a', x, 35, 1, 1); rect(c, p.flower, x + 3, 35, 1, 1); rect(c, '#e85a8a', x + 6, 35, 1, 1); rect(c, '#3f9a3a', x, 36, 7, 1); };
-  if (has(3)) box(140);
-  if (has(3) && has(7)) box(173);
+  if (side(3, 'L')) box(140);
+  if (side(3, 'R')) box(173);
   // potato sign
   // centred on the door (x 152-167) and between the roof edge (y 22) and the porch awning (y 30)
   if (has(11)) { rect(c, '#d4a020', 155, 22, 10, 8); rect(c, '#fff3a0', 155, 22, 10, 1); rect(c, 'rgba(0,0,0,.2)', 155, 29, 10, 1); }

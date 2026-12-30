@@ -371,3 +371,17 @@ html[lang=hi] body { line-height: 1.45; }
   .subtabs:has(> button:nth-child(6)) { flex-wrap: wrap; row-gap: 4px; }
   .subtabs:has(> button:nth-child(6)) > button { flex: 1 1 30%; }
 }
+
+/* Me: the preview and sub-tabs stay at the top while the options scroll */
+.creator .mehead { display: flex; flex-direction: column; gap: 6px; }
+#sheetbody .creator .mehead { position: sticky; top: -8px; z-index: 3; margin: -8px -8px 0; padding: 8px 8px 4px;
+  background: var(--parch); box-shadow: 0 3px 0 -1px var(--parch-d); }
+@media (max-height: 820px) { #sheetbody .creator .preview { width: 132px; height: 132px; } }
+@media (max-height: 660px) { #sheetbody .creator .preview { width: 108px; height: 108px; } }
+/* Me > House: left / right rows */
+.housepairs { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.housepairs > .chip { align-self: flex-start; }
+.pairrow { display: flex; align-items: center; gap: 6px; }
+.pairrow .pairname { flex: 1; font-size: 13px; }
+.pairrow .chip { flex: none; min-width: 64px; padding: 6px 10px 8px; }
+#modalcard .danger, #modal .danger { margin-top: 12px; }

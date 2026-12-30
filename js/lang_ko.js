@@ -960,6 +960,13 @@ export const LANG_KO = {
   "· cleared {0}x": "· {0}번 클리어",
   "· tier {0}": "· {0}단계",
   "· {0} at {1}": "· {1}에서 {0}",
+  // Me > House sides, reset in Settings
+  "Left": "왼쪽",
+  "Right": "오른쪽",
+  "Shutters": "덧문",
+  "This starts your farm over. It can't be undone.": "이렇게 하면 농장이 처음부터 다시 시작돼요. 되돌릴 수 없어요.",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>유지되는 것:</0> 상점에서 산 옷, 아이템, 테마, 다시 심기 보상, 받은 업적.[i1]<2>사라지는 것:</2> 현금, 스킬 코인, 업그레이드, 도구, 스킬, 농장, 씨감자, 감자를 캐서 연 모습. 클라우드 저장도 바뀌어요.",
+  "Your farmhouse looks like this on every farm. Tap Left or Right to put windows, flower boxes, lanterns and shutters on either side or both, or tap Automatic to go back.": "모든 농장에서 내 농가가 이렇게 보여요. 왼쪽이나 오른쪽을 누르면 유리창, 화단 상자, 문 등불, 덧문을 한쪽이나 양쪽에 달 수 있고, 자동을 누르면 원래대로 돌아가요.",
   // Me > House, and popups split by paragraph
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"한 시간 수입을 스킬 코인 {0}개와 바꿔 줄게.\"",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"네 돈 {0}을 주면 도구를 튜닝해 줄게. {1}을 {2}분 동안.\"",

@@ -3,25 +3,25 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=32';
+} from './data.js?v=33';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult,
   calReady, calIndex, claimCal, managerOn,
-} from './state.js?v=32';
-import { fmt, fmtTime, fmtCountdown } from './util.js?v=32';
-import { drawThemeSample } from './themes.js?v=32';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=32';
-import { LANGS } from './i18n.js?v=32';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, houseTier, houseFor } from './sprites.js?v=32';
-import { loadBoard } from './leaderboard.js?v=32';
-import { px, portraitURL } from './icons.js?v=32';
-import { isNative, buzz, applySystemBars } from './native.js?v=32';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=32';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=32';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=32';
+} from './state.js?v=33';
+import { fmt, fmtTime, fmtCountdown } from './util.js?v=33';
+import { drawThemeSample } from './themes.js?v=33';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=33';
+import { LANGS } from './i18n.js?v=33';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=33';
+import { loadBoard } from './leaderboard.js?v=33';
+import { px, portraitURL } from './icons.js?v=33';
+import { isNative, buzz, applySystemBars } from './native.js?v=33';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=33';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=33';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=33';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -603,7 +603,10 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
     drawPet(pc, G.s.look.pet, 25, 33, 0, -1);
     pc.restore();
   };
-  root.appendChild(prev);
+  // preview (and the sub-tabs) stay in view while the options scroll underneath
+  const head = el('div', 'mehead');
+  head.appendChild(prev);
+  root.appendChild(head);
 
   // sub-tabs: Farmer, Clothes, Extras, Costumes, Themes (the first-run creator shows only the basics)
   const GROUP_OF = {};
@@ -616,8 +619,8 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
     activeGroup = startGroup && panes[startGroup] ? startGroup : [...Object.keys(ME_GROUPS), 'house'].find((g) => hasAlert(`me:${g}`)) || 'farmer';
     tabs = subTabs([['farmer', 'Farmer'], ['clothes', 'Clothes'], ['extras', 'Extras'], ['costumes', 'Costumes'], ['themes', 'Themes'], ['house', 'House']], activeGroup,
       (g) => { activeGroup = g; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== g; legend.hidden = g === 'house'; redraw(); }, 'me');
-    root.appendChild(tabs.el);
-    const legend = root.appendChild(el('div', 'note legend', `<span>${px('lock')} ${px('potato')} Unlocks by picking potatoes</span><span class="excl">${px('star')} Shop Exclusive</span>`));
+    head.appendChild(tabs.el);
+    const legend = head.appendChild(el('div', 'note legend', `<span>${px('lock')} ${px('potato')} Unlocks by picking potatoes</span><span class="excl">${px('star')} Shop Exclusive</span>`));
     legend.hidden = activeGroup === 'house';
     for (const [k, pn] of Object.entries(panes)) { pn.hidden = k !== activeGroup; root.appendChild(pn); }
     markSeen(`me:${activeGroup}`);
@@ -778,39 +781,69 @@ function housePane(pane, changed) {
   const auto = el('button', 'chip', '');
   auto.type = 'button';
   auto.onclick = () => { s.house = null; changed(); save(); };
+  // tap a token ('1L', 4…) to switch it; the first change starts from this farm's house
+  const toggle = (n, tok) => {
+    if (n > houseTier(s.unlockedMax)) { toast(`Reach farm ${n + 1} to unlock this farmhouse upgrade`, 'lock'); return; }
+    const [tier, pick] = houseFor(s, s.map);
+    const cur = pick ? [...pick] : autoHouse(tier);
+    s.house = cur.includes(tok) ? cur.filter((x) => x !== tok) : [...cur, tok];
+    changed(); save();
+  };
+  const isOn = (tok) => { const [tier, pick] = houseFor(s, s.map); return (pick || autoHouse(tier)).includes(tok); };
+  const refreshers = [];
+  const lockText = (n) => `${px('lock')}<small>Farm ${n + 1}</small>`;
+  // things with a left and a right: one row each
+  const PAIR_NAMES = { 1: 'Glass window', 3: 'Flower box', 5: 'Door lantern', 7: 'Shutters' };
+  const pairs = el('div', 'housepairs');
+  pairs.appendChild(auto);
+  for (const n of HOUSE_PAIRS) {
+    const row = el('div', 'pairrow');
+    const name = el('span', 'pairname', PAIR_NAMES[n]);
+    row.appendChild(name);
+    const btns = [['L', 'Left'], ['R', 'Right']].map(([sd, label]) => {
+      const b = el('button', 'chip', '');
+      b.type = 'button';
+      b.onclick = () => toggle(n, `${n}${sd}`);
+      row.appendChild(b);
+      return [b, sd, label];
+    });
+    refreshers.push(() => {
+      const locked = n > houseTier(s.unlockedMax);
+      for (const [b, sd, label] of btns) {
+        b.classList.toggle('locked', locked);
+        b.classList.toggle('on', !locked && isOn(`${n}${sd}`));
+        b.innerHTML = locked ? `${label}${lockText(n)}` : label;
+      }
+    });
+    pairs.appendChild(row);
+  }
+  pane.appendChild(pairs);
+  // everything else: one chip each
   const wrap = el('div', 'opts');
-  wrap.appendChild(auto);
-  const btns = HOUSE_STEPS.map((name, n) => {
-    if (n === 0) return null; // the shack itself
+  const singles = HOUSE_STEPS.map((nm, n) => {
+    if (n === 0 || HOUSE_PAIRS.includes(n)) return null;
     const b = el('button', 'chip', '');
     b.type = 'button';
-    b.onclick = () => {
-      const top = houseTier(s.unlockedMax);
-      if (n > top) { toast(`Reach farm ${n + 1} to unlock this farmhouse upgrade`, 'lock'); return; }
-      // first change: start from the house on this farm, so only the tapped upgrade changes
-      const [tier, pick] = houseFor(s, s.map);
-      const cur = pick ? [...pick] : Array.from({ length: tier }, (_, i) => i + 1);
-      s.house = cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n].sort((a, b) => a - b);
-      changed(); save();
-    };
+    b.onclick = () => toggle(n, n);
     wrap.appendChild(b);
     return b;
   });
   pane.appendChild(wrap);
+  refreshers.push(() => singles.forEach((b, n) => {
+    if (!b) return;
+    const locked = n > houseTier(s.unlockedMax);
+    b.classList.toggle('locked', locked);
+    b.classList.toggle('on', !locked && isOn(n));
+    b.innerHTML = locked ? `${px('lock')}${HOUSE_STEPS[n]}<small>Farm ${n + 1}</small>` : HOUSE_STEPS[n];
+  }));
   const note = pane.appendChild(el('div', 'note'));
   const refresh = () => {
-    const top = houseTier(s.unlockedMax), [tier, pick] = houseFor(s, s.map);
+    const pick = houseFor(s, s.map)[1];
     auto.innerHTML = `${px('check')} Automatic`;
     auto.classList.toggle('on', !pick);
-    btns.forEach((b, n) => {
-      if (!b) return;
-      const locked = n > top;
-      b.classList.toggle('locked', locked);
-      b.classList.toggle('on', !locked && (pick ? pick.includes(n) : n <= tier));
-      b.innerHTML = locked ? `${px('lock')}${HOUSE_STEPS[n]}<small>Farm ${n + 1}</small>` : HOUSE_STEPS[n];
-    });
+    refreshers.forEach((f) => f());
     setText(note, pick
-      ? 'Your farmhouse looks like this on every farm. Tap an upgrade to switch it on or off, or Automatic to go back.'
+      ? 'Your farmhouse looks like this on every farm. Tap Left or Right to put windows, flower boxes, lanterns and shutters on either side or both, or tap Automatic to go back.'
       : 'Automatic: your farmhouse gets one more upgrade on each new farm. Tap an upgrade to switch it on or off and use your own farmhouse on every farm.');
   };
   refresh();
@@ -912,6 +945,17 @@ function buildSettings(card, done) {
     supportId().then((id) => { if (id) sid.textContent = `Purchase support ID (include it if you email us): ${id}`; });
   }
   card.appendChild(el('div', 'note about', `${GAME.name} v${GAME.version} · &copy; ${GAME.year} ${GAME.studio}<br><a href="${GAME.privacyUrl}" target="_blank" rel="noopener">Privacy policy</a>`));
+  // reset: only here in Settings (not in Me), so it can't be tapped by accident
+  const danger = el('div', 'danger');
+  const rb = el('button', 'chip', 'Reset all progress');
+  rb.onclick = () => {
+    done();
+    choice(`<h3>${px('close')} Reset all progress?</h3><p>This starts your farm over. It can't be undone.</p>`
+      + `<p><b>You keep:</b> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.<br><b>You lose:</b> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.</p>`,
+      [{ text: 'Keep my farm', onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => { resetSave(); save(); location.reload(); } }]);
+  };
+  danger.append(el('div', 'note', 'Danger zone'), rb);
+  card.appendChild(danger);
   const close = el('button', 'big', 'Close');
   close.onclick = done;
   card.appendChild(close);
@@ -1238,17 +1282,6 @@ function panelMe({ group } = {}) {
   const set = el('button', 'chip', `${px('gear')} Settings: sound, vibration, fullscreen`);
   set.onclick = openSettings;
   root.appendChild(set);
-  const danger = el('div', 'danger');
-  danger.style.marginTop = '12px';
-  const rb = el('button', 'chip', 'Reset all progress');
-  rb.onclick = () => {
-    closeSheet();
-    choice(`<h3>${px('close')} Reset all progress?</h3><p>This deletes your farm and starts over. It can't be undone.</p>`
-      + `<p><b>You keep:</b> bought outfits, items and themes.<br><b>You lose:</b> Skill Coins, upgrades, tools, farms, Replant tiers and Seed Potatoes, and your cloud save is replaced too.</p>`,
-      [{ text: 'Keep my farm', onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => { resetSave(); save(); location.reload(); } }]);
-  };
-  danger.append(el('div', 'note', 'Danger zone'), rb);
-  root.appendChild(danger);
   root.appendChild(el('div', 'note', `${GAME.name} v${GAME.version}: ${GAME.tagline}.<br>&copy; ${GAME.year} ${GAME.studio}. All rights reserved. <a href="${GAME.privacyUrl}" target="_blank" rel="noopener">Privacy policy</a>`));
   return { el: root, update };
 }
