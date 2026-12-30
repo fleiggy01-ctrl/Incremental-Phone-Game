@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=29';
-import { rng } from './util.js?v=29';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=30';
+import { rng } from './util.js?v=30';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -632,20 +632,24 @@ export function drawHouse(c, p, tier) {
   // from the awning on), below the windows and flower box
   if (has(5)) {
     for (const [bx, lx] of [[169, 170], [149, 147]]) {
-      rect(c, '#3a3a3a', bx, 38, 2, 1); rect(c, '#3a3a3a', lx, 39, 3, 1);
-      rect(c, '#ffd84a', lx, 40, 3, 3); rect(c, '#fff8c0', lx + 1, 41, 1, 1); rect(c, '#3a3a3a', lx, 43, 3, 1);
+      rect(c, '#3a3a3a', bx, 39, 2, 1); rect(c, '#3a3a3a', lx, 40, 3, 1);
+      rect(c, '#ffd84a', lx, 41, 3, 3); rect(c, '#fff8c0', lx + 1, 42, 1, 1); rect(c, '#3a3a3a', lx, 44, 3, 1);
     }
   }
   // windows: 7x7 panes with a centred cross, the same height on both sides and mirrored around
-  // the door (x 160), so shutters never touch the corner trim, the porch posts or the lantern
+  // the door (x 160); the shutters sit right against the panes, leaving a gap to the corner trim,
+  // the porch posts and the lanterns
   const win = (x, y, shutters) => {
     rect(c, '#bfe3f0', x, y, 7, 7); rect(c, '#6a4a2a', x + 3, y, 1, 7); rect(c, '#6a4a2a', x, y + 3, 7, 1); rect(c, 'rgba(255,255,255,.6)', x + 1, y + 1, 2, 1);
-    if (shutters) { rect(c, p.roof, x - 2, y, 1, 7); rect(c, p.roof, x + 8, y, 1, 7); }
+    if (shutters) { rect(c, p.roof, x - 1, y, 1, 7); rect(c, p.roof, x + 7, y, 1, 7); }
   };
   if (has(1)) win(140, 28, has(7));
   else { rect(c, '#2a1a10', 140, 29, 7, 5); rect(c, p.wall, 143, 29, 1, 5); }
   if (has(7)) win(173, 28, true);
-  if (has(3)) { rect(c, '#7a4a28', 139, 36, 9, 3); rect(c, '#e85a8a', 140, 35, 1, 1); rect(c, p.flower, 143, 35, 1, 1); rect(c, '#e85a8a', 146, 35, 1, 1); rect(c, '#3f9a3a', 140, 36, 7, 1); }
+  // flower box under each window (the second one comes with the second window)
+  const box = (x) => { rect(c, '#7a4a28', x - 1, 36, 9, 3); rect(c, '#e85a8a', x, 35, 1, 1); rect(c, p.flower, x + 3, 35, 1, 1); rect(c, '#e85a8a', x + 6, 35, 1, 1); rect(c, '#3f9a3a', x, 36, 7, 1); };
+  if (has(3)) box(140);
+  if (has(3) && has(7)) box(173);
   // potato sign
   // centred on the door (x 152-167) and between the roof edge (y 22) and the porch awning (y 30)
   if (has(11)) { rect(c, '#d4a020', 155, 22, 10, 8); rect(c, '#fff3a0', 155, 22, 10, 1); rect(c, 'rgba(0,0,0,.2)', 155, 29, 10, 1); }

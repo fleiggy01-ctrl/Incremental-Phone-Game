@@ -1,27 +1,27 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName } from './data.js?v=29';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName } from './data.js?v=30';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
   startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush,
   startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady,
-} from './state.js?v=29';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier } from './sprites.js?v=29';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=29';
-import { startTitle, stopTitle } from './title.js?v=29';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=29';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=29';
-import { initAlerts } from './alerts.js?v=29';
-import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys } from './i18n.js?v=29';
-import { gameNames } from './names.js?v=29';
-import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=29';
-import { px, hydrateIcons } from './icons.js?v=29';
-import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=29';
-import { isNative, initNative, buzz, askForReview } from './native.js?v=29';
-import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=29';
-import { initCloud, uploadNow } from './cloud.js?v=29';
-import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=29';
-import { submitScore } from './leaderboard.js?v=29';
-import { fmt, fmtTime, clamp, dayKey } from './util.js?v=29';
+} from './state.js?v=30';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier } from './sprites.js?v=30';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=30';
+import { startTitle, stopTitle } from './title.js?v=30';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=30';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=30';
+import { initAlerts } from './alerts.js?v=30';
+import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys } from './i18n.js?v=30';
+import { gameNames } from './names.js?v=30';
+import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=30';
+import { px, hydrateIcons } from './icons.js?v=30';
+import { sfx, unlockAudio, suspendAudio, resumeAudio } from './audio.js?v=30';
+import { isNative, initNative, buzz, askForReview } from './native.js?v=30';
+import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=30';
+import { initCloud, uploadNow } from './cloud.js?v=30';
+import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=30';
+import { submitScore } from './leaderboard.js?v=30';
+import { fmt, fmtTime, clamp, dayKey } from './util.js?v=30';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -119,7 +119,8 @@ function digPlot(i) {
 // ---------- events from the rules layer ----------
 on((type, d) => {
   if (type === 'deliver') {
-    floater(DOOR.x, DOOR.y - 14, `+$${fmt(d.cash)}`, '#8fe070', 1.4);
+    // starts at the roof line and rises over the roof, so the front of the farmhouse stays visible
+    floater(DOOR.x, 20, `+$${fmt(d.cash)}`, '#8fe070', 1.4);
     sfx.deliver();
   } else if (type === 'mapunlock') {
     sfx.unlock(); buzz('heavy'); save();
@@ -610,7 +611,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '29';
+const BUILD = '30';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }
