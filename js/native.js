@@ -1,7 +1,7 @@
 // Android app integration (Capacitor). Everything here is a no-op in a normal browser.
 // Plugins are reached through window.Capacitor.Plugins, which the native app injects,
 // so the web build needs no extra JavaScript.
-import { G } from './state.js?v=43';
+import { G } from './state.js?v=44';
 
 const C = typeof window !== 'undefined' ? window.Capacitor : null;
 export const isNative = !!(C && C.isNativePlatform && C.isNativePlatform());
@@ -10,13 +10,20 @@ const P = isNative ? C.Plugins : {};
 const quiet = (p) => { if (p && p.catch) p.catch(() => {}); };
 
 // ---------- vibration ----------
-// kind: 'light' (dig), 'medium' (coin, purchase), 'heavy' (big moments)
+// kind: 'tick' (tabs and switches), 'light' (dig), 'medium' (coin, purchase),
+// 'heavy' (big moments), 'milestone' (new farm, new tool: a firm pattern), 'denied' (a soft double buzz)
+const PATTERNS = { tick: 5, light: 8, medium: 20, heavy: 40, milestone: [30, 50, 30, 50, 60], denied: [10, 70, 10] };
+let lastTick = 0;
 export function buzz(kind = 'light') {
   if (!G.s.settings.haptics) return;
+  if (kind === 'tick') { const now = Date.now(); if (now - lastTick < 60) return; lastTick = now; }
   if (isNative && P.Haptics) {
-    quiet(P.Haptics.impact({ style: kind === 'heavy' ? 'HEAVY' : kind === 'medium' ? 'MEDIUM' : 'LIGHT' }));
+    const H = P.Haptics;
+    if (kind === 'milestone') quiet(H.notification({ type: 'SUCCESS' }));
+    else if (kind === 'denied') { quiet(H.impact({ style: 'LIGHT' })); setTimeout(() => quiet(H.impact({ style: 'LIGHT' })), 80); }
+    else quiet(H.impact({ style: kind === 'heavy' ? 'HEAVY' : kind === 'medium' ? 'MEDIUM' : 'LIGHT' }));
   } else if (navigator.vibrate) {
-    try { navigator.vibrate(kind === 'heavy' ? 40 : kind === 'medium' ? 20 : 8); } catch (e) { /* not allowed */ }
+    try { navigator.vibrate(PATTERNS[kind] || 8); } catch (e) { /* not allowed */ }
   }
 }
 

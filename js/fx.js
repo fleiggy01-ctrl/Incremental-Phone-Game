@@ -1,7 +1,8 @@
 // Little moments of feedback: Skill Coins flying to the top bar, confetti for milestones, numbers
 // that count up. Pure DOM and canvas over the game; nothing here changes the game state.
-import { px } from './icons.js?v=43';
-import { t } from './i18n.js?v=43';
+import { px } from './icons.js?v=44';
+import { t } from './i18n.js?v=44';
+import { buzz } from './native.js?v=44';
 
 const $ = (id) => document.getElementById(id);
 const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -76,6 +77,7 @@ function bump(el) {
 // ---------- confetti and a banner for milestones ----------
 // kind: 'big' (new farm), 'small' (new tool, Replant reward). title: banner text (English; translated here).
 export function celebrate(kind = 'small', title = '') {
+  buzz('milestone');
   if (reduced()) return;
   const app = $('app'), r = app.getBoundingClientRect();
   const cv = document.createElement('canvas');
@@ -126,4 +128,75 @@ export function countUp(el, to, fmt, prefix = '', ms = 900) {
     if (k < 1 && el.isConnected) requestAnimationFrame(step); else if (el.isConnected) el.textContent = prefix + fmt(to);
   };
   requestAnimationFrame(step);
+}
+
+// ---------- achievement trophy ----------
+// A gold card slides down from the top when an achievement is earned. One at a time; tap it to
+// go and claim the reward. name and sub are English (translated here).
+const trophies = [];
+let trophyUp = false;
+export function trophy(name, sub, onTap) { trophies.push({ name, sub, onTap }); nextTrophy(); }
+function nextTrophy() {
+  if (trophyUp || !trophies.length) return;
+  const { name, sub, onTap } = trophies.shift();
+  trophyUp = true;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'trophy';
+  b.innerHTML = `<span class="cup">${px('ranks')}</span><span class="tx"><small></small><b></b><em></em></span>`;
+  b.querySelector('small').textContent = t('Achievement unlocked!');
+  b.querySelector('b').textContent = t(name);
+  b.querySelector('em').textContent = t(sub);
+  $('app').appendChild(b);
+  buzz('milestone');
+  let gone = false;
+  const done = () => {
+    if (gone) return;
+    gone = true;
+    b.classList.add('out');
+    setTimeout(() => { b.remove(); trophyUp = false; nextTrophy(); }, 260);
+  };
+  b.onclick = () => { done(); if (onTap) onTap(); };
+  setTimeout(done, 3600);
+}
+
+// ---------- dig feel ----------
+// Every hand dig kicks up a little puff of soil; a lucky dig adds sparkles and a short screen shake.
+// Drawn by main.js on the farm canvas (game units, so the pixels stay chunky).
+export const digFx = { bits: [], shake: 0 };
+export function soilPuff(x, y, col, lucky) {
+  const n = lucky ? 9 : 7;
+  for (let i = 0; i < n; i++) {
+    const a = Math.PI * (1.1 + 0.8 * (i / (n - 1))) + (Math.random() - 0.5) * 0.3;
+    const v = 16 + Math.random() * 14;
+    digFx.bits.push({ x, y: y + 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, life: 0.35 + Math.random() * 0.15, s: 1 + (Math.random() < 0.4 ? 1 : 0), col: i % 2 ? col : '#e2cc9e' }); // soil and light dust
+  }
+  if (lucky) {
+    for (let i = 0; i < 8; i++) {
+      const a = Math.random() * Math.PI * 2, r = 4 + Math.random() * 9;
+      digFx.bits.push({ x: x + Math.cos(a) * r, y: y - 4 + Math.sin(a) * r * 0.7, vx: 0, vy: -8, life: 0.4 + Math.random() * 0.35, spark: true, col: Math.random() < 0.5 ? '#ffe46a' : '#ffffff' });
+    }
+    if (!reduced()) digFx.shake = 0.22;
+  }
+  if (digFx.bits.length > 120) digFx.bits.splice(0, digFx.bits.length - 120);
+}
+export function stepDigFx(dt) {
+  digFx.shake = Math.max(0, digFx.shake - dt);
+  for (const b of digFx.bits) { b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt; if (!b.spark) { b.vy += 50 * dt; b.vx *= 0.9; } }
+  for (let i = digFx.bits.length - 1; i >= 0; i--) if (digFx.bits[i].life <= 0) digFx.bits.splice(i, 1);
+}
+// how far to nudge the farm this frame (whole pixels)
+export const shakeOffset = () => (digFx.shake > 0 ? Math.round((Math.random() - 0.5) * 4 * Math.min(1, digFx.shake / 0.1)) : 0);
+export function drawDigFx(c) {
+  for (const b of digFx.bits) {
+    c.globalAlpha = Math.min(1, b.life / 0.2);
+    c.fillStyle = b.col;
+    if (b.spark) {
+      // a 4-point twinkle
+      const x = Math.round(b.x), y = Math.round(b.y), big = Math.floor(b.life * 12) % 2;
+      c.fillRect(x, y, 1, 1);
+      if (big) { c.fillRect(x - 1, y, 3, 1); c.fillRect(x, y - 1, 1, 3); }
+    } else c.fillRect(Math.round(b.x), Math.round(b.y), b.s, b.s);
+  }
+  c.globalAlpha = 1;
 }
