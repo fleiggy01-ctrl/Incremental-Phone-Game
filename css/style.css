@@ -366,3 +366,8 @@ html.nonlatin:is([lang=hi], [lang=ja], [lang=ko], [lang=zh]) { --pixel: system-u
 html.cjk .note, html.cjk small, html[lang=hi] .note, html[lang=hi] small { font-size: max(11px, 1em); }
 html[lang=hi] body { line-height: 1.45; }
 .langrow select { flex: 1; font: inherit; padding: 6px; background: var(--parch-l); color: var(--ink); border: 2px solid var(--outline); }
+/* Me has six sub-tabs: on narrow phones they sit in two rows of three so long words (ru, hi) fit */
+@media (max-width: 379px) {
+  .subtabs:has(> button:nth-child(6)) { flex-wrap: wrap; row-gap: 4px; }
+  .subtabs:has(> button:nth-child(6)) > button { flex: 1 1 30%; }
+}
