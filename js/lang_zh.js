@@ -964,6 +964,9 @@ export const LANG_ZH = {
   s: '\u200b',
   es: '\u200b',
   // farm names: "<adjective><noun>"
+  // trip upgrades past the fastest trip
+  "Fastest trip ({0}) · basket {1} from extra speed": "最快往返（{0}）· 多余速度让篮子 {1}",
+  "Fastest trip reached: extra speed adds basket size": "已达最快往返：多余的速度会让篮子变大",
   // shop: ad rewards
   "[i0] Ad rewards: {0} of {1} left today": "[i0] 广告奖励：今天还剩 {0}/{1} 次",
   "Watch an ad: {0} Skill Coins": "看广告：{0} 技能币",

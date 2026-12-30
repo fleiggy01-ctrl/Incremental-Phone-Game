@@ -960,6 +960,9 @@ export const LANG_JA = {
   "· cleared {0}x": "· クリア {0} 回",
   "· tier {0}": "· 段階 {0}",
   "· {0} at {1}": "· {1} で {0}",
+  // trip upgrades past the fastest trip
+  "Fastest trip ({0}) · basket {1} from extra speed": "最速の往復 ({0}) · 余ったスピードでかご {1}",
+  "Fastest trip reached: extra speed adds basket size": "最速の往復に到達：余ったスピードでかごが大きくなります",
   // shop: ad rewards
   "[i0] Ad rewards: {0} of {1} left today": "[i0] 広告ボーナス：今日はあと {0}/{1} 回",
   "Watch an ad: {0} Skill Coins": "広告を見る: スキルコイン {0}",

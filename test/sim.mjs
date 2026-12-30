@@ -1,9 +1,9 @@
 // Headless economy check: a simple bot plays and we print when each map unlocks.
 import assert from 'node:assert/strict';
-import * as D from '../js/data.js?v=28';
-import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=28';
-import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=28';
-import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN } from '../js/state.js?v=28';
+import * as D from '../js/data.js?v=29';
+import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=29';
+import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=29';
+import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN } from '../js/state.js?v=29';
 
 // data sanity
 for (let i = 0; i < 300; i++) {
@@ -196,10 +196,20 @@ globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v
   assert.equal(applyOffline(Date.now()), null, 'missing lastSeen is safe');
 }
 {
-  // trip upgrades stop once the fastest trip is reached
+  // past the fastest trip, trip upgrades keep paying: the extra speed becomes basket size
   G.s = newState(); G.s.cash = 1e30; G.s.upg.boots = 20; G.s.upg.conveyor = 6; recalc();
   assert.equal(G.st.trip, TRIP_MIN); assert.ok(G.st.tripCapped);
-  assert.equal(buyUpgrade('conveyor'), false, 'no buying past the trip cap');
+  const cap0 = G.st.capacity, lim0 = G.st.haulLimit;
+  assert.ok(buyUpgrade('conveyor'), 'trip upgrades can still be bought past the cap');
+  assert.equal(G.st.trip, TRIP_MIN);
+  assert.ok(Math.abs(G.st.capacity / cap0 - 1 / 0.85) < 0.01, 'a chute level past the cap adds +17.6% basket');
+  assert.ok(Math.abs(G.st.haulLimit / lim0 - 1 / 0.85) < 0.01, 'carrying grows as if the trip got faster');
+  // Swift Feet can be learned past the cap, so Dual Baskets opens
+  G.s.coins = 1e6; G.s.skills.c1 = 1; recalc();
+  assert.ok(buySkill('c2'), 'Swift Feet learnable at the fastest trip');
+  assert.ok(skillState('c3').unlocked, 'Dual Baskets opens after Swift Feet');
+  // no bonus before the cap
+  G.s = newState(); recalc(); assert.equal(G.st.tripBonus, 1);
 }
 {
   // shop ledger: coin packs credit once per Google order, first-purchase discount once per pack,

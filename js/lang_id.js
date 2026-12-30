@@ -960,6 +960,9 @@ export const LANG_ID = {
   "· cleared {0}x": "· selesai {0}x",
   "· tier {0}": "· tingkat {0}",
   "· {0} at {1}": "· {0} di {1}",
+  // trip upgrades past the fastest trip
+  "Fastest trip ({0}) · basket {1} from extra speed": "Perjalanan tercepat ({0}) · keranjang {1} dari kecepatan ekstra",
+  "Fastest trip reached: extra speed adds basket size": "Perjalanan tercepat tercapai: kecepatan ekstra menambah ukuran keranjang",
   // shop: ad rewards
   "[i0] Ad rewards: {0} of {1} left today": "[i0] Hadiah iklan: sisa {0} dari {1} hari ini",
   "Watch an ad: {0} Skill Coins": "Tonton iklan: {0} Koin Skill",

@@ -2,8 +2,8 @@
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   GOLDEN, ACHIEVEMENTS, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
-} from './data.js?v=28';
-import { rng, dayKey, fmt } from './util.js?v=28';
+} from './data.js?v=29';
+import { rng, dayKey, fmt } from './util.js?v=29';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -11,7 +11,6 @@ export const TRIP_MIN = 0.35;          // fastest possible round trip, in second
 export const CLEAR_BONUS_MAX = 10;     // regrow bonus stops at +100% (10 clears)
 export const SEED_BONUS = 0.1;         // Replant: each Seed Potato adds +10% to hands, tools and basket
 export const REPLANT_AT = 11;          // map index: reaching farm 12 unlocks Replant
-const TRIP_UPGRADES = new Set(['boots', 'conveyor', 'c2']);
 
 export function newState() {
   return {
@@ -68,10 +67,13 @@ export function recalc() {
   st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult * Math.pow(1.05, sk('L1')) * st.weatherHand;
   st.critChance = Math.min(0.75, 0.03 + 0.02 * up('lucky') + 0.03 * sk('h2'));
   st.critMult = 5 + sk('h3');
-  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult * Math.pow(1.05, sk('L3')) * st.rush);
   const rawTrip = 5 * Math.pow(0.9, up('boots')) * Math.pow(0.85, up('conveyor')) * Math.pow(0.94, sk('c2'));
   st.trip = Math.max(TRIP_MIN, rawTrip);
   st.tripCapped = rawTrip <= TRIP_MIN;
+  // past the fastest trip, extra speed becomes basket size: carrying per second keeps growing
+  // exactly as if the trip had got faster, so Sturdy Boots, the Chute and Swift Feet can all be maxed
+  st.tripBonus = TRIP_MIN / Math.min(TRIP_MIN, rawTrip);
+  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult * Math.pow(1.05, sk('L3')) * st.rush * st.tripBonus);
   st.dual = sk('c3') > 0;
   // most potatoes per second the basket and trips can carry to the storehouse
   st.hauler = up('hauler') > 0;
@@ -254,7 +256,6 @@ function spend(cash) { G.s.cash -= cash; }
 export function buyUpgrade(id, qty = 1) {
   const u = UPGRADES.find((x) => x.id === id), s = G.s;
   const owned = lvl(s.upg, id);
-  if (TRIP_UPGRADES.has(id) && G.st.tripCapped) return false;
   const b = bulkCost((l) => upgCost(u, l), owned, u.max, s.cash, qty);
   if (b.n < 1 || b.total > s.cash) return false;
   spend(b.total);
@@ -293,7 +294,6 @@ export function skillState(id) {
 export function buySkill(id) {
   const { l, unlocked, maxed, cost } = skillState(id);
   if (!unlocked || maxed || G.s.coins < cost) return false;
-  if (TRIP_UPGRADES.has(id) && G.st.tripCapped) return false;
   G.s.coins -= cost;
   G.s.skills[id] = l + 1;
   recalc();
@@ -331,9 +331,11 @@ export function suggestedUpgrade() {
   const cost = (id) => upgCost(UPGRADES.find((u) => u.id === id), lvl(s.upg, id));
   if (!st.hauler && st.toolRate > 0 && s.total > 200) return { id: 'hauler', cost: cost('hauler'), reason: 'Hauls for you whenever the basket fills up, even while you are away.' };
   if (!st.bottleneck) return null;
-  // what raises carrying the most for the money: basket (+30%), boots (-10% trip), chute (-15% trip)
+  // what raises carrying the most for the money: basket (+30%), boots (-10% trip), chute (-15% trip);
+  // past the fastest trip, boots and chute add the same amount as basket size instead
   const opts = [['basket', 1.3]];
-  if (!st.tripCapped) { if (lvl(s.upg, 'boots') < 20) opts.push(['boots', 1 / 0.9]); if (lvl(s.upg, 'conveyor') < 10) opts.push(['conveyor', 1 / 0.85]); }
+  if (lvl(s.upg, 'boots') < 20) opts.push(['boots', 1 / 0.9]);
+  if (lvl(s.upg, 'conveyor') < 10) opts.push(['conveyor', 1 / 0.85]);
   const best = opts.map(([id, gain]) => ({ id, cost: cost(id), score: (gain - 1) / cost(id) })).sort((a, b) => b.score - a.score)[0];
   return { id: best.id, cost: best.cost, reason: `Your tools dig ${fmt(st.toolRate)}/s, but only ${fmt(st.haulLimit)}/s reaches the storehouse. This carries more.` };
 }
