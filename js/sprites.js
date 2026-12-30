@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=30';
-import { rng } from './util.js?v=30';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=31';
+import { rng } from './util.js?v=31';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -600,9 +600,12 @@ export const HOUSE_STEPS = [
   'Second window', 'Stone footing', 'Porch awning', 'Weathervane', 'Golden sign', 'Gilded roof',
 ];
 export const houseTier = (map) => Math.min(map, HOUSE_STEPS.length - 1);
+// The farmhouse on a farm: automatic (one more upgrade on each new farm) or the player's own pick
+// from Me > House, used on every farm. Returns [highest step allowed, picked steps or null].
+export const houseFor = (s, map) => (Array.isArray(s.house) ? [houseTier(s.unlockedMax), s.house] : [houseTier(map), null]);
 
-export function drawHouse(c, p, tier) {
-  const has = (n) => tier >= n;
+export function drawHouse(c, p, tier, pick = null) {
+  const has = (n) => (pick ? n <= tier && pick.includes(n) : tier >= n);
   const trim = '#f0e8d8';
   rect(c, 'rgba(0,0,0,.2)', 134, 48, 54, 4);
   // walls: rough uneven planks at first, neat boards later
@@ -657,7 +660,7 @@ export function drawHouse(c, p, tier) {
 }
 
 // ---------------- Map background (cached per map) ----------------
-export function renderMapBg(def) {
+export function renderMapBg(def, house = [houseTier(def.i), null]) {
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const c = cv.getContext('2d');
@@ -668,7 +671,7 @@ export function renderMapBg(def) {
   // path
   rect(c, 'rgba(210,180,130,.55)', 8, 56, 176, 6);
   rect(c, 'rgba(210,180,130,.55)', 152, 46, 16, 12);
-  drawHouse(c, p, houseTier(def.i));
+  drawHouse(c, p, house[0], house[1]);
   // field
   const fx = GRID.x - 4, fy = GRID.y - 4, fw = GRID.cols * GRID.tile + 8, fh = GRID.rows * GRID.tile + 8;
   rect(c, p.soil, fx, fy, fw, fh);

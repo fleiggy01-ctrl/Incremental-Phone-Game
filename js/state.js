@@ -2,8 +2,8 @@
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   GOLDEN, ACHIEVEMENTS, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
-} from './data.js?v=30';
-import { rng, dayKey, fmt } from './util.js?v=30';
+} from './data.js?v=31';
+import { rng, dayKey, fmt } from './util.js?v=31';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -39,6 +39,7 @@ export function newState() {
     cal: { day: '', n: 0 }, // daily gift calendar
     tut: 0,                 // guided start step (99 = done)
     reviewAsked: 0,
+    house: null,            // Me > House: farmhouse upgrades picked by the player (null = automatic)
   };
 }
 
@@ -583,6 +584,7 @@ function validate() {
   st.textSize = [1, 1.15, 1.3].includes(num(st.textSize, 1)) ? num(st.textSize, 1) : 1;
   st.manager = st.manager !== false;
   if (typeof st.lang !== 'string') st.lang = 'auto';
+  s.house = Array.isArray(s.house) ? [...new Set(s.house.filter((n) => Number.isInteger(n) && n >= 1 && n <= 12))].sort((a, b) => a - b) : null;
   const d = s.daily;
   if (!Array.isArray(d.tasks)) d.tasks = [];
   d.tasks = d.tasks.filter((t) => t && typeof t.id === 'string' && Number.isFinite(+t.target) && +t.target > 0);

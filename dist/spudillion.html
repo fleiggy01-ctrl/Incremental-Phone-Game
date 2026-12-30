@@ -379,6 +379,11 @@ html.nonlatin:is([lang=hi], [lang=ja], [lang=ko], [lang=zh]) { --pixel: system-u
 html.cjk .note, html.cjk small, html[lang=hi] .note, html[lang=hi] small { font-size: max(11px, 1em); }
 html[lang=hi] body { line-height: 1.45; }
 .langrow select { flex: 1; font: inherit; padding: 6px; background: var(--parch-l); color: var(--ink); border: 2px solid var(--outline); }
+/* Me has six sub-tabs: on narrow phones they sit in two rows of three so long words (ru, hi) fit */
+@media (max-width: 379px) {
+  .subtabs:has(> button:nth-child(6)) { flex-wrap: wrap; row-gap: 4px; }
+  .subtabs:has(> button:nth-child(6)) > button { flex: 1 1 30%; }
+}
 </style>
 </head>
 <body>
@@ -426,7 +431,7 @@ html[lang=hi] body { line-height: 1.45; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '30';</script>
+  <script>window.SPUD_BUILD = '31';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -1473,6 +1478,36 @@ const LANG_ES = {
   "Halo": "Halo",
   "Sparkle Trail": "Estela brillante",
   "Wings": "Alas",
+  // Me > House, and popups split by paragraph
+  "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"Te cambio una hora de ganancias por {0} monedas de talento.\"",
+  "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"Págame {0} de tu dinero y ajusto tus herramientas: {1} durante {2} minutos.\"",
+  "A one-time offer for new farmers. It stays in the Shop's Coins tab.": "Una oferta única para granjeros nuevos. Se queda en la pestaña Monedas de la Tienda.",
+  "Automatic: your farmhouse gets one more upgrade on each new farm. Tap an upgrade to switch it on or off and use your own farmhouse on every farm.": "Automático: tu casa de campo recibe una mejora más en cada granja nueva. Toca una mejora para activarla o desactivarla y usa tu propia casa de campo en todas las granjas.",
+  "Farmhouse": "Casa de campo",
+  "Google Play Games has a save that is further along than this phone.": "Google Play Games tiene una partida más avanzada que este teléfono.",
+  "House": "Casa",
+  "Playing in another tab": "Jugando en otra pestaña",
+  "Reach farm {0} to unlock this farmhouse upgrade": "Llega a la granja {0} para desbloquear esta mejora de la casa de campo",
+  "Spudillion was opened in another tab or window. This one has stopped so your progress is not overwritten.": "Spudillion se abrió en otra pestaña o ventana. Esta se detuvo para no borrar tu progreso.",
+  "That's {0} right now.": "Ahora son {0}.",
+  "This deletes your farm and starts over. It can't be undone.": "Esto borra tu granja y empieza de cero. No se puede deshacer.",
+  "Wear it": "Póntelo",
+  "Which farm do you want?": "¿Qué granja quieres?",
+  "You earned the {0}. Wear it from the Me tab.": "Ganaste: {0}. Póntelo desde la pestaña Yo.",
+  "You were away {0}.": "Estuviste fuera {0}.",
+  "Your farmhouse looks like this on every farm. Tap an upgrade to switch it on or off, or Automatic to go back.": "Tu casa de campo se ve así en todas las granjas. Toca una mejora para activarla o desactivarla, o toca Automático para volver.",
+  "[i0] Automatic": "[i0] Automático",
+  "[i0] Cloud save loaded": "[i0] Partida en la nube cargada",
+  "[i0] New farmhouse upgrade: {0}. Switch it on in Me > House.": "[i0] Nueva mejora de la casa de campo: {0}. Actívala en Yo > Casa.",
+  "[i0] New map unlocked!": "[i0] ¡Mapa nuevo desbloqueado!",
+  "[i0] Replant tier {0}": "[i0] Nivel de Replantar {0}",
+  "[i0] Reset all progress?": "[i0] ¿Reiniciar todo el progreso?",
+  "[i0] Travelling merchant": "[i0] Mercader viajero",
+  "[i0] Welcome back!": "[i0] ¡Bienvenido de nuevo!",
+  "{0} is open. Potatoes there pay more.": "{0} está abierta. Allí las papas pagan más.",
+  "{0} seeds": "{0} papas semilla",
+  "[i0] New farmhouse upgrade: <1>{0}</1>. Switch it on in Me > House.": "[i0] Nueva mejora de la casa de campo: <1>{0}</1>. Actívala en Yo > Casa.",
+  "You were away {0} {1}.": "Estuviste fuera {0} {1}.",
   // trip upgrades past the fastest trip
   "Fastest trip ({0}) · basket {1} from extra speed": "Viaje más rápido ({0}) · cesta {1} por la velocidad extra",
   "Fastest trip reached: extra speed adds basket size": "Viaje más rápido alcanzado: la velocidad extra agranda la cesta",
@@ -2464,6 +2499,36 @@ const LANG_PT = {
   "· tier {0}": "· nível {0}",
   "· {0} at {1}": "· {0} com {1}",
   // farm names: nouns carry their gender/number (m, f, mp, fp); adjectives have all four forms
+  // Me > House, and popups split by paragraph
+  "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"Eu troco uma hora de ganhos por {0} Moedas de Habilidade.\"",
+  "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"Me pague {0} do seu dinheiro e eu ajusto suas ferramentas: {1} por {2} minutos.\"",
+  "A one-time offer for new farmers. It stays in the Shop's Coins tab.": "Uma oferta única para fazendeiros novos. Ela fica na aba Moedas da Loja.",
+  "Automatic: your farmhouse gets one more upgrade on each new farm. Tap an upgrade to switch it on or off and use your own farmhouse on every farm.": "Automático: sua casa da fazenda ganha mais uma melhoria a cada fazenda nova. Toque em uma melhoria para ligar ou desligar e use sua própria casa da fazenda em todas as fazendas.",
+  "Farmhouse": "Casa da fazenda",
+  "Google Play Games has a save that is further along than this phone.": "O Google Play Games tem um save mais adiantado que este celular.",
+  "House": "Casa",
+  "Playing in another tab": "Jogando em outra aba",
+  "Reach farm {0} to unlock this farmhouse upgrade": "Chegue à fazenda {0} para liberar esta melhoria da casa da fazenda",
+  "Spudillion was opened in another tab or window. This one has stopped so your progress is not overwritten.": "O Spudillion foi aberto em outra aba ou janela. Esta parou para não apagar seu progresso.",
+  "That's {0} right now.": "Agora são {0}.",
+  "This deletes your farm and starts over. It can't be undone.": "Isto apaga sua fazenda e recomeça do zero. Não dá para desfazer.",
+  "Wear it": "Vestir",
+  "Which farm do you want?": "Qual fazenda você quer?",
+  "You earned the {0}. Wear it from the Me tab.": "Você ganhou: {0}. Vista na aba Eu.",
+  "You were away {0}.": "Você ficou fora por {0}.",
+  "Your farmhouse looks like this on every farm. Tap an upgrade to switch it on or off, or Automatic to go back.": "Sua casa da fazenda fica assim em todas as fazendas. Toque em uma melhoria para ligar ou desligar, ou em Automático para voltar.",
+  "[i0] Automatic": "[i0] Automático",
+  "[i0] Cloud save loaded": "[i0] Save na nuvem carregado",
+  "[i0] New farmhouse upgrade: {0}. Switch it on in Me > House.": "[i0] Nova melhoria da casa da fazenda: {0}. Ligue em Eu > Casa.",
+  "[i0] New map unlocked!": "[i0] Novo mapa liberado!",
+  "[i0] Replant tier {0}": "[i0] Nível de Replantio {0}",
+  "[i0] Reset all progress?": "[i0] Apagar todo o progresso?",
+  "[i0] Travelling merchant": "[i0] Mercador viajante",
+  "[i0] Welcome back!": "[i0] Bem-vindo de volta!",
+  "{0} is open. Potatoes there pay more.": "{0} está aberta. As batatas de lá pagam mais.",
+  "{0} seeds": "{0} batatas-semente",
+  "[i0] New farmhouse upgrade: <1>{0}</1>. Switch it on in Me > House.": "[i0] Nova melhoria da casa da fazenda: <1>{0}</1>. Ligue em Eu > Casa.",
+  "You were away {0} {1}.": "Você ficou fora por {0} {1}.",
   // trip upgrades past the fastest trip
   "Fastest trip ({0}) · basket {1} from extra speed": "Viagem mais rápida ({0}) · cesta {1} pela velocidade extra",
   "Fastest trip reached: extra speed adds basket size": "Viagem mais rápida alcançada: a velocidade extra aumenta a cesta",
@@ -3464,6 +3529,36 @@ const LANG_DE = {
   s: '',
   es: '',
   // farm names: adjective stem + ending that matches the noun's gender (e / er / es)
+  // Me > House, and popups split by paragraph
+  "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"Ich tausche dir eine Stunde Einnahmen gegen {0} Skill-Münzen.\"",
+  "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"Gib mir {0} von deinem Geld und ich tune deine Geräte: {1} für {2} Minuten.\"",
+  "A one-time offer for new farmers. It stays in the Shop's Coins tab.": "Ein einmaliges Angebot für neue Bauern. Es bleibt im Tab Münzen im Shop.",
+  "Automatic: your farmhouse gets one more upgrade on each new farm. Tap an upgrade to switch it on or off and use your own farmhouse on every farm.": "Automatisch: Dein Bauernhaus bekommt auf jedem neuen Hof ein Upgrade mehr. Tipp auf ein Upgrade, um es an- oder auszuschalten, und nutze auf jedem Hof dein eigenes Bauernhaus.",
+  "Farmhouse": "Bauernhaus",
+  "Google Play Games has a save that is further along than this phone.": "Google Play Games hat einen Spielstand, der weiter ist als dieses Handy.",
+  "House": "Haus",
+  "Playing in another tab": "Läuft in anderem Tab",
+  "Reach farm {0} to unlock this farmhouse upgrade": "Erreiche Hof {0}, um dieses Bauernhaus-Upgrade freizuschalten",
+  "Spudillion was opened in another tab or window. This one has stopped so your progress is not overwritten.": "Spudillion wurde in einem anderen Tab oder Fenster geöffnet. Dieses hier wurde angehalten, damit dein Fortschritt nicht überschrieben wird.",
+  "That's {0} right now.": "Das sind gerade {0}.",
+  "This deletes your farm and starts over. It can't be undone.": "Das löscht deinen Hof und fängt von vorn an. Das lässt sich nicht rückgängig machen.",
+  "Wear it": "Anziehen",
+  "Which farm do you want?": "Welchen Hof möchtest du?",
+  "You earned the {0}. Wear it from the Me tab.": "Du hast {0} verdient. Trag es im Tab Ich.",
+  "You were away {0}.": "Du warst {0} weg.",
+  "Your farmhouse looks like this on every farm. Tap an upgrade to switch it on or off, or Automatic to go back.": "Dein Bauernhaus sieht auf jedem Hof so aus. Tipp auf ein Upgrade, um es an- oder auszuschalten, oder auf Automatisch, um zurückzugehen.",
+  "[i0] Automatic": "[i0] Automatisch",
+  "[i0] Cloud save loaded": "[i0] Cloud-Speicherstand geladen",
+  "[i0] New farmhouse upgrade: {0}. Switch it on in Me > House.": "[i0] Neues Bauernhaus-Upgrade: {0}. Schalte es unter Ich > Haus ein.",
+  "[i0] New map unlocked!": "[i0] Neue Karte freigeschaltet!",
+  "[i0] Replant tier {0}": "[i0] Neupflanz-Stufe {0}",
+  "[i0] Reset all progress?": "[i0] Alles zurücksetzen?",
+  "[i0] Travelling merchant": "[i0] Fahrender Händler",
+  "[i0] Welcome back!": "[i0] Willkommen zurück!",
+  "{0} is open. Potatoes there pay more.": "{0} ist offen. Kartoffeln bringen dort mehr.",
+  "{0} seeds": "{0} Saatkartoffeln",
+  "[i0] New farmhouse upgrade: <1>{0}</1>. Switch it on in Me > House.": "[i0] Neues Bauernhaus-Upgrade: <1>{0}</1>. Schalte es unter Ich > Haus ein.",
+  "You were away {0} {1}.": "Du warst {0} {1} weg.",
   // trip upgrades past the fastest trip
   "Fastest trip ({0}) · basket {1} from extra speed": "Schnellster Weg ({0}) · Korb {1} durch Extra-Tempo",
   "Fastest trip reached: extra speed adds basket size": "Schnellster Weg erreicht: Extra-Tempo vergrößert den Korb",
@@ -4442,6 +4537,36 @@ const LANG_ID = {
   "· cleared {0}x": "· selesai {0}x",
   "· tier {0}": "· tingkat {0}",
   "· {0} at {1}": "· {0} di {1}",
+  // Me > House, and popups split by paragraph
+  "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"Aku tukar penghasilan satu jam dengan {0} Koin Skill.\"",
+  "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"Bayar aku {0} dari uangmu, dan aku akan menyetel alatmu: {1} selama {2} menit.\"",
+  "A one-time offer for new farmers. It stays in the Shop's Coins tab.": "Penawaran sekali saja untuk petani baru. Tetap ada di tab Koin di Toko.",
+  "Automatic: your farmhouse gets one more upgrade on each new farm. Tap an upgrade to switch it on or off and use your own farmhouse on every farm.": "Otomatis: rumah ladangmu mendapat satu upgrade lagi di setiap ladang baru. Ketuk upgrade untuk menyalakan atau mematikannya, dan pakai rumah ladangmu sendiri di setiap ladang.",
+  "Farmhouse": "Rumah ladang",
+  "Google Play Games has a save that is further along than this phone.": "Google Play Games punya simpanan yang lebih maju daripada ponsel ini.",
+  "House": "Rumah",
+  "Playing in another tab": "Bermain di tab lain",
+  "Reach farm {0} to unlock this farmhouse upgrade": "Capai ladang {0} untuk membuka upgrade rumah ladang ini",
+  "Spudillion was opened in another tab or window. This one has stopped so your progress is not overwritten.": "Spudillion dibuka di tab atau jendela lain. Yang ini dihentikan supaya progresmu tidak tertimpa.",
+  "That's {0} right now.": "Sekarang {0}.",
+  "This deletes your farm and starts over. It can't be undone.": "Ini menghapus ladangmu dan mulai dari awal. Tidak bisa dibatalkan.",
+  "Wear it": "Pakai",
+  "Which farm do you want?": "Kamu mau ladang yang mana?",
+  "You earned the {0}. Wear it from the Me tab.": "Kamu mendapat {0}. Pakai dari tab Aku.",
+  "You were away {0}.": "Kamu pergi selama {0}.",
+  "Your farmhouse looks like this on every farm. Tap an upgrade to switch it on or off, or Automatic to go back.": "Rumah ladangmu terlihat seperti ini di setiap ladang. Ketuk upgrade untuk menyalakan atau mematikannya, atau Otomatis untuk kembali.",
+  "[i0] Automatic": "[i0] Otomatis",
+  "[i0] Cloud save loaded": "[i0] Simpanan awan dimuat",
+  "[i0] New farmhouse upgrade: {0}. Switch it on in Me > House.": "[i0] Upgrade rumah ladang baru: {0}. Nyalakan di Aku > Rumah.",
+  "[i0] New map unlocked!": "[i0] Peta baru terbuka!",
+  "[i0] Replant tier {0}": "[i0] Tingkat Tanam Ulang {0}",
+  "[i0] Reset all progress?": "[i0] Atur ulang semua progres?",
+  "[i0] Travelling merchant": "[i0] Pedagang keliling",
+  "[i0] Welcome back!": "[i0] Selamat datang kembali!",
+  "{0} is open. Potatoes there pay more.": "{0} dibuka. Kentang di sana lebih mahal.",
+  "{0} seeds": "{0} bibit",
+  "[i0] New farmhouse upgrade: <1>{0}</1>. Switch it on in Me > House.": "[i0] Upgrade rumah ladang baru: <1>{0}</1>. Nyalakan di Aku > Rumah.",
+  "You were away {0} {1}.": "Kamu pergi selama {0} {1}.",
   // trip upgrades past the fastest trip
   "Fastest trip ({0}) · basket {1} from extra speed": "Perjalanan tercepat ({0}) · keranjang {1} dari kecepatan ekstra",
   "Fastest trip reached: extra speed adds basket size": "Perjalanan tercepat tercapai: kecepatan ekstra menambah ukuran keranjang",
@@ -5428,6 +5553,36 @@ const LANG_RU = {
 "· cleared {0}x": "· пройдено {0}x",
 "· tier {0}": "· ступень {0}",
 "· {0} at {1}": "· {0} на {1}",
+  // Me > House, and popups split by paragraph
+  "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "«Я обменяю час твоего дохода на монеты навыков: {0}».",
+  "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "«Заплати мне {0} своих денег, и я настрою твои орудия: {1} на {2} мин.»",
+  "A one-time offer for new farmers. It stays in the Shop's Coins tab.": "Разовое предложение для новых фермеров. Оно остаётся во вкладке «Монеты» в магазине.",
+  "Automatic: your farmhouse gets one more upgrade on each new farm. Tap an upgrade to switch it on or off and use your own farmhouse on every farm.": "Авто: твой дом получает ещё одно улучшение на каждой новой ферме. Нажми на улучшение, чтобы включить или выключить его, и пользуйся своим домом на каждой ферме.",
+  "Farmhouse": "Дом на ферме",
+  "Google Play Games has a save that is further along than this phone.": "В Google Play Games есть сохранение дальше, чем на этом телефоне.",
+  "House": "Дом",
+  "Playing in another tab": "Игра в другой вкладке",
+  "Reach farm {0} to unlock this farmhouse upgrade": "Дойди до фермы {0}, чтобы открыть это улучшение дома",
+  "Spudillion was opened in another tab or window. This one has stopped so your progress is not overwritten.": "Spudillion открыта в другой вкладке или окне. Эта остановлена, чтобы не стёрся твой прогресс.",
+  "That's {0} right now.": "Сейчас это {0}.",
+  "This deletes your farm and starts over. It can't be undone.": "Это удалит твою ферму и начнёт всё сначала. Отменить нельзя.",
+  "Wear it": "Надеть",
+  "Which farm do you want?": "Какую ферму хочешь?",
+  "You earned the {0}. Wear it from the Me tab.": "Ты получил: {0}. Надень это во вкладке «Я».",
+  "You were away {0}.": "Тебя не было: {0}.",
+  "Your farmhouse looks like this on every farm. Tap an upgrade to switch it on or off, or Automatic to go back.": "Твой дом выглядит так на каждой ферме. Нажми на улучшение, чтобы включить или выключить его, или на «Авто», чтобы вернуться.",
+  "[i0] Automatic": "[i0] Авто",
+  "[i0] Cloud save loaded": "[i0] Облачное сохранение загружено",
+  "[i0] New farmhouse upgrade: {0}. Switch it on in Me > House.": "[i0] Новое улучшение дома: {0}. Включи его в разделе Я > Дом.",
+  "[i0] New map unlocked!": "[i0] Новая карта открыта!",
+  "[i0] Replant tier {0}": "[i0] Ступень Пересадки {0}",
+  "[i0] Reset all progress?": "[i0] Сбросить весь прогресс?",
+  "[i0] Travelling merchant": "[i0] Странствующий торговец",
+  "[i0] Welcome back!": "[i0] С возвращением!",
+  "{0} is open. Potatoes there pay more.": "{0} открыта. Картошка там стоит дороже.",
+  "{0} seeds": "{0} семян",
+  "[i0] New farmhouse upgrade: <1>{0}</1>. Switch it on in Me > House.": "[i0] Новое улучшение дома: <1>{0}</1>. Включи его в разделе Я > Дом.",
+  "You were away {0} {1}.": "Тебя не было: {0} {1}.",
   // trip upgrades past the fastest trip
   "Fastest trip ({0}) · basket {1} from extra speed": "Быстрейший путь ({0}) · корзина {1} за лишнюю скорость",
   "Fastest trip reached: extra speed adds basket size": "Путь уже быстрейший: лишняя скорость увеличивает корзину",
@@ -6432,6 +6587,36 @@ const LANG_HI = {
   "· cleared {0}x": "· {0} बार पूरा किया",
   "· tier {0}": "· स्तर {0}",
   "· {0} at {1}": "· {1} पर {0}",
+  // Me > House, and popups split by paragraph
+  "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"मैं एक घंटे की कमाई के बदले तुम्हें {0} हुनर सिक्के दूँगा।\"",
+  "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"मुझे अपनी नकदी में से {0} दो, और मैं तुम्हारे औज़ार ट्यून कर दूँगा: {1}, {2} मिनट के लिए।\"",
+  "A one-time offer for new farmers. It stays in the Shop's Coins tab.": "नए किसानों के लिए एक बार का ऑफ़र। यह दुकान के सिक्के टैब में रहता है।",
+  "Automatic: your farmhouse gets one more upgrade on each new farm. Tap an upgrade to switch it on or off and use your own farmhouse on every farm.": "अपने आप: हर नए फ़ार्म पर आपके फ़ार्महाउस में एक और अपग्रेड जुड़ता है। किसी अपग्रेड को चालू या बंद करने के लिए टैप करें, और हर फ़ार्म पर अपना खुद का फ़ार्महाउस इस्तेमाल करें।",
+  "Farmhouse": "फ़ार्महाउस",
+  "Google Play Games has a save that is further along than this phone.": "Google Play Games में ऐसा सेव है जो इस फ़ोन से ज़्यादा आगे है।",
+  "House": "घर",
+  "Playing in another tab": "दूसरे टैब में खेल रहे हैं",
+  "Reach farm {0} to unlock this farmhouse upgrade": "इस फ़ार्महाउस अपग्रेड को खोलने के लिए फ़ार्म {0} तक पहुँचें",
+  "Spudillion was opened in another tab or window. This one has stopped so your progress is not overwritten.": "Spudillion दूसरे टैब या विंडो में खुला था। यह वाला रुक गया है ताकि आपकी प्रगति मिट न जाए।",
+  "That's {0} right now.": "अभी यह {0} है।",
+  "This deletes your farm and starts over. It can't be undone.": "इससे आपका फ़ार्म मिट जाएगा और नए सिरे से शुरू होगा। इसे वापस नहीं किया जा सकता।",
+  "Wear it": "पहनें",
+  "Which farm do you want?": "आपको कौन-सा फ़ार्म चाहिए?",
+  "You earned the {0}. Wear it from the Me tab.": "आपने {0} जीता। इसे मैं टैब से पहनें।",
+  "You were away {0}.": "आप {0} दूर थे।",
+  "Your farmhouse looks like this on every farm. Tap an upgrade to switch it on or off, or Automatic to go back.": "हर फ़ार्म पर आपका फ़ार्महाउस ऐसा दिखता है। किसी अपग्रेड को चालू या बंद करने के लिए टैप करें, या वापस जाने के लिए अपने आप पर टैप करें।",
+  "[i0] Automatic": "[i0] अपने आप",
+  "[i0] Cloud save loaded": "[i0] क्लाउड सेव लोड हुआ",
+  "[i0] New farmhouse upgrade: {0}. Switch it on in Me > House.": "[i0] फ़ार्महाउस का नया अपग्रेड: {0}। इसे मैं > घर में चालू करें।",
+  "[i0] New map unlocked!": "[i0] नया नक्शा खुल गया!",
+  "[i0] Replant tier {0}": "[i0] रीप्लांट स्तर {0}",
+  "[i0] Reset all progress?": "[i0] सारी प्रगति रीसेट करें?",
+  "[i0] Travelling merchant": "[i0] घुमंतू व्यापारी",
+  "[i0] Welcome back!": "[i0] फिर स्वागत है!",
+  "{0} is open. Potatoes there pay more.": "{0} खुला है। वहाँ आलू ज़्यादा कमाते हैं।",
+  "{0} seeds": "{0} बीज आलू",
+  "[i0] New farmhouse upgrade: <1>{0}</1>. Switch it on in Me > House.": "[i0] फ़ार्महाउस का नया अपग्रेड: <1>{0}</1>। इसे मैं > घर में चालू करें।",
+  "You were away {0} {1}.": "आप {0} {1} दूर थे।",
   // trip upgrades past the fastest trip
   "Fastest trip ({0}) · basket {1} from extra speed": "सबसे तेज़ फेरा ({0}) · अतिरिक्त रफ़्तार से टोकरी {1}",
   "Fastest trip reached: extra speed adds basket size": "सबसे तेज़ फेरा हो गया: अतिरिक्त रफ़्तार से टोकरी बड़ी होती है",
@@ -7436,6 +7621,36 @@ const LANG_JA = {
   "· cleared {0}x": "· クリア {0} 回",
   "· tier {0}": "· 段階 {0}",
   "· {0} at {1}": "· {1} で {0}",
+  // Me > House, and popups split by paragraph
+  "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "「1時間ぶんの収入と、スキルコイン {0} 枚を交換してあげるよ。」",
+  "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "「現金を {0} くれたら、道具をチューンアップしてあげるよ。{1} を {2} 分間ね。」",
+  "A one-time offer for new farmers. It stays in the Shop's Coins tab.": "新しい農夫さん向けの、1回だけのオファーです。ショップのコインタブにずっとあります。",
+  "Automatic: your farmhouse gets one more upgrade on each new farm. Tap an upgrade to switch it on or off and use your own farmhouse on every farm.": "自動: 新しい農場ごとに、農家のアップグレードが1つずつ増えます。アップグレードをタップするとオンとオフを切りかえられ、どの農場でも自分の農家を使えます。",
+  "Farmhouse": "農家",
+  "Google Play Games has a save that is further along than this phone.": "Google Play Games に、このスマホよりも進んだセーブがあります。",
+  "House": "家",
+  "Playing in another tab": "別のタブで遊んでいます",
+  "Reach farm {0} to unlock this farmhouse upgrade": "農場 {0} に到達すると、この農家のアップグレードが解放されます",
+  "Spudillion was opened in another tab or window. This one has stopped so your progress is not overwritten.": "Spudillion が別のタブかウィンドウで開かれました。進み具合が上書きされないよう、こちらは止まりました。",
+  "That's {0} right now.": "いまは {0} です。",
+  "This deletes your farm and starts over. It can't be undone.": "農場が消えて、最初からやり直しになります。もとにはもどせません。",
+  "Wear it": "着る",
+  "Which farm do you want?": "どの農場にする?",
+  "You earned the {0}. Wear it from the Me tab.": "{0}をゲット! 「自分」タブで着られます。",
+  "You were away {0}.": "{0} 留守にしていました。",
+  "Your farmhouse looks like this on every farm. Tap an upgrade to switch it on or off, or Automatic to go back.": "どの農場でも、農家はこの見た目です。アップグレードをタップするとオンとオフを切りかえられます。「自動」をタップすると元にもどります。",
+  "[i0] Automatic": "[i0] 自動",
+  "[i0] Cloud save loaded": "[i0] クラウドセーブを読み込みました",
+  "[i0] New farmhouse upgrade: {0}. Switch it on in Me > House.": "[i0] 農家の新しいアップグレード: {0}。「自分」>「家」でオンにできます。",
+  "[i0] New map unlocked!": "[i0] 新しいマップが解放されました!",
+  "[i0] Replant tier {0}": "[i0] 植え替え段階 {0}",
+  "[i0] Reset all progress?": "[i0] すべての進み具合をリセットしますか?",
+  "[i0] Travelling merchant": "[i0] 旅の商人",
+  "[i0] Welcome back!": "[i0] おかえりなさい!",
+  "{0} is open. Potatoes there pay more.": "{0} が開きました。ここではじゃがいもが高く売れます。",
+  "{0} seeds": "種いも {0} 個",
+  "[i0] New farmhouse upgrade: <1>{0}</1>. Switch it on in Me > House.": "[i0] 農家の新しいアップグレード: <1>{0}</1>。「自分」>「家」でオンにできます。",
+  "You were away {0} {1}.": "{0} {1} 留守にしていました。",
   // trip upgrades past the fastest trip
   "Fastest trip ({0}) · basket {1} from extra speed": "最速の往復 ({0}) · 余ったスピードでかご {1}",
   "Fastest trip reached: extra speed adds basket size": "最速の往復に到達：余ったスピードでかごが大きくなります",
@@ -8422,6 +8637,36 @@ const LANG_KO = {
   "· cleared {0}x": "· {0}번 클리어",
   "· tier {0}": "· {0}단계",
   "· {0} at {1}": "· {1}에서 {0}",
+  // Me > House, and popups split by paragraph
+  "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"한 시간 수입을 스킬 코인 {0}개와 바꿔 줄게.\"",
+  "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"네 돈 {0}을 주면 도구를 튜닝해 줄게. {1}을 {2}분 동안.\"",
+  "A one-time offer for new farmers. It stays in the Shop's Coins tab.": "새 농부를 위한 단 한 번의 혜택이에요. 상점의 코인 탭에 계속 남아 있어요.",
+  "Automatic: your farmhouse gets one more upgrade on each new farm. Tap an upgrade to switch it on or off and use your own farmhouse on every farm.": "자동: 새 농장마다 농가에 업그레이드가 하나씩 더 생겨요. 업그레이드를 누르면 켜고 끌 수 있고, 모든 농장에서 내 농가를 쓸 수 있어요.",
+  "Farmhouse": "농가",
+  "Google Play Games has a save that is further along than this phone.": "Google Play Games에 이 폰보다 더 많이 진행된 저장 데이터가 있어요.",
+  "House": "집",
+  "Playing in another tab": "다른 탭에서 플레이 중",
+  "Reach farm {0} to unlock this farmhouse upgrade": "농장 {0}에 도달하면 이 농가 업그레이드가 열려요",
+  "Spudillion was opened in another tab or window. This one has stopped so your progress is not overwritten.": "Spudillion이 다른 탭이나 창에서 열렸어요. 진행 상황이 덮어씌워지지 않도록 이 창은 멈췄어요.",
+  "That's {0} right now.": "지금은 {0}이에요.",
+  "This deletes your farm and starts over. It can't be undone.": "농장이 지워지고 처음부터 다시 시작해요. 되돌릴 수 없어요.",
+  "Wear it": "입기",
+  "Which farm do you want?": "어느 농장으로 할까요?",
+  "You earned the {0}. Wear it from the Me tab.": "{0} 획득! 나 탭에서 입어 보세요.",
+  "You were away {0}.": "{0} 동안 자리를 비웠어요.",
+  "Your farmhouse looks like this on every farm. Tap an upgrade to switch it on or off, or Automatic to go back.": "모든 농장에서 내 농가가 이렇게 보여요. 업그레이드를 누르면 켜고 끌 수 있고, 자동을 누르면 원래대로 돌아가요.",
+  "[i0] Automatic": "[i0] 자동",
+  "[i0] Cloud save loaded": "[i0] 클라우드 저장을 불러왔어요",
+  "[i0] New farmhouse upgrade: {0}. Switch it on in Me > House.": "[i0] 새 농가 업그레이드: {0}. 나 > 집에서 켜 보세요.",
+  "[i0] New map unlocked!": "[i0] 새 지도가 열렸어요!",
+  "[i0] Replant tier {0}": "[i0] 다시 심기 {0}단계",
+  "[i0] Reset all progress?": "[i0] 모든 진행을 초기화할까요?",
+  "[i0] Travelling merchant": "[i0] 떠돌이 상인",
+  "[i0] Welcome back!": "[i0] 어서 와요!",
+  "{0} is open. Potatoes there pay more.": "{0}이(가) 열렸어요. 여기서는 감자가 더 비싸요.",
+  "{0} seeds": "씨감자 {0}개",
+  "[i0] New farmhouse upgrade: <1>{0}</1>. Switch it on in Me > House.": "[i0] 새 농가 업그레이드: <1>{0}</1>. 나 > 집에서 켜 보세요.",
+  "You were away {0} {1}.": "{0} {1} 동안 자리를 비웠어요.",
   // trip upgrades past the fastest trip
   "Fastest trip ({0}) · basket {1} from extra speed": "가장 빠른 왕복 ({0}) · 남는 속도로 바구니 {1}",
   "Fastest trip reached: extra speed adds basket size": "가장 빠른 왕복 달성: 남는 속도만큼 바구니가 커져요",
@@ -9404,6 +9649,36 @@ const LANG_ZH = {
   s: '\u200b',
   es: '\u200b',
   // farm names: "<adjective><noun>"
+  // Me > House, and popups split by paragraph
+  "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "“我用一小时的收入，换你 {0} 个技能币。”",
+  "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "“给我你的 {0} 现金，我就帮你调校工具：{1}，持续 {2} 分钟。”",
+  "A one-time offer for new farmers. It stays in the Shop's Coins tab.": "给新农夫的一次性优惠。它会一直放在商店的“技能币”页面。",
+  "Automatic: your farmhouse gets one more upgrade on each new farm. Tap an upgrade to switch it on or off and use your own farmhouse on every farm.": "自动：每到一个新农场，你的农舍就多一个升级。点一下升级可以开启或关闭，也可以在每个农场使用你自己的农舍。",
+  "Farmhouse": "农舍",
+  "Google Play Games has a save that is further along than this phone.": "Google Play Games 上的存档比这部手机上的进度更靠前。",
+  "House": "房子",
+  "Playing in another tab": "正在其他标签页游玩",
+  "Reach farm {0} to unlock this farmhouse upgrade": "到达农场 {0} 即可解锁这个农舍升级",
+  "Spudillion was opened in another tab or window. This one has stopped so your progress is not overwritten.": "Spudillion 已在另一个标签页或窗口中打开。这个已暂停，以免覆盖你的进度。",
+  "That's {0} right now.": "现在是 {0}。",
+  "This deletes your farm and starts over. It can't be undone.": "这会删除你的农场并从头开始。无法撤销。",
+  "Wear it": "穿上它",
+  "Which farm do you want?": "你想要哪个农场？",
+  "You earned the {0}. Wear it from the Me tab.": "你获得了{0}。可以在“我”页面穿上它。",
+  "You were away {0}.": "你离开了 {0}。",
+  "Your farmhouse looks like this on every farm. Tap an upgrade to switch it on or off, or Automatic to go back.": "每个农场里，你的农舍都是这个样子。点一下升级可以开启或关闭，点“自动”可以恢复。",
+  "[i0] Automatic": "[i0] 自动",
+  "[i0] Cloud save loaded": "[i0] 已载入云存档",
+  "[i0] New farmhouse upgrade: {0}. Switch it on in Me > House.": "[i0] 农舍新升级：{0}。到“我 > 房子”里开启。",
+  "[i0] New map unlocked!": "[i0] 新地图已解锁！",
+  "[i0] Replant tier {0}": "[i0] 重种第 {0} 阶",
+  "[i0] Reset all progress?": "[i0] 要重置所有进度吗？",
+  "[i0] Travelling merchant": "[i0] 旅行商人",
+  "[i0] Welcome back!": "[i0] 欢迎回来！",
+  "{0} is open. Potatoes there pay more.": "{0} 开放了。那里的土豆更值钱。",
+  "{0} seeds": "{0} 个种薯",
+  "[i0] New farmhouse upgrade: <1>{0}</1>. Switch it on in Me > House.": "[i0] 农舍新升级：<1>{0}</1>。到“我 > 房子”里开启。",
+  "You were away {0} {1}.": "你离开了 {0} {1}。",
   // trip upgrades past the fastest trip
   "Fastest trip ({0}) · basket {1} from extra speed": "最快往返（{0}）· 多余速度让篮子 {1}",
   "Fastest trip reached: extra speed adds basket size": "已达最快往返：多余的速度会让篮子变大",
@@ -9535,6 +9810,35 @@ function mapName(v) {
 const fillVal = (v) => (table && (table[v] || mapName(v))) || v;
 function fill(tpl, vals) { return tpl.replace(/\{(\d+)\}/g, (_, i) => (vals[+i] != null ? fillVal(vals[+i]) : '')); }
 
+// Loose match: the same words with icon and tag markers numbered differently, or bold missing.
+// Some keys were written from the source, where icons and <b> tags are counted apart; on screen
+// they share one count ("[i0] … <1>{0}</1>."). The translation's markers are renumbered to the
+// screen's by their order; if the table has no bold, the text is still translated.
+const canon = (k) => {
+  const icons = [], tags = [];
+  const c = k.replace(/\[i(\d+)\]|<(\/?)(\d+)>/g, (m, ic, close, tg) => { if (ic != null) { icons.push(+ic); return '[i]'; } if (!close) tags.push(+tg); return ''; })
+    .replace(/\s+/g, ' ').replace(/ ([.,!?:;])/g, '$1').trim();
+  return { c, icons, tags };
+};
+const looseIndex = new WeakMap();
+function looseMatch(key) {
+  let idx = looseIndex.get(table);
+  if (!idx) {
+    idx = new Map();
+    for (const k of Object.keys(table)) if (!k.startsWith('_') && typeof table[k] === 'string') { const c = canon(k).c; if (!idx.has(c)) idx.set(c, k); }
+    looseIndex.set(table, idx);
+  }
+  const rk = canon(key), src = idx.get(rk.c);
+  if (!src) return null;
+  const sk = canon(src);
+  const iconTo = new Map(sk.icons.map((n, i) => [n, rk.icons[i]])), tagTo = new Map(sk.tags.map((n, i) => [n, rk.tags[i]]));
+  return table[src].replace(/\[i(\d+)\]|<(\/?)(\d+)>/g, (m, ic, close, tg) => {
+    if (ic != null) return iconTo.get(+ic) != null ? `[i${iconTo.get(+ic)}]` : '';
+    const to = tagTo.get(+tg);
+    return to != null ? `<${close}${to}>` : '';
+  });
+}
+
 // Translate one string (for canvas text and code). Returns English if there's no translation.
 function t(text) {
   if (!table || !text) return text;
@@ -9545,6 +9849,8 @@ function t(text) {
   if (mn) return lead + mn + tail;
   const { key, vals } = keyOf(core);
   if (table[key]) return lead + fill(table[key], vals) + tail;
+  const loose = looseMatch(key);
+  if (loose) return lead + fill(loose, vals) + tail;
   // no words of its own ("[i0] {0}", "{0} / {1}"): just translate the names inside
   if (vals.length && !/\p{L}/u.test(key.replace(/\{\d+\}|\[i\d+\]|<\/?\d+>/g, ''))) return lead + fill(key, vals) + tail;
   if (collect) collect.add(key);
@@ -10142,6 +10448,7 @@ function newState() {
     cal: { day: '', n: 0 }, // daily gift calendar
     tut: 0,                 // guided start step (99 = done)
     reviewAsked: 0,
+    house: null,            // Me > House: farmhouse upgrades picked by the player (null = automatic)
   };
 }
 
@@ -10686,6 +10993,7 @@ function validate() {
   st.textSize = [1, 1.15, 1.3].includes(num(st.textSize, 1)) ? num(st.textSize, 1) : 1;
   st.manager = st.manager !== false;
   if (typeof st.lang !== 'string') st.lang = 'auto';
+  s.house = Array.isArray(s.house) ? [...new Set(s.house.filter((n) => Number.isInteger(n) && n >= 1 && n <= 12))].sort((a, b) => a - b) : null;
   const d = s.daily;
   if (!Array.isArray(d.tasks)) d.tasks = [];
   d.tasks = d.tasks.filter((t) => t && typeof t.id === 'string' && Number.isFinite(+t.target) && +t.target > 0);
@@ -11481,9 +11789,12 @@ const HOUSE_STEPS = [
   'Second window', 'Stone footing', 'Porch awning', 'Weathervane', 'Golden sign', 'Gilded roof',
 ];
 const houseTier = (map) => Math.min(map, HOUSE_STEPS.length - 1);
+// The farmhouse on a farm: automatic (one more upgrade on each new farm) or the player's own pick
+// from Me > House, used on every farm. Returns [highest step allowed, picked steps or null].
+const houseFor = (s, map) => (Array.isArray(s.house) ? [houseTier(s.unlockedMax), s.house] : [houseTier(map), null]);
 
-function drawHouse(c, p, tier) {
-  const has = (n) => tier >= n;
+function drawHouse(c, p, tier, pick = null) {
+  const has = (n) => (pick ? n <= tier && pick.includes(n) : tier >= n);
   const trim = '#f0e8d8';
   rect(c, 'rgba(0,0,0,.2)', 134, 48, 54, 4);
   // walls: rough uneven planks at first, neat boards later
@@ -11538,7 +11849,7 @@ function drawHouse(c, p, tier) {
 }
 
 // ---------------- Map background (cached per map) ----------------
-function renderMapBg(def) {
+function renderMapBg(def, house = [houseTier(def.i), null]) {
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const c = cv.getContext('2d');
@@ -11549,7 +11860,7 @@ function renderMapBg(def) {
   // path
   rect(c, 'rgba(210,180,130,.55)', 8, 56, 176, 6);
   rect(c, 'rgba(210,180,130,.55)', 152, 46, 16, 12);
-  drawHouse(c, p, houseTier(def.i));
+  drawHouse(c, p, house[0], house[1]);
   // field
   const fx = GRID.x - 4, fy = GRID.y - 4, fw = GRID.cols * GRID.tile + 8, fh = GRID.rows * GRID.tile + 8;
   rect(c, p.soil, fx, fy, fw, fh);
@@ -11610,7 +11921,7 @@ function drawPlot(c, cx, cy, g, pal, t) {
   rect(c, '#d9a85b', cx - 3, cy + 2, 3, 2);
 }
 
-return {drawPlayer,PLAYER_BOX,drawPet,drawTrail,ICONS,drawIcon,drawPotato,drawDecor,drawCoin,HOUSE_STEPS,houseTier,drawHouse,renderMapBg,renderSurround,drawPlot};
+return {drawPlayer,PLAYER_BOX,drawPet,drawTrail,ICONS,drawIcon,drawPotato,drawDecor,drawCoin,HOUSE_STEPS,houseTier,houseFor,drawHouse,renderMapBg,renderSurround,drawPlot};
 })();
 const M_icons = (() => {
 // Pixel-art UI icons, drawn from text maps and given the same dark outline as the farmer.
@@ -12078,7 +12389,7 @@ const M_title = (() => {
 // Drawn at a chunky pixel scale (120 game pixels across) behind the logo and Play button.
 const { mapDef } = M_data;
 
-const { drawHouse, drawPlayer, houseTier } = M_sprites;
+const { drawHouse, drawPlayer, houseTier, houseFor } = M_sprites;
 
 const { animalSprite, ANIMAL_SPEED } = M_life;
 
@@ -12203,7 +12514,8 @@ function draw() {
   const base = hz + 40;
   ctx.save();
   ctx.translate(SW - 64 - 130, base - 52);
-  drawHouse(ctx, pal, Math.max(3, houseTier(G.s.unlockedMax)));
+  const [ht, hp] = houseFor(G.s, G.s.unlockedMax);
+  drawHouse(ctx, pal, hp ? ht : Math.max(3, ht), hp);
   ctx.restore();
   // path from the door
   rect('rgba(210,180,130,.55)', SW - 42, base, 16, 4);
@@ -13303,6 +13615,8 @@ const { G, isUnlocked, achState, calReady } = M_state;
 
 const { dayKey } = M_util;
 
+const { houseTier } = M_sprites;
+
 const { shopNow } = M_shop;
 
 
@@ -13344,12 +13658,12 @@ function dailySig() {
 }
 function signature(key) {
   const [area, tab] = key.split(':');
-  if (area === 'me') return meSig(tab);
+  if (area === 'me') return tab === 'house' ? `h${houseTier(G.s.unlockedMax)}` : meSig(tab); // House: a new farmhouse upgrade
   if (area === 'shop') return shopSig(tab, shopNow());
   if (area === 'daily') return tab === 'ach' ? achSig() : tab === 'gift' ? (calReady() ? 'gift' + dayKey() : 'done') : dailySig();
   return '';
 }
-const ALL_KEYS = [...Object.keys(ME_GROUPS).map((g) => `me:${g}`), ...SHOP_TABS.map((t) => `shop:${t}`), 'daily:today', 'daily:ach', 'daily:gift'];
+const ALL_KEYS = [...Object.keys(ME_GROUPS).map((g) => `me:${g}`), 'me:house', ...SHOP_TABS.map((t) => `shop:${t}`), 'daily:today', 'daily:ach', 'daily:gift'];
 // achievements: which ones are ready to claim
 const achSig = () => hash(achState().filter((r) => r.done && !r.claimed).map((r) => r.a.id).join(','));
 
@@ -13684,7 +13998,7 @@ const { ME_GROUPS, hasAlert, anyAlert, markSeen } = M_alerts;
 
 const { LANGS } = M_i18n;
 
-const { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } = M_sprites;
+const { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, houseTier, houseFor } = M_sprites;
 
 const { loadBoard } = M_leaderboard;
 
@@ -14270,6 +14584,7 @@ function buildCreator({ onDone, doneText, first = false, startGroup = null } = {
   const pc = prev.getContext('2d');
   const redraw = () => {
     pc.imageSmoothingEnabled = false;
+    if (activeGroup === 'house') { drawHousePreview(pc, prev.width, prev.height); return; }
     pc.fillStyle = '#5fa341'; pc.fillRect(0, 0, prev.width, prev.height);
     pc.save(); pc.scale(5, 5);
     // 36x36 units: the 16-wide body sits at x 10..26 so it's centred; wings and halos still fit
@@ -14285,14 +14600,15 @@ function buildCreator({ onDone, doneText, first = false, startGroup = null } = {
   for (const [g, slots] of Object.entries(ME_GROUPS)) for (const sl of slots) GROUP_OF[sl] = g;
   const panes = {};
   let activeGroup = 'farmer';
-  for (const g of Object.keys(ME_GROUPS)) panes[g] = el('div', 'pane');
+  for (const g of [...Object.keys(ME_GROUPS), 'house']) panes[g] = el('div', 'pane');
   let tabs = null;
   if (!first) {
-    activeGroup = startGroup && panes[startGroup] ? startGroup : Object.keys(ME_GROUPS).find((g) => hasAlert(`me:${g}`)) || 'farmer';
-    tabs = subTabs([['farmer', 'Farmer'], ['clothes', 'Clothes'], ['extras', 'Extras'], ['costumes', 'Costumes'], ['themes', 'Themes']], activeGroup,
-      (g) => { activeGroup = g; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== g; redraw(); }, 'me');
+    activeGroup = startGroup && panes[startGroup] ? startGroup : [...Object.keys(ME_GROUPS), 'house'].find((g) => hasAlert(`me:${g}`)) || 'farmer';
+    tabs = subTabs([['farmer', 'Farmer'], ['clothes', 'Clothes'], ['extras', 'Extras'], ['costumes', 'Costumes'], ['themes', 'Themes'], ['house', 'House']], activeGroup,
+      (g) => { activeGroup = g; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== g; legend.hidden = g === 'house'; redraw(); }, 'me');
     root.appendChild(tabs.el);
-    root.appendChild(el('div', 'note legend', `<span>${px('lock')} ${px('potato')} Unlocks by picking potatoes</span><span class="excl">${px('star')} Shop Exclusive</span>`));
+    const legend = root.appendChild(el('div', 'note legend', `<span>${px('lock')} ${px('potato')} Unlocks by picking potatoes</span><span class="excl">${px('star')} Shop Exclusive</span>`));
+    legend.hidden = activeGroup === 'house';
     for (const [k, pn] of Object.entries(panes)) { pn.hidden = k !== activeGroup; root.appendChild(pn); }
     markSeen(`me:${activeGroup}`);
   }
@@ -14406,6 +14722,7 @@ function buildCreator({ onDone, doneText, first = false, startGroup = null } = {
     if (list.length) xp.appendChild(el('div', 'note', 'Tap a reward to wear it, and tap it again to take it off. Capes and wings share a spot on your back.'));
     panes.costumes.appendChild(el('div', 'note', 'More costumes are in the Shop.'));
     panes.themes.appendChild(el('div', 'note', 'Farm themes change the decorations and the animals on your farm. New ones arrive in the Shop every day.'));
+    refreshers.push(housePane(panes.house, () => { refreshers.forEach((f) => f()); redraw(); }));
   }
   if (first) root.appendChild(el('div', 'note', 'More hair styles, hats, colours and clothes unlock as you pick more potatoes.'));
   else {
@@ -14430,6 +14747,64 @@ function buildCreator({ onDone, doneText, first = false, startGroup = null } = {
   // keep the open sub-tab marked as seen, and the other sub-tabs' alerts current
   root.tick = () => { if (tabs) { markSeen(`me:${activeGroup}`); tabs.refresh(); } };
   return root;
+}
+
+// ---------- Me > House: pick the farmhouse upgrades ----------
+// Automatic: each farm's house has one more upgrade than the last (as before). Picking upgrades
+// here uses the same house on every farm; any upgrade reached on any farm can be switched on or off.
+function drawHousePreview(c, w, h) {
+  const def = mapDef(G.s.map), p = def.pal, [tier, pick] = houseFor(G.s, G.s.map);
+  const cv = document.createElement('canvas'); cv.width = 64; cv.height = 60;
+  const g = cv.getContext('2d');
+  g.fillStyle = p.g1; g.fillRect(0, 0, 64, 60);
+  g.translate(-128, 4); drawHouse(g, p, tier, pick);
+  c.fillStyle = p.g1; c.fillRect(0, 0, w, h);
+  const sc = Math.floor(Math.min(w / 64, h / 60));
+  c.drawImage(cv, Math.floor((w - 64 * sc) / 2), Math.floor((h - 60 * sc) / 2), 64 * sc, 60 * sc);
+}
+function housePane(pane, changed) {
+  const s = G.s;
+  pane.appendChild(el('label', '', 'Farmhouse'));
+  const auto = el('button', 'chip', '');
+  auto.type = 'button';
+  auto.onclick = () => { s.house = null; changed(); save(); };
+  const wrap = el('div', 'opts');
+  wrap.appendChild(auto);
+  const btns = HOUSE_STEPS.map((name, n) => {
+    if (n === 0) return null; // the shack itself
+    const b = el('button', 'chip', '');
+    b.type = 'button';
+    b.onclick = () => {
+      const top = houseTier(s.unlockedMax);
+      if (n > top) { toast(`Reach farm ${n + 1} to unlock this farmhouse upgrade`, 'lock'); return; }
+      // first change: start from the house on this farm, so only the tapped upgrade changes
+      const [tier, pick] = houseFor(s, s.map);
+      const cur = pick ? [...pick] : Array.from({ length: tier }, (_, i) => i + 1);
+      s.house = cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n].sort((a, b) => a - b);
+      changed(); save();
+    };
+    wrap.appendChild(b);
+    return b;
+  });
+  pane.appendChild(wrap);
+  const note = pane.appendChild(el('div', 'note'));
+  const refresh = () => {
+    const top = houseTier(s.unlockedMax), [tier, pick] = houseFor(s, s.map);
+    auto.innerHTML = `${px('check')} Automatic`;
+    auto.classList.toggle('on', !pick);
+    btns.forEach((b, n) => {
+      if (!b) return;
+      const locked = n > top;
+      b.classList.toggle('locked', locked);
+      b.classList.toggle('on', !locked && (pick ? pick.includes(n) : n <= tier));
+      b.innerHTML = locked ? `${px('lock')}${HOUSE_STEPS[n]}<small>Farm ${n + 1}</small>` : HOUSE_STEPS[n];
+    });
+    setText(note, pick
+      ? 'Your farmhouse looks like this on every farm. Tap an upgrade to switch it on or off, or Automatic to go back.'
+      : 'Automatic: your farmhouse gets one more upgrade on each new farm. Tap an upgrade to switch it on or off and use your own farmhouse on every farm.');
+  };
+  refresh();
+  return refresh;
 }
 
 // ---------- settings ----------
@@ -14877,7 +15252,7 @@ const { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, eventNow, 
 
 const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, } = M_state;
 
-const { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier } = M_sprites;
+const { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor } = M_sprites;
 
 const { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } = M_life;
 
@@ -15016,7 +15391,8 @@ on((type, d) => {
     if (d.map === 9) setTimeout(askForReview, 4000); // reaching farm 10 is a happy moment
     const tier = houseTier(d.map), grew = tier > houseTier(d.map - 1);
     modal(`<h3>${px('maps')} New map unlocked!</h3><p><b>${mapDef(d.map).name}</b> is open. Potatoes there pay more.</p>` +
-      (grew ? `<p>${px('house')} Your farmhouse there has a new upgrade: <b>${HOUSE_STEPS[tier]}</b>.</p>` : '') +
+      (grew && Array.isArray(G.s.house) ? `<p>${px('house')} New farmhouse upgrade: <b>${HOUSE_STEPS[tier]}</b>. Switch it on in Me > House.</p>`
+        : grew ? `<p>${px('house')} Your farmhouse there has a new upgrade: <b>${HOUSE_STEPS[tier]}</b>.</p>` : '') +
       `<p>Open the <b>Maps</b> tab to head over.</p>`, 'Nice!');
   } else if (type === 'mapclear') {
     if (time - lastClearToast > 5) {
@@ -15044,7 +15420,9 @@ function checkLookUnlocks() {
 // ---------- rendering ----------
 function render() {
   const s = G.s, def = mapDef(s.map);
-  if (bgMap !== s.map) { bg = renderMapBg(def); bgMap = s.map; }
+  // redrawn when the farm or the farmhouse choice (Me > House) changes
+  const house = houseFor(s, s.map), bgKey = `${s.map}|${house[0]}|${house[1] ? house[1].join(',') : 'auto'}`;
+  if (bgMap !== bgKey) { bg = renderMapBg(def, house); bgMap = bgKey; }
   const key = `${s.map}|${view.cw}|${view.ch}`;
   if (surroundKey !== key) { surroundKey = key; surround = renderSurround(def, view.cw, view.ch, view.ox, view.oy); }
   ctx.drawImage(surround, 0, 0);
@@ -15500,7 +15878,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '30';
+const BUILD = '31';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

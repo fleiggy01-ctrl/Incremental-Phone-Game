@@ -4,7 +4,7 @@
 // Frostbite Hills" share one key. Keys are looked up in the language's table (js/lang.js);
 // anything missing stays in English, so the game never shows a blank.
 // Text split by <b> and similar tags is translated as a whole, with the tags kept in place.
-import { LANG_TABLES } from './lang.js?v=30';
+import { LANG_TABLES } from './lang.js?v=31';
 
 export const LANGS = [
   ['en', 'English'], ['es', 'Español'], ['pt', 'Português'], ['de', 'Deutsch'], ['id', 'Bahasa Indonesia'],
@@ -86,6 +86,35 @@ function mapName(v) {
 const fillVal = (v) => (table && (table[v] || mapName(v))) || v;
 function fill(tpl, vals) { return tpl.replace(/\{(\d+)\}/g, (_, i) => (vals[+i] != null ? fillVal(vals[+i]) : '')); }
 
+// Loose match: the same words with icon and tag markers numbered differently, or bold missing.
+// Some keys were written from the source, where icons and <b> tags are counted apart; on screen
+// they share one count ("[i0] … <1>{0}</1>."). The translation's markers are renumbered to the
+// screen's by their order; if the table has no bold, the text is still translated.
+const canon = (k) => {
+  const icons = [], tags = [];
+  const c = k.replace(/\[i(\d+)\]|<(\/?)(\d+)>/g, (m, ic, close, tg) => { if (ic != null) { icons.push(+ic); return '[i]'; } if (!close) tags.push(+tg); return ''; })
+    .replace(/\s+/g, ' ').replace(/ ([.,!?:;])/g, '$1').trim();
+  return { c, icons, tags };
+};
+const looseIndex = new WeakMap();
+function looseMatch(key) {
+  let idx = looseIndex.get(table);
+  if (!idx) {
+    idx = new Map();
+    for (const k of Object.keys(table)) if (!k.startsWith('_') && typeof table[k] === 'string') { const c = canon(k).c; if (!idx.has(c)) idx.set(c, k); }
+    looseIndex.set(table, idx);
+  }
+  const rk = canon(key), src = idx.get(rk.c);
+  if (!src) return null;
+  const sk = canon(src);
+  const iconTo = new Map(sk.icons.map((n, i) => [n, rk.icons[i]])), tagTo = new Map(sk.tags.map((n, i) => [n, rk.tags[i]]));
+  return table[src].replace(/\[i(\d+)\]|<(\/?)(\d+)>/g, (m, ic, close, tg) => {
+    if (ic != null) return iconTo.get(+ic) != null ? `[i${iconTo.get(+ic)}]` : '';
+    const to = tagTo.get(+tg);
+    return to != null ? `<${close}${to}>` : '';
+  });
+}
+
 // Translate one string (for canvas text and code). Returns English if there's no translation.
 export function t(text) {
   if (!table || !text) return text;
@@ -96,6 +125,8 @@ export function t(text) {
   if (mn) return lead + mn + tail;
   const { key, vals } = keyOf(core);
   if (table[key]) return lead + fill(table[key], vals) + tail;
+  const loose = looseMatch(key);
+  if (loose) return lead + fill(loose, vals) + tail;
   // no words of its own ("[i0] {0}", "{0} / {1}"): just translate the names inside
   if (vals.length && !/\p{L}/u.test(key.replace(/\{\d+\}|\[i\d+\]|<\/?\d+>/g, ''))) return lead + fill(key, vals) + tail;
   if (collect) collect.add(key);
