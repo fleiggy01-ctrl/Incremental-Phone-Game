@@ -2,8 +2,8 @@
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   GOLDEN, ACHIEVEMENTS, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
-} from './data.js?v=32';
-import { rng, dayKey, fmt } from './util.js?v=32';
+} from './data.js?v=33';
+import { rng, dayKey, fmt } from './util.js?v=33';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -551,6 +551,25 @@ const levels = (o) => {
   return out;
 };
 // Repairs anything in a loaded save that could break the game (bad numbers, out-of-range maps).
+// Me > House picks: step numbers, plus '1L'/'1R'-style sides for windows, flower boxes, lanterns
+// and shutters. Build 31 saved numbers only: 1 = left window, 3 = left box, 5 = both lanterns,
+// 7 = second window with shutters.
+const HOUSE_SINGLE = [2, 4, 6, 8, 9, 10, 11, 12];
+export function cleanHouse(h) {
+  if (!Array.isArray(h)) return null;
+  const out = new Set();
+  const nums = new Set(h.filter((v) => Number.isInteger(v)));
+  for (const v of h) {
+    if (typeof v === 'string' && /^[1357][LR]$/.test(v)) out.add(v);
+    else if (HOUSE_SINGLE.includes(v)) out.add(v);
+    else if (v === 1) out.add('1L');
+    else if (v === 3) { out.add('3L'); if (nums.has(7)) out.add('3R'); }
+    else if (v === 5) { out.add('5L'); out.add('5R'); }
+    else if (v === 7) { out.add('1R'); out.add('7L'); out.add('7R'); }
+  }
+  return [...out].sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || String(a).localeCompare(String(b)));
+}
+
 function validate() {
   const s = G.s, base = newState();
   for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap', 'boostUntil', 'jar', 'jarLevel', 'rushes', 'bestStreak'])
@@ -584,7 +603,7 @@ function validate() {
   st.textSize = [1, 1.15, 1.3].includes(num(st.textSize, 1)) ? num(st.textSize, 1) : 1;
   st.manager = st.manager !== false;
   if (typeof st.lang !== 'string') st.lang = 'auto';
-  s.house = Array.isArray(s.house) ? [...new Set(s.house.filter((n) => Number.isInteger(n) && n >= 1 && n <= 12))].sort((a, b) => a - b) : null;
+  s.house = cleanHouse(s.house);
   const d = s.daily;
   if (!Array.isArray(d.tasks)) d.tasks = [];
   d.tasks = d.tasks.filter((t) => t && typeof t.id === 'string' && Number.isFinite(+t.target) && +t.target > 0);
@@ -707,7 +726,15 @@ function migrate(p) {
   if (p.runTotal === undefined) s.runTotal = num(p.total); // saves from before Replant: this is their first run
   if (p.tut === undefined && num(p.taps) > 0) s.tut = 99; // existing players skip the guided start
 }
+// Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: the name,
+// settings, achievements already claimed and Replant tier rewards. Shop purchases live in their own
+// ledger, so bought outfits, items and themes stay too. Looks unlocked by picking potatoes go back
+// to locked (sanitizeLook takes off anything no longer unlocked).
+export const RESET_KEEPS = ['name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created'];
 export function resetSave() {
+  const old = G.s;
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
-  G.s = newState(); G.haul = null; recalc(); mapState(0); G.ready = true;
+  G.s = newState();
+  for (const k of RESET_KEEPS) if (old && old[k] !== undefined) G.s[k] = old[k];
+  G.haul = null; sanitizeLook(); recalc(); mapState(0); G.ready = true;
 }

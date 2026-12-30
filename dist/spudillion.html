@@ -384,6 +384,20 @@ html[lang=hi] body { line-height: 1.45; }
   .subtabs:has(> button:nth-child(6)) { flex-wrap: wrap; row-gap: 4px; }
   .subtabs:has(> button:nth-child(6)) > button { flex: 1 1 30%; }
 }
+
+/* Me: the preview and sub-tabs stay at the top while the options scroll */
+.creator .mehead { display: flex; flex-direction: column; gap: 6px; }
+#sheetbody .creator .mehead { position: sticky; top: -8px; z-index: 3; margin: -8px -8px 0; padding: 8px 8px 4px;
+  background: var(--parch); box-shadow: 0 3px 0 -1px var(--parch-d); }
+@media (max-height: 820px) { #sheetbody .creator .preview { width: 132px; height: 132px; } }
+@media (max-height: 660px) { #sheetbody .creator .preview { width: 108px; height: 108px; } }
+/* Me > House: left / right rows */
+.housepairs { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.housepairs > .chip { align-self: flex-start; }
+.pairrow { display: flex; align-items: center; gap: 6px; }
+.pairrow .pairname { flex: 1; font-size: 13px; }
+.pairrow .chip { flex: none; min-width: 64px; padding: 6px 10px 8px; }
+#modalcard .danger, #modal .danger { margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -431,7 +445,7 @@ html[lang=hi] body { line-height: 1.45; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '32';</script>
+  <script>window.SPUD_BUILD = '33';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -1478,6 +1492,13 @@ const LANG_ES = {
   "Halo": "Halo",
   "Sparkle Trail": "Estela brillante",
   "Wings": "Alas",
+  // Me > House sides, reset in Settings
+  "Left": "Izquierda",
+  "Right": "Derecha",
+  "Shutters": "Postigos",
+  "This starts your farm over. It can't be undone.": "Esto reinicia tu granja. No se puede deshacer.",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>Conservas:</0> trajes, artículos y temas comprados en la Tienda, recompensas de Replantar y logros reclamados.[i1]<2>Pierdes:</2> dinero, monedas de talento, mejoras, herramientas, talentos, granjas, papas semilla y looks desbloqueados al recoger papas. Tu partida en la nube también se reemplaza.",
+  "Your farmhouse looks like this on every farm. Tap Left or Right to put windows, flower boxes, lanterns and shutters on either side or both, or tap Automatic to go back.": "Tu casa de campo se ve así en todas las granjas. Toca Izquierda o Derecha para poner ventanas, jardineras, faroles y postigos a un lado, al otro o a ambos, o toca Automático para volver.",
   // Me > House, and popups split by paragraph
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"Te cambio una hora de ganancias por {0} monedas de talento.\"",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"Págame {0} de tu dinero y ajusto tus herramientas: {1} durante {2} minutos.\"",
@@ -2499,6 +2520,13 @@ const LANG_PT = {
   "· tier {0}": "· nível {0}",
   "· {0} at {1}": "· {0} com {1}",
   // farm names: nouns carry their gender/number (m, f, mp, fp); adjectives have all four forms
+  // Me > House sides, reset in Settings
+  "Left": "Esquerda",
+  "Right": "Direita",
+  "Shutters": "Venezianas",
+  "This starts your farm over. It can't be undone.": "Isso reinicia sua fazenda. Não dá para desfazer.",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>Você mantém:</0> roupas, itens e temas comprados na Loja, recompensas de Replantio e conquistas resgatadas.[i1]<2>Você perde:</2> dinheiro, Moedas de Habilidade, melhorias, ferramentas, habilidades, fazendas, Batatas-semente e visuais liberados ao colher batatas. Seu save na nuvem também é substituído.",
+  "Your farmhouse looks like this on every farm. Tap Left or Right to put windows, flower boxes, lanterns and shutters on either side or both, or tap Automatic to go back.": "Sua casa da fazenda fica assim em todas as fazendas. Toque em Esquerda ou Direita para colocar janelas, jardineiras de flores, lanternas e venezianas de um lado, do outro ou dos dois, ou toque em Automático para voltar.",
   // Me > House, and popups split by paragraph
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"Eu troco uma hora de ganhos por {0} Moedas de Habilidade.\"",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"Me pague {0} do seu dinheiro e eu ajusto suas ferramentas: {1} por {2} minutos.\"",
@@ -3529,6 +3557,13 @@ const LANG_DE = {
   s: '',
   es: '',
   // farm names: adjective stem + ending that matches the noun's gender (e / er / es)
+  // Me > House sides, reset in Settings
+  "Left": "Links",
+  "Right": "Rechts",
+  "Shutters": "Fensterläden",
+  "This starts your farm over. It can't be undone.": "Damit fängt dein Hof von vorn an. Das kann man nicht rückgängig machen.",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>Du behältst:</0> im Shop gekaufte Outfits, Gegenstände und Themen, Neupflanz-Belohnungen und eingesammelte Erfolge.[i1]<2>Du verlierst:</2> Geld, Skill-Münzen, Upgrades, Geräte, Skills, Höfe, Saatkartoffeln und Looks, die du durch Kartoffelernten freigeschaltet hast. Dein Cloud-Stand wird auch ersetzt.",
+  "Your farmhouse looks like this on every farm. Tap Left or Right to put windows, flower boxes, lanterns and shutters on either side or both, or tap Automatic to go back.": "Dein Bauernhaus sieht auf jedem Hof so aus. Tipp auf Links oder Rechts, um Glasfenster, Blumenkästen, Türlaternen und Fensterläden auf eine Seite oder auf beide zu setzen, oder tipp auf Automatisch, um zurückzugehen.",
   // Me > House, and popups split by paragraph
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"Ich tausche dir eine Stunde Einnahmen gegen {0} Skill-Münzen.\"",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"Gib mir {0} von deinem Geld und ich tune deine Geräte: {1} für {2} Minuten.\"",
@@ -4537,6 +4572,13 @@ const LANG_ID = {
   "· cleared {0}x": "· selesai {0}x",
   "· tier {0}": "· tingkat {0}",
   "· {0} at {1}": "· {0} di {1}",
+  // Me > House sides, reset in Settings
+  "Left": "Kiri",
+  "Right": "Kanan",
+  "Shutters": "Daun jendela",
+  "This starts your farm over. It can't be undone.": "Ini memulai ladangmu dari awal. Tidak bisa dibatalkan.",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>Yang tetap ada:</0> baju, item, dan tema yang dibeli di Toko, hadiah Tanam Ulang, dan pencapaian yang sudah diklaim.[i1]<2>Yang hilang:</2> uang, Koin Skill, upgrade, alat, skill, ladang, Kentang Bibit, dan penampilan yang dibuka dengan memanen kentang. Simpanan awanmu juga diganti.",
+  "Your farmhouse looks like this on every farm. Tap Left or Right to put windows, flower boxes, lanterns and shutters on either side or both, or tap Automatic to go back.": "Rumah ladangmu terlihat seperti ini di setiap ladang. Ketuk Kiri atau Kanan untuk memasang jendela, kotak bunga, lentera, dan daun jendela di salah satu sisi atau keduanya, atau ketuk Otomatis untuk kembali.",
   // Me > House, and popups split by paragraph
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"Aku tukar penghasilan satu jam dengan {0} Koin Skill.\"",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"Bayar aku {0} dari uangmu, dan aku akan menyetel alatmu: {1} selama {2} menit.\"",
@@ -5553,6 +5595,13 @@ const LANG_RU = {
 "· cleared {0}x": "· пройдено {0}x",
 "· tier {0}": "· ступень {0}",
 "· {0} at {1}": "· {0} на {1}",
+  // Me > House sides, reset in Settings
+  "Left": "Слева",
+  "Right": "Справа",
+  "Shutters": "Ставни",
+  "This starts your farm over. It can't be undone.": "Так твоя ферма начнётся заново. Это нельзя отменить.",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>Останется:</0> наряды, вещи и темы, купленные в магазине, награды Пересадки и полученные достижения.[i1]<2>Пропадёт:</2> деньги, монеты навыков, улучшения, орудия, навыки, фермы, семенная картошка и наряды, открытые за выкопанную картошку. Облачное сохранение тоже заменится.",
+  "Your farmhouse looks like this on every farm. Tap Left or Right to put windows, flower boxes, lanterns and shutters on either side or both, or tap Automatic to go back.": "Твой дом выглядит так на каждой ферме. Нажми «Слева» или «Справа», чтобы поставить стеклянные окна, ящики с цветами, фонари у двери и ставни с одной стороны или с обеих, или нажми «Авто», чтобы вернуться.",
   // Me > House, and popups split by paragraph
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "«Я обменяю час твоего дохода на монеты навыков: {0}».",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "«Заплати мне {0} своих денег, и я настрою твои орудия: {1} на {2} мин.»",
@@ -6587,6 +6636,13 @@ const LANG_HI = {
   "· cleared {0}x": "· {0} बार पूरा किया",
   "· tier {0}": "· स्तर {0}",
   "· {0} at {1}": "· {1} पर {0}",
+  // Me > House sides, reset in Settings
+  "Left": "बायाँ",
+  "Right": "दायाँ",
+  "Shutters": "शटर",
+  "This starts your farm over. It can't be undone.": "इससे आपका फ़ार्म फिर से शुरू हो जाएगा। इसे वापस नहीं किया जा सकता।",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>आपके पास रहेंगे:</0> दुकान से ख़रीदी हुई पोशाकें, चीज़ें और थीम, रीप्लांट इनाम और ले लिए गए अचीवमेंट।[i1]<2>आप खोएँगे:</2> कैश, हुनर सिक्के, अपग्रेड, औज़ार, हुनर, फ़ार्म, बीज आलू और आलू चुनकर खुले लुक। आपका क्लाउड सेव भी बदल जाएगा।",
+  "Your farmhouse looks like this on every farm. Tap Left or Right to put windows, flower boxes, lanterns and shutters on either side or both, or tap Automatic to go back.": "हर फ़ार्म पर आपका फ़ार्महाउस ऐसा दिखता है। शीशे की खिड़की, फूलों का डिब्बा, दरवाज़े की लालटेन और शटर को एक तरफ़ या दोनों तरफ़ लगाने के लिए बायाँ या दायाँ पर टैप करें, या वापस जाने के लिए अपने आप पर टैप करें।",
   // Me > House, and popups split by paragraph
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"मैं एक घंटे की कमाई के बदले तुम्हें {0} हुनर सिक्के दूँगा।\"",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"मुझे अपनी नकदी में से {0} दो, और मैं तुम्हारे औज़ार ट्यून कर दूँगा: {1}, {2} मिनट के लिए।\"",
@@ -7621,6 +7677,13 @@ const LANG_JA = {
   "· cleared {0}x": "· クリア {0} 回",
   "· tier {0}": "· 段階 {0}",
   "· {0} at {1}": "· {1} で {0}",
+  // Me > House sides, reset in Settings
+  "Left": "左",
+  "Right": "右",
+  "Shutters": "雨戸",
+  "This starts your farm over. It can't be undone.": "これで農場が最初からになります。もとにはもどせません。",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>残るもの:</0> ショップで買った衣装、アイテム、テーマ、植え替えのごほうび、受け取ったアチーブメント。[i1]<2>失うもの:</2> 現金、スキルコイン、強化、道具、スキル、農場、種いも、じゃがいもを収穫して解放したルック。クラウドセーブも置きかわります。",
+  "Your farmhouse looks like this on every farm. Tap Left or Right to put windows, flower boxes, lanterns and shutters on either side or both, or tap Automatic to go back.": "どの農場でも、農家はこの見た目です。「左」か「右」をタップすると、ガラス窓、花だん、ドアのランタン、雨戸を片側か両側につけられます。「自動」をタップすると元にもどります。",
   // Me > House, and popups split by paragraph
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "「1時間ぶんの収入と、スキルコイン {0} 枚を交換してあげるよ。」",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "「現金を {0} くれたら、道具をチューンアップしてあげるよ。{1} を {2} 分間ね。」",
@@ -8637,6 +8700,13 @@ const LANG_KO = {
   "· cleared {0}x": "· {0}번 클리어",
   "· tier {0}": "· {0}단계",
   "· {0} at {1}": "· {1}에서 {0}",
+  // Me > House sides, reset in Settings
+  "Left": "왼쪽",
+  "Right": "오른쪽",
+  "Shutters": "덧문",
+  "This starts your farm over. It can't be undone.": "이렇게 하면 농장이 처음부터 다시 시작돼요. 되돌릴 수 없어요.",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>유지되는 것:</0> 상점에서 산 옷, 아이템, 테마, 다시 심기 보상, 받은 업적.[i1]<2>사라지는 것:</2> 현금, 스킬 코인, 업그레이드, 도구, 스킬, 농장, 씨감자, 감자를 캐서 연 모습. 클라우드 저장도 바뀌어요.",
+  "Your farmhouse looks like this on every farm. Tap Left or Right to put windows, flower boxes, lanterns and shutters on either side or both, or tap Automatic to go back.": "모든 농장에서 내 농가가 이렇게 보여요. 왼쪽이나 오른쪽을 누르면 유리창, 화단 상자, 문 등불, 덧문을 한쪽이나 양쪽에 달 수 있고, 자동을 누르면 원래대로 돌아가요.",
   // Me > House, and popups split by paragraph
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"한 시간 수입을 스킬 코인 {0}개와 바꿔 줄게.\"",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"네 돈 {0}을 주면 도구를 튜닝해 줄게. {1}을 {2}분 동안.\"",
@@ -9649,6 +9719,13 @@ const LANG_ZH = {
   s: '\u200b',
   es: '\u200b',
   // farm names: "<adjective><noun>"
+  // Me > House sides, reset in Settings
+  "Left": "左",
+  "Right": "右",
+  "Shutters": "窗板",
+  "This starts your farm over. It can't be undone.": "这会让你的农场重新开始，而且无法撤销。",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>保留：</0>在商店买的服装、物品和主题、重种奖励和已领取的成就。[i1]<2>失去：</2>现金、技能币、升级、工具、技能、农场、种薯，以及靠挖土豆解锁的造型。云存档也会被替换。",
+  "Your farmhouse looks like this on every farm. Tap Left or Right to put windows, flower boxes, lanterns and shutters on either side or both, or tap Automatic to go back.": "每个农场里，你的农舍都是这个样子。点“左”或“右”，可以把玻璃窗、花箱、门灯和窗板放在一侧或两侧，点“自动”可以恢复。",
   // Me > House, and popups split by paragraph
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "“我用一小时的收入，换你 {0} 个技能币。”",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "“给我你的 {0} 现金，我就帮你调校工具：{1}，持续 {2} 分钟。”",
@@ -10960,6 +11037,25 @@ const levels = (o) => {
   return out;
 };
 // Repairs anything in a loaded save that could break the game (bad numbers, out-of-range maps).
+// Me > House picks: step numbers, plus '1L'/'1R'-style sides for windows, flower boxes, lanterns
+// and shutters. Build 31 saved numbers only: 1 = left window, 3 = left box, 5 = both lanterns,
+// 7 = second window with shutters.
+const HOUSE_SINGLE = [2, 4, 6, 8, 9, 10, 11, 12];
+function cleanHouse(h) {
+  if (!Array.isArray(h)) return null;
+  const out = new Set();
+  const nums = new Set(h.filter((v) => Number.isInteger(v)));
+  for (const v of h) {
+    if (typeof v === 'string' && /^[1357][LR]$/.test(v)) out.add(v);
+    else if (HOUSE_SINGLE.includes(v)) out.add(v);
+    else if (v === 1) out.add('1L');
+    else if (v === 3) { out.add('3L'); if (nums.has(7)) out.add('3R'); }
+    else if (v === 5) { out.add('5L'); out.add('5R'); }
+    else if (v === 7) { out.add('1R'); out.add('7L'); out.add('7R'); }
+  }
+  return [...out].sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || String(a).localeCompare(String(b)));
+}
+
 function validate() {
   const s = G.s, base = newState();
   for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap', 'boostUntil', 'jar', 'jarLevel', 'rushes', 'bestStreak'])
@@ -10993,7 +11089,7 @@ function validate() {
   st.textSize = [1, 1.15, 1.3].includes(num(st.textSize, 1)) ? num(st.textSize, 1) : 1;
   st.manager = st.manager !== false;
   if (typeof st.lang !== 'string') st.lang = 'auto';
-  s.house = Array.isArray(s.house) ? [...new Set(s.house.filter((n) => Number.isInteger(n) && n >= 1 && n <= 12))].sort((a, b) => a - b) : null;
+  s.house = cleanHouse(s.house);
   const d = s.daily;
   if (!Array.isArray(d.tasks)) d.tasks = [];
   d.tasks = d.tasks.filter((t) => t && typeof t.id === 'string' && Number.isFinite(+t.target) && +t.target > 0);
@@ -11116,12 +11212,20 @@ function migrate(p) {
   if (p.runTotal === undefined) s.runTotal = num(p.total); // saves from before Replant: this is their first run
   if (p.tut === undefined && num(p.taps) > 0) s.tut = 99; // existing players skip the guided start
 }
+// Reset all progress (Settings). Starts the farm over but keeps what isn't farm progress: the name,
+// settings, achievements already claimed and Replant tier rewards. Shop purchases live in their own
+// ledger, so bought outfits, items and themes stay too. Looks unlocked by picking potatoes go back
+// to locked (sanitizeLook takes off anything no longer unlocked).
+const RESET_KEEPS = ['name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created'];
 function resetSave() {
+  const old = G.s;
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
-  G.s = newState(); G.haul = null; recalc(); mapState(0); G.ready = true;
+  G.s = newState();
+  for (const k of RESET_KEEPS) if (old && old[k] !== undefined) G.s[k] = old[k];
+  G.haul = null; sanitizeLook(); recalc(); mapState(0); G.ready = true;
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,prestigeTier,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,goldenUnlocked,suggestedUpgrade,seedsFor,replantReady,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,calReady,calIndex,claimCal,startWeather,weatherNow,merchantDeal,managerOn,managerBuy,patAnimal,petDig,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,prestigeTier,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,goldenUnlocked,suggestedUpgrade,seedsFor,replantReady,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,calReady,calIndex,claimCal,startWeather,weatherNow,merchantDeal,managerOn,managerBuy,patAnimal,petDig,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,cleanHouse,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,RESET_KEEPS,resetSave};
 })();
 const M_native = (() => {
 // Android app integration (Capacitor). Everything here is a no-op in a normal browser.
@@ -11792,9 +11896,24 @@ const houseTier = (map) => Math.min(map, HOUSE_STEPS.length - 1);
 // The farmhouse on a farm: automatic (one more upgrade on each new farm) or the player's own pick
 // from Me > House, used on every farm. Returns [highest step allowed, picked steps or null].
 const houseFor = (s, map) => (Array.isArray(s.house) ? [houseTier(s.unlockedMax), s.house] : [houseTier(map), null]);
+// Things that come in a left and a right (Me > House can show either side or both). In the picked
+// list they are '1L', '1R'…; everything else is just its step number.
+const HOUSE_PAIRS = [1, 3, 5, 7]; // glass window, flower box, door lantern, shutters
+// The automatic farmhouse as a picked list: the left window first, the right one with "Second window"
+function autoHouse(tier) {
+  const out = [];
+  for (let n = 1; n <= tier; n++) {
+    if (!HOUSE_PAIRS.includes(n)) { out.push(n); continue; }
+    if (n === 1) out.push('1L'); else if (n === 3) out.push('3L'); else out.push(`${n}L`, `${n}R`);
+  }
+  if (tier >= 7) out.push('1R', ...(tier >= 3 ? ['3R'] : []));
+  return out;
+}
 
 function drawHouse(c, p, tier, pick = null) {
-  const has = (n) => (pick ? n <= tier && pick.includes(n) : tier >= n);
+  const list = pick || autoHouse(tier);
+  const has = (n) => n <= tier && list.includes(n);
+  const side = (n, sd) => n <= tier && list.includes(`${n}${sd}`); // sd: 'L' or 'R'
   const trim = '#f0e8d8';
   rect(c, 'rgba(0,0,0,.2)', 134, 48, 54, 4);
   // walls: rough uneven planks at first, neat boards later
@@ -11822,8 +11941,8 @@ function drawHouse(c, p, tier, pick = null) {
   if (has(6)) { rect(c, trim, 151, 33, 18, 1); rect(c, trim, 151, 34, 1, 16); rect(c, trim, 168, 34, 1, 16); }
   // door lanterns: a matching pair on brackets either side of the door frame (on the porch posts
   // from the awning on), below the windows and flower box
-  if (has(5)) {
-    for (const [bx, lx] of [[169, 170], [149, 147]]) {
+  for (const [sd, bx, lx] of [['R', 169, 170], ['L', 149, 147]]) {
+    if (side(5, sd)) {
       rect(c, '#3a3a3a', bx, 39, 2, 1); rect(c, '#3a3a3a', lx, 40, 3, 1);
       rect(c, '#ffd84a', lx, 41, 3, 3); rect(c, '#fff8c0', lx + 1, 42, 1, 1); rect(c, '#3a3a3a', lx, 44, 3, 1);
     }
@@ -11835,13 +11954,13 @@ function drawHouse(c, p, tier, pick = null) {
     rect(c, '#bfe3f0', x, y, 7, 7); rect(c, '#6a4a2a', x + 3, y, 1, 7); rect(c, '#6a4a2a', x, y + 3, 7, 1); rect(c, 'rgba(255,255,255,.6)', x + 1, y + 1, 2, 1);
     if (shutters) { rect(c, p.roof, x - 1, y, 1, 7); rect(c, p.roof, x + 7, y, 1, 7); }
   };
-  if (has(1)) win(140, 28, has(7));
-  else { rect(c, '#2a1a10', 140, 29, 7, 5); rect(c, p.wall, 143, 29, 1, 5); }
-  if (has(7)) win(173, 28, true);
-  // flower box under each window (the second one comes with the second window)
+  if (side(1, 'L')) win(140, 28, side(7, 'L'));
+  else if (!pick && tier < 1) { rect(c, '#2a1a10', 140, 29, 7, 5); rect(c, p.wall, 143, 29, 1, 5); } // the shack's boarded-up window
+  if (side(1, 'R')) win(173, 28, side(7, 'R'));
+  // flower box under each window (automatic: the second one comes with the second window)
   const box = (x) => { rect(c, '#7a4a28', x - 1, 36, 9, 3); rect(c, '#e85a8a', x, 35, 1, 1); rect(c, p.flower, x + 3, 35, 1, 1); rect(c, '#e85a8a', x + 6, 35, 1, 1); rect(c, '#3f9a3a', x, 36, 7, 1); };
-  if (has(3)) box(140);
-  if (has(3) && has(7)) box(173);
+  if (side(3, 'L')) box(140);
+  if (side(3, 'R')) box(173);
   // potato sign
   // centred on the door (x 152-167) and between the roof edge (y 22) and the porch awning (y 30)
   if (has(11)) { rect(c, '#d4a020', 155, 22, 10, 8); rect(c, '#fff3a0', 155, 22, 10, 1); rect(c, 'rgba(0,0,0,.2)', 155, 29, 10, 1); }
@@ -11921,7 +12040,7 @@ function drawPlot(c, cx, cy, g, pal, t) {
   rect(c, '#d9a85b', cx - 3, cy + 2, 3, 2);
 }
 
-return {drawPlayer,PLAYER_BOX,drawPet,drawTrail,ICONS,drawIcon,drawPotato,drawDecor,drawCoin,HOUSE_STEPS,houseTier,houseFor,drawHouse,renderMapBg,renderSurround,drawPlot};
+return {drawPlayer,PLAYER_BOX,drawPet,drawTrail,ICONS,drawIcon,drawPotato,drawDecor,drawCoin,HOUSE_STEPS,houseTier,houseFor,HOUSE_PAIRS,autoHouse,drawHouse,renderMapBg,renderSurround,drawPlot};
 })();
 const M_icons = (() => {
 // Pixel-art UI icons, drawn from text maps and given the same dark outline as the farmer.
@@ -13998,7 +14117,7 @@ const { ME_GROUPS, hasAlert, anyAlert, markSeen } = M_alerts;
 
 const { LANGS } = M_i18n;
 
-const { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, houseTier, houseFor } = M_sprites;
+const { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } = M_sprites;
 
 const { loadBoard } = M_leaderboard;
 
@@ -14593,7 +14712,10 @@ function buildCreator({ onDone, doneText, first = false, startGroup = null } = {
     drawPet(pc, G.s.look.pet, 25, 33, 0, -1);
     pc.restore();
   };
-  root.appendChild(prev);
+  // preview (and the sub-tabs) stay in view while the options scroll underneath
+  const head = el('div', 'mehead');
+  head.appendChild(prev);
+  root.appendChild(head);
 
   // sub-tabs: Farmer, Clothes, Extras, Costumes, Themes (the first-run creator shows only the basics)
   const GROUP_OF = {};
@@ -14606,8 +14728,8 @@ function buildCreator({ onDone, doneText, first = false, startGroup = null } = {
     activeGroup = startGroup && panes[startGroup] ? startGroup : [...Object.keys(ME_GROUPS), 'house'].find((g) => hasAlert(`me:${g}`)) || 'farmer';
     tabs = subTabs([['farmer', 'Farmer'], ['clothes', 'Clothes'], ['extras', 'Extras'], ['costumes', 'Costumes'], ['themes', 'Themes'], ['house', 'House']], activeGroup,
       (g) => { activeGroup = g; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== g; legend.hidden = g === 'house'; redraw(); }, 'me');
-    root.appendChild(tabs.el);
-    const legend = root.appendChild(el('div', 'note legend', `<span>${px('lock')} ${px('potato')} Unlocks by picking potatoes</span><span class="excl">${px('star')} Shop Exclusive</span>`));
+    head.appendChild(tabs.el);
+    const legend = head.appendChild(el('div', 'note legend', `<span>${px('lock')} ${px('potato')} Unlocks by picking potatoes</span><span class="excl">${px('star')} Shop Exclusive</span>`));
     legend.hidden = activeGroup === 'house';
     for (const [k, pn] of Object.entries(panes)) { pn.hidden = k !== activeGroup; root.appendChild(pn); }
     markSeen(`me:${activeGroup}`);
@@ -14768,39 +14890,69 @@ function housePane(pane, changed) {
   const auto = el('button', 'chip', '');
   auto.type = 'button';
   auto.onclick = () => { s.house = null; changed(); save(); };
+  // tap a token ('1L', 4…) to switch it; the first change starts from this farm's house
+  const toggle = (n, tok) => {
+    if (n > houseTier(s.unlockedMax)) { toast(`Reach farm ${n + 1} to unlock this farmhouse upgrade`, 'lock'); return; }
+    const [tier, pick] = houseFor(s, s.map);
+    const cur = pick ? [...pick] : autoHouse(tier);
+    s.house = cur.includes(tok) ? cur.filter((x) => x !== tok) : [...cur, tok];
+    changed(); save();
+  };
+  const isOn = (tok) => { const [tier, pick] = houseFor(s, s.map); return (pick || autoHouse(tier)).includes(tok); };
+  const refreshers = [];
+  const lockText = (n) => `${px('lock')}<small>Farm ${n + 1}</small>`;
+  // things with a left and a right: one row each
+  const PAIR_NAMES = { 1: 'Glass window', 3: 'Flower box', 5: 'Door lantern', 7: 'Shutters' };
+  const pairs = el('div', 'housepairs');
+  pairs.appendChild(auto);
+  for (const n of HOUSE_PAIRS) {
+    const row = el('div', 'pairrow');
+    const name = el('span', 'pairname', PAIR_NAMES[n]);
+    row.appendChild(name);
+    const btns = [['L', 'Left'], ['R', 'Right']].map(([sd, label]) => {
+      const b = el('button', 'chip', '');
+      b.type = 'button';
+      b.onclick = () => toggle(n, `${n}${sd}`);
+      row.appendChild(b);
+      return [b, sd, label];
+    });
+    refreshers.push(() => {
+      const locked = n > houseTier(s.unlockedMax);
+      for (const [b, sd, label] of btns) {
+        b.classList.toggle('locked', locked);
+        b.classList.toggle('on', !locked && isOn(`${n}${sd}`));
+        b.innerHTML = locked ? `${label}${lockText(n)}` : label;
+      }
+    });
+    pairs.appendChild(row);
+  }
+  pane.appendChild(pairs);
+  // everything else: one chip each
   const wrap = el('div', 'opts');
-  wrap.appendChild(auto);
-  const btns = HOUSE_STEPS.map((name, n) => {
-    if (n === 0) return null; // the shack itself
+  const singles = HOUSE_STEPS.map((nm, n) => {
+    if (n === 0 || HOUSE_PAIRS.includes(n)) return null;
     const b = el('button', 'chip', '');
     b.type = 'button';
-    b.onclick = () => {
-      const top = houseTier(s.unlockedMax);
-      if (n > top) { toast(`Reach farm ${n + 1} to unlock this farmhouse upgrade`, 'lock'); return; }
-      // first change: start from the house on this farm, so only the tapped upgrade changes
-      const [tier, pick] = houseFor(s, s.map);
-      const cur = pick ? [...pick] : Array.from({ length: tier }, (_, i) => i + 1);
-      s.house = cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n].sort((a, b) => a - b);
-      changed(); save();
-    };
+    b.onclick = () => toggle(n, n);
     wrap.appendChild(b);
     return b;
   });
   pane.appendChild(wrap);
+  refreshers.push(() => singles.forEach((b, n) => {
+    if (!b) return;
+    const locked = n > houseTier(s.unlockedMax);
+    b.classList.toggle('locked', locked);
+    b.classList.toggle('on', !locked && isOn(n));
+    b.innerHTML = locked ? `${px('lock')}${HOUSE_STEPS[n]}<small>Farm ${n + 1}</small>` : HOUSE_STEPS[n];
+  }));
   const note = pane.appendChild(el('div', 'note'));
   const refresh = () => {
-    const top = houseTier(s.unlockedMax), [tier, pick] = houseFor(s, s.map);
+    const pick = houseFor(s, s.map)[1];
     auto.innerHTML = `${px('check')} Automatic`;
     auto.classList.toggle('on', !pick);
-    btns.forEach((b, n) => {
-      if (!b) return;
-      const locked = n > top;
-      b.classList.toggle('locked', locked);
-      b.classList.toggle('on', !locked && (pick ? pick.includes(n) : n <= tier));
-      b.innerHTML = locked ? `${px('lock')}${HOUSE_STEPS[n]}<small>Farm ${n + 1}</small>` : HOUSE_STEPS[n];
-    });
+    refreshers.forEach((f) => f());
     setText(note, pick
-      ? 'Your farmhouse looks like this on every farm. Tap an upgrade to switch it on or off, or Automatic to go back.'
+      ? 'Your farmhouse looks like this on every farm. Tap Left or Right to put windows, flower boxes, lanterns and shutters on either side or both, or tap Automatic to go back.'
       : 'Automatic: your farmhouse gets one more upgrade on each new farm. Tap an upgrade to switch it on or off and use your own farmhouse on every farm.');
   };
   refresh();
@@ -14902,6 +15054,17 @@ function buildSettings(card, done) {
     supportId().then((id) => { if (id) sid.textContent = `Purchase support ID (include it if you email us): ${id}`; });
   }
   card.appendChild(el('div', 'note about', `${GAME.name} v${GAME.version} · &copy; ${GAME.year} ${GAME.studio}<br><a href="${GAME.privacyUrl}" target="_blank" rel="noopener">Privacy policy</a>`));
+  // reset: only here in Settings (not in Me), so it can't be tapped by accident
+  const danger = el('div', 'danger');
+  const rb = el('button', 'chip', 'Reset all progress');
+  rb.onclick = () => {
+    done();
+    choice(`<h3>${px('close')} Reset all progress?</h3><p>This starts your farm over. It can't be undone.</p>`
+      + `<p><b>You keep:</b> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.<br><b>You lose:</b> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.</p>`,
+      [{ text: 'Keep my farm', onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => { resetSave(); save(); location.reload(); } }]);
+  };
+  danger.append(el('div', 'note', 'Danger zone'), rb);
+  card.appendChild(danger);
   const close = el('button', 'big', 'Close');
   close.onclick = done;
   card.appendChild(close);
@@ -15228,17 +15391,6 @@ function panelMe({ group } = {}) {
   const set = el('button', 'chip', `${px('gear')} Settings: sound, vibration, fullscreen`);
   set.onclick = openSettings;
   root.appendChild(set);
-  const danger = el('div', 'danger');
-  danger.style.marginTop = '12px';
-  const rb = el('button', 'chip', 'Reset all progress');
-  rb.onclick = () => {
-    closeSheet();
-    choice(`<h3>${px('close')} Reset all progress?</h3><p>This deletes your farm and starts over. It can't be undone.</p>`
-      + `<p><b>You keep:</b> bought outfits, items and themes.<br><b>You lose:</b> Skill Coins, upgrades, tools, farms, Replant tiers and Seed Potatoes, and your cloud save is replaced too.</p>`,
-      [{ text: 'Keep my farm', onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => { resetSave(); save(); location.reload(); } }]);
-  };
-  danger.append(el('div', 'note', 'Danger zone'), rb);
-  root.appendChild(danger);
   root.appendChild(el('div', 'note', `${GAME.name} v${GAME.version}: ${GAME.tagline}.<br>&copy; ${GAME.year} ${GAME.studio}. All rights reserved. <a href="${GAME.privacyUrl}" target="_blank" rel="noopener">Privacy policy</a>`));
   return { el: root, update };
 }
@@ -15878,7 +16030,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '32';
+const BUILD = '33';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

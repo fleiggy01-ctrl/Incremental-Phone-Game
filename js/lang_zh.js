@@ -964,6 +964,13 @@ export const LANG_ZH = {
   s: '\u200b',
   es: '\u200b',
   // farm names: "<adjective><noun>"
+  // Me > House sides, reset in Settings
+  "Left": "左",
+  "Right": "右",
+  "Shutters": "窗板",
+  "This starts your farm over. It can't be undone.": "这会让你的农场重新开始，而且无法撤销。",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>保留：</0>在商店买的服装、物品和主题、重种奖励和已领取的成就。[i1]<2>失去：</2>现金、技能币、升级、工具、技能、农场、种薯，以及靠挖土豆解锁的造型。云存档也会被替换。",
+  "Your farmhouse looks like this on every farm. Tap Left or Right to put windows, flower boxes, lanterns and shutters on either side or both, or tap Automatic to go back.": "每个农场里，你的农舍都是这个样子。点“左”或“右”，可以把玻璃窗、花箱、门灯和窗板放在一侧或两侧，点“自动”可以恢复。",
   // Me > House, and popups split by paragraph
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "“我用一小时的收入，换你 {0} 个技能币。”",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "“给我你的 {0} 现金，我就帮你调校工具：{1}，持续 {2} 分钟。”",

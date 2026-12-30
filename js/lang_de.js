@@ -964,6 +964,13 @@ export const LANG_DE = {
   s: '',
   es: '',
   // farm names: adjective stem + ending that matches the noun's gender (e / er / es)
+  // Me > House sides, reset in Settings
+  "Left": "Links",
+  "Right": "Rechts",
+  "Shutters": "Fensterläden",
+  "This starts your farm over. It can't be undone.": "Damit fängt dein Hof von vorn an. Das kann man nicht rückgängig machen.",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>Du behältst:</0> im Shop gekaufte Outfits, Gegenstände und Themen, Neupflanz-Belohnungen und eingesammelte Erfolge.[i1]<2>Du verlierst:</2> Geld, Skill-Münzen, Upgrades, Geräte, Skills, Höfe, Saatkartoffeln und Looks, die du durch Kartoffelernten freigeschaltet hast. Dein Cloud-Stand wird auch ersetzt.",
+  "Your farmhouse looks like this on every farm. Tap Left or Right to put windows, flower boxes, lanterns and shutters on either side or both, or tap Automatic to go back.": "Dein Bauernhaus sieht auf jedem Hof so aus. Tipp auf Links oder Rechts, um Glasfenster, Blumenkästen, Türlaternen und Fensterläden auf eine Seite oder auf beide zu setzen, oder tipp auf Automatisch, um zurückzugehen.",
   // Me > House, and popups split by paragraph
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"Ich tausche dir eine Stunde Einnahmen gegen {0} Skill-Münzen.\"",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"Gib mir {0} von deinem Geld und ich tune deine Geräte: {1} für {2} Minuten.\"",

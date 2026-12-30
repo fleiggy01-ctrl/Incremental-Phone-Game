@@ -1,9 +1,9 @@
 // Headless economy check: a simple bot plays and we print when each map unlocks.
 import assert from 'node:assert/strict';
-import * as D from '../js/data.js?v=32';
-import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=32';
-import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=32';
-import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN } from '../js/state.js?v=32';
+import * as D from '../js/data.js?v=33';
+import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=33';
+import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=33';
+import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN, cleanHouse, resetSave } from '../js/state.js?v=33';
 
 // data sanity
 for (let i = 0; i < 300; i++) {
@@ -196,6 +196,14 @@ globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v
   assert.equal(applyOffline(Date.now()), null, 'missing lastSeen is safe');
 }
 {
+  // Me > House: build-31 picks (numbers) become sides; junk is dropped
+  assert.deepEqual(cleanHouse([1, 3, 5, 7, 9, 'x', 99, '3R']), ['1L', '1R', '3L', '3R', '5L', '5R', '7L', '7R', 9]);
+  assert.equal(cleanHouse('no'), null);
+  // reset keeps name, settings, Replant tiers and claimed achievements; farm progress starts over
+  G.s = newState(); G.s.name = 'Pat'; G.s.replants = 3; G.s.ach = { replant1: true }; G.s.cash = 1e9; G.s.total = 1e9; G.s.coins = 50; G.s.seeds = 9; G.s.settings.lang = 'de'; G.s.house = [2];
+  resetSave();
+  assert.equal(G.s.name, 'Pat'); assert.equal(G.s.replants, 3); assert.ok(G.s.ach.replant1); assert.equal(G.s.settings.lang, 'de');
+  assert.equal(G.s.cash, 0); assert.equal(G.s.total, 0); assert.equal(G.s.coins, 0); assert.equal(G.s.seeds, 0); assert.equal(G.s.house, null);
   // past the fastest trip, trip upgrades keep paying: the extra speed becomes basket size
   G.s = newState(); G.s.cash = 1e30; G.s.upg.boots = 20; G.s.upg.conveyor = 6; recalc();
   assert.equal(G.st.trip, TRIP_MIN); assert.ok(G.st.tripCapped);
