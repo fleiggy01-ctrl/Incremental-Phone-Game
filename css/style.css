@@ -174,7 +174,8 @@ canvas.ic { width: 30px; height: 30px; }
 
 /* ---------- modal + settings ---------- */
 #modal { position: absolute; inset: 0; background: rgba(20,10,4,.7); display: grid; place-items: center; z-index: 50; padding: 16px; }
-.card { width: 100%; max-height: 90%; overflow-y: auto; text-align: center; padding: 18px 18px 16px; color: var(--ink);
+/* the frame (border, X) stays put and #modalinner scrolls inside it, so options never slide over the border */
+.card { position: relative; width: 100%; max-height: 90%; display: flex; flex-direction: column; overflow: hidden; text-align: center; padding: 11px 11px 16px; color: var(--ink);
   background: var(--parch); clip-path: var(--notch-lg);
   box-shadow: inset 0 0 0 3px var(--outline), inset 0 0 0 7px var(--wood), inset 0 0 0 9px var(--wood-d), inset 0 0 0 11px var(--outline), inset 0 -16px 0 0 var(--parch-d); }
 .card h3 { margin: 4px 0 10px; font-size: 20px; display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -385,3 +386,13 @@ html[lang=hi] body { line-height: 1.45; }
 .pairrow .pairname { flex: 1; font-size: 13px; }
 .pairrow .chip { flex: none; min-width: 64px; padding: 6px 10px 8px; }
 #modalcard .danger, #modal .danger { margin-top: 12px; }
+
+#modalinner { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 7px 7px 2px; }
+#modalhead { position: relative; flex: none; min-height: 36px; display: flex; align-items: center; justify-content: center; padding: 3px 36px 0; }
+#modalhead h3 { margin: 4px 0 6px; }
+.modalx { position: absolute; top: 3px; right: 3px; z-index: 2; width: 30px; height: 30px; padding: 0; display: grid; place-items: center;
+  background: var(--wood-l); border: 0; clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline), inset 0 -3px 0 2px var(--wood-d); }
+.modalx .px { width: 14px; height: 14px; }
+.modalx:active { transform: translateY(2px); }
+/* Me: taller sheet, as far below the top bar as it is above the haul button */
+#sheet.tall { height: auto; max-height: none; }
