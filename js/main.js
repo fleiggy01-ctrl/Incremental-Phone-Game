@@ -1,29 +1,30 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW } from './data.js?v=45';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW } from './data.js?v=46';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
   startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush,
   startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers,
-} from './state.js?v=45';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor } from './sprites.js?v=45';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=45';
-import { startTitle, stopTitle } from './title.js?v=45';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=45';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=45';
-import { initAlerts } from './alerts.js?v=45';
-import { celebrate, countUp, setCoinLanding, trophy, soilPuff, stepDigFx, drawDigFx, shakeOffset } from './fx.js?v=45';
+} from './state.js?v=46';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } from './sprites.js?v=46';
+import { dayPhase, drawDayNight } from './daynight.js?v=46';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=46';
+import { startTitle, stopTitle } from './title.js?v=46';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=46';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=46';
+import { initAlerts } from './alerts.js?v=46';
+import { celebrate, countUp, setCoinLanding, trophy, soilPuff, stepDigFx, drawDigFx, shakeOffset } from './fx.js?v=46';
 setCoinLanding(() => sfx.land());
-import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys } from './i18n.js?v=45';
-import { gameNames } from './names.js?v=45';
-import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=45';
-import { px, hydrateIcons } from './icons.js?v=45';
-import { sfx, unlockAudio, suspendAudio, resumeAudio, setMusicMood } from './audio.js?v=45';
-import { isNative, initNative, buzz, askForReview } from './native.js?v=45';
-import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=45';
-import { initCloud, uploadNow } from './cloud.js?v=45';
-import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=45';
-import { submitScore } from './leaderboard.js?v=45';
-import { numberInWords, fmt, fmtTime, clamp, dayKey } from './util.js?v=45';
+import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys } from './i18n.js?v=46';
+import { gameNames } from './names.js?v=46';
+import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=46';
+import { px, hydrateIcons } from './icons.js?v=46';
+import { sfx, unlockAudio, suspendAudio, resumeAudio, setMusicMood, ambient, setRain } from './audio.js?v=46';
+import { isNative, initNative, buzz, askForReview } from './native.js?v=46';
+import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=46';
+import { initCloud, uploadNow } from './cloud.js?v=46';
+import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=46';
+import { submitScore } from './leaderboard.js?v=46';
+import { numberInWords, fmt, fmtTime, clamp, dayKey } from './util.js?v=46';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -213,6 +214,12 @@ function render() {
     ctx.fillStyle = `rgba(255,220,120,${(0.08 + 0.03 * Math.sin(time * 2)).toFixed(3)})`; ctx.fillRect(-view.ox, -view.oy, view.cw, view.ch);
   }
   if (merchant) drawMerchant();
+  // time of day (Settings > Day and night)
+  if (s.settings.daynight !== false) {
+    const ph = dayPhase();
+    if (lightsKey !== bgKey) { lightsKey = bgKey; lights = houseLights(house[0], house[1]); }
+    drawDayNight(ctx, time, ph, lights, bounds);
+  }
 
   // effects
   drawDigFx(ctx);
@@ -241,7 +248,7 @@ function render() {
     ctx.fillRect(0, 0, view.cw, view.ch);
   }
 }
-let fadeMap = -1, fadeT = 0;
+let fadeMap = -1, fadeT = 0, lightsKey = '', lights = [], ambientT = 5;
 const FADE = 0.45;
 
 // Travelling merchant beside the field, with a little cart. Blinks just before leaving.
@@ -262,7 +269,7 @@ function drawMerchant() {
   R('#ffffff', 1, -29 + bob, 10, 7); R('#ffffff', 3, -22 + bob, 2, 1); R('#2a1a10', 5, -27 + bob, 2, 1); R('#2a1a10', 3, -27 + bob, 1, 3); R('#2a1a10', 8, -27 + bob, 1, 3);
 }
 // Test hook, only when the game is opened as a local file (never in the app or online).
-if (location.protocol === 'file:') window.__spud = { merchant: (kind = 'boost') => { merchant = { life: MERCHANT.stays, kind }; }, weather: (k) => startWeather(k) };
+if (location.protocol === 'file:') window.__spud = { merchant: (kind = 'boost') => { merchant = { life: MERCHANT.stays, kind }; }, weather: (k) => startWeather(k), hour: undefined };
 function tapMerchant() {
   const m = MERCHANT, k = merchant.kind;
   const html = k === 'boost'
@@ -371,6 +378,14 @@ function update(dt) {
     }
   }
   if (playing && !document.hidden) G.s.playTime = (G.s.playTime || 0) + dt;
+  // background life: birds by day, crickets at night, rain while it rains
+  setRain(playing && weatherNow() === 'rain');
+  ambientT -= dt;
+  if (playing && ambientT <= 0) {
+    const night = G.s.settings.daynight !== false && dayPhase().night > 0.5;
+    ambientT = night ? 2.5 + Math.random() * 4 : 7 + Math.random() * 10;
+    if (night) ambient.cricket(); else if (weatherNow() !== 'rain') ambient.bird();
+  }
   // a newly earned achievement slides in from the top
   if (playing) { achT += dt; if (achT >= 1) { achT = 0; checkTrophies(); } }
   // Farm Manager buys every couple of seconds
@@ -666,7 +681,8 @@ function drawTitleArt() {
 function sizeTitleArt() {
   const logo = titleArt['logo-img'];
   if (!logo) return;
-  const k = Math.min(4, (Math.min(window.innerWidth, 520) * 0.9) / logo.width);
+  // phones on their side: sized by the height as well, so the logo, Play and the legal line all fit
+  const k = Math.min(4, (Math.min(window.innerWidth, 520) * 0.9) / logo.width, window.innerHeight < 560 && window.innerWidth > window.innerHeight ? (window.innerHeight * 0.16) / logo.height : 9);
   for (const [id, cv] of Object.entries(titleArt)) {
     const kk = id === 'legal-img' ? Math.min(k * 0.75, (Math.min(window.innerWidth, 520) * 0.9) / cv.width) : k;
     const img = $(id);
@@ -706,7 +722,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '45';
+const BUILD = '46';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

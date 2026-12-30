@@ -3,27 +3,27 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=45';
+} from './data.js?v=46';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult,
   calReady, calIndex, claimCal, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
-} from './state.js?v=45';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=45';
-import { signCanvas } from './pixelfont.js?v=45';
-import { drawThemeSample } from './themes.js?v=45';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=45';
-import { LANGS, t } from './i18n.js?v=45';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp } from './fx.js?v=45';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=45';
-import { loadBoard } from './leaderboard.js?v=45';
-import { px, portraitURL } from './icons.js?v=45';
-import { isNative, buzz, applySystemBars } from './native.js?v=45';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=45';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=45';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=45';
+} from './state.js?v=46';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=46';
+import { signCanvas } from './pixelfont.js?v=46';
+import { drawThemeSample } from './themes.js?v=46';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=46';
+import { LANGS, t } from './i18n.js?v=46';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp } from './fx.js?v=46';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=46';
+import { loadBoard } from './leaderboard.js?v=46';
+import { px, portraitURL } from './icons.js?v=46';
+import { isNative, buzz, applySystemBars } from './native.js?v=46';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=46';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=46';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=46';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -306,7 +306,7 @@ function details(title, desc, rowsHtml, costLine) {
 }
 // once: how holding works
 function holdTip() {
-  if (G.s.holdTip) return;
+  if (G.s.holdTip || G.s.tut < 99) return; // not during the guided start: it has its own tips
   G.s.holdTip = true; save();
   toast('Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.', 'hand', { tip: true });
 }
@@ -336,10 +336,12 @@ export function closeSheet() {
 // What a farm adds besides cash: a farmhouse upgrade (farms 2-13), then a bigger basket there
 const farmPerk = (i) => (basketBonus(i) > 0 ? `${px('basket')} Basket +${Math.round(basketBonus(i) * 100)}%` : `${px('house')} ${HOUSE_STEPS[houseTier(i)]}`);
 // Every panel is the same size, with the same strip of farm showing above and below it.
+const landscape = () => window.matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
 function sizeSheet() {
   const sh = $('sheet');
   if (sh.hidden) { sh.style.top = ''; return; }
   sh.style.top = '';
+  if (landscape()) return; // phone on its side: the panel sits beside the farm (CSS)
   // measured from the layout, not the slide-in animation: the sheet's bottom is its CSS 'bottom'
   const box = sh.offsetParent.getBoundingClientRect(), z = parseFloat(getComputedStyle(sh).zoom) || 1;
   const sheetBottom = box.bottom - parseFloat(getComputedStyle(sh).bottom) * z;
@@ -674,7 +676,7 @@ function panelSkills() {
     if (br.id === 'legend') root.appendChild(el('div', 'note', 'Legend skills open after your first Replant, have no level cap and are kept when you Replant.'));
     SKILLS.filter((s) => s.b === br.id).forEach((sk) => {
       const row = el('div', 'row');
-      const indent = sk.req ? '↳ ' : '';
+      const indent = sk.req ? '<i class="subskill" aria-hidden="true"></i>' : ''; // needs the skill above it
       row.innerHTML = `<div class="info"><b>${indent}${sk.name}<span class="lvl"></span></b><small>${sk.desc}</small><small class="req"></small></div>`;
       const btn = el('button', 'buy coin', '');
       row.appendChild(btn);
@@ -882,7 +884,8 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
     const btns = opts.map((o, i) => {
       const val = kind === 'sw' ? i : o;
       const b = el('button', kind, '');
-      if (kind === 'sw') b.style.background = o;
+      b.type = 'button';
+      if (kind === 'sw') { b.style.background = o; b.setAttribute('aria-label', label); } // colour swatches have no text
       b.onclick = () => {
         if (!isUnlocked(key, val)) {
           const product = PREMIUM.get(lookKey(key, val));
@@ -905,6 +908,7 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
       btns.forEach(({ b, val, o }) => {
       const locked = !isUnlocked(key, val);
       b.classList.toggle('on', G.s.look[key] === val);
+      b.setAttribute('aria-pressed', G.s.look[key] === val ? 'true' : 'false');
       b.classList.toggle('locked', locked);
       const premium = PREMIUM.has(lookKey(key, val));
       b.classList.toggle('premium', premium);
@@ -1090,7 +1094,10 @@ export function toggleMute() {
   applyVolumes(); updateMuteButton(); save();
 }
 let settingsQueued = false;
-export function applyTextSize() { document.documentElement.style.setProperty('--text', String(G.s.settings.textSize || 1)); }
+export function applyTextSize() {
+  document.documentElement.style.setProperty('--text', String(G.s.settings.textSize || 1));
+  document.documentElement.classList.toggle('hc', !!G.s.settings.contrast); // high contrast
+}
 export function openSettings() {
   if (settingsQueued) return;
   settingsQueued = true;
@@ -1142,6 +1149,14 @@ function buildSettings(card, done) {
   const numsLabel = () => { nums.innerHTML = `${px('chart')} Numbers: ${st.numbers === 'sci' ? 'scientific' : 'letters'} <small data-noi18n>${st.numbers === 'sci' ? '3.20e15' : '3.20Qa'}</small>`; };
   nums.onclick = () => { st.numbers = st.numbers === 'sci' ? 'letters' : 'sci'; setNumberStyle(st.numbers); numsLabel(); buzz('tick'); save(); updateHud(); };
   numsLabel();
+  const dn = el('button', 'chip', '');
+  const dnLabel = () => { dn.innerHTML = `${px('star')} Day and night: ${st.daynight !== false ? 'on' : 'off'}`; };
+  dn.onclick = () => { st.daynight = st.daynight === false; dnLabel(); buzz('tick'); save(); };
+  dnLabel();
+  const hc = el('button', 'chip', '');
+  const hcLabel = () => { hc.innerHTML = `${px('check')} High contrast: ${st.contrast ? 'on' : 'off'}`; };
+  hc.onclick = () => { st.contrast = !st.contrast; applyTextSize(); hcLabel(); buzz('tick'); save(); };
+  hcLabel();
   const bat = el('button', 'chip', '');
   const batLabel = () => { bat.innerHTML = `${px('star')} Battery saver: ${st.battery ? 'on (30 fps)' : 'off'}`; };
   bat.onclick = () => { st.battery = !st.battery; batLabel(); save(); };
@@ -1154,7 +1169,7 @@ function buildSettings(card, done) {
   sel.value = st.lang || 'auto';
   sel.onchange = () => { st.lang = sel.value; save(); location.reload(); };
   lrow.appendChild(sel);
-  card.append(mute, vib, fs, bat, ts, nums, lrow);
+  card.append(mute, vib, fs, bat, dn, ts, hc, nums, lrow);
   // number guide and credits open their own popups, then come back to Settings
   const guide = el('button', 'chip', `${px('chart')} Number guide`);
   guide.onclick = () => { done(); numberGuide(); };

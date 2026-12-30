@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=45';
-import { rng } from './util.js?v=45';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=46';
+import { rng } from './util.js?v=46';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -672,6 +672,18 @@ export function drawHouse(c, p, tier, pick = null) {
   // centred on the door (x 152-167) and between the roof edge (y 22) and the porch awning (y 30)
   if (has(11)) { rect(c, '#d4a020', 155, 22, 10, 8); rect(c, '#fff3a0', 155, 22, 10, 1); rect(c, 'rgba(0,0,0,.2)', 155, 29, 10, 1); }
   rect(c, '#b88840', 157, 25, 6, 3); rect(c, '#d9a85b', 158, 24, 4, 4); rect(c, '#b88840', 159, 26, 1, 1); rect(c, '#b88840', 161, 25, 1, 1);
+}
+
+// What lights up on the farmhouse at night (js/daynight.js): windows and door lanterns.
+export function houseLights(tier, pick = null) {
+  const list = pick || autoHouse(tier);
+  const side = (n, sd) => n <= tier && list.includes(`${n}${sd}`);
+  const out = [];
+  if (side(1, 'L')) out.push([140, 28, 7, 7, 'win']);
+  if (side(1, 'R')) out.push([173, 28, 7, 7, 'win']);
+  if (side(5, 'L')) out.push([147, 41, 3, 3, 'lamp']);
+  if (side(5, 'R')) out.push([170, 41, 3, 3, 'lamp']);
+  return out;
 }
 
 // ---------------- Map background (cached per map) ----------------

@@ -4,7 +4,7 @@
 // diatonic chord progressions (I-V-vi-IV and similar, which are building blocks
 // of music, not anyone's song) with a soft pad, a bass line and a gentle
 // pentatonic melody chosen at random, so it never repeats exactly.
-import { G } from './state.js?v=45';
+import { G } from './state.js?v=46';
 
 let ctx = null, master = null, musicBus = null, sfxBus = null, melodyBus = null;
 
@@ -208,4 +208,38 @@ function startMusic() {
   prog = PROGRESSIONS[Math.floor(Math.random() * PROGRESSIONS.length)];
   key = mood.key;
   timer = setInterval(schedule, 100);
+}
+
+// ---------- ambient sounds ----------
+// Very quiet background life: birds by day, crickets at night, and rain while it rains.
+// They play on the effects volume (Settings > Effects).
+export const ambient = {
+  bird: () => {
+    const f = 2200 + Math.random() * 900, n = 2 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) beep(f, f * (1.15 + Math.random() * 0.2), 0.07, 'sine', 0.012, i * (0.09 + Math.random() * 0.04));
+  },
+  cricket: () => {
+    const f = 4200 + Math.random() * 500;
+    for (let i = 0; i < 3; i++) beep(f, f, 0.025, 'sine', 0.006, i * 0.06);
+  },
+};
+let rainSrc = null, rainGain = null;
+export function setRain(on) {
+  if (!ctx || ctx.state !== 'running') { if (!on) rainSrc = null; return; }
+  const t = ctx.currentTime;
+  if (on && !rainSrc) {
+    const len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    rainSrc = ctx.createBufferSource(); rainSrc.buffer = buf; rainSrc.loop = true;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 300;
+    rainGain = ctx.createGain(); rainGain.gain.setValueAtTime(0, t); rainGain.gain.linearRampToValueAtTime(0.035, t + 2);
+    rainSrc.connect(lp).connect(hp).connect(rainGain).connect(sfxBus);
+    rainSrc.start();
+  } else if (!on && rainSrc) {
+    const src = rainSrc, g = rainGain;
+    rainSrc = null; rainGain = null;
+    g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 2);
+    setTimeout(() => { try { src.stop(); } catch (e) { /* already stopped */ } g.disconnect(); }, 2200);
+  }
 }

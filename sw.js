@@ -1,8 +1,8 @@
 // Offline cache for the app shell. tools/bump.mjs updates VERSION and the ?v= numbers.
-const VERSION = 'spudillion-v45';
-const V = '?v=45';
+const VERSION = 'spudillion-v46';
+const V = '?v=46';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'css/style.css' + V, 'css/fonts/Jersey10.ttf',
-  ...['main', 'ui', 'icons', 'fx', 'life', 'title', 'native', 'pixelfont', 'themes', 'shop', 'cloud', 'alerts', 'tutorial', 'i18n', 'lang', 'lang_es', 'lang_pt', 'lang_de', 'lang_id', 'lang_ru', 'lang_hi', 'lang_ja', 'lang_ko', 'lang_zh', 'names', 'state', 'data', 'sprites', 'util', 'audio', 'leaderboard'].map((m) => `js/${m}.js${V}`)];
+  ...['main', 'ui', 'icons', 'fx', 'life', 'title', 'native', 'pixelfont', 'themes', 'shop', 'cloud', 'alerts', 'tutorial', 'i18n', 'lang', 'lang_es', 'lang_pt', 'lang_de', 'lang_id', 'lang_ru', 'lang_hi', 'lang_ja', 'lang_ko', 'lang_zh', 'names', 'state', 'data', 'sprites', 'daynight', 'util', 'audio', 'leaderboard'].map((m) => `js/${m}.js${V}`)];
 
 self.addEventListener('install', (e) => {
   // cache: 'reload' skips the HTTP cache so the new version never precaches old files
