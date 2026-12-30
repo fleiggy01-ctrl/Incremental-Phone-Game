@@ -315,3 +315,47 @@ h2, h3, #sheettitle, .branch, .big, .buy, .chip, .seg button, .subtabs button, #
 .note.event { background: #e8f4ff; color: #1f3f6a; padding: 6px 8px; clip-path: var(--notch); box-shadow: inset 0 0 0 2px #3a7ae0; }
 .note.event .px { width: 12px; height: 12px; vertical-align: -2px; }
 .row.jar .bar { margin: 4px 0 2px; }
+
+/* guided start */
+#tut { position: absolute; inset: 0; pointer-events: none; z-index: 30; }
+#tut .tutarrow { position: absolute; width: 24px; height: 24px; background: var(--gold); box-shadow: 0 0 0 3px var(--outline);
+  clip-path: polygon(30% 0, 70% 0, 70% 50%, 100% 50%, 50% 100%, 0 50%, 30% 50%); animation: tutbob .6s ease-in-out infinite alternate; }
+#tut .tutarrow.up { transform: rotate(180deg); animation-name: tutbobup; }
+@keyframes tutbob { to { translate: 0 6px; } }
+@keyframes tutbobup { to { translate: 0 -6px; } }
+#tut .tutbubble { position: absolute; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; padding: 9px 10px; background: var(--parch-l); color: var(--ink);
+  clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline), inset 0 0 0 4px var(--gold); font-size: 15px; pointer-events: none; }
+#tut .tutskip { pointer-events: auto; }
+#tut .tutbubble span { flex: 1; }
+#tut .tutskip { border: 0; background: var(--parch-d); color: var(--ink-dim); font-size: 11px; padding: 4px 8px; clip-path: var(--notch); }
+@media (prefers-reduced-motion: reduce) { #tut .tutarrow { animation: none; } }
+
+/* daily gift calendar */
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0; }
+.calday { background: var(--parch-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--parch-dd); display: grid; justify-items: center; gap: 2px; padding: 5px 0 6px; }
+.calday small { font-size: 9px; color: var(--ink-dim); }
+.calday .px { width: 16px; height: 16px; }
+.calday b { font-family: var(--pixel); font-size: 13px; }
+.calday.got { opacity: .45; }
+.calday.now { background: var(--gold-l); box-shadow: inset 0 0 0 2px var(--outline), inset 0 0 0 4px var(--gold); animation: pulse .7s infinite alternate; }
+/* Farm Manager switch */
+.chip.manager { width: 100%; margin: 6px 0 2px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.chip.manager.on { background: var(--green-l); }
+/* collection book */
+.bookgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+.bookcell { display: grid; justify-items: center; gap: 2px; background: var(--parch-l); padding: 4px 2px; clip-path: var(--notch); text-align: center; }
+.bookcell.missing small { color: var(--ink-dim); }
+.bookcell small { font-size: 10px; line-height: 1.1; }
+.bookpic { width: 56px; height: 72px; image-rendering: pixelated; }
+
+/* text size (Settings): scales panels, popups and tips */
+:root { --text: 1; }
+#sheetbody, #modalcard, #toasts, #tut .tutbubble { zoom: var(--text); }
+
+/* tablets: wider game with bigger controls */
+@media (min-width: 700px) and (min-height: 700px) {
+  #app { max-width: 820px; }
+  #hud, #tabs, #haul, #sheet, #mapbar, #toasts, #tut .tutbubble { zoom: 1.5; }
+  #sheet { left: 6px; right: 6px; }
+  #modalcard { zoom: calc(1.4 * var(--text)); }
+}

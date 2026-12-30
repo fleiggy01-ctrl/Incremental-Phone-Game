@@ -1,7 +1,7 @@
 // Android app integration (Capacitor). Everything here is a no-op in a normal browser.
 // Plugins are reached through window.Capacitor.Plugins, which the native app injects,
 // so the web build needs no extra JavaScript.
-import { G } from './state.js?v=23';
+import { G } from './state.js?v=24';
 
 const C = typeof window !== 'undefined' ? window.Capacitor : null;
 export const isNative = !!(C && C.isNativePlatform && C.isNativePlatform());
@@ -43,4 +43,14 @@ export function initNative(handlers) {
       else if (handlers.onPause) handlers.onPause();
     }));
   }
+}
+
+// ---------- Google Play in-app review ----------
+// Asked after a happy moment, at most once every 120 days. Google decides whether it shows.
+export function askForReview() {
+  if (!isNative || !P.InAppReview) return;
+  const now = Date.now();
+  if (now - (G.s.reviewAsked || 0) < 120 * 864e5) return;
+  G.s.reviewAsked = now;
+  quiet(P.InAppReview.request());
 }

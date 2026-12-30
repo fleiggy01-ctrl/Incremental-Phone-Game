@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=23';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=24';
 
 export const GAME = {
   name: 'Spudillion',
@@ -81,6 +81,7 @@ export const SKILLS = [
   { id: 'L2', b: 'legend', name: 'Legendary Tools',  desc: 'All tools x1.05 per level',          max: Infinity, base: 15, growth: 1.05, replant: true },
   { id: 'L3', b: 'legend', name: 'Legendary Basket', desc: 'Basket size x1.05 per level',        max: Infinity, base: 15, growth: 1.05, replant: true },
   { id: 'L4', b: 'legend', name: 'Legendary Market', desc: 'Cash per potato x1.05 per level',    max: Infinity, base: 15, growth: 1.05, replant: true },
+  { id: 'L5', b: 'legend', name: 'Farm Manager', desc: 'Buys upgrades and tools for you (switch it on or off in Upgrades)', max: 1, base: 100, growth: 1, replant: true },
   { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% Skill Coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
 ];
 export const skillCost = (s, lvl) => Math.min(1e300, Math.ceil(s.base * Math.pow(s.growth, lvl)));
@@ -453,4 +454,16 @@ export const ACHIEVEMENTS = [
   A('looks', 'Dressed for Success', 'Unlock every look you can get by picking', 50, (s, st, x) => x.looks >= x.allLooks),
   A('hauler', 'Hired Help', 'Hire the Hired Hauler', 5, (s) => (s.upg.hauler || 0) > 0),
 ];
+
+// ---- Daily gift calendar: one gift per day you play, 7-day cycle. Missing a day never resets it. ----
+// coins: Skill Coins; cash: minutes of current income; boost: hours of the x2 cash boost
+export const CALENDAR = [{ coins: 10 }, { cash: 10 }, { coins: 15 }, { boost: 2 }, { coins: 20 }, { cash: 30 }, { coins: 50 }];
+
+// ---- Weather (every 8-15 minutes of play, lasts 2 minutes) and the travelling merchant ----
+export const WEATHER = {
+  rain: { name: 'Rain shower', desc: 'Hand digs x2 while it rains.', hand: 2 },
+  sun: { name: 'Sunny spell', desc: 'Tools dig x1.5 in the sunshine.', tools: 1.5 },
+};
+export const WEATHER_TIMING = { every: [480, 900], lasts: 120 };
+export const MERCHANT = { every: [600, 1200], stays: 60, boostMult: 3, boostSec: 180, cashShare: 0.1, coinPrice: 5, coinCashMin: 60 };
 

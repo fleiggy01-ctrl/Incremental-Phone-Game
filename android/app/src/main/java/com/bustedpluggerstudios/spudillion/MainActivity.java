@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(PlayGamesSavesPlugin.class);
+        registerPlugin(InAppReviewPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         // Cloud saves: only start Play Games once its project ID is filled in (strings.xml).

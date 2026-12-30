@@ -328,6 +328,50 @@ h2, h3, #sheettitle, .branch, .big, .buy, .chip, .seg button, .subtabs button, #
 .note.event { background: #e8f4ff; color: #1f3f6a; padding: 6px 8px; clip-path: var(--notch); box-shadow: inset 0 0 0 2px #3a7ae0; }
 .note.event .px { width: 12px; height: 12px; vertical-align: -2px; }
 .row.jar .bar { margin: 4px 0 2px; }
+
+/* guided start */
+#tut { position: absolute; inset: 0; pointer-events: none; z-index: 30; }
+#tut .tutarrow { position: absolute; width: 24px; height: 24px; background: var(--gold); box-shadow: 0 0 0 3px var(--outline);
+  clip-path: polygon(30% 0, 70% 0, 70% 50%, 100% 50%, 50% 100%, 0 50%, 30% 50%); animation: tutbob .6s ease-in-out infinite alternate; }
+#tut .tutarrow.up { transform: rotate(180deg); animation-name: tutbobup; }
+@keyframes tutbob { to { translate: 0 6px; } }
+@keyframes tutbobup { to { translate: 0 -6px; } }
+#tut .tutbubble { position: absolute; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; padding: 9px 10px; background: var(--parch-l); color: var(--ink);
+  clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline), inset 0 0 0 4px var(--gold); font-size: 15px; pointer-events: none; }
+#tut .tutskip { pointer-events: auto; }
+#tut .tutbubble span { flex: 1; }
+#tut .tutskip { border: 0; background: var(--parch-d); color: var(--ink-dim); font-size: 11px; padding: 4px 8px; clip-path: var(--notch); }
+@media (prefers-reduced-motion: reduce) { #tut .tutarrow { animation: none; } }
+
+/* daily gift calendar */
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0; }
+.calday { background: var(--parch-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--parch-dd); display: grid; justify-items: center; gap: 2px; padding: 5px 0 6px; }
+.calday small { font-size: 9px; color: var(--ink-dim); }
+.calday .px { width: 16px; height: 16px; }
+.calday b { font-family: var(--pixel); font-size: 13px; }
+.calday.got { opacity: .45; }
+.calday.now { background: var(--gold-l); box-shadow: inset 0 0 0 2px var(--outline), inset 0 0 0 4px var(--gold); animation: pulse .7s infinite alternate; }
+/* Farm Manager switch */
+.chip.manager { width: 100%; margin: 6px 0 2px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.chip.manager.on { background: var(--green-l); }
+/* collection book */
+.bookgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+.bookcell { display: grid; justify-items: center; gap: 2px; background: var(--parch-l); padding: 4px 2px; clip-path: var(--notch); text-align: center; }
+.bookcell.missing small { color: var(--ink-dim); }
+.bookcell small { font-size: 10px; line-height: 1.1; }
+.bookpic { width: 56px; height: 72px; image-rendering: pixelated; }
+
+/* text size (Settings): scales panels, popups and tips */
+:root { --text: 1; }
+#sheetbody, #modalcard, #toasts, #tut .tutbubble { zoom: var(--text); }
+
+/* tablets: wider game with bigger controls */
+@media (min-width: 700px) and (min-height: 700px) {
+  #app { max-width: 820px; }
+  #hud, #tabs, #haul, #sheet, #mapbar, #toasts, #tut .tutbubble { zoom: 1.5; }
+  #sheet { left: 6px; right: 6px; }
+  #modalcard { zoom: calc(1.4 * var(--text)); }
+}
 </style>
 </head>
 <body>
@@ -375,7 +419,7 @@ h2, h3, #sheettitle, .branch, .big, .buy, .chip, .seg button, .subtabs button, #
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '23';</script>
+  <script>window.SPUD_BUILD = '24';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -544,6 +588,7 @@ const SKILLS = [
   { id: 'L2', b: 'legend', name: 'Legendary Tools',  desc: 'All tools x1.05 per level',          max: Infinity, base: 15, growth: 1.05, replant: true },
   { id: 'L3', b: 'legend', name: 'Legendary Basket', desc: 'Basket size x1.05 per level',        max: Infinity, base: 15, growth: 1.05, replant: true },
   { id: 'L4', b: 'legend', name: 'Legendary Market', desc: 'Cash per potato x1.05 per level',    max: Infinity, base: 15, growth: 1.05, replant: true },
+  { id: 'L5', b: 'legend', name: 'Farm Manager', desc: 'Buys upgrades and tools for you (switch it on or off in Upgrades)', max: 1, base: 100, growth: 1, replant: true },
   { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% Skill Coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
 ];
 const skillCost = (s, lvl) => Math.min(1e300, Math.ceil(s.base * Math.pow(s.growth, lvl)));
@@ -917,12 +962,24 @@ const ACHIEVEMENTS = [
   A('hauler', 'Hired Help', 'Hire the Hired Hauler', 5, (s) => (s.upg.hauler || 0) > 0),
 ];
 
+// ---- Daily gift calendar: one gift per day you play, 7-day cycle. Missing a day never resets it. ----
+// coins: Skill Coins; cash: minutes of current income; boost: hours of the x2 cash boost
+const CALENDAR = [{ coins: 10 }, { cash: 10 }, { coins: 15 }, { boost: 2 }, { coins: 20 }, { cash: 30 }, { coins: 50 }];
 
-return {GAME,W,H,GRID,DOOR,HOME,TOOLS,MILESTONES,TUNE_MAX,UPGRADES,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,PRESTIGE_MAX,PRESTIGE_FAMILIES,PRESTIGE_MATERIALS,PRESTIGE_PETS,prestigeItem,PRESTIGE_ITEMS,PRESTIGE_SLOTS,prestigeFor,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,DAILY_THEMES,THEME_DATES,DATED_THEMES,DAILY_ITEMS,dailyTheme,ROTATING_THEMES,dailyItem,dailyEnds,isDaily,SHOP,firstId,COSMETIC_PRODUCTS,seasonWindow,productAvailable,PREMIUM,ALL_PRODUCT_IDS,COIN_CHANCE,coinValue,GOLDEN,DECOR_SIZE,mapTarget,mapValue,mapDef,DAILY_TEMPLATES,EVENTS,eventNow,ACHIEVEMENTS};
+// ---- Weather (every 8-15 minutes of play, lasts 2 minutes) and the travelling merchant ----
+const WEATHER = {
+  rain: { name: 'Rain shower', desc: 'Hand digs x2 while it rains.', hand: 2 },
+  sun: { name: 'Sunny spell', desc: 'Tools dig x1.5 in the sunshine.', tools: 1.5 },
+};
+const WEATHER_TIMING = { every: [480, 900], lasts: 120 };
+const MERCHANT = { every: [600, 1200], stays: 60, boostMult: 3, boostSec: 180, cashShare: 0.1, coinPrice: 5, coinCashMin: 60 };
+
+
+return {GAME,W,H,GRID,DOOR,HOME,TOOLS,MILESTONES,TUNE_MAX,UPGRADES,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,PRESTIGE_MAX,PRESTIGE_FAMILIES,PRESTIGE_MATERIALS,PRESTIGE_PETS,prestigeItem,PRESTIGE_ITEMS,PRESTIGE_SLOTS,prestigeFor,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,DAILY_THEMES,THEME_DATES,DATED_THEMES,DAILY_ITEMS,dailyTheme,ROTATING_THEMES,dailyItem,dailyEnds,isDaily,SHOP,firstId,COSMETIC_PRODUCTS,seasonWindow,productAvailable,PREMIUM,ALL_PRODUCT_IDS,COIN_CHANCE,coinValue,GOLDEN,DECOR_SIZE,mapTarget,mapValue,mapDef,DAILY_TEMPLATES,EVENTS,eventNow,ACHIEVEMENTS,CALENDAR,WEATHER,WEATHER_TIMING,MERCHANT};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
-const { TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS, GOLDEN, ACHIEVEMENTS, eventNow, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX, } = M_data;
+const { TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS, GOLDEN, ACHIEVEMENTS, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX, } = M_data;
 
 const { rng, dayKey, fmt } = M_util;
 
@@ -953,12 +1010,15 @@ function newState() {
     upg: {}, tools: {}, tune: {}, skills: {},
     look: { ...DEFAULT_LOOK },
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
-    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false },
+    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, manager: true, textSize: 1 },
     seenIntro: false, eventSeen: 0,
     boostUntil: 0,       // ad boost: cash x2 until this time (ms)
     jar: 0, jarLevel: 0, // Spud Jar
     ach: {},             // achievements claimed: id -> true
     rushes: 0, bestStreak: 0,
+    cal: { day: '', n: 0 }, // daily gift calendar
+    tut: 0,                 // guided start step (99 = done)
+    reviewAsked: 0,
   };
 }
 
@@ -981,7 +1041,10 @@ function recalc() {
   const sk = (id) => lvl(s.skills, id), up = (id) => lvl(s.upg, id);
   st.seedMult = 1 + SEED_BONUS * (s.seeds || 0);
   st.rush = G.rushUntil > Date.now() ? GOLDEN.mult : 1; // Golden Rush: tools and basket x5
-  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult * Math.pow(1.05, sk('L1'));
+  const w = G.weather && G.weather.until > Date.now() ? WEATHER[G.weather.kind] : null;
+  st.weatherHand = (w && w.hand) || 1; st.weatherTools = (w && w.tools) || 1;
+  st.merchant = G.merchantUntil > Date.now() ? MERCHANT.boostMult : 1;
+  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult * Math.pow(1.05, sk('L1')) * st.weatherHand;
   st.critChance = Math.min(0.75, 0.03 + 0.02 * up('lucky') + 0.03 * sk('h2'));
   st.critMult = 5 + sk('h3');
   st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult * Math.pow(1.05, sk('L3')) * st.rush);
@@ -994,7 +1057,7 @@ function recalc() {
   st.boost = (s.boostUntil || 0) > Date.now() ? SHOP.boost.mult : 1;
   st.starter = ownsProduct(SHOP.starter.id) ? SHOP.starter.cashMult : 1;
   st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2')) * Math.pow(1.05, sk('L4')) * st.boost * st.starter;
-  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * Math.pow(1.05, sk('L2')) * st.rush;
+  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * Math.pow(1.05, sk('L2')) * st.rush * st.weatherTools * st.merchant;
   st.toolRates = {};
   st.toolRate = 0;
   TOOLS.forEach((t, idx) => {
@@ -1105,6 +1168,8 @@ function tick(dt) {
   const s = G.s;
   if (G.st.rush > 1 && G.rushUntil <= Date.now()) recalc(); // Golden Rush ended
   if (G.st.boost > 1 && (s.boostUntil || 0) <= Date.now()) recalc(); // cash boost ended
+  if ((G.st.weatherHand > 1 || G.st.weatherTools > 1) && !(G.weather && G.weather.until > Date.now())) recalc(); // weather passed
+  if (G.st.merchant > 1 && G.merchantUntil <= Date.now()) recalc(); // merchant boost ended
   if (G.haul) {
     G.haul.t += dt;
     if (!G.haul.delivered && G.haul.t >= G.haul.dur / 2) { G.haul.delivered = true; deliver(); }
@@ -1274,10 +1339,10 @@ function replant() {
 }
 
 // ---------- cash boost (rewarded ad) ----------
-function addBoost(now = Date.now()) {
+function addBoost(now = Date.now(), hours = SHOP.boost.hours) {
   const b = SHOP.boost, s = G.s;
   const from = Math.max(now, s.boostUntil || 0);
-  s.boostUntil = Math.min(now + b.maxHours * 3600e3, from + b.hours * 3600e3);
+  s.boostUntil = Math.min(now + b.maxHours * 3600e3, from + hours * 3600e3);
   recalc();
   return s.boostUntil - now;
 }
@@ -1288,6 +1353,68 @@ function creditOfflineDouble(off) {
   if (!off || !(off.cash > 0) || off.doubled) return 0;
   off.doubled = true; G.s.cash += off.cash; return off.cash;
 }
+
+// ---------- income (for gifts and trades) ----------
+// cash per second from tools plus about 3 hand digs a second, at least $1
+const incomePerSec = () => Math.max(1, (G.st.toolRate + G.st.handPower * 3) * valuePerPotato());
+
+// ---------- daily gift calendar ----------
+const calReady = () => (G.s.cal || {}).day !== dayKey();
+const calIndex = () => ((G.s.cal && G.s.cal.n) || 0) % CALENDAR.length;
+function claimCal() {
+  if (!calReady()) return null;
+  const g = CALENDAR[calIndex()], s = G.s, out = { ...g };
+  if (g.coins) { s.coins += g.coins; fillJar(g.coins); }
+  if (g.cash) { out.cashAmt = incomePerSec() * 60 * g.cash; s.cash += out.cashAmt; }
+  if (g.boost) addBoost(Date.now(), g.boost);
+  s.cal = { day: dayKey(), n: ((s.cal && s.cal.n) || 0) + 1 };
+  return out;
+}
+
+// ---------- weather and the travelling merchant ----------
+G.weather = null; G.merchantUntil = 0;
+function startWeather(kind, now = Date.now()) { G.weather = { kind, until: now + 120e3 }; recalc(); }
+const weatherNow = (now = Date.now()) => (G.weather && G.weather.until > now ? G.weather.kind : null);
+// offer 'boost': pay 10% of cash for tools x3 for 3 minutes; offer 'coins': 5 Skill Coins for an hour of cash
+function merchantDeal(kind, now = Date.now()) {
+  const s = G.s, m = MERCHANT;
+  if (kind === 'boost') {
+    const cost = Math.floor(s.cash * m.cashShare);
+    if (cost < 1) return null;
+    s.cash -= cost; G.merchantUntil = now + m.boostSec * 1000; recalc();
+    return { cost };
+  }
+  if (s.coins < m.coinPrice) return null;
+  s.coins -= m.coinPrice;
+  const cash = incomePerSec() * 60 * m.coinCashMin; s.cash += cash;
+  return { cash };
+}
+
+// ---------- Farm Manager (Legend skill): buys for you ----------
+const managerOn = () => (G.s.skills.L5 || 0) > 0 && G.s.settings.manager !== false;
+// Buys the suggested upgrade if it can, otherwise the cheapest useful thing. Returns how many it bought.
+function managerBuy() {
+  if (!managerOn()) return 0;
+  let n = 0;
+  for (let k = 0; k < 40; k++) {
+    const sug = suggestedUpgrade();
+    if (sug && G.s.cash >= sug.cost) { if (buyUpgrade(sug.id)) { n++; continue; } }
+    if (sug) break; // saving up for the suggestion
+    const opts = [];
+    for (const id of ['grip', 'value', 'lucky']) { const u = UPGRADES.find((x) => x.id === id), l = lvl(G.s.upg, id); if (l < u.max) opts.push({ cost: upgCost(u, l), go: () => buyUpgrade(id) }); }
+    for (const t of TOOLS) if (t === TOOLS[0] || (G.s.tools[TOOLS[TOOLS.indexOf(t) - 1].id] || 0) > 0) opts.push({ cost: toolCost(t, lvl(G.s.tools, t.id)), go: () => buyTool(t.id) });
+    const best = opts.filter((o) => o.cost <= G.s.cash).sort((a, b) => a.cost - b.cost)[0];
+    if (!best || !best.go()) break;
+    n++;
+  }
+  return n;
+}
+
+// ---------- small farm bonuses ----------
+// patting an animal: a few seconds of income
+function patAnimal() { const c = incomePerSec() * 3; G.s.cash += c; return c; }
+// a pet digs up a potato now and then (one hand dig into the basket)
+const petDig = () => (G.haul || isFull() ? 0 : pick(G.st.handPower));
 
 // ---------- Spud Jar ----------
 // Fills with every Skill Coin earned in play (digging, challenges, achievements), up to its size.
@@ -1407,6 +1534,9 @@ function validate() {
   for (const k of ['seed', 'created', 'lastSeen']) s[k] = num(s[k], base[k]);
   s.unlockedMax = Math.max(0, Math.floor(num(s.unlockedMax)));
   if (!s.ach || typeof s.ach !== 'object') s.ach = {};
+  if (!s.cal || typeof s.cal !== 'object' || typeof s.cal.day !== 'string') s.cal = { day: '', n: 0 };
+  s.cal.n = Math.max(0, Math.floor(num(s.cal.n)));
+  s.tut = Math.floor(num(s.tut));
   s.seeds = Math.floor(s.seeds); s.replants = Math.floor(s.replants);
   s.bestMap = Math.max(Math.floor(s.bestMap), s.unlockedMax);
   s.runTotal = Math.min(s.runTotal, s.total);
@@ -1427,6 +1557,8 @@ function validate() {
   st.haptics = st.haptics !== false;
   st.immersive = st.immersive !== false;
   st.battery = st.battery === true;
+  st.textSize = [1, 1.15, 1.3].includes(num(st.textSize, 1)) ? num(st.textSize, 1) : 1;
+  st.manager = st.manager !== false;
   const d = s.daily;
   if (!Array.isArray(d.tasks)) d.tasks = [];
   d.tasks = d.tasks.filter((t) => t && typeof t.id === 'string' && Number.isFinite(+t.target) && +t.target > 0);
@@ -1547,13 +1679,14 @@ function migrate(p) {
   for (const t of Array.isArray(s.daily.tasks) ? s.daily.tasks : []) if (t && t.id === 'coin') t.text = `Find ${t.target} hidden Skill Coin${t.target === 1 ? '' : 's'} while digging`;
   if (p.lookUnlocks === undefined) s.lookUnlocks = unlockedCount();
   if (p.runTotal === undefined) s.runTotal = num(p.total); // saves from before Replant: this is their first run
+  if (p.tut === undefined && num(p.taps) > 0) s.tut = 99; // existing players skip the guided start
 }
 function resetSave() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
   G.s = newState(); G.haul = null; recalc(); mapState(0); G.ready = true;
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,prestigeTier,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,goldenUnlocked,suggestedUpgrade,seedsFor,replantReady,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,prestigeTier,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,goldenUnlocked,suggestedUpgrade,seedsFor,replantReady,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,calReady,calIndex,claimCal,startWeather,weatherNow,merchantDeal,managerOn,managerBuy,patAnimal,petDig,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,resetSave};
 })();
 const M_native = (() => {
 // Android app integration (Capacitor). Everything here is a no-op in a normal browser.
@@ -1604,7 +1737,17 @@ function initNative(handlers) {
   }
 }
 
-return {isNative,buzz,applySystemBars,initNative};
+// ---------- Google Play in-app review ----------
+// Asked after a happy moment, at most once every 120 days. Google decides whether it shows.
+function askForReview() {
+  if (!isNative || !P.InAppReview) return;
+  const now = Date.now();
+  if (now - (G.s.reviewAsked || 0) < 120 * 864e5) return;
+  G.s.reviewAsked = now;
+  quiet(P.InAppReview.request());
+}
+
+return {isNative,buzz,applySystemBars,initNative,askForReview};
 })();
 const M_sprites = (() => {
 // All art is drawn in code, pixel by pixel. No image assets.
@@ -2679,10 +2822,25 @@ function setupAnimals(def, regions, avoid = []) {
   }
 }
 
+// The animal at a farm point, if it can be patted now (each one has a 20 second cooldown).
+// Patting makes it hop. Returns the animal or null.
+function patAt(x, y) {
+  for (const a of animals) {
+    const [w, h] = SIZE[a.kind];
+    if (Math.abs(x - a.x) <= w / 2 + 3 && y <= a.y + 3 && y >= a.y - h - 4) {
+      if (a.patT > 0) return null;
+      a.patT = 20; a.hop = 0.5;
+      return a;
+    }
+  }
+  return null;
+}
 function updateAnimals(dt) {
   for (const a of animals) {
     const k = KINDS[a.kind];
     a.t -= dt; a.anim += dt;
+    if (a.patT > 0) a.patT -= dt;
+    if (a.hop > 0) a.hop = Math.max(0, a.hop - dt);
     if (a.mode === 'walk') {
       const dx = a.tx - a.x, dy = a.ty - a.y, dist = Math.hypot(dx, dy);
       const step = k.speed * dt;
@@ -2720,7 +2878,7 @@ function drawAnimals(c) {
     else if (a.mode === 'graze') rows = hen && Math.floor(a.anim * 3) % 3 === 0 ? k.walk[0] : k.graze; // hens peck
     else rows = k.walk[0];
     const cv = sprite(rows, a.face < 0, pal, id);
-    const x = Math.round(a.x - cv.width / 2), y = Math.round(a.y - cv.height);
+    const x = Math.round(a.x - cv.width / 2), y = Math.round(a.y - cv.height - (a.hop > 0 ? Math.sin((0.5 - a.hop) * Math.PI * 2) * 3 : 0));
     c.fillStyle = 'rgba(0,0,0,.18)';
     c.fillRect(x + 2, y + cv.height - 2, cv.width - 4, 2);
     c.drawImage(cv, x, y);
@@ -2769,7 +2927,7 @@ function drawBirds(c) {
   }
 }
 
-return {setAnimalTheme,setupAnimals,updateAnimals,animalSprite,ANIMAL_SPEED,drawAnimals,updateBirds,drawBirds};
+return {setAnimalTheme,setupAnimals,patAt,updateAnimals,animalSprite,ANIMAL_SPEED,drawAnimals,updateBirds,drawBirds};
 })();
 const M_title = (() => {
 // Animated title screen: sky, sun, drifting clouds, hills, the farmhouse, the farmer and a
@@ -2993,6 +3151,7 @@ const G = {
   '$': ['..#..', '.####', '#.#..', '.###.', '..#.#', '####.', '..#..'],
   ':': ['.', '#', '.', '.', '.', '#', '.'],
   '/': ['....#', '...#.', '...#.', '..#..', '.#...', '.#...', '#....'],
+  '♥': ['.....', '.#.#.', '#####', '#####', '.###.', '..#..', '.....'],
   '%': ['##..#', '##.#.', '...#.', '..#..', '.#...', '.#.##', '#..##'],
 };
 
@@ -3969,7 +4128,9 @@ const M_alerts = (() => {
 // differs from the one saved when the player last had the tab open (G.s.seen).
 const { LOOK_OPTS, PRESTIGE_SLOTS, SHOP, DATED_THEMES, productAvailable, dailyTheme, dailyItem } = M_data;
 
-const { G, isUnlocked, achState } = M_state;
+const { G, isUnlocked, achState, calReady } = M_state;
+
+const { dayKey } = M_util;
 
 const { shopNow } = M_shop;
 
@@ -4014,10 +4175,10 @@ function signature(key) {
   const [area, tab] = key.split(':');
   if (area === 'me') return meSig(tab);
   if (area === 'shop') return shopSig(tab, shopNow());
-  if (area === 'daily') return tab === 'ach' ? achSig() : dailySig();
+  if (area === 'daily') return tab === 'ach' ? achSig() : tab === 'gift' ? (calReady() ? 'gift' + dayKey() : 'done') : dailySig();
   return '';
 }
-const ALL_KEYS = [...Object.keys(ME_GROUPS).map((g) => `me:${g}`), ...SHOP_TABS.map((t) => `shop:${t}`), 'daily:today', 'daily:ach'];
+const ALL_KEYS = [...Object.keys(ME_GROUPS).map((g) => `me:${g}`), ...SHOP_TABS.map((t) => `shop:${t}`), 'daily:today', 'daily:ach', 'daily:gift'];
 // achievements: which ones are ready to claim
 const achSig = () => hash(achState().filter((r) => r.done && !r.claimed).map((r) => r.a.id).join(','));
 
@@ -4032,6 +4193,70 @@ const anyAlert = (prefix) => ALL_KEYS.some((k) => k.startsWith(prefix) && hasAle
 function markSeen(key) { if (G.s.seen) G.s.seen[key] = signature(key); }
 
 return {ME_GROUPS,SHOP_TABS,signature,ALL_KEYS,initAlerts,hasAlert,anyAlert,markSeen};
+})();
+const M_tutorial = (() => {
+// Guided first five minutes: a bouncing arrow and a short tip for each step.
+// Steps advance on their own when the player does the thing. G.s.tut: 0..5, then 99 when done.
+const { G, save } = M_state;
+
+
+const $ = (id) => document.getElementById(id);
+// target: CSS selector, or 'field' for the potato field. done(): has the player done it?
+const STEPS = [
+  { text: 'Tap the field to dig potatoes!', target: 'field', done: (s) => s.taps >= 5 },
+  { text: 'Tap Haul to carry your basket to the storehouse and sell it.', target: '#haul', done: (s) => s.trips >= 1 },
+  { text: 'You earned cash! Open Upgrades.', target: '#tabs [data-tab="upgrades"]', done: (s, open) => open === 'upgrades' || (s.upg.grip || 0) > 0 },
+  { text: 'Buy Strong Grip to dig more potatoes with every tap.', target: '[data-upg="grip"] .buy', done: (s) => (s.upg.grip || 0) > 0 },
+  { text: 'Dig and haul until you have $25, then open Tools.', target: '#tabs [data-tab="items"]', done: (s, open) => open === 'items' || (s.tools.pitchfork || 0) > 0 },
+  { text: 'Buy a Pitchfork. Tools dig for you, even while you rest!', target: '[data-tool="pitchfork"] .buy:not(.alt)', done: (s) => (s.tools.pitchfork || 0) > 0 },
+];
+const tutorialActive = () => G.s.tut < STEPS.length;
+let el = null, finished = null;
+function onTutorialDone(fn) { finished = fn; }
+
+// openTab: the tab whose panel is open (or null). Call a few times a second.
+function tickTutorial(openTab) {
+  if (!tutorialActive()) { if (el) { el.remove(); el = null; } return; }
+  const step = STEPS[G.s.tut];
+  if (step.done(G.s, openTab)) {
+    G.s.tut++;
+    save();
+    if (!tutorialActive()) { if (el) el.remove(); el = null; if (finished) finished(); return; }
+    return tickTutorial(openTab);
+  }
+  if (!$('title').classList.contains('hide') || !$('modal').hidden) { if (el) el.hidden = true; return; }
+  let r;
+  if (step.target === 'field') {
+    const c = $('game').getBoundingClientRect();
+    r = { left: c.left + c.width * 0.35, top: c.top + c.height * 0.5, width: c.width * 0.3, height: 10 };
+  } else {
+    const t = document.querySelector(step.target);
+    // a target inside a closed panel: point at nothing until it's visible
+    if (!t || !t.offsetParent) { if (el) el.hidden = true; return; }
+    r = t.getBoundingClientRect();
+  }
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'tut';
+    el.innerHTML = '<div class="tutbubble"><span></span><button type="button" class="tutskip">Skip</button></div><div class="tutarrow"></div>';
+    el.querySelector('.tutskip').onclick = () => { G.s.tut = 99; save(); el.remove(); el = null; };
+    document.getElementById('app').appendChild(el);
+  }
+  el.hidden = false;
+  el.querySelector('span').textContent = step.text;
+  const app = $('app').getBoundingClientRect();
+  const cx = r.left + r.width / 2 - app.left, top = r.top - app.top;
+  const arrow = el.querySelector('.tutarrow'), bubble = el.querySelector('.tutbubble');
+  // the arrow points down at the target; the tip sits above it, or below if there's no room
+  arrow.style.left = `${cx - 12}px`;
+  arrow.style.top = `${top - 30}px`;
+  const above = top > 140;
+  bubble.style.top = above ? `${top - 30 - bubble.offsetHeight - 6}px` : `${r.bottom - app.top + 34}px`;
+  arrow.classList.toggle('up', !above);
+  if (!above) arrow.style.top = `${r.bottom - app.top + 4}px`;
+}
+
+return {tutorialActive,onTutorialDone,tickTutorial};
 })();
 const M_leaderboard = (() => {
 // Top-100 "total potatoes picked" scoreboard.
@@ -4259,9 +4484,9 @@ return {unlockAudio,applyVolumes,suspendAudio,resumeAudio,sfx};
 })();
 const M_ui = (() => {
 // DOM side: HUD, tabs, panels, character creator, modals.
-const { GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS: O, TUNE_MAX, COIN_CHANCE, MILESTONES, mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS, seasonWindow, productAvailable, eventNow, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily, } = M_data;
+const { GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS: O, TUNE_MAX, COIN_CHANCE, MILESTONES, mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS, seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily, } = M_data;
 
-const { G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress, claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday, replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade, boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult, } = M_state;
+const { G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress, claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday, replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade, boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult, calReady, calIndex, claimCal, managerOn, } = M_state;
 
 const { fmt, fmtTime, fmtCountdown } = M_util;
 
@@ -4438,7 +4663,7 @@ function updateMeIcon() {
 }
 
 // ---------- panels ----------
-const TITLES = { shop: 'Shop', upgrades: 'Upgrades', items: 'Tools', maps: 'Maps', skills: 'Skill Tree', daily: 'Daily Challenges', ranks: 'Top 100 Pickers', me: 'My Farmer' };
+const TITLES = { book: 'Collection Book', shop: 'Shop', upgrades: 'Upgrades', items: 'Tools', maps: 'Maps', skills: 'Skill Tree', daily: 'Daily Challenges', ranks: 'Top 100 Pickers', me: 'My Farmer' };
 
 function initTabs() {
   document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
@@ -4450,9 +4675,10 @@ function closeSheet() {
   clearInterval(tickHandle);
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.remove('on'));
 }
+const openTabName = () => (current ? current.tab : null);
 function openTab(tab, opts = {}) {
   if (current && current.tab === tab && !opts.focus && !opts.tab && !opts.group) { closeSheet(); return; }
-  const builders = { shop: panelShop, upgrades: panelUpgrades, items: panelItems, maps: panelMaps, skills: panelSkills, daily: panelDaily, ranks: panelRanks, me: panelMe };
+  const builders = { book: panelBook, shop: panelShop, upgrades: panelUpgrades, items: panelItems, maps: panelMaps, skills: panelSkills, daily: panelDaily, ranks: panelRanks, me: panelMe };
   const panel = builders[tab](opts);
   current = { tab, panel };
   $('sheettitle').textContent = TITLES[tab];
@@ -4481,7 +4707,7 @@ function badge(btn, on) {
 let sugTipped = null;
 function updateAlerts() {
   badge(document.querySelector('#tabs [data-tab="me"]'), anyAlert('me:'));
-  badge(document.querySelector('#tabs [data-tab="daily"]'), hasAlert('daily:today') || hasAlert('daily:ach'));
+  badge(document.querySelector('#tabs [data-tab="daily"]'), hasAlert('daily:today') || hasAlert('daily:ach') || (calReady() && hasAlert('daily:gift')));
   // Starter Pack: say so once, when it first appears in the shop
   if (G.ready && !G.s.starterShown && G.s.unlockedMax >= SHOP.starter.fromMap && !ownsProduct(SHOP.starter.id) && isNative && document.getElementById('title').classList.contains('hide')) {
     G.s.starterShown = true; save();
@@ -4515,6 +4741,14 @@ function subTabs(defs, active, onPick, area) {
   return { el: bar, refresh };
 }
 
+// Farm Manager (Legend skill): a switch, shown once it's learned
+function managerSwitch() {
+  const b = el('button', 'chip manager', '');
+  const draw = () => { b.hidden = !(G.s.skills.L5 > 0); b.innerHTML = `${px('cart')} Farm Manager: ${managerOn() ? 'on, buying for you' : 'off'}`; b.classList.toggle('on', managerOn()); };
+  b.onclick = () => { G.s.settings.manager = !managerOn(); save(); draw(); };
+  draw();
+  return b;
+}
 function buyModeBar(onChange) {
   const bar = el('div', 'seg');
   const btns = BUY_MODES.map((m) => {
@@ -4543,6 +4777,7 @@ function panelUpgrades() {
   };
   const mk = (u) => {
     const row = el('div', 'row');
+    row.dataset.upg = u.id;
     const icons = { grip: 'hand', lucky: 'clover', value: 'chart', basket: 'basket', boots: 'boots', conveyor: 'chute', hauler: 'cart' };
     row.innerHTML = `<div class="ic">${px(icons[u.id], 'lg')}</div><div class="info"><b>${u.name}<span class="lvl"></span></b><small>${u.desc}</small><small class="eff"></small></div>`;
     const btn = el('button', 'buy', '');
@@ -4564,6 +4799,7 @@ function panelUpgrades() {
     return row;
   };
   root.appendChild(buyModeBar(() => update()));
+  root.appendChild(managerSwitch());
   root.appendChild(el('div', 'branch', 'Hands'));
   UPGRADES.filter((u) => u.kind === 'hand').forEach((u) => root.appendChild(mk(u)));
   root.appendChild(el('div', 'branch', 'Hauling'));
@@ -4582,6 +4818,7 @@ function panelItems() {
   const more = el('div', 'note');
   TOOLS.forEach((t, idx) => {
     const row = el('div', 'row');
+    row.dataset.tool = t.id;
     const ic = el('canvas', 'ic');
     ic.width = 30; ic.height = 30;
     const c = ic.getContext('2d');
@@ -4744,14 +4981,28 @@ function panelSkills() {
   return { el: root, update };
 }
 
+const giftText = (g) => (g.coins ? `${g.coins} Skill Coins` : g.cash ? (g.cashAmt ? `$${fmt(g.cashAmt)}` : `${g.cash} minutes of earnings`) : `cash x2 for ${g.boost} hours`);
 function panelDaily() {
   const outer = el('div');
-  const panes = { today: el('div', 'pane'), ach: el('div', 'pane') };
-  let active = achClaimable() && !G.s.daily.tasks.some((t) => !t.claimed && t.prog >= t.target) ? 'ach' : 'today';
-  const tabs = subTabs([['today', 'Challenges'], ['ach', 'Achievements']], active, (id) => { active = id; panes.today.hidden = id !== 'today'; panes.ach.hidden = id !== 'ach'; }, 'daily');
+  const panes = { gift: el('div', 'pane'), today: el('div', 'pane'), ach: el('div', 'pane') };
+  let active = calReady() ? 'gift' : achClaimable() && !G.s.daily.tasks.some((t) => !t.claimed && t.prog >= t.target) ? 'ach' : 'today';
+  const show = (id) => { active = id; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== id; };
+  const tabs = subTabs([['gift', 'Gift'], ['today', 'Challenges'], ['ach', 'Achievements']], active, show, 'daily');
   outer.appendChild(tabs.el);
-  outer.append(panes.today, panes.ach);
-  panes.today.hidden = active !== 'today'; panes.ach.hidden = active !== 'ach';
+  outer.append(panes.gift, panes.today, panes.ach);
+  show(active);
+  // daily gift calendar
+  const giftHead = panes.gift.appendChild(el('div', 'note'));
+  const cal = panes.gift.appendChild(el('div', 'cal'));
+  const giftBtn = panes.gift.appendChild(el('button', 'big wide', ''));
+  giftBtn.onclick = () => { const g = claimCal(); if (g) { sfx.coin(); buzz('medium'); toast(`Gift: ${giftText(g)}!`, 'star'); save(); update(); } };
+  const giftRows = () => {
+    const at = calIndex(), ready = calReady();
+    setText(giftHead, ready ? 'A gift is waiting! Come back every day you play for the next one. Missing a day never resets your calendar.' : 'Come back tomorrow for your next gift. Missing a day never resets your calendar.');
+    setHTML(cal, CALENDAR.map((g, i) => `<div class="calday${i < at || (i === at && !ready) ? ' got' : ''}${i === at && ready ? ' now' : ''}"><small>Day ${i + 1}</small>${px(g.coins ? 'coin' : g.cash ? 'cash' : 'star')}<b>${g.coins ? g.coins : g.cash ? g.cash + 'm' : 'x2'}</b></div>`).join(''));
+    setHTML(giftBtn, ready ? `Open today's gift: ${giftText(CALENDAR[at])}` : `${px('check')} Collected today`);
+    giftBtn.classList.toggle('no', !ready);
+  };
   const root = panes.today;
   const ev = el('div', 'note event');
   root.appendChild(ev);
@@ -4782,6 +5033,7 @@ function panelDaily() {
     ev.hidden = !e;
     if (e) setHTML(ev, `${px('star')} <b>${e.name}</b>: ${e.desc} Ends in ${fmtCountdown(e.ends - Date.now())}.`);
     achRows.forEach((f) => f());
+    giftRows();
     setText(achHead, `${achState().filter((r) => r.claimed).length} of ${achState().length} achievements claimed.`);
     markSeen(`daily:${active}`); tabs.refresh(); updateAlerts();
   };
@@ -5017,6 +5269,7 @@ function toggleMute() {
   applyVolumes(); updateMuteButton(); save();
 }
 let settingsQueued = false;
+function applyTextSize() { document.documentElement.style.setProperty('--text', String(G.s.settings.textSize || 1)); }
 function openSettings() {
   if (settingsQueued) return;
   settingsQueued = true;
@@ -5060,11 +5313,15 @@ function buildSettings(card, done) {
     fsButton = fs;
     fs.onclick = () => toggleFullscreen();
   }
+  const ts = el('button', 'chip', '');
+  const tsLabel = () => { ts.innerHTML = `${px('fullscreen')} Text size: ${{ 1: 'normal', 1.15: 'large', 1.3: 'larger' }[st.textSize]}`; };
+  ts.onclick = () => { st.textSize = st.textSize === 1 ? 1.15 : st.textSize === 1.15 ? 1.3 : 1; applyTextSize(); tsLabel(); save(); };
+  tsLabel();
   const bat = el('button', 'chip', '');
   const batLabel = () => { bat.innerHTML = `${px('star')} Battery saver: ${st.battery ? 'on (30 fps)' : 'off'}`; };
   bat.onclick = () => { st.battery = !st.battery; batLabel(); save(); };
   batLabel();
-  card.append(mute, vib, fs, bat);
+  card.append(mute, vib, fs, bat, ts);
   if (!isNative && !fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
   if (isNative && cloud.available) card.appendChild(cloudSection());
   if (isNative) {
@@ -5331,6 +5588,58 @@ function panelShop({ focus, tab } = {}) {
   return { el: root, update, focus: focusFn };
 }
 
+// Collection book: everything there is to wear, with silhouettes for what's still to find.
+// Replant rewards and daily shop items not yet owned stay mystery silhouettes.
+function bookPreview(look, have) {
+  const cv = el('canvas', 'bookpic');
+  cv.width = 28; cv.height = 36;
+  const c = cv.getContext('2d');
+  drawPlayer(c, look, 6, 10, {});
+  if (!have) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#5a4030'; c.fillRect(0, 0, 28, 36); }
+  return cv;
+}
+function panelBook() {
+  const root = el('div', 'book');
+  const base = { ...G.s.look, outfit: 'none', theme: 'none', back: 'none', aura: 'none', halo: 'none', pet: 'none', boots: 'none', trail: 'none', badge: 'none', gloves: 'none', belt: 'none' };
+  const sections = [];
+  // picking unlocks
+  const pick = UNLOCKS.map((u) => {
+    const [slot, v] = u.key.split(':'), val = /^\d+$/.test(v) ? +v : v, key = slot === 'dye' ? 'shirt' : slot;
+    return { name: unlockName(u.key), have: G.s.total >= u.at, look: { ...base, [key]: val, ...(slot === 'dye' ? { pattern: 'plain' } : {}) }, hint: `${fmt(u.at)} potatoes` };
+  });
+  sections.push(['Unlocked by picking', pick]);
+  // shop items
+  const shopItems = COSMETIC_PRODUCTS.filter((p) => !p.grants.every((g) => g.startsWith('theme:'))).map((p) => {
+    const look = { ...base }; for (const g of p.grants) { const [sl, v] = g.split(':'); if (sl !== 'theme') look[sl] = /^\d+$/.test(v) ? +v : v; }
+    const have = ownsProduct(p.id), secret = !have && isDaily(p.id);
+    return { name: secret ? '???' : p.name, have, look, hint: have ? 'Owned' : secret ? 'Daily shop' : 'Shop Exclusive' };
+  });
+  sections.push(['Shop Exclusive looks', shopItems]);
+  // replant rewards: only earned ones are named
+  const tier = prestigeTier();
+  sections.push(['Replant rewards', PRESTIGE_ITEMS.map((it) => ({ name: it.tier <= tier ? it.name : '???', have: it.tier <= tier, look: { ...base, [it.slot]: it.val }, hint: `Tier ${it.tier}` }))]);
+  // themes
+  const themes = COSMETIC_PRODUCTS.filter((p) => p.grants.some((g) => g.startsWith('theme:')));
+  const themeRows = themes.map((p) => ({ name: ownsProduct(p.id) || !isDaily(p.id) ? unlockName(p.grants.find((g) => g.startsWith('theme:'))) : '???', have: ownsProduct(p.id), theme: p.grants.find((g) => g.startsWith('theme:')).slice(6) }));
+  const total = sections.reduce((a, [, l]) => a + l.length, 0) + themeRows.length;
+  const got = sections.reduce((a, [, l]) => a + l.filter((x) => x.have).length, 0) + themeRows.filter((x) => x.have).length;
+  root.appendChild(el('div', 'note', `You've collected <b>${got}</b> of <b>${total}</b>. Dark ones are still to find.`));
+  for (const [title, list] of sections) {
+    root.appendChild(el('div', 'branch', `${px('star')} ${title} <span class="lvl">${list.filter((x) => x.have).length}/${list.length}</span>`));
+    const grid = root.appendChild(el('div', 'bookgrid'));
+    for (const it of list) { const cell = el('div', 'bookcell' + (it.have ? '' : ' missing')); cell.appendChild(bookPreview(it.look, it.have)); cell.appendChild(el('small', '', it.have ? it.name : it.hint)); grid.appendChild(cell); }
+  }
+  root.appendChild(el('div', 'branch', `${px('star')} Farm themes <span class="lvl">${themeRows.filter((x) => x.have).length}/${themeRows.length}</span>`));
+  const tg = root.appendChild(el('div', 'bookgrid'));
+  for (const it of themeRows) {
+    const cell = el('div', 'bookcell' + (it.have ? '' : ' missing'));
+    const cv = el('canvas', 'bookpic'); cv.width = 28; cv.height = 36; drawThemeSample(cv.getContext('2d'), it.theme, 28, 36);
+    if (!it.have) { const c = cv.getContext('2d'); c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(70,50,35,0.85)'; c.fillRect(0, 0, 28, 36); }
+    cell.appendChild(cv); cell.appendChild(el('small', '', it.name)); tg.appendChild(cell);
+  }
+  return { el: root };
+}
+
 function panelMe({ group } = {}) {
   const root = el('div');
   const creator = buildCreator({ startGroup: group });
@@ -5340,6 +5649,9 @@ function panelMe({ group } = {}) {
   const stats = el('div', 'note');
   stats.innerHTML = `Digs by hand: ${fmt(G.s.taps)} · Trips: ${fmt(G.s.trips)} · Lucky digs: ${fmt(G.s.crits)} · Hidden Skill Coins found: ${fmt(G.s.coinsFound)}<br>Cash per potato here: ${fmt(valuePerPotato())}`;
   root.appendChild(stats);
+  const book = el('button', 'chip', `${px('star')} Collection book`);
+  book.onclick = () => openTab('book');
+  root.appendChild(book);
   const set = el('button', 'chip', `${px('gear')} Settings: sound, vibration, fullscreen`);
   set.onclick = openSettings;
   root.appendChild(set);
@@ -5359,31 +5671,33 @@ function panelMe({ group } = {}) {
 }
 
 
-return {readTime,toast,backPressed,releaseModals,modal,choice,updateHud,updateMeIcon,initTabs,closeSheet,openTab,openShop,updateAlerts,buildCreator,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,openSettings};
+return {readTime,toast,backPressed,releaseModals,modal,choice,updateHud,updateMeIcon,initTabs,closeSheet,openTabName,openTab,openShop,updateAlerts,buildCreator,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,applyTextSize,openSettings};
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
-const { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, SHOP, eventNow, mapDef, UNLOCKS, unlockName } = M_data;
+const { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, SHOP, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName } = M_data;
 
-const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, } = M_state;
+const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, } = M_state;
 
 const { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier } = M_sprites;
 
-const { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme } = M_life;
+const { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } = M_life;
 
 const { startTitle, stopTitle } = M_title;
 
 const { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } = M_pixelfont;
 
-const { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts } = M_ui;
+const { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } = M_ui;
 
 const { initAlerts } = M_alerts;
+
+const { tickTutorial, onTutorialDone, tutorialActive } = M_tutorial;
 
 const { px, hydrateIcons } = M_icons;
 
 const { sfx, unlockAudio, suspendAudio, resumeAudio } = M_audio;
 
-const { isNative, initNative, buzz } = M_native;
+const { isNative, initNative, buzz, askForReview } = M_native;
 
 const { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } = M_shop;
 
@@ -5393,7 +5707,7 @@ const { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } = M_themes;
 
 const { submitScore } = M_leaderboard;
 
-const { fmt, fmtTime, clamp } = M_util;
+const { fmt, fmtTime, clamp, dayKey } = M_util;
 
 
 const $ = (id) => document.getElementById(id);
@@ -5460,6 +5774,10 @@ let bg = null, bgMap = -1;
 let time = 0, digT = 0, visAcc = 0, lastHint = 0, lastClearToast = -99;
 // Golden potato (farm 15 on): sprouts on a plot now and then; tap it for a Golden Rush.
 let golden = null, goldenNext = GOLDEN.every[0] / 2, goldenTipped = false;
+// Weather, the travelling merchant and pets (all decorative plus a small bonus).
+const between = ([a, b]) => a + Math.random() * (b - a);
+let weatherNext = between(WEATHER_TIMING.every), merchant = null, merchantNext = between(MERCHANT.every), petNext = 30, managerT = 0;
+const rain = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), v: 0.8 + Math.random() * 0.5 }));
 const goldenWait = () => { const e = goldenTiming().every; return e[0] + Math.random() * (e[1] - e[0]); };
 
 const plotCenter = (i) => ({ x: GRID.x + (i % GRID.cols) * GRID.tile + GRID.tile / 2, y: GRID.y + Math.floor(i / GRID.cols) * GRID.tile + 8 });
@@ -5492,6 +5810,7 @@ on((type, d) => {
     sfx.deliver();
   } else if (type === 'mapunlock') {
     sfx.unlock(); buzz('heavy'); save();
+    if (d.map === 9) setTimeout(askForReview, 4000); // reaching farm 10 is a happy moment
     const tier = houseTier(d.map), grew = tier > houseTier(d.map - 1);
     modal(`<h3>${px('maps')} New map unlocked!</h3><p><b>${mapDef(d.map).name}</b> is open. Potatoes there pay more.</p>` +
       (grew ? `<p>${px('house')} Your farmhouse there has a new upgrade: <b>${HOUSE_STEPS[tier]}</b>.</p>` : '') +
@@ -5501,6 +5820,8 @@ on((type, d) => {
       lastClearToast = time;
       toast(d.clears <= CLEAR_BONUS_MAX ? 'Map fully harvested! It regrows with +10% cash per potato.' : 'Map fully harvested! It regrows.');
     }
+  } else if (type === 'replant') {
+    if (G.s.replants === 1) setTimeout(askForReview, 6000);
   } else if (type === 'daily') {
     toast('New daily challenges are ready!');
   }
@@ -5552,6 +5873,17 @@ function render() {
   drawBirds(ctx);
   if (theme && theme !== 'none') drawThemeFront(ctx, theme, time, dtLast, bounds);
 
+  // weather
+  const wk = weatherNow();
+  if (wk === 'rain') {
+    ctx.fillStyle = 'rgba(40,60,110,0.18)'; ctx.fillRect(-view.ox, -view.oy, view.cw, view.ch);
+    ctx.fillStyle = 'rgba(200,225,255,0.75)';
+    for (const d of rain) { const x = -view.ox + ((d.x * view.cw + time * 10) % view.cw), y = -view.oy + ((d.y * view.ch + time * 140 * d.v) % view.ch); ctx.fillRect(Math.round(x), Math.round(y), 1, 3); }
+  } else if (wk === 'sun') {
+    ctx.fillStyle = `rgba(255,220,120,${(0.08 + 0.03 * Math.sin(time * 2)).toFixed(3)})`; ctx.fillRect(-view.ox, -view.oy, view.cw, view.ch);
+  }
+  if (merchant) drawMerchant();
+
   // effects
   for (const p of pops) p.coin ? drawCoin(ctx, p.x, p.y) : drawPotato(ctx, Math.round(p.x), Math.round(p.y));
   for (const f of floaters) {
@@ -5572,6 +5904,41 @@ function render() {
   ctx.restore();
 }
 
+// Travelling merchant beside the field, with a little cart. Blinks just before leaving.
+const MERCH_X = 118, MERCH_Y = 58;
+function drawMerchant() {
+  if (merchant.life < 5 && Math.floor(time * 8) % 2) return;
+  const R = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(MERCH_X + x, MERCH_Y + y, w, h); };
+  R('rgba(0,0,0,.2)', -2, 0, 22, 2);
+  // cart
+  R('#8a5a30', 8, -9, 12, 7); R('#a87444', 8, -9, 12, 2); R('#c0392b', 7, -13, 14, 4); R('#ffd84a', 9, -12, 2, 2); R('#3a8ae0', 13, -12, 2, 2); R('#5ac05a', 17, -12, 2, 2);
+  R('#2a1a10', 9, -2, 3, 3); R('#2a1a10', 16, -2, 3, 3);
+  // merchant
+  R('#6a3aa8', 0, -10, 6, 8); R('#f0b98d', 1, -15, 4, 5); R('#2a1a10', 2, -13, 1, 1); R('#2a1a10', 4, -13, 1, 1);
+  R('#3a2a6a', -1, -17, 8, 2); R('#3a2a6a', 1, -20, 4, 3); R('#ffd84a', 2, -18, 2, 1);
+  R('#4a2e1a', 1, -2, 2, 2); R('#4a2e1a', 4, -2, 2, 2);
+  // speech bubble
+  const bob = Math.round(Math.sin(time * 3) * 1);
+  R('#ffffff', 1, -29 + bob, 10, 7); R('#ffffff', 3, -22 + bob, 2, 1); R('#2a1a10', 5, -27 + bob, 2, 1); R('#2a1a10', 3, -27 + bob, 1, 3); R('#2a1a10', 8, -27 + bob, 1, 3);
+}
+// Test hook, only when the game is opened as a local file (never in the app or online).
+if (location.protocol === 'file:') window.__spud = { merchant: (kind = 'boost') => { merchant = { life: MERCHANT.stays, kind }; }, weather: (k) => startWeather(k) };
+function tapMerchant() {
+  const m = MERCHANT, k = merchant.kind;
+  const html = k === 'boost'
+    ? `<h3>${px('cart')} Travelling merchant</h3><p>"Pay me <b>${Math.round(m.cashShare * 100)}%</b> of your cash and I'll tune your tools: <b>x${m.boostMult} for ${m.boostSec / 60} minutes</b>."</p><p class="note">That's $${fmt(Math.floor(G.s.cash * m.cashShare))} right now.</p>`
+    : `<h3>${px('cart')} Travelling merchant</h3><p>"I'll trade you <b>an hour of earnings</b> for <b>${m.coinPrice} Skill Coins</b>."</p>`;
+  merchant.life = Math.max(merchant.life, 10);
+  choice(html, [
+    { text: k === 'boost' ? 'Deal!' : `Trade ${m.coinPrice} Skill Coins`, onClick: () => {
+      const r = merchantDeal(k);
+      if (!r) { toast(k === 'boost' ? 'You need some cash first.' : `You need ${m.coinPrice} Skill Coins.`, 'close'); return; }
+      merchant = null; merchantNext = between(m.every); sfx.coin(); buzz('medium');
+      toast(k === 'boost' ? `Tools x${m.boostMult} for ${m.boostSec / 60} minutes!` : `+$${fmt(r.cash)} from the merchant!`, 'star');
+    } },
+    { text: 'No thanks', alt: true, onClick: () => {} },
+  ]);
+}
 function drawGolden(p, life) {
   const x = Math.round(p.x), y = Math.round(p.y) - 2 - Math.round(Math.abs(Math.sin(time * 4)) * 2);
   const R = (c, xx, yy, w, h) => { ctx.fillStyle = c; ctx.fillRect(xx, yy, w, h); };
@@ -5621,6 +5988,28 @@ function update(dt) {
   // regrow plots
   for (const p of plots) if (p.g < 1) p.g = Math.min(1, p.g + dt / 1.4);
 
+  // weather and the travelling merchant (only while playing, not behind the title screen)
+  const playing = $('title').classList.contains('hide');
+  if (playing && !weatherNow()) {
+    weatherNext -= dt;
+    if (weatherNext <= 0) {
+      weatherNext = between(WEATHER_TIMING.every);
+      const kind = Math.random() < 0.5 ? 'rain' : 'sun';
+      startWeather(kind);
+      toast(`${WEATHER[kind].name}! ${WEATHER[kind].desc}`, kind === 'rain' ? 'clover' : 'star');
+    }
+  }
+  if (merchant) { merchant.life -= dt; if (merchant.life <= 0) { merchant = null; merchantNext = between(MERCHANT.every); } }
+  else if (playing && G.s.unlockedMax >= 1) { merchantNext -= dt; if (merchantNext <= 0) { merchant = { life: MERCHANT.stays, kind: Math.random() < 0.5 ? 'boost' : 'coins' }; toast('A travelling merchant has arrived! Tap them for a deal.', 'cart', { tip: true }); } }
+  // pets dig up a potato now and then
+  if (playing && G.s.look.pet && G.s.look.pet !== 'none') {
+    petNext -= dt;
+    if (petNext <= 0) { petNext = 25 + Math.random() * 15; const got = petDig(); if (got > 0) floater(HOME.x - 14, 46, `+${fmt(got)}`, '#ffe07a'); }
+  }
+  // Farm Manager buys every couple of seconds
+  managerT += dt;
+  if (managerT >= 2) { managerT = 0; if (managerOn() && managerBuy()) updateHud(); }
+
   // golden rush: optional ad for one more minute
   const ra = $('rushad'), showRa = rushLeft() > 0 && !G.rushExtended && adsAvailable();
   if (ra.hidden === showRa) ra.hidden = !showRa;
@@ -5663,7 +6052,12 @@ canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   unlockAudio();
   const p = toGame(e);
-  if (!inField(p)) return; // only the potato field digs
+  if (merchant && p.x >= MERCH_X - 4 && p.x <= MERCH_X + 22 && p.y >= MERCH_Y - 30 && p.y <= MERCH_Y + 3) { tapMerchant(); return; }
+  if (!inField(p)) {
+    const a = patAt(p.x, p.y);
+    if (a) { const c = patAnimal(); floater(a.x, a.y - 14, '♥', '#ff6a9a', 1.1); floater(a.x, a.y - 22, `+$${fmt(c)}`, '#8fe070'); sfx.buy(); buzz('light'); }
+    return; // only the potato field digs
+  }
   if (golden) {
     const g = plotCenter(golden.i);
     if (Math.abs(p.x - g.x) <= 12 && Math.abs(p.y - g.y) <= 12) {
@@ -5721,13 +6115,20 @@ function startGame() {
   $('title').classList.add('hide');
   stopTitle();
   releaseModals();
-  if (G.s.taps === 0) setTimeout(() => toast('Tap the field to dig potatoes. Fill your basket, then haul!', null, { tip: true }), 400);
+  // daily gift: offer it once a day, but not during the guided start
+  if (calReady() && !tutorialActive() && G.s.giftOffered !== dayKey()) {
+    G.s.giftOffered = dayKey(); save();
+    choice(`<h3>${px('star')} Your daily gift is ready!</h3><p>Open it in the Daily tab. A new gift every day you play.</p>`,
+      [{ text: 'Open it', onClick: () => openTab('daily') }, { text: 'Later', alt: true, onClick: () => {} }]);
+  }
+
 }
 
 function boot() {
   const had = load();
   ensureDaily();
   initAlerts();
+  applyTextSize();
   const off = had ? applyOffline() : null;
   layout();
   hydrateIcons();
@@ -5771,6 +6172,8 @@ function boot() {
   setInterval(() => submitScore(String(G.s.seed), G.s.name, G.s.total), 60000);
   setInterval(ensureDaily, 30000);
   setInterval(updateAlerts, 1000);
+  setInterval(() => tickTutorial(openTabName()), 200);
+  onTutorialDone(() => toast("You're a real farmer now! Keep upgrading, and hire the Hired Hauler to haul for you.", 'star', { tip: true }));
   updateAlerts();
   setInterval(checkLookUnlocks, 1000);
   document.addEventListener('visibilitychange', () => {
@@ -5888,7 +6291,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '23';
+const BUILD = '24';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

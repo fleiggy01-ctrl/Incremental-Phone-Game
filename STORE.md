@@ -80,6 +80,8 @@ FEATURES
 • A farmhouse that gets a little nicer on every new farm
 • Dress up your farmer: unlock hair styles, hats, colours and outfits as you pick
 • Daily challenges with streak bonuses, and 29 achievements to collect
+• A daily gift calendar, weather, a travelling merchant and animals you can pat
+• A collection book of every look, theme and Replant reward
 • Free weekend events: Double Seed Potatoes and the Golden Potato Festival
 • Keep earning while you're away, and double it when you come back if you like
 • Cows, sheep and chickens wander the farm; birds drift by
