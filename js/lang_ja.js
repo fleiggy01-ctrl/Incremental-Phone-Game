@@ -960,6 +960,11 @@ export const LANG_JA = {
   "· cleared {0}x": "· クリア {0} 回",
   "· tier {0}": "· 段階 {0}",
   "· {0} at {1}": "· {1} で {0}",
+  // shop: ad rewards
+  "[i0] Ad rewards: {0} of {1} left today": "[i0] 広告ボーナス：今日はあと {0}/{1} 回",
+  "Watch an ad: {0} Skill Coins": "広告を見る: スキルコイン {0}",
+  "Only plays when you tap.": "タップしたときだけ再生されます。",
+  "Stacks up to {0} hours.": "最大 {0} 時間まで重ねられます。",
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",
     Misty: "霧の", Sleepy: "ねむりの", Thunder: "雷鳴の", Emerald: "エメラルドの",

@@ -961,6 +961,11 @@ export const LANG_PT = {
   "· tier {0}": "· nível {0}",
   "· {0} at {1}": "· {0} com {1}",
   // farm names: nouns carry their gender/number (m, f, mp, fp); adjectives have all four forms
+  // shop: ad rewards
+  "[i0] Ad rewards: {0} of {1} left today": "[i0] Prêmios por anúncios: restam {0} de {1} hoje",
+  "Watch an ad: {0} Skill Coins": "Veja um anúncio: {0} Moedas de Habilidade",
+  "Only plays when you tap.": "Só toca quando você toca.",
+  "Stacks up to {0} hours.": "Acumula até {0} horas.",
   _pl: 's', // plural ending for words like "papa{2}"
   _adj: {
     Mossy: { m: "Musgoso", f: "Musgosa", mp: "Musgosos", fp: "Musgosas" },

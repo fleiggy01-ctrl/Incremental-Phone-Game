@@ -960,6 +960,11 @@ export const LANG_KO = {
   "· cleared {0}x": "· {0}번 클리어",
   "· tier {0}": "· {0}단계",
   "· {0} at {1}": "· {1}에서 {0}",
+  // shop: ad rewards
+  "[i0] Ad rewards: {0} of {1} left today": "[i0] 광고 보상: 오늘 {1}회 중 {0}회 남음",
+  "Watch an ad: {0} Skill Coins": "광고 보기: 스킬 코인 {0}",
+  "Only plays when you tap.": "누를 때만 재생돼요.",
+  "Stacks up to {0} hours.": "최대 {0}시간까지 쌓여요.",
   _adj: { Mossy: "이끼 낀", Whispering: "속삭이는", Crimson: "진홍빛", Golden: "황금빛", Misty: "안개 낀", Sleepy: "졸린", Thunder: "천둥", Emerald: "에메랄드", Dusty: "먼지 낀", Lonely: "외로운", Starlit: "별빛", Crooked: "구불구불" },
   _noun: { Hollow: "골짜기", Acres: "에이커", Terrace: "계단밭", Ridge: "산등성이", Basin: "분지", Glen: "계곡", Commons: "공유지", Bottoms: "저지대", Heath: "황야", Orchard: "과수원", Fen: "늪지", Steppe: "초원" },
   _map: (adj, noun) => `${adj} ${noun}`,

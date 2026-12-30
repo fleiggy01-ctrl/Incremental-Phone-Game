@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=27';
-import { rng } from './util.js?v=27';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=28';
+import { rng } from './util.js?v=28';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -85,7 +85,7 @@ function drawAura(body, level) {
 
 const lum = (hex) => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
 // Hats with an open top or a low band: a bun or mohawk still shows above them.
-const LOW_HATS = new Set(['cap', 'bandana', 'flowercrown', 'crown', 'straw', 'sunhat', 'earmuffs', 'fairyband', 'visor', 'captain']);
+const LOW_HATS = new Set(['cap', 'bandana', 'flowercrown', 'crown', 'straw', 'goldstraw', 'sunhat', 'earmuffs', 'fairyband', 'visor', 'captain']);
 
 function buildPlayer(look, frame, carry) {
   const cv = document.createElement('canvas');
@@ -232,6 +232,9 @@ function buildPlayer(look, frame, carry) {
     case 'straw':
       R('#e8c860', 4, -1, 8, 4); R(acc, 4, 2, 8, 1);
       R('#d8b050', 0, 3, 16, 1); R('#b8902e', 1, 4, 14, 1); R('#f4dc88', 5, -1, 3, 1); break;
+    case 'goldstraw': // Starter Pack: the straw hat in gold, with a red band and a sparkle
+      R('#f2c62a', 4, -1, 8, 4); R('#c0392b', 4, 2, 8, 1);
+      R('#e0a818', 0, 3, 16, 1); R('#b07c10', 1, 4, 14, 1); R('#fff3a0', 5, -1, 3, 1); R('#ffffff', 10, 0, 1, 1); break;
     case 'cap':
       R(acc, 3, 0, 10, 4); R(acc, 4, -1, 8, 1); R(accD, 2, 4, 12, 1); R('#ffffff', 7, 1, 2, 1); break;
     case 'beanie':
@@ -303,7 +306,7 @@ function buildPlayer(look, frame, carry) {
     default: break;
   }
 
-  if (mohawkTop) { const top = hat === 'straw' || hat === 'sunhat' ? -4 : hat === 'crown' ? -4 : -3; R(hair, 7, top, 2, 3); R(hairL, 7, top, 1, 1); }
+  if (mohawkTop) { const top = hat === 'straw' || hat === 'goldstraw' || hat === 'sunhat' ? -4 : hat === 'crown' ? -4 : -3; R(hair, 7, top, 2, 3); R(hairL, 7, top, 1, 1); }
 
   // --- basket of potatoes ---
   if (carry > 0) {
@@ -625,8 +628,14 @@ export function drawHouse(c, p, tier) {
   // door
   rect(c, '#4a2e18', 152, 34, 16, 16); rect(c, '#6a4a2a', 153, 35, 14, 15); rect(c, '#f1c40f', 164, 42, 2, 2);
   if (has(6)) { rect(c, trim, 151, 33, 18, 1); rect(c, trim, 151, 34, 1, 16); rect(c, trim, 168, 34, 1, 16); }
-  // door lantern: hangs from a small bracket on the door frame (later the porch post), below the window
-  if (has(5)) { rect(c, '#3a3a3a', 169, 37, 2, 1); rect(c, '#3a3a3a', 170, 38, 3, 1); rect(c, '#ffd84a', 170, 39, 3, 3); rect(c, '#fff8c0', 171, 40, 1, 1); rect(c, '#3a3a3a', 170, 42, 3, 1); }
+  // door lanterns: a matching pair on brackets either side of the door frame (on the porch posts
+  // from the awning on), below the windows and flower box
+  if (has(5)) {
+    for (const [bx, lx] of [[169, 170], [149, 147]]) {
+      rect(c, '#3a3a3a', bx, 38, 2, 1); rect(c, '#3a3a3a', lx, 39, 3, 1);
+      rect(c, '#ffd84a', lx, 40, 3, 3); rect(c, '#fff8c0', lx + 1, 41, 1, 1); rect(c, '#3a3a3a', lx, 43, 3, 1);
+    }
+  }
   // windows: 7x7 panes with a centred cross, the same height on both sides and mirrored around
   // the door (x 160), so shutters never touch the corner trim, the porch posts or the lantern
   const win = (x, y, shutters) => {
@@ -638,8 +647,9 @@ export function drawHouse(c, p, tier) {
   if (has(7)) win(173, 28, true);
   if (has(3)) { rect(c, '#7a4a28', 139, 36, 9, 3); rect(c, '#e85a8a', 140, 35, 1, 1); rect(c, p.flower, 143, 35, 1, 1); rect(c, '#e85a8a', 146, 35, 1, 1); rect(c, '#3f9a3a', 140, 36, 7, 1); }
   // potato sign
-  if (has(11)) { rect(c, '#d4a020', 155, 24, 10, 8); rect(c, '#fff3a0', 155, 24, 10, 1); }
-  drawPotato(c, 157, 26);
+  // centred on the door (x 152-167) and between the roof edge (y 22) and the porch awning (y 30)
+  if (has(11)) { rect(c, '#d4a020', 155, 22, 10, 8); rect(c, '#fff3a0', 155, 22, 10, 1); rect(c, 'rgba(0,0,0,.2)', 155, 29, 10, 1); }
+  rect(c, '#b88840', 157, 25, 6, 3); rect(c, '#d9a85b', 158, 24, 4, 4); rect(c, '#b88840', 159, 26, 1, 1); rect(c, '#b88840', 161, 25, 1, 1);
 }
 
 // ---------------- Map background (cached per map) ----------------

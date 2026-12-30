@@ -960,6 +960,11 @@ export const LANG_HI = {
   "· cleared {0}x": "· {0} बार पूरा किया",
   "· tier {0}": "· स्तर {0}",
   "· {0} at {1}": "· {1} पर {0}",
+  // shop: ad rewards
+  "[i0] Ad rewards: {0} of {1} left today": "[i0] विज्ञापन इनाम: आज {1} में से {0} बाकी",
+  "Watch an ad: {0} Skill Coins": "विज्ञापन देखें: {0} हुनर सिक्के",
+  "Only plays when you tap.": "सिर्फ़ आपके टैप करने पर चलता है।",
+  "Stacks up to {0} hours.": "{0} घंटे तक जुड़ता है।",
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },
     Whispering: { m: "फुसफुसाता", f: "फुसफुसाती" },

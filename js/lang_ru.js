@@ -960,6 +960,11 @@ export const LANG_RU = {
 "· cleared {0}x": "· пройдено {0}x",
 "· tier {0}": "· ступень {0}",
 "· {0} at {1}": "· {0} на {1}",
+  // shop: ad rewards
+  "[i0] Ad rewards: {0} of {1} left today": "[i0] Награды за рекламу: осталось {0} из {1} сегодня",
+  "Watch an ad: {0} Skill Coins": "Смотреть рекламу: {0} монет навыков",
+  "Only plays when you tap.": "Включается, только когда нажмёшь.",
+  "Stacks up to {0} hours.": "Копится до {0} ч.",
 _adj: {
   Mossy: { m: "Мшистый", f: "Мшистая", p: "Мшистые" },
   Whispering: { m: "Шепчущий", f: "Шепчущая", p: "Шепчущие" },

@@ -3,25 +3,25 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=27';
+} from './data.js?v=28';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult,
   calReady, calIndex, claimCal, managerOn,
-} from './state.js?v=27';
-import { fmt, fmtTime, fmtCountdown } from './util.js?v=27';
-import { drawThemeSample } from './themes.js?v=27';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=27';
-import { LANGS } from './i18n.js?v=27';
-import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites.js?v=27';
-import { loadBoard } from './leaderboard.js?v=27';
-import { px, portraitURL } from './icons.js?v=27';
-import { isNative, buzz, applySystemBars } from './native.js?v=27';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=27';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=27';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=27';
+} from './state.js?v=28';
+import { fmt, fmtTime, fmtCountdown } from './util.js?v=28';
+import { drawThemeSample } from './themes.js?v=28';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=28';
+import { LANGS } from './i18n.js?v=28';
+import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites.js?v=28';
+import { loadBoard } from './leaderboard.js?v=28';
+import { px, portraitURL } from './icons.js?v=28';
+import { isNative, buzz, applySystemBars } from './native.js?v=28';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=28';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=28';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=28';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -999,17 +999,18 @@ function panelShop({ focus, tab } = {}) {
   section(panes.costumes, 'Full outfits', 'star', SHOP.outfits, 'Full outfit');
   panes.costumes.appendChild(el('div', 'note', 'Seasonal packs (in Themes) come with a costume too.'));
   // ---- Coins ----
-  panes.coins.appendChild(el('div', 'branch', `${px('coin')} Free Skill Coins`));
+  // ad rewards: every reward reads "Watch an ad: …"; the heading counts the ads left today
+  const adHead = panes.coins.appendChild(el('div', 'branch', ''));
+  rows.push(() => setHTML(adHead, `${px('star')} Ad rewards: ${adsLeftToday()} of ${SHOP.adsPerDay} left today`));
   {
     const row = el('div', 'row');
-    row.innerHTML = `<div class="ic">${px('coin', 'lg')}</div><div class="info"><b>Watch an ad for ${SHOP.adCoins} Skill Coins</b><small class="ads"></small></div>`;
+    row.innerHTML = `<div class="ic">${px('coin', 'lg')}</div><div class="info"><b>Watch an ad: +${SHOP.adCoins} Skill Coins</b><small class="ads">Only plays when you tap.</small></div>`;
     const btn = el('button', 'buy coin', '');
     btn.onclick = () => act(watchAd, btn);
     row.appendChild(btn);
     panes.coins.appendChild(row);
     rows.push(() => {
       const left = adsLeftToday();
-      setText(row.querySelector('.ads'), `Only plays when you tap. ${left} left today.`);
       setHTML(btn, shop.adBusy ? '…' : `Watch<small>+${SHOP.adCoins} ${px('coin')}</small>`);
       btn.classList.toggle('no', !isNative || left <= 0 || shop.adBusy);
     });
@@ -1024,8 +1025,8 @@ function panelShop({ focus, tab } = {}) {
     panes.coins.appendChild(row);
     rows.push(() => {
       const left = boostLeft();
-      setText(row.querySelector('.bst'), left > 0 ? `Boost running: ${fmtTime(left)} left. Stacks up to ${SHOP.boost.maxHours} hours.` : `Stacks up to ${SHOP.boost.maxHours} hours. Shares today's ${SHOP.adsPerDay} ads.`);
-      setHTML(btn, shop.adBusy ? '…' : `Watch<small>x${SHOP.boost.mult} cash</small>`);
+      setText(row.querySelector('.bst'), left > 0 ? `Boost running: ${fmtTime(left)} left. Stacks up to ${SHOP.boost.maxHours} hours.` : `Stacks up to ${SHOP.boost.maxHours} hours.`);
+      setHTML(btn, shop.adBusy ? '…' : `Watch<small>x${SHOP.boost.mult} ${px('cash')}</small>`);
       btn.classList.toggle('no', !adsAvailable() || !canBoost() || shop.adBusy);
     });
   }

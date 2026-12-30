@@ -960,6 +960,11 @@ export const LANG_ID = {
   "· cleared {0}x": "· selesai {0}x",
   "· tier {0}": "· tingkat {0}",
   "· {0} at {1}": "· {0} di {1}",
+  // shop: ad rewards
+  "[i0] Ad rewards: {0} of {1} left today": "[i0] Hadiah iklan: sisa {0} dari {1} hari ini",
+  "Watch an ad: {0} Skill Coins": "Tonton iklan: {0} Koin Skill",
+  "Only plays when you tap.": "Hanya diputar saat kamu ketuk.",
+  "Stacks up to {0} hours.": "Bisa ditumpuk sampai {0} jam.",
   _adj: {
     Mossy: "Berlumut", Whispering: "Berbisik", Crimson: "Merah Tua", Golden: "Keemasan",
     Misty: "Berkabut", Sleepy: "Mengantuk", Thunder: "Petir", Emerald: "Zamrud",
