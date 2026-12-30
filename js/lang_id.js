@@ -990,6 +990,8 @@ export const LANG_ID = {
   "nonillion": "noniliun",
   "decillion": "desiliun",
   // audit
+  "Help & questions": "Bantuan & pertanyaan",
+  "<0>support@bustedpluggerstudios.com</0> · <1>Help</1> · <2>Privacy policy</2>": "<0>support@bustedpluggerstudios.com</0> · <1>Bantuan</1> · <2>Privasi</2>",
   "Sound": "Suara",
   "Display": "Tampilan",
   "Game": "Permainan",

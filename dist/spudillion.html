@@ -613,7 +613,7 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '48';</script>
+  <script>window.SPUD_BUILD = '49';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -1708,6 +1708,8 @@ const LANG_ES = {
   "nonillion": "quintillón",
   "decillion": "mil quintillones",
   // audit
+  "Help & questions": "Ayuda y preguntas",
+  "<0>support@bustedpluggerstudios.com</0> · <1>Help</1> · <2>Privacy policy</2>": "<0>support@bustedpluggerstudios.com</0> · <1>Ayuda</1> · <2>Privacidad</2>",
   "Sound": "Sonido",
   "Display": "Pantalla",
   "Game": "Juego",
@@ -2879,6 +2881,8 @@ const LANG_PT = {
   "nonillion": "nonilhão",
   "decillion": "decilhão",
   // audit
+  "Help & questions": "Ajuda e perguntas",
+  "<0>support@bustedpluggerstudios.com</0> · <1>Help</1> · <2>Privacy policy</2>": "<0>support@bustedpluggerstudios.com</0> · <1>Ajuda</1> · <2>Privacidade</2>",
   "Sound": "Som",
   "Display": "Tela",
   "Game": "Jogo",
@@ -4054,6 +4058,8 @@ const LANG_DE = {
   "nonillion": "Quintillion",
   "decillion": "Quintilliarde",
   // audit
+  "Help & questions": "Hilfe & Fragen",
+  "<0>support@bustedpluggerstudios.com</0> · <1>Help</1> · <2>Privacy policy</2>": "<0>support@bustedpluggerstudios.com</0> · <1>Hilfe</1> · <2>Datenschutz</2>",
   "Sound": "Ton",
   "Display": "Anzeige",
   "Game": "Spiel",
@@ -5207,6 +5213,8 @@ const LANG_ID = {
   "nonillion": "noniliun",
   "decillion": "desiliun",
   // audit
+  "Help & questions": "Bantuan & pertanyaan",
+  "<0>support@bustedpluggerstudios.com</0> · <1>Help</1> · <2>Privacy policy</2>": "<0>support@bustedpluggerstudios.com</0> · <1>Bantuan</1> · <2>Privasi</2>",
   "Sound": "Suara",
   "Display": "Tampilan",
   "Game": "Permainan",
@@ -6368,6 +6376,8 @@ const LANG_RU = {
   "nonillion": "нониллион",
   "decillion": "дециллион",
   // audit
+  "Help & questions": "Помощь и вопросы",
+  "<0>support@bustedpluggerstudios.com</0> · <1>Help</1> · <2>Privacy policy</2>": "<0>support@bustedpluggerstudios.com</0> · <1>Помощь</1> · <2>Конфиденциальность</2>",
   "Sound": "Звук",
   "Display": "Экран",
   "Game": "Игра",
@@ -7547,6 +7557,8 @@ const LANG_HI = {
   "nonillion": "नॉनिलियन",
   "decillion": "डेसिलियन",
   // audit
+  "Help & questions": "मदद और सवाल",
+  "<0>support@bustedpluggerstudios.com</0> · <1>Help</1> · <2>Privacy policy</2>": "<0>support@bustedpluggerstudios.com</0> · <1>मदद</1> · <2>निजता नीति</2>",
   "Sound": "आवाज़",
   "Display": "डिस्प्ले",
   "Game": "गेम",
@@ -8725,6 +8737,8 @@ const LANG_JA = {
   "nonillion": "百穣",
   "decillion": "十溝",
   // audit
+  "Help & questions": "ヘルプとよくある質問",
+  "<0>support@bustedpluggerstudios.com</0> · <1>Help</1> · <2>Privacy policy</2>": "<0>support@bustedpluggerstudios.com</0> · <1>ヘルプ</1> · <2>プライバシーポリシー</2>",
   "Sound": "サウンド",
   "Display": "表示",
   "Game": "ゲーム",
@@ -9885,6 +9899,8 @@ const LANG_KO = {
   "nonillion": "백양",
   "decillion": "10구",
   // audit
+  "Help & questions": "도움말 및 질문",
+  "<0>support@bustedpluggerstudios.com</0> · <1>Help</1> · <2>Privacy policy</2>": "<0>support@bustedpluggerstudios.com</0> · <1>도움말</1> · <2>개인정보처리방침</2>",
   "Sound": "소리",
   "Display": "화면",
   "Game": "게임",
@@ -11041,6 +11057,8 @@ const LANG_ZH = {
   "nonillion": "百万亿亿亿",
   "decillion": "十亿亿亿亿",
   // audit
+  "Help & questions": "帮助与常见问题",
+  "<0>support@bustedpluggerstudios.com</0> · <1>Help</1> · <2>Privacy policy</2>": "<0>support@bustedpluggerstudios.com</0> · <1>帮助</1> · <2>隐私政策</2>",
   "Sound": "声音",
   "Display": "显示",
   "Game": "游戏",
@@ -11482,6 +11500,7 @@ const GAME = {
   year: 2026,
   version: '1.0.0',
   privacyUrl: 'https://bustedpluggerstudios.com/spudillion/privacy.html',
+  helpUrl: 'https://bustedpluggerstudios.com/spudillion/help.html', // answers to common questions
   website: 'https://bustedpluggerstudios.com',
   contactEmail: 'support@bustedpluggerstudios.com',
 };
@@ -17278,7 +17297,10 @@ function buildSettings(card, done) {
   head('Your data');
   card.appendChild(backup);
   if (isNative && cloud.available) card.appendChild(cloudSection());
-  card.append(feedbackLink(), about);
+  // Help & questions: the studio website's answers page (opens in the browser)
+  const help = el('a', 'chip', `${px('star')} Help & questions`);
+  help.href = GAME.helpUrl; help.target = '_blank'; help.rel = 'noopener';
+  card.append(help, feedbackLink(), about);
   if (isNative) {
     const sid = el('div', 'note about');
     card.appendChild(sid);
@@ -17417,7 +17439,7 @@ function aboutCredits() {
     + `<div><small>Music and sound</small><b>Made by the game as you play</b></div>`
     + `<div><small>Pixel font</small><b>Jersey 10</b><small>The Soft Type Project · SIL Open Font License</small></div></div>`
     + `<p class="note">Thanks for playing!</p><p class="note">Questions or ideas? Email us.</p>`
-    + `<p class="note"><a href="mailto:${SUPPORT}">${SUPPORT}</a> · <a href="${GAME.privacyUrl}" target="_blank" rel="noopener">Privacy policy</a></p>`
+    + `<p class="note"><a href="mailto:${SUPPORT}">${SUPPORT}</a> · <a href="${GAME.helpUrl}" target="_blank" rel="noopener">Help</a> · <a href="${GAME.privacyUrl}" target="_blank" rel="noopener">Privacy policy</a></p>`
     + `<p class="note">&copy; ${GAME.year} ${GAME.studio}</p>`,
   'Close', openSettings);
 }
@@ -18543,7 +18565,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '48';
+const BUILD = '49';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

@@ -28,6 +28,9 @@ FUNKTIONEN
 • Style deinen Bauern: Schalte Frisuren, Hüte, Farben und Outfits beim Ernten frei
 • Tagesaufgaben mit Serien-Boni und 29 Erfolge zum Sammeln
 • Ein täglicher Geschenkekalender, Wetter, ein fahrender Händler und Tiere zum Streicheln
+• Tag und Nacht nach deiner Uhr, mit hellen Fenstern und Glühwürmchen im Dunkeln
+• Spiel im Hoch- oder Querformat, auf Handys, Foldables und Tablets
+• Speicher-Backups, größere Schrift und hoher Kontrast
 • Ein Sammelbuch mit jedem Look, Thema und jeder Neupflanz-Belohnung
 • Kostenlose Wochenend-Events: Doppelte Saatkartoffeln und das Fest der goldenen Kartoffel
 • Verdiene weiter, während du weg bist, und verdopple es bei Rückkehr, wenn du magst

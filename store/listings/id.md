@@ -28,6 +28,9 @@ FITUR
 • Dandani petanimu: buka gaya rambut, topi, warna, dan baju sambil memanen
 • Tantangan harian dengan bonus beruntun dan 29 pencapaian untuk dikoleksi
 • Kalender hadiah harian, cuaca, pedagang keliling, dan hewan yang bisa kamu elus
+• Siang dan malam mengikuti jammu, dengan jendela menyala dan kunang-kunang saat gelap
+• Main tegak atau miring, di ponsel, ponsel lipat, dan tablet
+• Cadangan simpanan, teks lebih besar, dan opsi kontras tinggi
 • Buku koleksi berisi semua penampilan, tema, dan hadiah Tanam Ulang
 • Event akhir pekan gratis: Kentang Bibit ganda dan Festival Kentang Emas
 • Tetap dapat penghasilan saat kamu pergi, dan gandakan saat kembali kalau mau

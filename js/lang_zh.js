@@ -994,6 +994,8 @@ export const LANG_ZH = {
   "nonillion": "百万亿亿亿",
   "decillion": "十亿亿亿亿",
   // audit
+  "Help & questions": "帮助与常见问题",
+  "<0>support@bustedpluggerstudios.com</0> · <1>Help</1> · <2>Privacy policy</2>": "<0>support@bustedpluggerstudios.com</0> · <1>帮助</1> · <2>隐私政策</2>",
   "Sound": "声音",
   "Display": "显示",
   "Game": "游戏",

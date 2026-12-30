@@ -28,6 +28,9 @@ CARACTERÍSTICAS
 • Viste a tu granjero: desbloquea peinados, sombreros, colores y trajes mientras cosechas
 • Retos diarios con bonos por racha y 29 logros para coleccionar
 • Un calendario de regalos diarios, clima, un mercader viajero y animales que puedes acariciar
+• Día y noche que siguen tu reloj, con ventanas iluminadas y luciérnagas al oscurecer
+• Juega en vertical u horizontal, en teléfonos, plegables y tablets
+• Copias de seguridad, texto más grande y opción de alto contraste
 • Un libro de colección con cada look, tema y premio de Replantar
 • Eventos gratis de fin de semana: papas semilla dobles y el Festival de la papa dorada
 • Sigue ganando mientras no estás y duplica la ganancia al volver, si quieres

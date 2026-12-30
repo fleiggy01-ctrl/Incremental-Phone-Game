@@ -990,6 +990,8 @@ export const LANG_RU = {
   "nonillion": "нониллион",
   "decillion": "дециллион",
   // audit
+  "Help & questions": "Помощь и вопросы",
+  "<0>support@bustedpluggerstudios.com</0> · <1>Help</1> · <2>Privacy policy</2>": "<0>support@bustedpluggerstudios.com</0> · <1>Помощь</1> · <2>Конфиденциальность</2>",
   "Sound": "Звук",
   "Display": "Экран",
   "Game": "Игра",

@@ -990,6 +990,8 @@ export const LANG_KO = {
   "nonillion": "백양",
   "decillion": "10구",
   // audit
+  "Help & questions": "도움말 및 질문",
+  "<0>support@bustedpluggerstudios.com</0> · <1>Help</1> · <2>Privacy policy</2>": "<0>support@bustedpluggerstudios.com</0> · <1>도움말</1> · <2>개인정보처리방침</2>",
   "Sound": "소리",
   "Display": "화면",
   "Game": "게임",

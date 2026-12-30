@@ -990,6 +990,8 @@ export const LANG_HI = {
   "nonillion": "नॉनिलियन",
   "decillion": "डेसिलियन",
   // audit
+  "Help & questions": "मदद और सवाल",
+  "<0>support@bustedpluggerstudios.com</0> · <1>Help</1> · <2>Privacy policy</2>": "<0>support@bustedpluggerstudios.com</0> · <1>मदद</1> · <2>निजता नीति</2>",
   "Sound": "आवाज़",
   "Display": "डिस्प्ले",
   "Game": "गेम",
