@@ -965,6 +965,7 @@ export const LANG_ZH = {
   es: '\u200b',
   // farm names: "<adjective><noun>"
   // audit
+  "Dig and haul until you have {0}, then buy {1}.": "挖土豆并运走，攒到 {0} 后购买{1}。",
   "[i0] Special offers": "[i0] 特别优惠",
   "potatoes picked": "挖到的土豆",
   "earned": "赚到",

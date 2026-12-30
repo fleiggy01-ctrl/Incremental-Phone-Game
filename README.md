@@ -37,8 +37,9 @@ Builds: `npm run android:debug` / `npm run android:release`, or download them fr
 - Late game: Legend skills (no level cap, open after the first Replant) and golden potatoes from farm 15 that start a 60-second Golden Rush (tools and basket x5).
 - Guided first five minutes, a daily gift calendar (missing a day never resets it), weather, a travelling merchant, animals you can pat, pets that dig, a Farm Manager Legend skill that buys for you, and a collection book.
 - Settings: text size (normal, large, larger). Wider layout on tablets.
+- 10 languages (en, es, pt, de, id, ru, hi, ja, ko, zh) via `js/i18n.js` and `js/lang_*.js`; Settings > Language, Automatic follows the phone. `node tools/check-lang.mjs` checks every table.
 - Suggested upgrade: the Upgrades tab blinks and the best next upgrade is tagged, with the reason.
-- Maps: 98% picked unlocks the next one. Six hand-tuned maps, then an endless seeded generator. The farmhouse gains one small improvement on each new farm (13 steps, from patched shack to gilded roof).
+- Maps: 98% picked unlocks the next one. Six hand-tuned maps, then an endless seeded generator. The farmhouse gains one small improvement on each new farm (13 steps, from patched shack to gilded roof); Me > House lets players pick the upgrades, with left/right windows, flower boxes, lanterns and shutters. From farm 14 each farm adds +10% basket size there. Generated farms take their colours from the first word of their name (12 light themes).
 - Hidden Skill Coins: every hand dig has a flat 1% chance to turn one up (one roll per dig, however many potatoes it yields; nothing raises the chance). Skill Coins buy nodes in the 15-node skill tree.
 - Daily challenges (seeded per day, streak bonus), offline earnings, autosave.
 - Character creator: start with male or female and a skin tone. 41 hair styles, hair colours, hats, clothing dyes, shirt patterns, short overalls and extras unlock as total potatoes picked grows (50 up to 810 billion).

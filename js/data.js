@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=41';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=42';
 
 export const GAME = {
   name: 'Spudillion',
@@ -47,7 +47,7 @@ export const UPGRADES = [
   { id: 'basket',   kind: 'haul', name: 'Bigger Basket',    desc: '+30% basket size',           base: 40,   growth: 1.6,  max: Infinity },
   { id: 'boots',    kind: 'haul', name: 'Sturdy Boots',     desc: '-10% trip time',             base: 60,   growth: 1.8,  max: 20 },
   { id: 'conveyor', kind: 'haul', name: 'Storehouse Chute', desc: '-15% trip time',             base: 500,  growth: 2.5,  max: 10 },
-  { id: 'hauler',   kind: 'haul', name: 'Hired Hauler',     desc: 'Hauls automatically when the basket is full', base: 1500, growth: 1, max: 1 },
+  { id: 'hauler',   kind: 'haul', name: 'Hired Hauler',     desc: 'Hauls automatically when the basket is full', base: 600,  growth: 1, max: 1 },
 ];
 export const upgCost = (u, lvl) => Math.ceil(u.base * Math.pow(u.growth, lvl));
 export const toolCost = (t, n) => Math.ceil(t.base * Math.pow(t.growth, n));

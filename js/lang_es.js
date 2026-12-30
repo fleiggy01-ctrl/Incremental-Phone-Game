@@ -961,6 +961,7 @@ export const LANG_ES = {
   "Sparkle Trail": "Estela brillante",
   "Wings": "Alas",
   // audit
+  "Dig and haul until you have {0}, then buy {1}.": "Cava y lleva hasta tener {0}, y luego compra {1}.",
   "[i0] Special offers": "[i0] Ofertas especiales",
   "potatoes picked": "papas recogidas",
   "earned": "ganado",

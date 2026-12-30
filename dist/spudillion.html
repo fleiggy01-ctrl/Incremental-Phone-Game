@@ -464,7 +464,7 @@ html[lang=hi] body { line-height: 1.45; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '41';</script>
+  <script>window.SPUD_BUILD = '42';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -1512,6 +1512,7 @@ const LANG_ES = {
   "Sparkle Trail": "Estela brillante",
   "Wings": "Alas",
   // audit
+  "Dig and haul until you have {0}, then buy {1}.": "Cava y lleva hasta tener {0}, y luego compra {1}.",
   "[i0] Special offers": "[i0] Ofertas especiales",
   "potatoes picked": "papas recogidas",
   "earned": "ganado",
@@ -2557,6 +2558,7 @@ const LANG_PT = {
   "· {0} at {1}": "· {0} com {1}",
   // farm names: nouns carry their gender/number (m, f, mp, fp); adjectives have all four forms
   // audit
+  "Dig and haul until you have {0}, then buy {1}.": "Cave e leve até ter {0}, depois compre {1}.",
   "[i0] Special offers": "[i0] Ofertas especiais",
   "potatoes picked": "batatas colhidas",
   "earned": "ganho",
@@ -3606,6 +3608,7 @@ const LANG_DE = {
   es: '',
   // farm names: adjective stem + ending that matches the noun's gender (e / er / es)
   // audit
+  "Dig and haul until you have {0}, then buy {1}.": "Grabe und bring weg, bis du {0} hast, dann kauf {1}.",
   "[i0] Special offers": "[i0] Sonderangebote",
   "potatoes picked": "Kartoffeln geerntet",
   "earned": "verdient",
@@ -4633,6 +4636,7 @@ const LANG_ID = {
   "· tier {0}": "· tingkat {0}",
   "· {0} at {1}": "· {0} di {1}",
   // audit
+  "Dig and haul until you have {0}, then buy {1}.": "Gali dan angkut sampai punya {0}, lalu beli {1}.",
   "[i0] Special offers": "[i0] Penawaran spesial",
   "potatoes picked": "kentang dipetik",
   "earned": "didapat",
@@ -5668,6 +5672,7 @@ const LANG_RU = {
 "· tier {0}": "· ступень {0}",
 "· {0} at {1}": "· {0} на {1}",
   // audit
+  "Dig and haul until you have {0}, then buy {1}.": "Копай и отвози, пока не будет {0}, потом купи {1}.",
   "[i0] Special offers": "[i0] Особые предложения",
   "potatoes picked": "картошки собрано",
   "earned": "заработано",
@@ -6721,6 +6726,7 @@ const LANG_HI = {
   "· tier {0}": "· स्तर {0}",
   "· {0} at {1}": "· {1} पर {0}",
   // audit
+  "Dig and haul until you have {0}, then buy {1}.": "खोदते और ढोते रहें जब तक {0} न हो जाएँ, फिर {1} खरीदें।",
   "[i0] Special offers": "[i0] ख़ास ऑफ़र",
   "potatoes picked": "आलू तोड़े",
   "earned": "कमाए",
@@ -7774,6 +7780,7 @@ const LANG_JA = {
   "· tier {0}": "· 段階 {0}",
   "· {0} at {1}": "· {1} で {0}",
   // audit
+  "Dig and haul until you have {0}, then buy {1}.": "{0} たまるまで掘って運び、{1} を買おう。",
   "[i0] Special offers": "[i0] 特別オファー",
   "potatoes picked": "収穫したじゃがいも",
   "earned": "かせいだお金",
@@ -8809,6 +8816,7 @@ const LANG_KO = {
   "· tier {0}": "· {0}단계",
   "· {0} at {1}": "· {1}에서 {0}",
   // audit
+  "Dig and haul until you have {0}, then buy {1}.": "{0}이 모일 때까지 캐고 운반한 다음 {1}을 사요.",
   "[i0] Special offers": "[i0] 특별 혜택",
   "potatoes picked": "캔 감자",
   "earned": "번 돈",
@@ -9840,6 +9848,7 @@ const LANG_ZH = {
   es: '\u200b',
   // farm names: "<adjective><noun>"
   // audit
+  "Dig and haul until you have {0}, then buy {1}.": "挖土豆并运走，攒到 {0} 后购买{1}。",
   "[i0] Special offers": "[i0] 特别优惠",
   "potatoes picked": "挖到的土豆",
   "earned": "赚到",
@@ -10193,7 +10202,7 @@ const UPGRADES = [
   { id: 'basket',   kind: 'haul', name: 'Bigger Basket',    desc: '+30% basket size',           base: 40,   growth: 1.6,  max: Infinity },
   { id: 'boots',    kind: 'haul', name: 'Sturdy Boots',     desc: '-10% trip time',             base: 60,   growth: 1.8,  max: 20 },
   { id: 'conveyor', kind: 'haul', name: 'Storehouse Chute', desc: '-15% trip time',             base: 500,  growth: 2.5,  max: 10 },
-  { id: 'hauler',   kind: 'haul', name: 'Hired Hauler',     desc: 'Hauls automatically when the basket is full', base: 1500, growth: 1, max: 1 },
+  { id: 'hauler',   kind: 'haul', name: 'Hired Hauler',     desc: 'Hauls automatically when the basket is full', base: 600,  growth: 1, max: 1 },
 ];
 const upgCost = (u, lvl) => Math.ceil(u.base * Math.pow(u.growth, lvl));
 const toolCost = (t, n) => Math.ceil(t.base * Math.pow(t.growth, n));
@@ -13959,14 +13968,20 @@ const M_tutorial = (() => {
 // Steps advance on their own when the player does the thing. G.s.tut: 0..5, then 99 when done.
 const { G, save } = M_state;
 
+const { UPGRADES, upgCost } = M_data;
+
 
 const $ = (id) => document.getElementById(id);
 // target: CSS selector, or 'field' for the potato field. done(): has the player done it?
+// wait(): while the step can't be done yet (not enough cash), a different tip and target.
+const gripCost = () => upgCost(UPGRADES.find((u) => u.id === 'grip'), 0);
 const STEPS = [
   { text: 'Tap the field to dig potatoes!', target: 'field', done: (s) => s.taps >= 5 },
   { text: 'Tap Haul to carry your basket to the storehouse and sell it.', target: '#haul', done: (s) => s.trips >= 1 },
   { text: 'You earned cash! Open Upgrades.', target: '#tabs [data-tab="upgrades"]', done: (s, open) => open === 'upgrades' || (s.upg.grip || 0) > 0 },
-  { text: 'Buy Strong Grip to dig more potatoes with every tap.', target: '[data-upg="grip"] .buy', done: (s) => (s.upg.grip || 0) > 0 },
+  { text: 'Buy Strong Grip to dig more potatoes with every tap.', target: '[data-upg="grip"] .buy', done: (s) => (s.upg.grip || 0) > 0,
+    // the first haul is often a few dollars short: say how much is needed, and point back at the field
+    wait: (s, open) => (s.cash >= gripCost() ? null : { text: `Dig and haul until you have $${gripCost()}, then buy Strong Grip.`, target: open ? '#sheetclose' : G.s.carried > 0 ? '#haul' : 'field' }) },
   { text: 'Dig and haul until you have $25, then open Tools.', target: '#tabs [data-tab="items"]', done: (s, open) => open === 'items' || (s.tools.pitchfork || 0) > 0 },
   { text: 'Buy a Pitchfork. Tools dig for you, even while you rest!', target: '[data-tool="pitchfork"] .buy:not(.alt)', done: (s) => (s.tools.pitchfork || 0) > 0 },
 ];
@@ -13985,12 +14000,13 @@ function tickTutorial(openTab) {
     return tickTutorial(openTab);
   }
   if (!$('title').classList.contains('hide') || !$('modal').hidden) { if (el) el.hidden = true; return; }
+  const now = (step.wait && step.wait(G.s, openTab)) || step;
   let r;
-  if (step.target === 'field') {
+  if (now.target === 'field') {
     const c = $('game').getBoundingClientRect();
     r = { left: c.left + c.width * 0.35, top: c.top + c.height * 0.5, width: c.width * 0.3, height: 10 };
   } else {
-    const t = document.querySelector(step.target);
+    const t = document.querySelector(now.target);
     // a target inside a closed panel: point at nothing until it's visible
     if (!t || !t.offsetParent) { if (el) el.hidden = true; return; }
     r = t.getBoundingClientRect();
@@ -14003,7 +14019,7 @@ function tickTutorial(openTab) {
     document.getElementById('app').appendChild(el);
   }
   el.hidden = false;
-  el.querySelector('span').textContent = step.text;
+  el.querySelector('span').textContent = now.text;
   const app = $('app').getBoundingClientRect();
   const cx = r.left + r.width / 2 - app.left, top = r.top - app.top;
   const arrow = el.querySelector('.tutarrow'), bubble = el.querySelector('.tutbubble');
@@ -16253,7 +16269,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '41';
+const BUILD = '42';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }
