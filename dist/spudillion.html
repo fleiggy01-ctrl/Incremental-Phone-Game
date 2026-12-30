@@ -456,7 +456,7 @@ html[lang=hi] body { line-height: 1.45; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '38';</script>
+  <script>window.SPUD_BUILD = '39';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -14420,8 +14420,7 @@ function closeSheet() {
 }
 // What a farm adds besides cash: a farmhouse upgrade (farms 2-13), then a bigger basket there
 const farmPerk = (i) => (basketBonus(i) > 0 ? `${px('basket')} Basket +${Math.round(basketBonus(i) * 100)}%` : `${px('house')} ${HOUSE_STEPS[houseTier(i)]}`);
-// Every panel is the same size: its top sits as far below the farm name bar as its bottom sits
-// above the haul button.
+// Every panel is the same size, with the same strip of farm showing above and below it.
 function sizeSheet() {
   const sh = $('sheet');
   if (sh.hidden) { sh.style.top = ''; return; }
@@ -14429,8 +14428,10 @@ function sizeSheet() {
   // measured from the layout, not the slide-in animation: the sheet's bottom is its CSS 'bottom'
   const box = sh.offsetParent.getBoundingClientRect(), z = parseFloat(getComputedStyle(sh).zoom) || 1;
   const sheetBottom = box.bottom - parseFloat(getComputedStyle(sh).bottom) * z;
-  const gap = Math.max(4, $('haul').getBoundingClientRect().top - sheetBottom);
-  sh.style.top = `${($('mapbar').getBoundingClientRect().bottom - box.top + gap) / z}px`;
+  // the same strip of farm shows above the panel as below it (the field ends a little above the haul bar)
+  const field = $('game').getBoundingClientRect();
+  const gap = Math.max(4, field.bottom - sheetBottom);
+  sh.style.top = `${(Math.max(field.top, $('mapbar').getBoundingClientRect().bottom) - box.top + gap) / z}px`;
 }
 window.addEventListener('resize', () => requestAnimationFrame(sizeSheet));
 const openTabName = () => (current ? current.tab : null);
@@ -16179,7 +16180,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '38';
+const BUILD = '39';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

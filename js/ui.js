@@ -3,25 +3,25 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=38';
+} from './data.js?v=39';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult,
   calReady, calIndex, claimCal, managerOn,
-} from './state.js?v=38';
-import { fmt, fmtTime, fmtCountdown } from './util.js?v=38';
-import { drawThemeSample } from './themes.js?v=38';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=38';
-import { LANGS } from './i18n.js?v=38';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=38';
-import { loadBoard } from './leaderboard.js?v=38';
-import { px, portraitURL } from './icons.js?v=38';
-import { isNative, buzz, applySystemBars } from './native.js?v=38';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=38';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=38';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=38';
+} from './state.js?v=39';
+import { fmt, fmtTime, fmtCountdown } from './util.js?v=39';
+import { drawThemeSample } from './themes.js?v=39';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=39';
+import { LANGS } from './i18n.js?v=39';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=39';
+import { loadBoard } from './leaderboard.js?v=39';
+import { px, portraitURL } from './icons.js?v=39';
+import { isNative, buzz, applySystemBars } from './native.js?v=39';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=39';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=39';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=39';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -227,8 +227,7 @@ export function closeSheet() {
 }
 // What a farm adds besides cash: a farmhouse upgrade (farms 2-13), then a bigger basket there
 const farmPerk = (i) => (basketBonus(i) > 0 ? `${px('basket')} Basket +${Math.round(basketBonus(i) * 100)}%` : `${px('house')} ${HOUSE_STEPS[houseTier(i)]}`);
-// Every panel is the same size: its top sits as far below the farm name bar as its bottom sits
-// above the haul button.
+// Every panel is the same size, with the same strip of farm showing above and below it.
 function sizeSheet() {
   const sh = $('sheet');
   if (sh.hidden) { sh.style.top = ''; return; }
@@ -236,8 +235,10 @@ function sizeSheet() {
   // measured from the layout, not the slide-in animation: the sheet's bottom is its CSS 'bottom'
   const box = sh.offsetParent.getBoundingClientRect(), z = parseFloat(getComputedStyle(sh).zoom) || 1;
   const sheetBottom = box.bottom - parseFloat(getComputedStyle(sh).bottom) * z;
-  const gap = Math.max(4, $('haul').getBoundingClientRect().top - sheetBottom);
-  sh.style.top = `${($('mapbar').getBoundingClientRect().bottom - box.top + gap) / z}px`;
+  // the same strip of farm shows above the panel as below it (the field ends a little above the haul bar)
+  const field = $('game').getBoundingClientRect();
+  const gap = Math.max(4, field.bottom - sheetBottom);
+  sh.style.top = `${(Math.max(field.top, $('mapbar').getBoundingClientRect().bottom) - box.top + gap) / z}px`;
 }
 window.addEventListener('resize', () => requestAnimationFrame(sizeSheet));
 export const openTabName = () => (current ? current.tab : null);
