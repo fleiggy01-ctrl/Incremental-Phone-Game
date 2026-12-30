@@ -990,6 +990,16 @@ export const LANG_RU = {
   "nonillion": "нониллион",
   "decillion": "дециллион",
   // audit
+  "Sound": "Звук",
+  "Display": "Экран",
+  "Game": "Игра",
+  "Your data": "Твои данные",
+  "[i0] Send feedback": "[i0] Написать отзыв",
+  "Write your message here:": "Напиши своё сообщение здесь:",
+  "Phone": "Телефон",
+  "Something went wrong": "Что-то пошло не так",
+  "Your farm is saved. Restart the game to carry on. If this keeps happening, please email us from Settings > Send feedback.": "Твоя ферма сохранена. Перезапусти игру, чтобы продолжить. Если это повторяется, напиши нам через Настройки > Написать отзыв.",
+  "Restart": "Перезапустить",
   "Cloud save: on. Last saved just now.": "Облако включено. Сохранено только что.",
   "Cloud save: on. Last saved {0} ago.": "Облако включено. Сохранено {0} назад.",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "День и ночь идут по твоим часам: вечером горят окна и летают светлячки.",
@@ -1131,6 +1141,7 @@ export const LANG_RU = {
   "Watch an ad: {0} Skill Coins": "Смотреть рекламу: {0} монет навыков",
   "Only plays when you tap.": "Включается, только когда нажмёшь.",
   "Stacks up to {0} hours.": "Копится до {0} ч.",
+  _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {
   Mossy: { m: "Мшистый", f: "Мшистая", p: "Мшистые" },

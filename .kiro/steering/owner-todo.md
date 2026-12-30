@@ -25,6 +25,8 @@ These are things only the owner (fleiggy01-ctrl) can do. At the start of a sessi
 - [ ] After the Play Console account exists: notifications (e.g. "Your daily gift is ready", "Your basket is full") and real Play Games achievements and leaderboards. Owner put these on the list on 30 Dec 2026.
 - [ ] Test the game on your own phone with the checklist in `DEVICE-TEST.md` (debug APK from GitHub Actions; about 15 minutes). Send Kiro anything that looks wrong.
 - [ ] After the first upload to a Play testing track: read the free **pre-launch report** (Play Console > Test and release > Pre-launch report). Google runs the game on real devices and lists crashes, slow screens and accessibility issues. Also watch **Android vitals** (crashes and ANRs) after launch. Neither needs any extra data collection in the game.
+- [ ] When setting up the listing: upload the **tablet screenshots** from `store/tablet/` (`<lang>-7in-NN.png` for 7-inch tablets, `<lang>-10in-NN.png` for 10-inch; 4 each, 10 languages).
+- [ ] Store video: upload `store/video/spudillion-gameplay.webm` (31 s, portrait, no sound) to a YouTube channel for the studio as **Unlisted** or Public, with ads off, then paste its link in the Play listing (Main store listing > Video). One video serves every language.
 - [ ] When setting up the listing: add the 9 translated listings and screenshots from `store/listings/` and `store/screenshots/` (Manage translations).
 
 ## Decided

@@ -990,6 +990,16 @@ export const LANG_ID = {
   "nonillion": "noniliun",
   "decillion": "desiliun",
   // audit
+  "Sound": "Suara",
+  "Display": "Tampilan",
+  "Game": "Permainan",
+  "Your data": "Datamu",
+  "[i0] Send feedback": "[i0] Kirim masukan",
+  "Write your message here:": "Tulis pesanmu di sini:",
+  "Phone": "Ponsel",
+  "Something went wrong": "Ada yang salah",
+  "Your farm is saved. Restart the game to carry on. If this keeps happening, please email us from Settings > Send feedback.": "Ladangmu sudah tersimpan. Mulai ulang game untuk lanjut. Kalau terus terjadi, kirim email ke kami lewat Pengaturan > Kirim masukan.",
+  "Restart": "Mulai ulang",
   "Cloud save: on. Last saved just now.": "Simpanan awan: aktif. Baru saja disimpan.",
   "Cloud save: on. Last saved {0} ago.": "Simpanan awan: aktif. Disimpan {0} lalu.",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "Siang dan malam mengikuti jammu, dengan jendela menyala dan kunang-kunang saat gelap.",
@@ -1131,6 +1141,7 @@ export const LANG_ID = {
   "Watch an ad: {0} Skill Coins": "Tonton iklan: {0} Koin Skill",
   "Only plays when you tap.": "Hanya diputar saat kamu ketuk.",
   "Stacks up to {0} hours.": "Bisa ditumpuk sampai {0} jam.",
+  _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "Berlumut", Whispering: "Berbisik", Crimson: "Merah Tua", Golden: "Keemasan",

@@ -3,27 +3,27 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=47';
+} from './data.js?v=48';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult,
   calReady, calIndex, claimCal, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
-} from './state.js?v=47';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=47';
-import { signCanvas } from './pixelfont.js?v=47';
-import { drawThemeSample } from './themes.js?v=47';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=47';
-import { LANGS, t, currentLang } from './i18n.js?v=47';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=47';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=47';
-import { loadBoard } from './leaderboard.js?v=47';
-import { px, portraitURL } from './icons.js?v=47';
-import { isNative, buzz, applySystemBars } from './native.js?v=47';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=47';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=47';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=47';
+} from './state.js?v=48';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=48';
+import { signCanvas } from './pixelfont.js?v=48';
+import { drawThemeSample } from './themes.js?v=48';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=48';
+import { LANGS, t, currentLang } from './i18n.js?v=48';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=48';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=48';
+import { loadBoard } from './leaderboard.js?v=48';
+import { px, portraitURL } from './icons.js?v=48';
+import { isNative, buzz, applySystemBars } from './native.js?v=48';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=48';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=48';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=48';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -311,7 +311,7 @@ function whatIf(change) {
   const rows = [];
   for (const [k, label, f] of STAT_LINES) {
     const a = f(before[k]), b = f(after[k]);
-    if (a !== b) rows.push(`<div class="whatif"><span>${label}</span><b data-noi18n>${a}<i aria-label="to"></i>${b}</b></div>`);
+    if (a !== b) rows.push(`<div class="whatif"><span>${label}</span><b>${a}<i aria-label="to"></i>${b}</b></div>`);
   }
   for (const [k, label] of BOOL_LINES) if (!before[k] && after[k]) rows.push(`<div class="whatif"><span>${label}</span><b><span>Off</span><i aria-label="to"></i><span>On</span></b></div>`);
   return rows.join('');
@@ -1130,6 +1130,9 @@ for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEve
 function buildSettings(card, done) {
   card.innerHTML = `<h3>${px('gear')} Settings</h3>`;
   const st = G.s.settings;
+  // grouped under small headings: Sound, Display, Game, Your data
+  const head = (label) => card.appendChild(el('div', 'setgroup', label));
+  head('Sound');
   const slider = (label, key) => {
     const row = el('div', 'setting', `<span>${label}</span>`);
     const inp = el('input');
@@ -1166,7 +1169,7 @@ function buildSettings(card, done) {
   ts.onclick = () => { st.textSize = st.textSize === 1 ? 1.15 : st.textSize === 1.15 ? 1.3 : 1; applyTextSize(); tsLabel(); save(); };
   tsLabel();
   const nums = el('button', 'chip', '');
-  const numsLabel = () => { nums.innerHTML = `${px('chart')} Numbers: ${st.numbers === 'sci' ? 'scientific' : 'letters'} <small data-noi18n>${st.numbers === 'sci' ? '3.20e15' : '3.20Qa'}</small>`; };
+  const numsLabel = () => { nums.innerHTML = `${px('chart')} Numbers: ${st.numbers === 'sci' ? 'scientific' : 'letters'} <small>${st.numbers === 'sci' ? '3.20e15' : '3.20Qa'}</small>`; };
   nums.onclick = () => { st.numbers = st.numbers === 'sci' ? 'letters' : 'sci'; setNumberStyle(st.numbers); numsLabel(); buzz('tick'); save(); updateHud(); };
   numsLabel();
   const dn = el('button', 'chip', '');
@@ -1189,7 +1192,6 @@ function buildSettings(card, done) {
   sel.value = st.lang || 'auto';
   sel.onchange = () => { st.lang = sel.value; save(); location.reload(); };
   lrow.appendChild(sel);
-  card.append(mute, vib, fs, bat, dn, ts, hc, nums, lrow);
   // number guide and credits open their own popups, then come back to Settings
   const guide = el('button', 'chip', `${px('chart')} Number guide`);
   guide.onclick = () => { done(); numberGuide(); };
@@ -1197,10 +1199,16 @@ function buildSettings(card, done) {
   about.onclick = () => { done(); aboutCredits(); };
   const backup = el('button', 'chip', `${px('check')} Save backup`);
   backup.onclick = () => { done(); saveBackup(); };
-  card.append(guide, backup, about);
-
+  card.append(mute, vib);
+  head('Display');
+  card.append(fs, ts, hc, dn, nums, bat);
   if (!isNative && !fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
+  head('Game');
+  card.append(lrow, guide);
+  head('Your data');
+  card.appendChild(backup);
   if (isNative && cloud.available) card.appendChild(cloudSection());
+  card.append(feedbackLink(), about);
   if (isNative) {
     const sid = el('div', 'note about');
     card.appendChild(sid);
@@ -1221,6 +1229,25 @@ function buildSettings(card, done) {
   const close = el('button', 'big', 'Close');
   close.onclick = done;
   card.appendChild(close);
+}
+
+// Settings > Send feedback: an email to the studio with the version, phone and language filled in.
+// Nothing is sent unless the player presses Send in their email app.
+function phoneModel() {
+  const ua = navigator.userAgent || '';
+  const m = ua.match(/Android ([\d.]+);\s*([^;)]+)/);
+  return m ? `Android ${m[1]}, ${m[2].replace(/ Build\/.*$/, '').trim()}` : ua.slice(0, 80);
+}
+function feedbackLink() {
+  const a = el('a', 'chip feedback', `${px('hand')} Send feedback`);
+  const refresh = () => {
+    const body = [t('Write your message here:'), '', '', '', '---', `${GAME.name} v${GAME.version} (build ${window.SPUD_BUILD || '?'})`, `${t('Phone')}: ${phoneModel()}`, `${t('Language')}: ${currentLang()}`].join('\n');
+    a.href = `mailto:${SUPPORT}?subject=${encodeURIComponent(`${GAME.name} feedback`)}&body=${encodeURIComponent(body)}`;
+  };
+  refresh();
+  a.addEventListener('pointerdown', refresh);
+  a.target = '_blank'; a.rel = 'noopener';
+  return a;
 }
 
 // Settings > Number guide: what K, M, B… Dc mean.
@@ -1250,7 +1277,7 @@ function myStats() {
     ['star', 'Looks unlocked', `${unlockedCount()}/${UNLOCKS.length}`],
     ['cash', 'Cash per potato here', fmt(valuePerPotato())],
   ];
-  modal(`<h3>${px('chart')} My stats</h3><div class="statgrid">${rows.map(([ic, label, v, tr]) => `<div class="statrow">${px(ic)}<span>${label}</span><b${tr ? '' : ' data-noi18n'}>${v}</b></div>`).join('')}</div>`, 'Close');
+  modal(`<h3>${px('chart')} My stats</h3><div class="statgrid">${rows.map(([ic, label, v]) => `<div class="statrow">${px(ic)}<span>${label}</span><b>${v}</b></div>`).join('')}</div>`, 'Close');
 }
 
 // Settings > Save backup: a save code to copy somewhere safe, loading one, and the autosaves.

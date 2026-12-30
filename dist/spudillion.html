@@ -558,6 +558,14 @@ html.hc .alert { box-shadow: 0 0 0 2px #fff; }
   clip-path: polygon(0 0, 2px 0, 2px 5px, 6px 5px, 6px 3px, 9px 6px, 6px 9px, 6px 7px, 0 7px); }
 .note.tipnote { padding: 6px 8px; background: var(--parch-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--gold); color: var(--ink); }
 .note.tipnote .px { vertical-align: -3px; margin-right: 2px; }
+/* Settings: small headings between the groups */
+.setgroup { margin: 16px 2px -2px; padding-bottom: 3px; text-align: left; font-family: var(--pixel); font-weight: 400; font-size: 19px; color: var(--ink);
+  border-bottom: 2px solid var(--parch-dd); }
+.setgroup:first-of-type { margin-top: 4px; }
+a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
+/* the "something went wrong" screen */
+#crash { position: absolute; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: rgba(20, 12, 6, .82); }
+#crash .card { max-width: 340px; }
 </style>
 </head>
 <body>
@@ -605,7 +613,7 @@ html.hc .alert { box-shadow: 0 0 0 2px #fff; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '47';</script>
+  <script>window.SPUD_BUILD = '48';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -1700,6 +1708,16 @@ const LANG_ES = {
   "nonillion": "quintillón",
   "decillion": "mil quintillones",
   // audit
+  "Sound": "Sonido",
+  "Display": "Pantalla",
+  "Game": "Juego",
+  "Your data": "Tus datos",
+  "[i0] Send feedback": "[i0] Enviar comentarios",
+  "Write your message here:": "Escribe tu mensaje aquí:",
+  "Phone": "Teléfono",
+  "Something went wrong": "Algo salió mal",
+  "Your farm is saved. Restart the game to carry on. If this keeps happening, please email us from Settings > Send feedback.": "Tu granja está guardada. Reinicia el juego para seguir. Si vuelve a pasar, escríbenos desde Ajustes > Enviar comentarios.",
+  "Restart": "Reiniciar",
   "Cloud save: on. Last saved just now.": "Nube: activada. Guardado hace un momento.",
   "Cloud save: on. Last saved {0} ago.": "Nube: activada. Guardado hace {0}.",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "El día y la noche siguen tu reloj, con ventanas iluminadas y luciérnagas al oscurecer.",
@@ -1842,6 +1860,7 @@ const LANG_ES = {
   "Only plays when you tap.": "Solo se reproduce cuando tocas.",
   "Stacks up to {0} hours.": "Se acumula hasta {0} horas.",
   _pl: 's', // plural ending for words like "papa{2}"
+  _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: 'Musgoso', f: 'Musgosa' }, Whispering: { m: 'Susurrante', f: 'Susurrante' },
@@ -2860,6 +2879,16 @@ const LANG_PT = {
   "nonillion": "nonilhão",
   "decillion": "decilhão",
   // audit
+  "Sound": "Som",
+  "Display": "Tela",
+  "Game": "Jogo",
+  "Your data": "Seus dados",
+  "[i0] Send feedback": "[i0] Enviar opinião",
+  "Write your message here:": "Escreva sua mensagem aqui:",
+  "Phone": "Celular",
+  "Something went wrong": "Algo deu errado",
+  "Your farm is saved. Restart the game to carry on. If this keeps happening, please email us from Settings > Send feedback.": "Sua fazenda está salva. Reinicie o jogo para continuar. Se isso continuar acontecendo, escreva para nós em Ajustes > Enviar opinião.",
+  "Restart": "Reiniciar",
   "Cloud save: on. Last saved just now.": "Save na nuvem: ligado. Salvo agora mesmo.",
   "Cloud save: on. Last saved {0} ago.": "Save na nuvem: ligado. Salvo há {0}.",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "O dia e a noite seguem o seu relógio, com janelas acesas e vaga-lumes no escuro.",
@@ -3002,6 +3031,7 @@ const LANG_PT = {
   "Only plays when you tap.": "Só toca quando você toca.",
   "Stacks up to {0} hours.": "Acumula até {0} horas.",
   _pl: 's', // plural ending for words like "papa{2}"
+  _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "Musgoso", f: "Musgosa", mp: "Musgosos", fp: "Musgosas" },
@@ -4024,6 +4054,16 @@ const LANG_DE = {
   "nonillion": "Quintillion",
   "decillion": "Quintilliarde",
   // audit
+  "Sound": "Ton",
+  "Display": "Anzeige",
+  "Game": "Spiel",
+  "Your data": "Deine Daten",
+  "[i0] Send feedback": "[i0] Feedback senden",
+  "Write your message here:": "Schreib deine Nachricht hier:",
+  "Phone": "Handy",
+  "Something went wrong": "Etwas ist schiefgelaufen",
+  "Your farm is saved. Restart the game to carry on. If this keeps happening, please email us from Settings > Send feedback.": "Dein Hof ist gespeichert. Starte das Spiel neu, um weiterzuspielen. Wenn das öfter passiert, schreib uns über Einstellungen > Feedback senden.",
+  "Restart": "Neu starten",
   "Cloud save: on. Last saved just now.": "Cloud-Speicher: an. Gerade eben gespeichert.",
   "Cloud save: on. Last saved {0} ago.": "Cloud-Speicher: an. Vor {0} gespeichert.",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "Tag und Nacht folgen deiner Uhr, mit hellen Fenstern und Glühwürmchen im Dunkeln.",
@@ -4165,6 +4205,7 @@ const LANG_DE = {
   "Watch an ad: {0} Skill Coins": "Werbung ansehen: {0} Skill-Münzen",
   "Only plays when you tap.": "Läuft nur, wenn du tippst.",
   "Stacks up to {0} hours.": "Stapelbar bis {0} Stunden.",
+  _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },
   _noun: { Hollow: ['Mulde', 'e'], Acres: ['Äcker', 'e'], Terrace: ['Terrasse', 'e'], Ridge: ['Grat', 'er'], Basin: ['Becken', 'es'], Glen: ['Tal', 'es'], Commons: ['Allmende', 'e'], Bottoms: ['Auen', 'e'], Heath: ['Heide', 'e'], Orchard: ['Obstgarten', 'er'], Fen: ['Moor', 'es'], Steppe: ['Steppe', 'e'] },
@@ -5166,6 +5207,16 @@ const LANG_ID = {
   "nonillion": "noniliun",
   "decillion": "desiliun",
   // audit
+  "Sound": "Suara",
+  "Display": "Tampilan",
+  "Game": "Permainan",
+  "Your data": "Datamu",
+  "[i0] Send feedback": "[i0] Kirim masukan",
+  "Write your message here:": "Tulis pesanmu di sini:",
+  "Phone": "Ponsel",
+  "Something went wrong": "Ada yang salah",
+  "Your farm is saved. Restart the game to carry on. If this keeps happening, please email us from Settings > Send feedback.": "Ladangmu sudah tersimpan. Mulai ulang game untuk lanjut. Kalau terus terjadi, kirim email ke kami lewat Pengaturan > Kirim masukan.",
+  "Restart": "Mulai ulang",
   "Cloud save: on. Last saved just now.": "Simpanan awan: aktif. Baru saja disimpan.",
   "Cloud save: on. Last saved {0} ago.": "Simpanan awan: aktif. Disimpan {0} lalu.",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "Siang dan malam mengikuti jammu, dengan jendela menyala dan kunang-kunang saat gelap.",
@@ -5307,6 +5358,7 @@ const LANG_ID = {
   "Watch an ad: {0} Skill Coins": "Tonton iklan: {0} Koin Skill",
   "Only plays when you tap.": "Hanya diputar saat kamu ketuk.",
   "Stacks up to {0} hours.": "Bisa ditumpuk sampai {0} jam.",
+  _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "Berlumut", Whispering: "Berbisik", Crimson: "Merah Tua", Golden: "Keemasan",
@@ -6316,6 +6368,16 @@ const LANG_RU = {
   "nonillion": "нониллион",
   "decillion": "дециллион",
   // audit
+  "Sound": "Звук",
+  "Display": "Экран",
+  "Game": "Игра",
+  "Your data": "Твои данные",
+  "[i0] Send feedback": "[i0] Написать отзыв",
+  "Write your message here:": "Напиши своё сообщение здесь:",
+  "Phone": "Телефон",
+  "Something went wrong": "Что-то пошло не так",
+  "Your farm is saved. Restart the game to carry on. If this keeps happening, please email us from Settings > Send feedback.": "Твоя ферма сохранена. Перезапусти игру, чтобы продолжить. Если это повторяется, напиши нам через Настройки > Написать отзыв.",
+  "Restart": "Перезапустить",
   "Cloud save: on. Last saved just now.": "Облако включено. Сохранено только что.",
   "Cloud save: on. Last saved {0} ago.": "Облако включено. Сохранено {0} назад.",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "День и ночь идут по твоим часам: вечером горят окна и летают светлячки.",
@@ -6457,6 +6519,7 @@ const LANG_RU = {
   "Watch an ad: {0} Skill Coins": "Смотреть рекламу: {0} монет навыков",
   "Only plays when you tap.": "Включается, только когда нажмёшь.",
   "Stacks up to {0} hours.": "Копится до {0} ч.",
+  _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {
   Mossy: { m: "Мшистый", f: "Мшистая", p: "Мшистые" },
@@ -7484,6 +7547,16 @@ const LANG_HI = {
   "nonillion": "नॉनिलियन",
   "decillion": "डेसिलियन",
   // audit
+  "Sound": "आवाज़",
+  "Display": "डिस्प्ले",
+  "Game": "गेम",
+  "Your data": "आपका डेटा",
+  "[i0] Send feedback": "[i0] सुझाव भेजें",
+  "Write your message here:": "अपना संदेश यहाँ लिखें:",
+  "Phone": "फ़ोन",
+  "Something went wrong": "कुछ गड़बड़ हो गई",
+  "Your farm is saved. Restart the game to carry on. If this keeps happening, please email us from Settings > Send feedback.": "आपका खेत सेव है। आगे खेलने के लिए गेम दोबारा शुरू करें। अगर ऐसा बार-बार हो, तो सेटिंग > सुझाव भेजें से हमें ईमेल करें।",
+  "Restart": "दोबारा शुरू करें",
   "Cloud save: on. Last saved just now.": "क्लाउड सेव: चालू। अभी-अभी सेव हुआ।",
   "Cloud save: on. Last saved {0} ago.": "क्लाउड सेव: चालू। {0} पहले सेव हुआ।",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "दिन और रात आपकी घड़ी के साथ चलते हैं, अँधेरे में जलती खिड़कियाँ और जुगनू।",
@@ -8652,6 +8725,16 @@ const LANG_JA = {
   "nonillion": "百穣",
   "decillion": "十溝",
   // audit
+  "Sound": "サウンド",
+  "Display": "表示",
+  "Game": "ゲーム",
+  "Your data": "データ",
+  "[i0] Send feedback": "[i0] ご意見を送る",
+  "Write your message here:": "ここにメッセージを書いてください:",
+  "Phone": "スマホ",
+  "Something went wrong": "問題が発生しました",
+  "Your farm is saved. Restart the game to carry on. If this keeps happening, please email us from Settings > Send feedback.": "農場は保存されています。ゲームを再起動して続けてください。何度も起きる場合は、設定 > ご意見を送る からメールしてください。",
+  "Restart": "再起動",
   "Cloud save: on. Last saved just now.": "クラウドセーブ: オン。たった今保存しました。",
   "Cloud save: on. Last saved {0} ago.": "クラウドセーブ: オン。{0}前に保存しました。",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "昼と夜が時計どおりに変わり、暗くなると窓に明かりがともり、ホタルが飛びます。",
@@ -9802,6 +9885,16 @@ const LANG_KO = {
   "nonillion": "백양",
   "decillion": "10구",
   // audit
+  "Sound": "소리",
+  "Display": "화면",
+  "Game": "게임",
+  "Your data": "내 데이터",
+  "[i0] Send feedback": "[i0] 의견 보내기",
+  "Write your message here:": "여기에 메시지를 적어 주세요:",
+  "Phone": "휴대폰",
+  "Something went wrong": "문제가 생겼어요",
+  "Your farm is saved. Restart the game to carry on. If this keeps happening, please email us from Settings > Send feedback.": "농장은 저장되어 있어요. 게임을 다시 시작하면 이어서 할 수 있어요. 계속 그러면 설정 > 의견 보내기로 메일을 보내 주세요.",
+  "Restart": "다시 시작",
   "Cloud save: on. Last saved just now.": "클라우드 저장: 켜짐. 방금 저장했어요.",
   "Cloud save: on. Last saved {0} ago.": "클라우드 저장: 켜짐. {0} 전에 저장했어요.",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "낮과 밤이 시계에 맞춰 바뀌고, 어두워지면 창문에 불이 켜지고 반딧불이가 날아요.",
@@ -10948,6 +11041,16 @@ const LANG_ZH = {
   "nonillion": "百万亿亿亿",
   "decillion": "十亿亿亿亿",
   // audit
+  "Sound": "声音",
+  "Display": "显示",
+  "Game": "游戏",
+  "Your data": "你的数据",
+  "[i0] Send feedback": "[i0] 发送反馈",
+  "Write your message here:": "请在这里写下你的留言：",
+  "Phone": "手机",
+  "Something went wrong": "出了点问题",
+  "Your farm is saved. Restart the game to carry on. If this keeps happening, please email us from Settings > Send feedback.": "你的农场已保存。重新启动游戏即可继续。如果经常这样，请通过 设置 > 发送反馈 给我们发邮件。",
+  "Restart": "重新启动",
   "Cloud save: on. Last saved just now.": "云存档：开启。刚刚已保存。",
   "Cloud save: on. Last saved {0} ago.": "云存档：开启。{0}前已保存。",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "昼夜随你的时钟变化，天黑后窗户亮灯，还有萤火虫。",
@@ -11216,7 +11319,14 @@ function timeVal(v) {
   const m = table && table._time && v.match(TIME);
   return m && table._time[m[3]] ? m[1] + table._time[m[3]].replace('{0}', m[2]) : null;
 }
-const fillVal = (v) => (table && (table[v] || mapName(v) || timeVal(v))) || v;
+// Numbers inside text use the language's own punctuation (the table's _num): "3,20K" and "1.750"
+// in German, "1 750" in Russian. Versions ("v1.0.0") and ranks ("#3") are left alone.
+function localNum(v) {
+  const n = table && table._num;
+  if (!n || !/^[+\-−]?(?:A?\$|[x×])?\d/.test(v)) return v;
+  return v.replace(/\d[\d.,]*\d/g, (m) => m.replace(/[.,]/g, (c) => (c === '.' ? n.dec : n.group)));
+}
+const fillVal = (v) => (table && (table[v] || mapName(v) || localNum(timeVal(v) || v))) || v;
 function fill(tpl, vals) { return tpl.replace(/\{(\d+)\}/g, (_, i) => (vals[+i] != null ? fillVal(vals[+i]) : '')); }
 
 // Loose match: the same words with icon and tag markers numbered differently, or bold missing.
@@ -16271,7 +16381,7 @@ function whatIf(change) {
   const rows = [];
   for (const [k, label, f] of STAT_LINES) {
     const a = f(before[k]), b = f(after[k]);
-    if (a !== b) rows.push(`<div class="whatif"><span>${label}</span><b data-noi18n>${a}<i aria-label="to"></i>${b}</b></div>`);
+    if (a !== b) rows.push(`<div class="whatif"><span>${label}</span><b>${a}<i aria-label="to"></i>${b}</b></div>`);
   }
   for (const [k, label] of BOOL_LINES) if (!before[k] && after[k]) rows.push(`<div class="whatif"><span>${label}</span><b><span>Off</span><i aria-label="to"></i><span>On</span></b></div>`);
   return rows.join('');
@@ -17090,6 +17200,9 @@ for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEve
 function buildSettings(card, done) {
   card.innerHTML = `<h3>${px('gear')} Settings</h3>`;
   const st = G.s.settings;
+  // grouped under small headings: Sound, Display, Game, Your data
+  const head = (label) => card.appendChild(el('div', 'setgroup', label));
+  head('Sound');
   const slider = (label, key) => {
     const row = el('div', 'setting', `<span>${label}</span>`);
     const inp = el('input');
@@ -17126,7 +17239,7 @@ function buildSettings(card, done) {
   ts.onclick = () => { st.textSize = st.textSize === 1 ? 1.15 : st.textSize === 1.15 ? 1.3 : 1; applyTextSize(); tsLabel(); save(); };
   tsLabel();
   const nums = el('button', 'chip', '');
-  const numsLabel = () => { nums.innerHTML = `${px('chart')} Numbers: ${st.numbers === 'sci' ? 'scientific' : 'letters'} <small data-noi18n>${st.numbers === 'sci' ? '3.20e15' : '3.20Qa'}</small>`; };
+  const numsLabel = () => { nums.innerHTML = `${px('chart')} Numbers: ${st.numbers === 'sci' ? 'scientific' : 'letters'} <small>${st.numbers === 'sci' ? '3.20e15' : '3.20Qa'}</small>`; };
   nums.onclick = () => { st.numbers = st.numbers === 'sci' ? 'letters' : 'sci'; setNumberStyle(st.numbers); numsLabel(); buzz('tick'); save(); updateHud(); };
   numsLabel();
   const dn = el('button', 'chip', '');
@@ -17149,7 +17262,6 @@ function buildSettings(card, done) {
   sel.value = st.lang || 'auto';
   sel.onchange = () => { st.lang = sel.value; save(); location.reload(); };
   lrow.appendChild(sel);
-  card.append(mute, vib, fs, bat, dn, ts, hc, nums, lrow);
   // number guide and credits open their own popups, then come back to Settings
   const guide = el('button', 'chip', `${px('chart')} Number guide`);
   guide.onclick = () => { done(); numberGuide(); };
@@ -17157,10 +17269,16 @@ function buildSettings(card, done) {
   about.onclick = () => { done(); aboutCredits(); };
   const backup = el('button', 'chip', `${px('check')} Save backup`);
   backup.onclick = () => { done(); saveBackup(); };
-  card.append(guide, backup, about);
-
+  card.append(mute, vib);
+  head('Display');
+  card.append(fs, ts, hc, dn, nums, bat);
   if (!isNative && !fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
+  head('Game');
+  card.append(lrow, guide);
+  head('Your data');
+  card.appendChild(backup);
   if (isNative && cloud.available) card.appendChild(cloudSection());
+  card.append(feedbackLink(), about);
   if (isNative) {
     const sid = el('div', 'note about');
     card.appendChild(sid);
@@ -17181,6 +17299,25 @@ function buildSettings(card, done) {
   const close = el('button', 'big', 'Close');
   close.onclick = done;
   card.appendChild(close);
+}
+
+// Settings > Send feedback: an email to the studio with the version, phone and language filled in.
+// Nothing is sent unless the player presses Send in their email app.
+function phoneModel() {
+  const ua = navigator.userAgent || '';
+  const m = ua.match(/Android ([\d.]+);\s*([^;)]+)/);
+  return m ? `Android ${m[1]}, ${m[2].replace(/ Build\/.*$/, '').trim()}` : ua.slice(0, 80);
+}
+function feedbackLink() {
+  const a = el('a', 'chip feedback', `${px('hand')} Send feedback`);
+  const refresh = () => {
+    const body = [t('Write your message here:'), '', '', '', '---', `${GAME.name} v${GAME.version} (build ${window.SPUD_BUILD || '?'})`, `${t('Phone')}: ${phoneModel()}`, `${t('Language')}: ${currentLang()}`].join('\n');
+    a.href = `mailto:${SUPPORT}?subject=${encodeURIComponent(`${GAME.name} feedback`)}&body=${encodeURIComponent(body)}`;
+  };
+  refresh();
+  a.addEventListener('pointerdown', refresh);
+  a.target = '_blank'; a.rel = 'noopener';
+  return a;
 }
 
 // Settings > Number guide: what K, M, B… Dc mean.
@@ -17210,7 +17347,7 @@ function myStats() {
     ['star', 'Looks unlocked', `${unlockedCount()}/${UNLOCKS.length}`],
     ['cash', 'Cash per potato here', fmt(valuePerPotato())],
   ];
-  modal(`<h3>${px('chart')} My stats</h3><div class="statgrid">${rows.map(([ic, label, v, tr]) => `<div class="statrow">${px(ic)}<span>${label}</span><b${tr ? '' : ' data-noi18n'}>${v}</b></div>`).join('')}</div>`, 'Close');
+  modal(`<h3>${px('chart')} My stats</h3><div class="statgrid">${rows.map(([ic, label, v]) => `<div class="statrow">${px(ic)}<span>${label}</span><b>${v}</b></div>`).join('')}</div>`, 'Close');
 }
 
 // Settings > Save backup: a save code to copy somewhere safe, loading one, and the autosaves.
@@ -17736,7 +17873,8 @@ const goldenWait = () => { const e = goldenTiming().every; return e[0] + Math.ra
 const HOP = 0.16; // a hand-dug plot hops for this long (seconds)
 const plotCenter = (i) => ({ x: GRID.x + (i % GRID.cols) * GRID.tile + GRID.tile / 2, y: GRID.y + Math.floor(i / GRID.cols) * GRID.tile + 8 });
 
-function floater(x, y, text, color = '#fff', life = 0.9, coin = false) { floaters.push({ x, y, text, color, life, max: life, coin }); }
+// numbers on the farm use the language's punctuation too (t() turns 3.20K into 3,20K in German)
+function floater(x, y, text, color = '#fff', life = 0.9, coin = false) { floaters.push({ x, y, text: /\d/.test(text) ? t(text) : text, color, life, max: life, coin }); }
 function popPotatoes(x, y, n) {
   for (let i = 0; i < n; i++) pops.push({ x, y, vx: (Math.random() - 0.5) * 50, vy: -40 - Math.random() * 40, life: 0.6 });
 }
@@ -17904,7 +18042,7 @@ function drawMerchant() {
   R('#ffffff', 1, -29 + bob, 10, 7); R('#ffffff', 3, -22 + bob, 2, 1); R('#2a1a10', 5, -27 + bob, 2, 1); R('#2a1a10', 3, -27 + bob, 1, 3); R('#2a1a10', 8, -27 + bob, 1, 3);
 }
 // Test hook, only when the game is opened as a local file (never in the app or online).
-if (location.protocol === 'file:') window.__spud = { merchant: (kind = 'boost') => { merchant = { life: MERCHANT.stays, kind }; }, weather: (k) => startWeather(k), hour: undefined, toast: (m) => toast(m) };
+if (location.protocol === 'file:') window.__spud = { merchant: (kind = 'boost') => { merchant = { life: MERCHANT.stays, kind }; }, weather: (k) => startWeather(k), hour: undefined, toast: (m) => toast(m), G };
 function tapMerchant() {
   const m = MERCHANT, k = merchant.kind;
   const html = k === 'boost'
@@ -18369,15 +18507,49 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
   navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache is optional */ });
 }
 
+// ---------- safety net ----------
+// If something in the code goes wrong, the farm is saved straight away. Only if the game can't
+// carry on (an error while starting, or errors over and over) does it show a calm message with
+// a Restart button. Errors from other scripts (browser extensions) are ignored.
+let booted = false, crashShown = false;
+const recentErrors = [];
+function onError(err, file) {
+  if (file && !/spudillion|\/js\/|^file:|capacitor|localhost/i.test(file)) return;
+  try { save(); } catch (e) { /* keep going */ }
+  const now = Date.now();
+  recentErrors.push(now);
+  while (recentErrors.length && now - recentErrors[0] > 10e3) recentErrors.shift();
+  if (crashShown || (booted && recentErrors.length < 5)) return;
+  crashShown = true;
+  const tr = (x) => { try { return t(x); } catch (e) { return x; } };
+  const box = document.createElement('div');
+  box.id = 'crash';
+  box.innerHTML = '<div class="card"><h3></h3><p></p><button class="big" type="button"></button></div>';
+  box.querySelector('h3').textContent = tr('Something went wrong');
+  box.querySelector('p').textContent = tr('Your farm is saved. Restart the game to carry on. If this keeps happening, please email us from Settings > Send feedback.');
+  const b = box.querySelector('button');
+  b.textContent = tr('Restart');
+  b.onclick = () => location.reload();
+  (document.getElementById('app') || document.body).appendChild(box);
+  console.error(err);
+}
+window.addEventListener('error', (e) => onError(e.error || e.message, e.filename));
+window.addEventListener('unhandledrejection', (e) => {
+  // a refused promise in a plugin (ads, store, cloud) is not a reason to stop the game
+  const r = e.reason;
+  if (r && /ads|admob|purchase|billing|revenuecat|games|cloud|network|fetch/i.test(String(r.message || r))) return;
+  onError(r, '');
+});
+
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '47';
+const BUILD = '48';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }
 }
 if (stale) location.reload();
-else boot();
+else { boot(); booted = true; }
 
 return {};
 })();
