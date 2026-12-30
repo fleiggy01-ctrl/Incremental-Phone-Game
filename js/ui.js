@@ -3,24 +3,25 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=24';
+} from './data.js?v=26';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult,
   calReady, calIndex, claimCal, managerOn,
-} from './state.js?v=24';
-import { fmt, fmtTime, fmtCountdown } from './util.js?v=24';
-import { drawThemeSample } from './themes.js?v=24';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=24';
-import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites.js?v=24';
-import { loadBoard } from './leaderboard.js?v=24';
-import { px, portraitURL } from './icons.js?v=24';
-import { isNative, buzz, applySystemBars } from './native.js?v=24';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=24';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=24';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=24';
+} from './state.js?v=26';
+import { fmt, fmtTime, fmtCountdown } from './util.js?v=26';
+import { drawThemeSample } from './themes.js?v=26';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=26';
+import { LANGS } from './i18n.js?v=26';
+import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites.js?v=26';
+import { loadBoard } from './leaderboard.js?v=26';
+import { px, portraitURL } from './icons.js?v=26';
+import { isNative, buzz, applySystemBars } from './native.js?v=26';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=26';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=26';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=26';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -576,7 +577,7 @@ function panelRanks() {
     const n = Math.floor(G.s.total);
     root.appendChild(el('div', 'note', `You're #${b.rank} with ${fmt(n)} ${n === 1 ? 'potato' : 'potatoes'} picked.` +
       (b.simulated ? ' Your rivals are computer farmers from around the valley, and they keep picking every day.' : '')));
-    const mkRow = (r) => el('div', 'rank' + (r.me ? ' me' : ''), `<span class="n">#${r.rank}</span><span class="nm"></span><b>${fmt(r.total)}</b>`);
+    const mkRow = (r) => el('div', 'rank' + (r.me ? ' me' : ''), `<span class="n">#${r.rank}</span><span class="nm" data-noi18n></span><b>${fmt(r.total)}</b>`);
     b.top.forEach((r) => { const row = mkRow(r); row.querySelector('.nm').textContent = r.name; root.appendChild(row); });
     if (b.rank > 100) { const row = mkRow({ ...b.me, rank: b.rank }); row.querySelector('.nm').textContent = b.me.name; root.appendChild(row); }
   });
@@ -834,7 +835,15 @@ function buildSettings(card, done) {
   const batLabel = () => { bat.innerHTML = `${px('star')} Battery saver: ${st.battery ? 'on (30 fps)' : 'off'}`; };
   bat.onclick = () => { st.battery = !st.battery; batLabel(); save(); };
   batLabel();
-  card.append(mute, vib, fs, bat, ts);
+  // language: Automatic follows the phone; changing it restarts the game in that language
+  const lrow = el('div', 'setting langrow', '<span>Language</span>');
+  const sel = el('select', 'langsel');
+  sel.setAttribute('data-noi18n', '');
+  for (const [code, name] of [['auto', 'Automatic'], ...LANGS]) { const o = el('option', '', name); o.value = code; sel.appendChild(o); }
+  sel.value = st.lang || 'auto';
+  sel.onchange = () => { st.lang = sel.value; save(); location.reload(); };
+  lrow.appendChild(sel);
+  card.append(mute, vib, fs, bat, ts, lrow);
   if (!isNative && !fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
   if (isNative && cloud.available) card.appendChild(cloudSection());
   if (isNative) {

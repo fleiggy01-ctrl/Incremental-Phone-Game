@@ -21,7 +21,7 @@
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: var(--planks), var(--wood-dd); color: var(--ink); overscroll-behavior: none;
-  font: 700 14px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-user-select: none; }
+  font: 700 14px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; user-select: none; -webkit-user-select: none; }
 button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
 /* Taps always land on the button itself, never on text or icons inside it. */
 button * { pointer-events: none; }
@@ -359,3 +359,10 @@ h2, h3, #sheettitle, .branch, .big, .buy, .chip, .seg button, .subtabs button, #
   #sheet { left: 6px; right: 6px; }
   #modalcard { zoom: calc(1.4 * var(--text)); }
 }
+
+/* languages: the pixel font covers Latin and Cyrillic; Hindi, Japanese, Korean and Chinese use
+   the phone's own fonts (Android's Noto fonts cover every language the game ships in) */
+html.nonlatin:is([lang=hi], [lang=ja], [lang=ko], [lang=zh]) { --pixel: system-ui, "Noto Sans", sans-serif; }
+html.cjk .note, html.cjk small, html[lang=hi] .note, html[lang=hi] small { font-size: max(11px, 1em); }
+html[lang=hi] body { line-height: 1.45; }
+.langrow select { flex: 1; font: inherit; padding: 6px; background: var(--parch-l); color: var(--ink); border: 2px solid var(--outline); }
