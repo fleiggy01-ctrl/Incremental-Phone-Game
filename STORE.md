@@ -110,6 +110,8 @@ Made by Busted Plugger Studios.
 
 ## 5. App content forms (Play Console → Policy → App content)
 
+The full question-by-question answer sheet is **`store/PLAY-FORMS.md`** (kept up to date with the privacy policy). Release notes for each version are in **`store/RELEASE-NOTES.md`**. Tablet screenshots are in `store/tablet/` and the gameplay video is `store/video/spudillion-gameplay.webm`. A summary follows.
+
 - **Ads:** **Yes**, the app contains ads (opt-in rewarded ads only; the listing will show "Contains ads").
 - **In-app purchases:** yes (the listing will show "In-app purchases").
 - **Data safety** (based on [Google's AdMob disclosure](https://developers.google.com/admob/android/privacy/play-data-disclosure) and RevenueCat's purchase records):

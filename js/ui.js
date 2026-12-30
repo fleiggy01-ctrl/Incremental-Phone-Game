@@ -3,27 +3,27 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=48';
+} from './data.js?v=49';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult,
   calReady, calIndex, claimCal, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
-} from './state.js?v=48';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=48';
-import { signCanvas } from './pixelfont.js?v=48';
-import { drawThemeSample } from './themes.js?v=48';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=48';
-import { LANGS, t, currentLang } from './i18n.js?v=48';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=48';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=48';
-import { loadBoard } from './leaderboard.js?v=48';
-import { px, portraitURL } from './icons.js?v=48';
-import { isNative, buzz, applySystemBars } from './native.js?v=48';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=48';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=48';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=48';
+} from './state.js?v=49';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=49';
+import { signCanvas } from './pixelfont.js?v=49';
+import { drawThemeSample } from './themes.js?v=49';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=49';
+import { LANGS, t, currentLang } from './i18n.js?v=49';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=49';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=49';
+import { loadBoard } from './leaderboard.js?v=49';
+import { px, portraitURL } from './icons.js?v=49';
+import { isNative, buzz, applySystemBars } from './native.js?v=49';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=49';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=49';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=49';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1208,7 +1208,10 @@ function buildSettings(card, done) {
   head('Your data');
   card.appendChild(backup);
   if (isNative && cloud.available) card.appendChild(cloudSection());
-  card.append(feedbackLink(), about);
+  // Help & questions: the studio website's answers page (opens in the browser)
+  const help = el('a', 'chip', `${px('star')} Help & questions`);
+  help.href = GAME.helpUrl; help.target = '_blank'; help.rel = 'noopener';
+  card.append(help, feedbackLink(), about);
   if (isNative) {
     const sid = el('div', 'note about');
     card.appendChild(sid);
@@ -1347,7 +1350,7 @@ function aboutCredits() {
     + `<div><small>Music and sound</small><b>Made by the game as you play</b></div>`
     + `<div><small>Pixel font</small><b>Jersey 10</b><small>The Soft Type Project · SIL Open Font License</small></div></div>`
     + `<p class="note">Thanks for playing!</p><p class="note">Questions or ideas? Email us.</p>`
-    + `<p class="note"><a href="mailto:${SUPPORT}">${SUPPORT}</a> · <a href="${GAME.privacyUrl}" target="_blank" rel="noopener">Privacy policy</a></p>`
+    + `<p class="note"><a href="mailto:${SUPPORT}">${SUPPORT}</a> · <a href="${GAME.helpUrl}" target="_blank" rel="noopener">Help</a> · <a href="${GAME.privacyUrl}" target="_blank" rel="noopener">Privacy policy</a></p>`
     + `<p class="note">&copy; ${GAME.year} ${GAME.studio}</p>`,
   'Close', openSettings);
 }

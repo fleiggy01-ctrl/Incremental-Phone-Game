@@ -994,6 +994,8 @@ export const LANG_DE = {
   "nonillion": "Quintillion",
   "decillion": "Quintilliarde",
   // audit
+  "Help & questions": "Hilfe & Fragen",
+  "<0>support@bustedpluggerstudios.com</0> · <1>Help</1> · <2>Privacy policy</2>": "<0>support@bustedpluggerstudios.com</0> · <1>Hilfe</1> · <2>Datenschutz</2>",
   "Sound": "Ton",
   "Display": "Anzeige",
   "Game": "Spiel",

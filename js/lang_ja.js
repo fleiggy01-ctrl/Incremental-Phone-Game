@@ -990,6 +990,8 @@ export const LANG_JA = {
   "nonillion": "百穣",
   "decillion": "十溝",
   // audit
+  "Help & questions": "ヘルプとよくある質問",
+  "<0>support@bustedpluggerstudios.com</0> · <1>Help</1> · <2>Privacy policy</2>": "<0>support@bustedpluggerstudios.com</0> · <1>ヘルプ</1> · <2>プライバシーポリシー</2>",
   "Sound": "サウンド",
   "Display": "表示",
   "Game": "ゲーム",

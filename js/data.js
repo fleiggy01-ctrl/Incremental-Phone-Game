@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=48';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=49';
 
 export const GAME = {
   name: 'Spudillion',
@@ -8,6 +8,7 @@ export const GAME = {
   year: 2026,
   version: '1.0.0',
   privacyUrl: 'https://bustedpluggerstudios.com/spudillion/privacy.html',
+  helpUrl: 'https://bustedpluggerstudios.com/spudillion/help.html', // answers to common questions
   website: 'https://bustedpluggerstudios.com',
   contactEmail: 'support@bustedpluggerstudios.com',
 };
