@@ -1,9 +1,9 @@
 // Game state and all rules. No DOM access here so it can be tested in Node.
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
-  GOLDEN, ACHIEVEMENTS, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
-} from './data.js?v=37';
-import { rng, dayKey, fmt } from './util.js?v=37';
+  GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
+} from './data.js?v=38';
+import { rng, dayKey, fmt } from './util.js?v=38';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -74,7 +74,7 @@ export function recalc() {
   // past the fastest trip, extra speed becomes basket size: carrying per second keeps growing
   // exactly as if the trip had got faster, so Sturdy Boots, the Chute and Swift Feet can all be maxed
   st.tripBonus = TRIP_MIN / Math.min(TRIP_MIN, rawTrip);
-  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult * Math.pow(1.05, sk('L3')) * st.rush * st.tripBonus);
+  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult * Math.pow(1.05, sk('L3')) * st.rush * st.tripBonus * (1 + basketBonus(s.map)));
   st.dual = sk('c3') > 0;
   // most potatoes per second the basket and trips can carry to the storehouse
   st.hauler = up('hauler') > 0;
@@ -305,6 +305,7 @@ export function setMap(i) {
   if (!Number.isInteger(i) || i > G.s.unlockedMax || i < 0) return false;
   G.s.map = i;
   mapState(i);
+  recalc(); // farms from 14 on have a bigger basket
   emit('mapchange', { map: i });
   return true;
 }

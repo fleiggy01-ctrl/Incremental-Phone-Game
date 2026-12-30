@@ -961,9 +961,9 @@ export const LANG_JA = {
   "· tier {0}": "· 段階 {0}",
   "· {0} at {1}": "· {1} で {0}",
   // audit
-  "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} potatoes sprout back faster.": "マップはなくなりません。新しいマップほどじゃがいも1個の値段が上がります。農家は畑 {0} まで新しい畑ごとにすてきになり、畑 {1} からはじゃがいもが早く生えてきます。",
-  "Cash {0} · [i0] Sprouts {1} faster": "現金 {0} · [i0] 芽が {1} 早い",
-  "[i0] Potatoes there sprout back <1>{0} faster</1>.": "[i0] そこではじゃがいもが <1>{0} 早く</1> 生えてきます。",
+  "Cash {0} · [i0] Basket {1}": "現金 {0} · [i0] かご {1}",
+  "[i0] Your basket holds <1>{0} more</1> there.": "[i0] そこではかごに <1>{0} 多く</1> 入ります。",
+  "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} your basket holds {2} more on every new farm.": "マップはなくなりません。新しいマップほどじゃがいも1個の値段が上がります。農家は畑 {0} まで新しい畑ごとにすてきになり、畑 {1} からは新しい畑ごとにかごに {2} 多く入ります。",
   "{0} lucky dig payout": "ラッキー掘りの倍率 {0}",
   "{0} min": "{0}分",
   "Stuck on this farm? Replant in the Maps tab for {0} Seed Potatoes and come back stronger.": "この畑で行き詰まった? マップタブで植え替えて種いも {0} をもらい、もっと強くなって戻ろう。",

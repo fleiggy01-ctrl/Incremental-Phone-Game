@@ -965,9 +965,9 @@ export const LANG_DE = {
   es: '',
   // farm names: adjective stem + ending that matches the noun's gender (e / er / es)
   // audit
-  "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} potatoes sprout back faster.": "Karten gehen nie aus. Jede zahlt mehr pro Kartoffel. Dein Bauernhaus wird auf jeder neuen Farm bis Farm {0} schöner, und ab Farm {1} keimen Kartoffeln schneller nach.",
-  "Cash {0} · [i0] Sprouts {1} faster": "Geld {0} · [i0] Keimt {1} schneller",
-  "[i0] Potatoes there sprout back <1>{0} faster</1>.": "[i0] Dort keimen Kartoffeln <1>{0} schneller</1> nach.",
+  "Cash {0} · [i0] Basket {1}": "Geld {0} · [i0] Korb {1}",
+  "[i0] Your basket holds <1>{0} more</1> there.": "[i0] Dort fasst dein Korb <1>{0} mehr</1>.",
+  "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} your basket holds {2} more on every new farm.": "Karten gehen nie aus. Jede zahlt mehr pro Kartoffel. Dein Bauernhaus wird auf jeder neuen Farm bis Farm {0} schöner, und ab Farm {1} fasst dein Korb auf jeder neuen Farm {2} mehr.",
   "{0} lucky dig payout": "{0} Auszahlung bei Glücksgrabungen",
   "{0} min": "{0} Min.",
   "Stuck on this farm? Replant in the Maps tab for {0} Seed Potatoes and come back stronger.": "Kommst du hier nicht weiter? Pflanze im Tab Karten neu für {0} Saatkartoffeln und komm stärker zurück.",
