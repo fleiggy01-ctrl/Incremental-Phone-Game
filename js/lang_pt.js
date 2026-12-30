@@ -991,6 +991,8 @@ export const LANG_PT = {
   "nonillion": "nonilhão",
   "decillion": "decilhão",
   // audit
+  "Cloud save: on. Last saved just now.": "Save na nuvem: ligado. Salvo agora mesmo.",
+  "Cloud save: on. Last saved {0} ago.": "Save na nuvem: ligado. Salvo há {0}.",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "O dia e a noite seguem o seu relógio, com janelas acesas e vaga-lumes no escuro.",
   "New in Settings: high contrast, and day and night on or off.": "Novo em Ajustes: alto contraste, e dia e noite ligado ou desligado.",
   "Turn your phone on its side to play in landscape.": "Vire o celular de lado para jogar na horizontal.",
@@ -1131,6 +1133,7 @@ export const LANG_PT = {
   "Only plays when you tap.": "Só toca quando você toca.",
   "Stacks up to {0} hours.": "Acumula até {0} horas.",
   _pl: 's', // plural ending for words like "papa{2}"
+  _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "Musgoso", f: "Musgosa", mp: "Musgosos", fp: "Musgosas" },
     Whispering: { m: "Sussurrante", f: "Sussurrante", mp: "Sussurrantes", fp: "Sussurrantes" },

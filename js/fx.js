@@ -1,8 +1,8 @@
 // Little moments of feedback: Skill Coins flying to the top bar, confetti for milestones, numbers
 // that count up. Pure DOM and canvas over the game; nothing here changes the game state.
-import { px } from './icons.js?v=46';
-import { t } from './i18n.js?v=46';
-import { buzz } from './native.js?v=46';
+import { px } from './icons.js?v=47';
+import { t } from './i18n.js?v=47';
+import { buzz } from './native.js?v=47';
 
 const $ = (id) => document.getElementById(id);
 const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -133,11 +133,14 @@ export function countUp(el, to, fmt, prefix = '', ms = 900) {
 // ---------- achievement trophy ----------
 // A gold card slides down from the top when an achievement is earned. One at a time; tap it to
 // go and claim the reward. name and sub are English (translated here).
+// It waits while a panel or popup is open or a message is showing, so it never covers them.
 const trophies = [];
-let trophyUp = false;
+let trophyUp = false, trophyWait = 0, trophyGate = () => true;
+export function setTrophyGate(fn) { trophyGate = fn; }
 export function trophy(name, sub, onTap) { trophies.push({ name, sub, onTap }); nextTrophy(); }
 function nextTrophy() {
   if (trophyUp || !trophies.length) return;
+  if (!trophyGate()) { if (!trophyWait) trophyWait = setTimeout(() => { trophyWait = 0; nextTrophy(); }, 700); return; }
   const { name, sub, onTap } = trophies.shift();
   trophyUp = true;
   const b = document.createElement('button');

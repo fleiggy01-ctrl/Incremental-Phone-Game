@@ -994,6 +994,8 @@ export const LANG_DE = {
   "nonillion": "Quintillion",
   "decillion": "Quintilliarde",
   // audit
+  "Cloud save: on. Last saved just now.": "Cloud-Speicher: an. Gerade eben gespeichert.",
+  "Cloud save: on. Last saved {0} ago.": "Cloud-Speicher: an. Vor {0} gespeichert.",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "Tag und Nacht folgen deiner Uhr, mit hellen Fenstern und Glühwürmchen im Dunkeln.",
   "New in Settings: high contrast, and day and night on or off.": "Neu in den Einstellungen: hoher Kontrast und Tag und Nacht an oder aus.",
   "Turn your phone on its side to play in landscape.": "Dreh dein Handy zur Seite, um im Querformat zu spielen.",
@@ -1133,6 +1135,7 @@ export const LANG_DE = {
   "Watch an ad: {0} Skill Coins": "Werbung ansehen: {0} Skill-Münzen",
   "Only plays when you tap.": "Läuft nur, wenn du tippst.",
   "Stacks up to {0} hours.": "Stapelbar bis {0} Stunden.",
+  _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },
   _noun: { Hollow: ['Mulde', 'e'], Acres: ['Äcker', 'e'], Terrace: ['Terrasse', 'e'], Ridge: ['Grat', 'er'], Basin: ['Becken', 'es'], Glen: ['Tal', 'es'], Commons: ['Allmende', 'e'], Bottoms: ['Auen', 'e'], Heath: ['Heide', 'e'], Orchard: ['Obstgarten', 'er'], Fen: ['Moor', 'es'], Steppe: ['Steppe', 'e'] },
   _map: (a, n) => a + n[1] + ' ' + n[0],

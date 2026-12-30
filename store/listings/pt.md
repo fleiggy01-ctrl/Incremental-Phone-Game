@@ -42,7 +42,7 @@ Feito pela Busted Plugger Studios.
 **Screenshot captions:**
 - 00: De simples batata a império
 - 01: Toque para cavar e vender
-- 02: Chuva, sol e um mercador
+- 02: Dia, noite, chuva e um mercador
 - 03: Ferramentas que cavam por você
 - 04: Vista seu fazendeiro
 - 05: Monte a casa dos sonhos

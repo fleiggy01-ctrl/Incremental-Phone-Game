@@ -4,7 +4,7 @@
 // Frostbite Hills" share one key. Keys are looked up in the language's table (js/lang.js);
 // anything missing stays in English, so the game never shows a blank.
 // Text split by <b> and similar tags is translated as a whole, with the tags kept in place.
-import { LANG_TABLES } from './lang.js?v=46';
+import { LANG_TABLES } from './lang.js?v=47';
 
 export const LANGS = [
   ['en', 'English'], ['es', 'Español'], ['pt', 'Português'], ['de', 'Deutsch'], ['id', 'Bahasa Indonesia'],
@@ -83,7 +83,13 @@ function mapName(v) {
   if (!m) return null;
   return table._map(table._adj[m[1]] || m[1], table._noun[m[2]] || m[2]) + (m[3] || '');
 }
-const fillVal = (v) => (table && (table[v] || mapName(v))) || v;
+// Times inside text ("12s", "+60s", "3h") use the language's own units (the table's _time).
+const TIME = /^([+\-]?)(\d+(?:\.\d+)?)([hmsd])$/;
+function timeVal(v) {
+  const m = table && table._time && v.match(TIME);
+  return m && table._time[m[3]] ? m[1] + table._time[m[3]].replace('{0}', m[2]) : null;
+}
+const fillVal = (v) => (table && (table[v] || mapName(v) || timeVal(v))) || v;
 function fill(tpl, vals) { return tpl.replace(/\{(\d+)\}/g, (_, i) => (vals[+i] != null ? fillVal(vals[+i]) : '')); }
 
 // Loose match: the same words with icon and tag markers numbered differently, or bold missing.
@@ -129,6 +135,9 @@ export function t(text) {
   if (loose) return lead + fill(loose, vals) + tail;
   // no words of its own ("[i0] {0}", "{0} / {1}"): just translate the names inside
   if (vals.length && !/\p{L}/u.test(key.replace(/\{\d+\}|\[i\d+\]|<\/?\d+>/g, ''))) return lead + fill(key, vals) + tail;
+  // an icon in front of a phrase the table has on its own ("[i0] Fullscreen mode")
+  const ic = core.match(/^(\[i\d+\] ?)(.+)$/s);
+  if (ic) { const rest = t(ic[2]); if (rest !== ic[2]) return lead + ic[1] + rest + tail; }
   if (collect) collect.add(key);
   return text;
 }

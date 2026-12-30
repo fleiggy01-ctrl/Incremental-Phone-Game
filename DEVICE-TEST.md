@@ -1,0 +1,51 @@
+# Testing on a real Android phone
+
+Some things can only be checked on a phone: touch, vibration, the back button, rotation and
+speed. This list takes about 15 minutes.
+
+## Install the test build
+
+1. Open the repository on GitHub, then **Actions**, then the newest green **Android build** run on `main`.
+2. Under **Artifacts**, download **spudillion-debug-apk** (a zip with `app-debug.apk` inside).
+3. On the phone, open the zip, tap `app-debug.apk` and allow installing from this source when asked.
+   It installs like any other app and can be uninstalled the same way.
+
+## Touch
+- [ ] Tap Buy once: it buys exactly one.
+- [ ] Hold Buy: after about half a second it keeps buying, faster and faster, and stops when the money runs out. Letting go does not buy one more.
+- [ ] Start a hold on a Buy button and drag up to scroll: the list scrolls and nothing more is bought.
+- [ ] Hold an upgrade's name (not its button): the details popup opens. Scrolling over a name does not open it.
+- [ ] Tune-up and Learn (Skills) hold the same way.
+
+## Vibration (Settings > Vibration: on)
+- [ ] Tabs and x1/x10/Max: a very light tick.
+- [ ] A purchase: a medium buzz.
+- [ ] A purchase you can't afford: a soft double buzz.
+- [ ] A new tool, a new farm or an achievement: a firmer pattern.
+- [ ] Vibration: off silences all of them.
+
+## Back button
+- [ ] Closes the open popup, then the open panel, then leaves the game (it stays in the background).
+- [ ] Settings > Save backup: back returns to Settings.
+- [ ] Me > My stats: back closes it.
+
+## Leaving and coming back
+- [ ] Start a Golden Rush, go to the home screen for a minute, come back: the rush carries on with the same time left.
+- [ ] The music fades out when leaving and fades back in on return.
+
+## Phone on its side
+- [ ] Rotate to landscape: the tabs move to a column on the right, the farm fills the middle.
+- [ ] Open a panel: it sits beside the farm. Nothing is hidden under the camera cut-out or the navigation bar.
+- [ ] The title screen fits: logo, Play and the copyright line don't overlap.
+- [ ] Rotate back: everything returns to normal.
+
+## TalkBack (Android's screen reader, Settings > Accessibility)
+- [ ] The mute, settings and close (X) buttons are read out by name, in the game's language.
+- [ ] The colour swatches in Me read their name and whether they're picked.
+
+## Speed on an older phone
+- [ ] Play for 5 minutes with tools running: the farm stays smooth and the phone doesn't get hot.
+- [ ] Settings > Battery saver: on still looks smooth.
+- [ ] At night (or set the phone's clock to 22:00), the fireflies and lit windows don't make it stutter.
+
+Send Kiro anything that looks wrong, with the phone model.

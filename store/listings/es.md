@@ -42,7 +42,7 @@ Creado por Busted Plugger Studios.
 **Screenshot captions:**
 - 00: De humilde papa a imperio
 - 01: Toca para cavar y vender
-- 02: Lluvia, sol y un mercader
+- 02: Día, noche, lluvia y un mercader
 - 03: Herramientas que cavan por ti
 - 04: Viste a tu granjero
 - 05: Tu casa de campo ideal

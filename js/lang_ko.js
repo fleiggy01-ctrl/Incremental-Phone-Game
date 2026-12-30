@@ -990,6 +990,8 @@ export const LANG_KO = {
   "nonillion": "백양",
   "decillion": "10구",
   // audit
+  "Cloud save: on. Last saved just now.": "클라우드 저장: 켜짐. 방금 저장했어요.",
+  "Cloud save: on. Last saved {0} ago.": "클라우드 저장: 켜짐. {0} 전에 저장했어요.",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "낮과 밤이 시계에 맞춰 바뀌고, 어두워지면 창문에 불이 켜지고 반딧불이가 날아요.",
   "New in Settings: high contrast, and day and night on or off.": "설정에 추가: 고대비, 그리고 낮과 밤 켜기/끄기.",
   "Turn your phone on its side to play in landscape.": "휴대폰을 옆으로 돌리면 가로 화면으로 플레이할 수 있어요.",
@@ -1129,6 +1131,7 @@ export const LANG_KO = {
   "Watch an ad: {0} Skill Coins": "광고 보기: 스킬 코인 {0}",
   "Only plays when you tap.": "누를 때만 재생돼요.",
   "Stacks up to {0} hours.": "최대 {0}시간까지 쌓여요.",
+  _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: "이끼 낀", Whispering: "속삭이는", Crimson: "진홍빛", Golden: "황금빛", Misty: "안개 낀", Sleepy: "졸린", Thunder: "천둥", Emerald: "에메랄드", Dusty: "먼지 낀", Lonely: "외로운", Starlit: "별빛", Crooked: "구불구불" },
   _noun: { Hollow: "골짜기", Acres: "에이커", Terrace: "계단밭", Ridge: "산등성이", Basin: "분지", Glen: "계곡", Commons: "공유지", Bottoms: "저지대", Heath: "황야", Orchard: "과수원", Fen: "늪지", Steppe: "초원" },
   _map: (adj, noun) => `${adj} ${noun}`,

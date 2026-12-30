@@ -990,6 +990,8 @@ export const LANG_HI = {
   "nonillion": "नॉनिलियन",
   "decillion": "डेसिलियन",
   // audit
+  "Cloud save: on. Last saved just now.": "क्लाउड सेव: चालू। अभी-अभी सेव हुआ।",
+  "Cloud save: on. Last saved {0} ago.": "क्लाउड सेव: चालू। {0} पहले सेव हुआ।",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "दिन और रात आपकी घड़ी के साथ चलते हैं, अँधेरे में जलती खिड़कियाँ और जुगनू।",
   "New in Settings: high contrast, and day and night on or off.": "सेटिंग में नया: हाई कंट्रास्ट, और दिन और रात चालू या बंद।",
   "Turn your phone on its side to play in landscape.": "लैंडस्केप में खेलने के लिए फ़ोन को आड़ा घुमाएँ।",
@@ -1129,6 +1131,7 @@ export const LANG_HI = {
   "Watch an ad: {0} Skill Coins": "विज्ञापन देखें: {0} हुनर सिक्के",
   "Only plays when you tap.": "सिर्फ़ आपके टैप करने पर चलता है।",
   "Stacks up to {0} hours.": "{0} घंटे तक जुड़ता है।",
+  _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },
     Whispering: { m: "फुसफुसाता", f: "फुसफुसाती" },

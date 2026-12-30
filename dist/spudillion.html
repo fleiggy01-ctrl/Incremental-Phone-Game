@@ -380,9 +380,9 @@ h2, h3, #sheettitle, .branch, .big, .buy, .chip, .seg button, .subtabs button, #
   #modalcard { zoom: calc(1.4 * var(--text)); }
 }
 
-/* languages: the pixel font covers Latin and Cyrillic; Hindi, Japanese, Korean and Chinese use
+/* languages: the pixel font covers Latin only (checked: it has no Cyrillic); Russian, Hindi, Japanese, Korean and Chinese use
    the phone's own fonts (Android's Noto fonts cover every language the game ships in) */
-html.nonlatin:is([lang=hi], [lang=ja], [lang=ko], [lang=zh]) { --pixel: system-ui, "Noto Sans", sans-serif; }
+html.nonlatin:is([lang=ru], [lang=hi], [lang=ja], [lang=ko], [lang=zh]) { --pixel: system-ui, "Noto Sans", sans-serif; }
 html.cjk .note, html.cjk small, html[lang=hi] .note, html[lang=hi] small { font-size: max(11px, 1em); }
 html[lang=hi] body { line-height: 1.45; }
 .langrow select { flex: 1; font: inherit; padding: 6px; background: var(--parch-l); color: var(--ink); border: 2px solid var(--outline); }
@@ -556,6 +556,8 @@ html.hc .alert { box-shadow: 0 0 0 2px #fff; }
 /* a skill that needs the one above it: a small pixel elbow arrow (the font has no ↳) */
 .subskill { display: inline-block; width: 9px; height: 9px; margin-right: 4px; background: var(--ink-dim); vertical-align: 0;
   clip-path: polygon(0 0, 2px 0, 2px 5px, 6px 5px, 6px 3px, 9px 6px, 6px 9px, 6px 7px, 0 7px); }
+.note.tipnote { padding: 6px 8px; background: var(--parch-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--gold); color: var(--ink); }
+.note.tipnote .px { vertical-align: -3px; margin-right: 2px; }
 </style>
 </head>
 <body>
@@ -603,7 +605,7 @@ html.hc .alert { box-shadow: 0 0 0 2px #fff; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '46';</script>
+  <script>window.SPUD_BUILD = '47';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -1698,6 +1700,8 @@ const LANG_ES = {
   "nonillion": "quintillón",
   "decillion": "mil quintillones",
   // audit
+  "Cloud save: on. Last saved just now.": "Nube: activada. Guardado hace un momento.",
+  "Cloud save: on. Last saved {0} ago.": "Nube: activada. Guardado hace {0}.",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "El día y la noche siguen tu reloj, con ventanas iluminadas y luciérnagas al oscurecer.",
   "New in Settings: high contrast, and day and night on or off.": "Nuevo en Ajustes: alto contraste, y día y noche sí o no.",
   "Turn your phone on its side to play in landscape.": "Gira el teléfono de lado para jugar en horizontal.",
@@ -1838,6 +1842,7 @@ const LANG_ES = {
   "Only plays when you tap.": "Solo se reproduce cuando tocas.",
   "Stacks up to {0} hours.": "Se acumula hasta {0} horas.",
   _pl: 's', // plural ending for words like "papa{2}"
+  _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: 'Musgoso', f: 'Musgosa' }, Whispering: { m: 'Susurrante', f: 'Susurrante' },
     Crimson: { m: 'Carmesí', f: 'Carmesí' }, Golden: { m: 'Dorado', f: 'Dorada' },
@@ -2855,6 +2860,8 @@ const LANG_PT = {
   "nonillion": "nonilhão",
   "decillion": "decilhão",
   // audit
+  "Cloud save: on. Last saved just now.": "Save na nuvem: ligado. Salvo agora mesmo.",
+  "Cloud save: on. Last saved {0} ago.": "Save na nuvem: ligado. Salvo há {0}.",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "O dia e a noite seguem o seu relógio, com janelas acesas e vaga-lumes no escuro.",
   "New in Settings: high contrast, and day and night on or off.": "Novo em Ajustes: alto contraste, e dia e noite ligado ou desligado.",
   "Turn your phone on its side to play in landscape.": "Vire o celular de lado para jogar na horizontal.",
@@ -2995,6 +3002,7 @@ const LANG_PT = {
   "Only plays when you tap.": "Só toca quando você toca.",
   "Stacks up to {0} hours.": "Acumula até {0} horas.",
   _pl: 's', // plural ending for words like "papa{2}"
+  _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "Musgoso", f: "Musgosa", mp: "Musgosos", fp: "Musgosas" },
     Whispering: { m: "Sussurrante", f: "Sussurrante", mp: "Sussurrantes", fp: "Sussurrantes" },
@@ -4016,6 +4024,8 @@ const LANG_DE = {
   "nonillion": "Quintillion",
   "decillion": "Quintilliarde",
   // audit
+  "Cloud save: on. Last saved just now.": "Cloud-Speicher: an. Gerade eben gespeichert.",
+  "Cloud save: on. Last saved {0} ago.": "Cloud-Speicher: an. Vor {0} gespeichert.",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "Tag und Nacht folgen deiner Uhr, mit hellen Fenstern und Glühwürmchen im Dunkeln.",
   "New in Settings: high contrast, and day and night on or off.": "Neu in den Einstellungen: hoher Kontrast und Tag und Nacht an oder aus.",
   "Turn your phone on its side to play in landscape.": "Dreh dein Handy zur Seite, um im Querformat zu spielen.",
@@ -4155,6 +4165,7 @@ const LANG_DE = {
   "Watch an ad: {0} Skill Coins": "Werbung ansehen: {0} Skill-Münzen",
   "Only plays when you tap.": "Läuft nur, wenn du tippst.",
   "Stacks up to {0} hours.": "Stapelbar bis {0} Stunden.",
+  _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },
   _noun: { Hollow: ['Mulde', 'e'], Acres: ['Äcker', 'e'], Terrace: ['Terrasse', 'e'], Ridge: ['Grat', 'er'], Basin: ['Becken', 'es'], Glen: ['Tal', 'es'], Commons: ['Allmende', 'e'], Bottoms: ['Auen', 'e'], Heath: ['Heide', 'e'], Orchard: ['Obstgarten', 'er'], Fen: ['Moor', 'es'], Steppe: ['Steppe', 'e'] },
   _map: (a, n) => a + n[1] + ' ' + n[0],
@@ -5155,6 +5166,8 @@ const LANG_ID = {
   "nonillion": "noniliun",
   "decillion": "desiliun",
   // audit
+  "Cloud save: on. Last saved just now.": "Simpanan awan: aktif. Baru saja disimpan.",
+  "Cloud save: on. Last saved {0} ago.": "Simpanan awan: aktif. Disimpan {0} lalu.",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "Siang dan malam mengikuti jammu, dengan jendela menyala dan kunang-kunang saat gelap.",
   "New in Settings: high contrast, and day and night on or off.": "Baru di Pengaturan: kontras tinggi, serta siang dan malam aktif atau mati.",
   "Turn your phone on its side to play in landscape.": "Miringkan ponselmu untuk bermain dalam mode lanskap.",
@@ -5294,6 +5307,7 @@ const LANG_ID = {
   "Watch an ad: {0} Skill Coins": "Tonton iklan: {0} Koin Skill",
   "Only plays when you tap.": "Hanya diputar saat kamu ketuk.",
   "Stacks up to {0} hours.": "Bisa ditumpuk sampai {0} jam.",
+  _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "Berlumut", Whispering: "Berbisik", Crimson: "Merah Tua", Golden: "Keemasan",
     Misty: "Berkabut", Sleepy: "Mengantuk", Thunder: "Petir", Emerald: "Zamrud",
@@ -6302,6 +6316,8 @@ const LANG_RU = {
   "nonillion": "нониллион",
   "decillion": "дециллион",
   // audit
+  "Cloud save: on. Last saved just now.": "Облако включено. Сохранено только что.",
+  "Cloud save: on. Last saved {0} ago.": "Облако включено. Сохранено {0} назад.",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "День и ночь идут по твоим часам: вечером горят окна и летают светлячки.",
   "New in Settings: high contrast, and day and night on or off.": "Новое в настройках: высокий контраст и смена дня и ночи.",
   "Turn your phone on its side to play in landscape.": "Поверни телефон боком, чтобы играть в горизонтальном режиме.",
@@ -6441,6 +6457,7 @@ const LANG_RU = {
   "Watch an ad: {0} Skill Coins": "Смотреть рекламу: {0} монет навыков",
   "Only plays when you tap.": "Включается, только когда нажмёшь.",
   "Stacks up to {0} hours.": "Копится до {0} ч.",
+  _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {
   Mossy: { m: "Мшистый", f: "Мшистая", p: "Мшистые" },
   Whispering: { m: "Шепчущий", f: "Шепчущая", p: "Шепчущие" },
@@ -7467,6 +7484,8 @@ const LANG_HI = {
   "nonillion": "नॉनिलियन",
   "decillion": "डेसिलियन",
   // audit
+  "Cloud save: on. Last saved just now.": "क्लाउड सेव: चालू। अभी-अभी सेव हुआ।",
+  "Cloud save: on. Last saved {0} ago.": "क्लाउड सेव: चालू। {0} पहले सेव हुआ।",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "दिन और रात आपकी घड़ी के साथ चलते हैं, अँधेरे में जलती खिड़कियाँ और जुगनू।",
   "New in Settings: high contrast, and day and night on or off.": "सेटिंग में नया: हाई कंट्रास्ट, और दिन और रात चालू या बंद।",
   "Turn your phone on its side to play in landscape.": "लैंडस्केप में खेलने के लिए फ़ोन को आड़ा घुमाएँ।",
@@ -7606,6 +7625,7 @@ const LANG_HI = {
   "Watch an ad: {0} Skill Coins": "विज्ञापन देखें: {0} हुनर सिक्के",
   "Only plays when you tap.": "सिर्फ़ आपके टैप करने पर चलता है।",
   "Stacks up to {0} hours.": "{0} घंटे तक जुड़ता है।",
+  _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },
     Whispering: { m: "फुसफुसाता", f: "फुसफुसाती" },
@@ -8632,6 +8652,8 @@ const LANG_JA = {
   "nonillion": "百穣",
   "decillion": "十溝",
   // audit
+  "Cloud save: on. Last saved just now.": "クラウドセーブ: オン。たった今保存しました。",
+  "Cloud save: on. Last saved {0} ago.": "クラウドセーブ: オン。{0}前に保存しました。",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "昼と夜が時計どおりに変わり、暗くなると窓に明かりがともり、ホタルが飛びます。",
   "New in Settings: high contrast, and day and night on or off.": "設定に追加: ハイコントラストと、昼と夜のオン・オフ。",
   "Turn your phone on its side to play in landscape.": "スマホを横にすると横画面で遊べます。",
@@ -8771,6 +8793,7 @@ const LANG_JA = {
   "Watch an ad: {0} Skill Coins": "広告を見る: スキルコイン {0}",
   "Only plays when you tap.": "タップしたときだけ再生されます。",
   "Stacks up to {0} hours.": "最大 {0} 時間まで重ねられます。",
+  _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",
     Misty: "霧の", Sleepy: "ねむりの", Thunder: "雷鳴の", Emerald: "エメラルドの",
@@ -9779,6 +9802,8 @@ const LANG_KO = {
   "nonillion": "백양",
   "decillion": "10구",
   // audit
+  "Cloud save: on. Last saved just now.": "클라우드 저장: 켜짐. 방금 저장했어요.",
+  "Cloud save: on. Last saved {0} ago.": "클라우드 저장: 켜짐. {0} 전에 저장했어요.",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "낮과 밤이 시계에 맞춰 바뀌고, 어두워지면 창문에 불이 켜지고 반딧불이가 날아요.",
   "New in Settings: high contrast, and day and night on or off.": "설정에 추가: 고대비, 그리고 낮과 밤 켜기/끄기.",
   "Turn your phone on its side to play in landscape.": "휴대폰을 옆으로 돌리면 가로 화면으로 플레이할 수 있어요.",
@@ -9918,6 +9943,7 @@ const LANG_KO = {
   "Watch an ad: {0} Skill Coins": "광고 보기: 스킬 코인 {0}",
   "Only plays when you tap.": "누를 때만 재생돼요.",
   "Stacks up to {0} hours.": "최대 {0}시간까지 쌓여요.",
+  _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: "이끼 낀", Whispering: "속삭이는", Crimson: "진홍빛", Golden: "황금빛", Misty: "안개 낀", Sleepy: "졸린", Thunder: "천둥", Emerald: "에메랄드", Dusty: "먼지 낀", Lonely: "외로운", Starlit: "별빛", Crooked: "구불구불" },
   _noun: { Hollow: "골짜기", Acres: "에이커", Terrace: "계단밭", Ridge: "산등성이", Basin: "분지", Glen: "계곡", Commons: "공유지", Bottoms: "저지대", Heath: "황야", Orchard: "과수원", Fen: "늪지", Steppe: "초원" },
   _map: (adj, noun) => `${adj} ${noun}`,
@@ -10922,6 +10948,8 @@ const LANG_ZH = {
   "nonillion": "百万亿亿亿",
   "decillion": "十亿亿亿亿",
   // audit
+  "Cloud save: on. Last saved just now.": "云存档：开启。刚刚已保存。",
+  "Cloud save: on. Last saved {0} ago.": "云存档：开启。{0}前已保存。",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "昼夜随你的时钟变化，天黑后窗户亮灯，还有萤火虫。",
   "New in Settings: high contrast, and day and night on or off.": "设置新增：高对比度，以及昼夜变化开关。",
   "Turn your phone on its side to play in landscape.": "把手机横过来，就能横屏游玩。",
@@ -11061,6 +11089,7 @@ const LANG_ZH = {
   "Watch an ad: {0} Skill Coins": "看广告：{0} 技能币",
   "Only plays when you tap.": "只在你点击时播放。",
   "Stacks up to {0} hours.": "最多可叠加 {0} 小时。",
+  _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: '青苔', Whispering: '低语', Crimson: '赤红', Golden: '金色', Misty: '薄雾', Sleepy: '瞌睡', Thunder: '雷鸣', Emerald: '翡翠', Dusty: '尘土', Lonely: '孤独', Starlit: '星光', Crooked: '弯弯' },
   _noun: { Hollow: '山谷', Acres: '田野', Terrace: '梯田', Ridge: '山脊', Basin: '盆地', Glen: '幽谷', Commons: '公地', Bottoms: '洼地', Heath: '荒原', Orchard: '果园', Fen: '沼泽', Steppe: '草原' },
   _map: (adj, noun) => `${adj}${noun}`,
@@ -11181,7 +11210,13 @@ function mapName(v) {
   if (!m) return null;
   return table._map(table._adj[m[1]] || m[1], table._noun[m[2]] || m[2]) + (m[3] || '');
 }
-const fillVal = (v) => (table && (table[v] || mapName(v))) || v;
+// Times inside text ("12s", "+60s", "3h") use the language's own units (the table's _time).
+const TIME = /^([+\-]?)(\d+(?:\.\d+)?)([hmsd])$/;
+function timeVal(v) {
+  const m = table && table._time && v.match(TIME);
+  return m && table._time[m[3]] ? m[1] + table._time[m[3]].replace('{0}', m[2]) : null;
+}
+const fillVal = (v) => (table && (table[v] || mapName(v) || timeVal(v))) || v;
 function fill(tpl, vals) { return tpl.replace(/\{(\d+)\}/g, (_, i) => (vals[+i] != null ? fillVal(vals[+i]) : '')); }
 
 // Loose match: the same words with icon and tag markers numbered differently, or bold missing.
@@ -11227,6 +11262,9 @@ function t(text) {
   if (loose) return lead + fill(loose, vals) + tail;
   // no words of its own ("[i0] {0}", "{0} / {1}"): just translate the names inside
   if (vals.length && !/\p{L}/u.test(key.replace(/\{\d+\}|\[i\d+\]|<\/?\d+>/g, ''))) return lead + fill(key, vals) + tail;
+  // an icon in front of a phrase the table has on its own ("[i0] Fullscreen mode")
+  const ic = core.match(/^(\[i\d+\] ?)(.+)$/s);
+  if (ic) { const rest = t(ic[2]); if (rest !== ic[2]) return lead + ic[1] + rest + tail; }
   if (collect) collect.add(key);
   return text;
 }
@@ -13510,7 +13548,7 @@ function drawDayNight(c, t, phase, lights, bounds) {
   const w = bounds.x1 - bounds.x0, h = bounds.y1 - bounds.y0;
   if (warm > 0.01) { c.fillStyle = `rgba(255,150,70,${(0.10 * warm).toFixed(3)})`; c.fillRect(bounds.x0, bounds.y0, w, h); }
   if (night < 0.01) return;
-  c.fillStyle = `rgba(18,28,78,${(0.26 * night).toFixed(3)})`;
+  c.fillStyle = `rgba(18,28,78,${(0.3 * night).toFixed(3)})`;
   c.fillRect(bounds.x0, bounds.y0, w, h);
   // lit windows and lanterns, with a soft glow around them
   for (const [x, y, lw, lh, kind] of lights) {
@@ -13789,11 +13827,14 @@ function countUp(el, to, fmt, prefix = '', ms = 900) {
 // ---------- achievement trophy ----------
 // A gold card slides down from the top when an achievement is earned. One at a time; tap it to
 // go and claim the reward. name and sub are English (translated here).
+// It waits while a panel or popup is open or a message is showing, so it never covers them.
 const trophies = [];
-let trophyUp = false;
+let trophyUp = false, trophyWait = 0, trophyGate = () => true;
+function setTrophyGate(fn) { trophyGate = fn; }
 function trophy(name, sub, onTap) { trophies.push({ name, sub, onTap }); nextTrophy(); }
 function nextTrophy() {
   if (trophyUp || !trophies.length) return;
+  if (!trophyGate()) { if (!trophyWait) trophyWait = setTimeout(() => { trophyWait = 0; nextTrophy(); }, 700); return; }
   const { name, sub, onTap } = trophies.shift();
   trophyUp = true;
   const b = document.createElement('button');
@@ -13857,7 +13898,7 @@ function drawDigFx(c) {
   c.globalAlpha = 1;
 }
 
-return {setCoinLanding,setCoinRefresh,coinDisplay,celebrate,countUp,trophy,digFx,soilPuff,stepDigFx,shakeOffset,drawDigFx};
+return {setCoinLanding,setCoinRefresh,coinDisplay,celebrate,countUp,setTrophyGate,trophy,digFx,soilPuff,stepDigFx,shakeOffset,drawDigFx};
 })();
 const M_life = (() => {
 // Farm life: a few grazing animals and the occasional bird. Purely decorative.
@@ -15925,9 +15966,9 @@ const { drawThemeSample } = M_themes;
 
 const { ME_GROUPS, hasAlert, anyAlert, markSeen } = M_alerts;
 
-const { LANGS, t } = M_i18n;
+const { LANGS, t, currentLang } = M_i18n;
 
-const { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp } = M_fx;
+const { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } = M_fx;
 
 const { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } = M_sprites;
 
@@ -15963,7 +16004,23 @@ let tickHandle = 0;
 const readTime = (msg) => Math.min(5500, Math.max(2000, 1500 + 45 * String(msg).length));
 // A message that is already on screen is never shown twice (repeated taps don't stack copies).
 const shownToasts = new Set();
+// While a panel is open, messages the player didn't just cause (weather, the merchant, tips) wait
+// until it closes, so they never cover the panel or its close button. Answers to a tap (a
+// purchase, "Not enough cash") still show at once. Waiting messages older than a minute are dropped.
+let lastInput = 0;
+document.addEventListener('pointerdown', () => { lastInput = performance.now(); }, true);
+document.addEventListener('keydown', () => { lastInput = performance.now(); }, true);
+const heldToasts = [];
+function releaseToasts() {
+  const now = Date.now(), list = heldToasts.splice(0).filter((h) => now - h.at < 60e3);
+  list.forEach((h, i) => setTimeout(() => toast(h.msg, h.icon, h.opts), 300 + i * 200));
+}
 function toast(msg, icon, opts = {}) {
+  if (current && performance.now() - lastInput > 800) {
+    if (!heldToasts.some((h) => h.msg === msg)) heldToasts.push({ msg, icon, opts, at: Date.now() });
+    if (heldToasts.length > 3) heldToasts.shift();
+    return;
+  }
   if (shownToasts.has(msg)) return;
   shownToasts.add(msg);
   const t = el('div', 'toast' + (opts.tip ? ' tip' : ''));
@@ -15982,6 +16039,7 @@ function toast(msg, icon, opts = {}) {
   t.style.animationDuration = life + 'ms';
   setTimeout(close, life);
 }
+setTrophyGate(() => !current && !modalOpen && !$('toasts').children.length);
 // Writes only when the content changes. Panels refresh 4x a second; rewriting a button's
 // contents while a finger is on it makes phones drop the tap.
 const setHTML = (e, html) => { if (e._html !== html) { e._html = html; e.innerHTML = html; } };
@@ -16223,11 +16281,13 @@ const plusLevels = (obj, id, n) => () => { const old = obj[id]; obj[id] = (old |
 function details(title, desc, rowsHtml, costLine) {
   modal(`<h3>${title}</h3><p class="note">${desc}</p>${rowsHtml ? `<div class="whatifs"><small>Next purchase</small>${rowsHtml}</div>` : ''}${costLine ? `<p class="note">${costLine}</p>` : ''}`, 'Close');
 }
-// once: how holding works
-function holdTip() {
-  if (G.s.holdTip || G.s.tut < 99) return; // not during the guided start: it has its own tips
-  G.s.holdTip = true; save();
-  toast('Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.', 'hand', { tip: true });
+// How holding works: a note at the top of Upgrades and Tools, the first 3 times they open
+// (inside the panel, so it never covers anything). Not during the guided start: it has its own tips.
+function holdTip(root) {
+  const n = G.s.holdTip === true ? 3 : Number(G.s.holdTip) || 0;
+  if (n >= 3 || G.s.tut < 99) return;
+  G.s.holdTip = n + 1; save();
+  root.appendChild(el('div', 'note tipnote', `${px('hand')} Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.`));
 }
 
 // The Me tab shows the player's own farmer.
@@ -16251,6 +16311,7 @@ function closeSheet() {
   current = null;
   clearInterval(tickHandle);
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.remove('on'));
+  releaseToasts();
 }
 // What a farm adds besides cash: a farmhouse upgrade (farms 2-13), then a bigger basket there
 const farmPerk = (i) => (basketBonus(i) > 0 ? `${px('basket')} Basket +${Math.round(basketBonus(i) * 100)}%` : `${px('house')} ${HOUSE_STEPS[houseTier(i)]}`);
@@ -16419,7 +16480,7 @@ function panelUpgrades() {
   };
   root.appendChild(buyModeBar(() => update()));
   root.appendChild(managerSwitch());
-  holdTip();
+  holdTip(root);
   root.appendChild(el('div', 'branch', 'Hands'));
   UPGRADES.filter((u) => u.kind === 'hand').forEach((u) => root.appendChild(mk(u)));
   root.appendChild(el('div', 'branch', 'Hauling'));
@@ -16432,7 +16493,7 @@ function panelItems() {
   const root = el('div');
   const rows = [];
   root.appendChild(buyModeBar(() => update()));
-  holdTip();
+  holdTip(root);
   root.appendChild(el('div', 'note', 'Tools dig on their own. Every 10, 25, 50, 100… owned doubles that tool. Tune-ups double it too.'));
   // Show every tool up to one past the best one owned, so later tiers are a surprise.
   const shown = (idx) => idx <= Math.max(1, ...TOOLS.map((x, i) => ((G.s.tools[x.id] || 0) > 0 ? i + 1 : 0)));
@@ -17084,7 +17145,7 @@ function buildSettings(card, done) {
   const lrow = el('div', 'setting langrow', '<span>Language</span>');
   const sel = el('select', 'langsel');
   sel.setAttribute('data-noi18n', '');
-  for (const [code, name] of [['auto', 'Automatic'], ...LANGS]) { const o = el('option', '', name); o.value = code; sel.appendChild(o); }
+  for (const [code, name] of [['auto', t('Automatic')], ...LANGS]) { const o = el('option', '', name); o.value = code; sel.appendChild(o); }
   sel.value = st.lang || 'auto';
   sel.onchange = () => { st.lang = sel.value; save(); location.reload(); };
   lrow.appendChild(sel);
@@ -17133,7 +17194,7 @@ function myStats() {
   const days = Math.max(1, Math.ceil((Date.now() - (s.created || Date.now())) / 864e5));
   const claimed = achState().filter((r) => r.claimed).length;
   const rows = [
-    ['walk', 'Time played', fmtTime(s.playTime || 0)],
+    ['walk', 'Time played', fmtTime(s.playTime || 0), true],
     ['daily', 'Days farming', fmt(days)],
     ['potato', 'Potatoes picked', fmt(Math.floor(s.total))],
     ['potato', 'Since your last Replant', fmt(Math.floor(s.runTotal))],
@@ -17186,7 +17247,7 @@ function saveBackup() {
         try { p = JSON.parse(a.s); } catch (e) { p = null; }
         if (!p) continue;
         const sum = saveSummary(p);
-        const b = el('button', 'chip autosave', `${px('check')}<span>Autosave</span><small data-noi18n>${new Date(a.t).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })} · ${px('potato')}${fmt(sum.total)} · #${sum.farm}</small>`);
+        const b = el('button', 'chip autosave', `${px('check')}<span>Autosave</span><small data-noi18n>${new Date(a.t).toLocaleString(currentLang(), { weekday: 'short', hour: '2-digit', minute: '2-digit' })} · ${px('potato')}${fmt(sum.total)} · #${sum.farm}</small>`);
         b.onclick = () => { close(); confirmReplace(p); };
         card.appendChild(b);
       }
@@ -17230,7 +17291,8 @@ function cloudSection() {
   const note = el('div', 'note');
   const btn = el('button', 'chip', '');
   box.append(note, btn);
-  const ago = (t) => { const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : `${fmtTime(s)} ago`; };
+  // one unit only ("5m ago", "2h ago"), so the sentence has one number to translate around
+  const ago = (at) => { const s = Math.round((Date.now() - at) / 1000); return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)}m ago` : `${Math.floor(s / 3600)}h ago`; };
   const draw = () => {
     if (!box.isConnected && box._drawn) return;
     box._drawn = true;
@@ -17555,7 +17617,7 @@ return {readTime,toast,backPressed,releaseModals,modal,choice,updateHud,updateMe
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
-const { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW } = M_data;
+const { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost } = M_data;
 
 const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, } = M_state;
 
@@ -17576,7 +17638,7 @@ const { initAlerts } = M_alerts;
 const { celebrate, countUp, setCoinLanding, trophy, soilPuff, stepDigFx, drawDigFx, shakeOffset } = M_fx;
 
 setCoinLanding(() => sfx.land());
-const { t, pickLang, setNames, setMapWords, startTranslating, collectKeys } = M_i18n;
+const { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } = M_i18n;
 
 const { gameNames } = M_names;
 
@@ -17665,7 +17727,7 @@ let time = 0, digT = 0, visAcc = 0, lastHint = 0, lastClearToast = -99;
 let golden = null, goldenNext = GOLDEN.every[0] / 2, goldenTipped = false;
 // Weather, the travelling merchant and pets (all decorative plus a small bonus).
 const between = ([a, b]) => a + Math.random() * (b - a);
-const stuck = { farm: -1, t: 0, told: false }; // for the Replant nudge
+const stuck = { farm: -1, t: 0, told: false, idle: 0, check: 0 }; // for the Replant nudge
 let hauledHint = null; // the haul the "your farmer is hauling" tip was shown for
 let weatherNext = between(WEATHER_TIMING.every), merchant = null, merchantNext = between(MERCHANT.every), petNext = 30, managerT = 0;
 const rain = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), v: 0.8 + Math.random() * 0.5 }));
@@ -17842,7 +17904,7 @@ function drawMerchant() {
   R('#ffffff', 1, -29 + bob, 10, 7); R('#ffffff', 3, -22 + bob, 2, 1); R('#2a1a10', 5, -27 + bob, 2, 1); R('#2a1a10', 3, -27 + bob, 1, 3); R('#2a1a10', 8, -27 + bob, 1, 3);
 }
 // Test hook, only when the game is opened as a local file (never in the app or online).
-if (location.protocol === 'file:') window.__spud = { merchant: (kind = 'boost') => { merchant = { life: MERCHANT.stays, kind }; }, weather: (k) => startWeather(k), hour: undefined };
+if (location.protocol === 'file:') window.__spud = { merchant: (kind = 'boost') => { merchant = { life: MERCHANT.stays, kind }; }, weather: (k) => startWeather(k), hour: undefined, toast: (m) => toast(m) };
 function tapMerchant() {
   const m = MERCHANT, k = merchant.kind;
   const html = k === 'boost'
@@ -17888,6 +17950,17 @@ function drawFarmer() {
     drawPet(ctx, s.look.pet, fx - 11, fy + 24, time * 0.5, 1);
     drawPlayer(ctx, s.look, fx, fy, { frame: 0, carry, facing: 1, dig: digT });
   }
+}
+
+// Is any upgrade, tool or tune-up affordable right now? (for the Replant nudge)
+function canBuyAnything() {
+  const s = G.s, c = s.cash;
+  for (const u of UPGRADES) { const l = s.upg[u.id] || 0; if (l < u.max && upgCost(u, l) <= c) return true; }
+  for (const tl of TOOLS) {
+    if (toolCost(tl, s.tools[tl.id] || 0) <= c) return true;
+    if ((s.tools[tl.id] || 0) > 0 && (s.tune[tl.id] || 0) < TUNE_MAX && tuneCost(tl, s.tune[tl.id] || 0) <= c) return true;
+  }
+  return false;
 }
 
 // ---------- achievement trophies ----------
@@ -17943,9 +18016,12 @@ function update(dt) {
   }
   // stuck on a farm for 20 minutes of play with a worthwhile Replant ready: say so, once per farm
   if (playing) {
-    if (stuck.farm !== G.s.unlockedMax) { stuck.farm = G.s.unlockedMax; stuck.t = 0; stuck.told = false; }
+    if (stuck.farm !== G.s.unlockedMax) { stuck.farm = G.s.unlockedMax; stuck.t = 0; stuck.told = false; stuck.idle = 0; }
     stuck.t += dt;
-    if (!stuck.told && stuck.t > 1200 && replantReady()) {
+    // ...or sooner, after 8 minutes with nothing at all to buy (playtests found waits near 20 minutes)
+    stuck.check -= dt;
+    if (stuck.check <= 0) { stuck.check = 1; stuck.idle = canBuyAnything() ? 0 : stuck.idle + 1; }
+    if (!stuck.told && (stuck.t > 1200 || stuck.idle > 480) && replantReady()) {
       const gain = seedsFor(G.s.runTotal) * replantMult();
       if (gain >= Math.max(1, (G.s.seeds || 0) / 2)) { stuck.told = true; toast(`Stuck on this farm? Replant in the Maps tab for +${fmt(gain)} Seed Potatoes and come back stronger.`, 'potato', { tip: true }); }
     }
@@ -18078,7 +18154,7 @@ function startGame() {
     setTimeout(() => { tt.classList.add('hide'); tt.classList.remove('fadeout'); stopTitle(); }, 380);
   } else { tt.classList.add('hide'); stopTitle(); }
   releaseModals();
-  if (G.restoredFrom) modal(`<h3>${px('check')} Farm restored</h3><p>Your save could not be read, so the game loaded your newest autosave, from:</p><p class="note" data-noi18n>${new Date(G.restoredFrom).toLocaleString()}</p>`, 'OK');
+  if (G.restoredFrom) modal(`<h3>${px('check')} Farm restored</h3><p>Your save could not be read, so the game loaded your newest autosave, from:</p><p class="note" data-noi18n>${new Date(G.restoredFrom).toLocaleString(currentLang())}</p>`, 'OK');
   whatsNew();
   // daily gift: offer it once a day, but not during the guided start
   if (calReady() && !tutorialActive() && G.s.giftOffered !== dayKey()) {
@@ -18295,7 +18371,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '46';
+const BUILD = '47';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

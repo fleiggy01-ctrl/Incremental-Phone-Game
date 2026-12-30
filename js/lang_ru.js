@@ -990,6 +990,8 @@ export const LANG_RU = {
   "nonillion": "нониллион",
   "decillion": "дециллион",
   // audit
+  "Cloud save: on. Last saved just now.": "Облако включено. Сохранено только что.",
+  "Cloud save: on. Last saved {0} ago.": "Облако включено. Сохранено {0} назад.",
   "Day and night follow your clock, with lit windows and fireflies after dark.": "День и ночь идут по твоим часам: вечером горят окна и летают светлячки.",
   "New in Settings: high contrast, and day and night on or off.": "Новое в настройках: высокий контраст и смена дня и ночи.",
   "Turn your phone on its side to play in landscape.": "Поверни телефон боком, чтобы играть в горизонтальном режиме.",
@@ -1129,6 +1131,7 @@ export const LANG_RU = {
   "Watch an ad: {0} Skill Coins": "Смотреть рекламу: {0} монет навыков",
   "Only plays when you tap.": "Включается, только когда нажмёшь.",
   "Stacks up to {0} hours.": "Копится до {0} ч.",
+  _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {
   Mossy: { m: "Мшистый", f: "Мшистая", p: "Мшистые" },
   Whispering: { m: "Шепчущий", f: "Шепчущая", p: "Шепчущие" },
