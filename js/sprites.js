@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=24';
-import { rng } from './util.js?v=24';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=27';
+import { rng } from './util.js?v=27';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -621,20 +621,22 @@ export function drawHouse(c, p, tier) {
   if (has(6)) rect(c, trim, 130, 21, 60, 1);
   if (has(10)) { rect(c, '#3a3a3a', 159, 2, 1, 7); rect(c, '#3a3a3a', 156, 3, 7, 1); rect(c, '#d4a020', 160, 1, 3, 2); }
   // porch awning
-  if (has(9)) { rect(c, p.roof, 149, 30, 22, 3); rect(c, 'rgba(0,0,0,.2)', 149, 32, 22, 1); rect(c, p.trunk, 150, 33, 1, 17); rect(c, p.trunk, 169, 33, 1, 17); }
+  if (has(9)) { rect(c, p.roof, 150, 30, 20, 3); rect(c, 'rgba(0,0,0,.2)', 150, 32, 20, 1); rect(c, p.trunk, 150, 33, 1, 17); rect(c, p.trunk, 169, 33, 1, 17); }
   // door
   rect(c, '#4a2e18', 152, 34, 16, 16); rect(c, '#6a4a2a', 153, 35, 14, 15); rect(c, '#f1c40f', 164, 42, 2, 2);
   if (has(6)) { rect(c, trim, 151, 33, 18, 1); rect(c, trim, 151, 34, 1, 16); rect(c, trim, 168, 34, 1, 16); }
-  if (has(5)) { rect(c, '#3a3a3a', 171, 36, 3, 1); rect(c, '#ffd84a', 171, 37, 3, 3); rect(c, '#fff8c0', 172, 38, 1, 1); }
-  // windows
+  // door lantern: hangs from a small bracket on the door frame (later the porch post), below the window
+  if (has(5)) { rect(c, '#3a3a3a', 169, 37, 2, 1); rect(c, '#3a3a3a', 170, 38, 3, 1); rect(c, '#ffd84a', 170, 39, 3, 3); rect(c, '#fff8c0', 171, 40, 1, 1); rect(c, '#3a3a3a', 170, 42, 3, 1); }
+  // windows: 7x7 panes with a centred cross, the same height on both sides and mirrored around
+  // the door (x 160), so shutters never touch the corner trim, the porch posts or the lantern
   const win = (x, y, shutters) => {
-    rect(c, '#bfe3f0', x, y, 8, 8); rect(c, '#6a4a2a', x + 3, y, 1, 8); rect(c, '#6a4a2a', x, y + 3, 8, 1); rect(c, 'rgba(255,255,255,.6)', x + 1, y + 1, 2, 1);
-    if (shutters) { rect(c, p.roof, x - 3, y, 2, 8); rect(c, p.roof, x + 9, y, 2, 8); }
+    rect(c, '#bfe3f0', x, y, 7, 7); rect(c, '#6a4a2a', x + 3, y, 1, 7); rect(c, '#6a4a2a', x, y + 3, 7, 1); rect(c, 'rgba(255,255,255,.6)', x + 1, y + 1, 2, 1);
+    if (shutters) { rect(c, p.roof, x - 2, y, 1, 7); rect(c, p.roof, x + 8, y, 1, 7); }
   };
   if (has(1)) win(140, 28, has(7));
-  else { rect(c, '#2a1a10', 141, 29, 6, 5); rect(c, p.wall, 143, 29, 1, 5); }
-  if (has(7)) win(174, 26, true);
-  if (has(3)) { rect(c, '#7a4a28', 139, 37, 10, 3); rect(c, '#e85a8a', 140, 36, 2, 1); rect(c, p.flower, 143, 36, 2, 1); rect(c, '#e85a8a', 146, 36, 2, 1); rect(c, '#3f9a3a', 140, 37, 8, 1); }
+  else { rect(c, '#2a1a10', 140, 29, 7, 5); rect(c, p.wall, 143, 29, 1, 5); }
+  if (has(7)) win(173, 28, true);
+  if (has(3)) { rect(c, '#7a4a28', 139, 36, 9, 3); rect(c, '#e85a8a', 140, 35, 1, 1); rect(c, p.flower, 143, 35, 1, 1); rect(c, '#e85a8a', 146, 35, 1, 1); rect(c, '#3f9a3a', 140, 36, 7, 1); }
   // potato sign
   if (has(11)) { rect(c, '#d4a020', 155, 24, 10, 8); rect(c, '#fff3a0', 155, 24, 10, 1); }
   drawPotato(c, 157, 26);
