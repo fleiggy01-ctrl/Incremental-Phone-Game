@@ -961,6 +961,9 @@ export const LANG_PT = {
   "· tier {0}": "· nível {0}",
   "· {0} at {1}": "· {0} com {1}",
   // farm names: nouns carry their gender/number (m, f, mp, fp); adjectives have all four forms
+  // trip upgrades past the fastest trip
+  "Fastest trip ({0}) · basket {1} from extra speed": "Viagem mais rápida ({0}) · cesta {1} pela velocidade extra",
+  "Fastest trip reached: extra speed adds basket size": "Viagem mais rápida alcançada: a velocidade extra aumenta a cesta",
   // shop: ad rewards
   "[i0] Ad rewards: {0} of {1} left today": "[i0] Prêmios por anúncios: restam {0} de {1} hoje",
   "Watch an ad: {0} Skill Coins": "Veja um anúncio: {0} Moedas de Habilidade",

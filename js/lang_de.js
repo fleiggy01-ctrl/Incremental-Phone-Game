@@ -964,6 +964,9 @@ export const LANG_DE = {
   s: '',
   es: '',
   // farm names: adjective stem + ending that matches the noun's gender (e / er / es)
+  // trip upgrades past the fastest trip
+  "Fastest trip ({0}) · basket {1} from extra speed": "Schnellster Weg ({0}) · Korb {1} durch Extra-Tempo",
+  "Fastest trip reached: extra speed adds basket size": "Schnellster Weg erreicht: Extra-Tempo vergrößert den Korb",
   // shop: ad rewards
   "[i0] Ad rewards: {0} of {1} left today": "[i0] Werbe-Belohnungen: noch {0} von {1} heute",
   "Watch an ad: {0} Skill Coins": "Werbung ansehen: {0} Skill-Münzen",

@@ -9,7 +9,7 @@ globalThis.Date = class extends RealDate {
   static now() { return simNow; }
 };
 
-const V = '?v=28';
+const V = '?v=29';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const { G } = S;
@@ -37,7 +37,6 @@ function shopOptions() {
   for (const u of D.UPGRADES) {
     const lvl = s.upg[u.id] || 0;
     if (lvl >= u.max) continue;
-    if (['boots', 'conveyor'].includes(u.id) && G.st.tripCapped) continue; // the game shows these as MAX
     out.push({ kind: 'upg', id: u.id, cost: D.upgCost(u, lvl) });
   }
   for (const t of D.TOOLS) {

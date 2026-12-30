@@ -960,6 +960,9 @@ export const LANG_ES = {
   "Halo": "Halo",
   "Sparkle Trail": "Estela brillante",
   "Wings": "Alas",
+  // trip upgrades past the fastest trip
+  "Fastest trip ({0}) · basket {1} from extra speed": "Viaje más rápido ({0}) · cesta {1} por la velocidad extra",
+  "Fastest trip reached: extra speed adds basket size": "Viaje más rápido alcanzado: la velocidad extra agranda la cesta",
   // shop: ad rewards
   "[i0] Ad rewards: {0} of {1} left today": "[i0] Premios por anuncios: quedan {0} de {1} hoy",
   "Watch an ad: {0} Skill Coins": "Mira un anuncio: {0} monedas de talento",

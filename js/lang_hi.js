@@ -960,6 +960,9 @@ export const LANG_HI = {
   "· cleared {0}x": "· {0} बार पूरा किया",
   "· tier {0}": "· स्तर {0}",
   "· {0} at {1}": "· {1} पर {0}",
+  // trip upgrades past the fastest trip
+  "Fastest trip ({0}) · basket {1} from extra speed": "सबसे तेज़ फेरा ({0}) · अतिरिक्त रफ़्तार से टोकरी {1}",
+  "Fastest trip reached: extra speed adds basket size": "सबसे तेज़ फेरा हो गया: अतिरिक्त रफ़्तार से टोकरी बड़ी होती है",
   // shop: ad rewards
   "[i0] Ad rewards: {0} of {1} left today": "[i0] विज्ञापन इनाम: आज {1} में से {0} बाकी",
   "Watch an ad: {0} Skill Coins": "विज्ञापन देखें: {0} हुनर सिक्के",

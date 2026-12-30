@@ -3,25 +3,25 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=28';
+} from './data.js?v=29';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult,
   calReady, calIndex, claimCal, managerOn,
-} from './state.js?v=28';
-import { fmt, fmtTime, fmtCountdown } from './util.js?v=28';
-import { drawThemeSample } from './themes.js?v=28';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=28';
-import { LANGS } from './i18n.js?v=28';
-import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites.js?v=28';
-import { loadBoard } from './leaderboard.js?v=28';
-import { px, portraitURL } from './icons.js?v=28';
-import { isNative, buzz, applySystemBars } from './native.js?v=28';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=28';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=28';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=28';
+} from './state.js?v=29';
+import { fmt, fmtTime, fmtCountdown } from './util.js?v=29';
+import { drawThemeSample } from './themes.js?v=29';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=29';
+import { LANGS } from './i18n.js?v=29';
+import { drawPlayer, drawIcon, drawPet, HOUSE_STEPS, houseTier } from './sprites.js?v=29';
+import { loadBoard } from './leaderboard.js?v=29';
+import { px, portraitURL } from './icons.js?v=29';
+import { isNative, buzz, applySystemBars } from './native.js?v=29';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=29';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=29';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=29';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -159,7 +159,6 @@ function setHaulIcon(name) {
   haulIcon = name;
   $('haulicon').innerHTML = px(name);
 }
-const TRIP_UPGRADES = ['boots', 'conveyor', 'c2'];
 // Feedback when a purchase can't happen, so a tap never looks ignored.
 let lastDenied = 0;
 function denied(btn, msg = 'Not enough cash yet') {
@@ -284,7 +283,7 @@ function panelUpgrades() {
       case 'lucky': return `${Math.round(st.critChance * 100)}% lucky dig chance, pays x${st.critMult}`;
       case 'value': return `x${st.valueMult.toFixed(2)} cash per potato`;
       case 'basket': return `Basket holds ${fmt(st.capacity)}`;
-      case 'boots': case 'conveyor': return `Round trip ${st.trip.toFixed(2)}s`;
+      case 'boots': case 'conveyor': return st.tripBonus > 1 ? `Fastest trip (${st.trip.toFixed(2)}s) · basket x${st.tripBonus.toFixed(2)} from extra speed` : `Round trip ${st.trip.toFixed(2)}s`;
       case 'hauler': return s.upg.hauler ? 'Active' : 'Not hired';
       default: return '';
     }
@@ -306,9 +305,8 @@ function panelUpgrades() {
       setHTML(row.querySelector('.lvl'), (u.max === 1 ? '' : ` Lv ${owned}`) + (isSug ? ` <span class="sug">${px('star')} Suggested</span>` : ''));
       setText(row.querySelector('.eff'), isSug ? sug.reason : effect(u.id));
       const b = bulkCost((l) => upgCost(u, l), owned, u.max, G.s.cash, buyMode);
-      const capped = TRIP_UPGRADES.includes(u.id) && G.st.tripCapped;
-      setHTML(btn, maxed ? 'MAX' : capped ? 'MAX<small>fastest trip</small>' : `Buy${b.n > 1 ? ' x' + b.n : ''}<small>${cashTag(b.total)}</small>`);
-      btn.classList.toggle('no', maxed || capped || b.total > G.s.cash);
+      setHTML(btn, maxed ? 'MAX' : `Buy${b.n > 1 ? ' x' + b.n : ''}<small>${cashTag(b.total)}</small>`);
+      btn.classList.toggle('no', maxed || b.total > G.s.cash);
     });
     return row;
   };
@@ -482,11 +480,12 @@ function panelSkills() {
       rows.push(() => {
         const st = skillState(sk.id);
         row.classList.toggle('locked', !st.unlocked);
-        const capped = TRIP_UPGRADES.includes(sk.id) && G.st.tripCapped;
+        // Swift Feet past the fastest trip: says where the extra speed goes
+        const overflow = sk.id === 'c2' && st.unlocked && G.st.tripCapped && !st.maxed;
         setText(row.querySelector('.lvl'), sk.max === Infinity ? ` Lv ${st.l}` : ` ${st.l}/${sk.max}`);
-        setText(row.querySelector('.req'), st.unlocked ? '' : sk.replant && !G.s.replants ? 'Opens after your first Replant' : `Needs ${SKILLS.find((x) => x.id === sk.req).name}`);
-        setHTML(btn, st.maxed || capped ? 'MAX' : `Learn<small>${coinTag(st.cost)}</small>`);
-        btn.classList.toggle('no', st.maxed || capped || !st.unlocked || G.s.coins < st.cost);
+        setText(row.querySelector('.req'), overflow ? 'Fastest trip reached: extra speed adds basket size' : st.unlocked ? '' : sk.replant && !G.s.replants ? 'Opens after your first Replant' : `Needs ${SKILLS.find((x) => x.id === sk.req).name}`);
+        setHTML(btn, st.maxed ? 'MAX' : `Learn<small>${coinTag(st.cost)}</small>`);
+        btn.classList.toggle('no', st.maxed || !st.unlocked || G.s.coins < st.cost);
       });
       root.appendChild(row);
     });

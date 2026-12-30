@@ -960,6 +960,9 @@ export const LANG_RU = {
 "· cleared {0}x": "· пройдено {0}x",
 "· tier {0}": "· ступень {0}",
 "· {0} at {1}": "· {0} на {1}",
+  // trip upgrades past the fastest trip
+  "Fastest trip ({0}) · basket {1} from extra speed": "Быстрейший путь ({0}) · корзина {1} за лишнюю скорость",
+  "Fastest trip reached: extra speed adds basket size": "Путь уже быстрейший: лишняя скорость увеличивает корзину",
   // shop: ad rewards
   "[i0] Ad rewards: {0} of {1} left today": "[i0] Награды за рекламу: осталось {0} из {1} сегодня",
   "Watch an ad: {0} Skill Coins": "Смотреть рекламу: {0} монет навыков",

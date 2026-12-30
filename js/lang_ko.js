@@ -960,6 +960,9 @@ export const LANG_KO = {
   "· cleared {0}x": "· {0}번 클리어",
   "· tier {0}": "· {0}단계",
   "· {0} at {1}": "· {1}에서 {0}",
+  // trip upgrades past the fastest trip
+  "Fastest trip ({0}) · basket {1} from extra speed": "가장 빠른 왕복 ({0}) · 남는 속도로 바구니 {1}",
+  "Fastest trip reached: extra speed adds basket size": "가장 빠른 왕복 달성: 남는 속도만큼 바구니가 커져요",
   // shop: ad rewards
   "[i0] Ad rewards: {0} of {1} left today": "[i0] 광고 보상: 오늘 {1}회 중 {0}회 남음",
   "Watch an ad: {0} Skill Coins": "광고 보기: 스킬 코인 {0}",
