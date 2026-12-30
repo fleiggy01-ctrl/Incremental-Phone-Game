@@ -36,7 +36,11 @@ let tickHandle = 0;
 // Messages at the top of the farm. Every one can be closed with its X (or a tap).
 // Each stays up just long enough to read: 1.5 s plus 45 ms per character, between 2 and 5.5 s.
 export const readTime = (msg) => Math.min(5500, Math.max(2000, 1500 + 45 * String(msg).length));
+// A message that is already on screen is never shown twice (repeated taps don't stack copies).
+const shownToasts = new Set();
 export function toast(msg, icon, opts = {}) {
+  if (shownToasts.has(msg)) return;
+  shownToasts.add(msg);
   const t = el('div', 'toast' + (opts.tip ? ' tip' : ''));
   if (icon) t.innerHTML = px(icon);
   t.appendChild(el('span', 'msg')).textContent = msg;
@@ -44,10 +48,11 @@ export function toast(msg, icon, opts = {}) {
   x.type = 'button';
   x.setAttribute('aria-label', 'Close tip');
   t.appendChild(x);
-  const close = () => { t.classList.add('gone'); setTimeout(() => t.remove(), 150); };
+  const close = () => { shownToasts.delete(msg); t.classList.add('gone'); setTimeout(() => t.remove(), 150); };
   t.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); close(); });
   $('toasts').appendChild(t);
-  while ($('toasts').children.length > 3) $('toasts').firstChild.remove();
+  while ($('toasts').children.length > 3) { const old = $('toasts').firstChild; if (old._msg) shownToasts.delete(old._msg); old.remove(); }
+  t._msg = msg;
   const life = readTime(msg);
   t.style.animationDuration = life + 'ms';
   setTimeout(close, life);
