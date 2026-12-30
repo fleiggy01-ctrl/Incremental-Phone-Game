@@ -965,6 +965,7 @@ export const LANG_DE = {
   es: '',
   // farm names: adjective stem + ending that matches the noun's gender (e / er / es)
   // audit
+  "Dig and haul until you have {0}, then buy {1}.": "Grabe und bring weg, bis du {0} hast, dann kauf {1}.",
   "[i0] Special offers": "[i0] Sonderangebote",
   "potatoes picked": "Kartoffeln geerntet",
   "earned": "verdient",

@@ -962,6 +962,7 @@ export const LANG_PT = {
   "· {0} at {1}": "· {0} com {1}",
   // farm names: nouns carry their gender/number (m, f, mp, fp); adjectives have all four forms
   // audit
+  "Dig and haul until you have {0}, then buy {1}.": "Cave e leve até ter {0}, depois compre {1}.",
   "[i0] Special offers": "[i0] Ofertas especiais",
   "potatoes picked": "batatas colhidas",
   "earned": "ganho",

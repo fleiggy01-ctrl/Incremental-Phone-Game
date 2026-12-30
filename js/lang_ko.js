@@ -961,6 +961,7 @@ export const LANG_KO = {
   "· tier {0}": "· {0}단계",
   "· {0} at {1}": "· {1}에서 {0}",
   // audit
+  "Dig and haul until you have {0}, then buy {1}.": "{0}이 모일 때까지 캐고 운반한 다음 {1}을 사요.",
   "[i0] Special offers": "[i0] 특별 혜택",
   "potatoes picked": "캔 감자",
   "earned": "번 돈",

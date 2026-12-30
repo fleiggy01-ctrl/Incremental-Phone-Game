@@ -77,7 +77,8 @@ FEATURES
 • A new farm theme and cosmetic in the shop every day, plus seasonal packs
 • A skill tree with four branches (Hands, Tools, Hauling and Fortune), unlocked with Skill Coins
 • Endless farms: clear 98% of a field to unlock the next one, each paying more per potato
-• A farmhouse that gets a little nicer on every new farm
+• A farmhouse that gets nicer on every new farm, and you choose its windows, flower boxes and lanterns
+• Later farms each come with a bigger basket
 • Dress up your farmer: unlock hair styles, hats, colours and outfits as you pick
 • Daily challenges with streak bonuses, and 29 achievements to collect
 • A daily gift calendar, weather, a travelling merchant and animals you can pat
@@ -86,6 +87,7 @@ FEATURES
 • Keep earning while you're away, and double it when you come back if you like
 • Cows, sheep and chickens wander the farm; birds drift by
 • Original relaxing music, plays offline, no accounts
+• Play in English, Español, Português, Deutsch, Bahasa Indonesia, Русский, हिन्दी, 日本語, 한국어 or 简体中文
 • Optional: a Starter Pack, the Spud Jar, Skill Coin packs, seasonal and daily themes and outfits in the Shop. Ads only play when you choose to watch one for a reward
 
 Made by Busted Plugger Studios.

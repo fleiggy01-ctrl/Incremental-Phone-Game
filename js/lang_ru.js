@@ -961,6 +961,7 @@ export const LANG_RU = {
 "· tier {0}": "· ступень {0}",
 "· {0} at {1}": "· {0} на {1}",
   // audit
+  "Dig and haul until you have {0}, then buy {1}.": "Копай и отвози, пока не будет {0}, потом купи {1}.",
   "[i0] Special offers": "[i0] Особые предложения",
   "potatoes picked": "картошки собрано",
   "earned": "заработано",

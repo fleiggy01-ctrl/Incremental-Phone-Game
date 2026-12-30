@@ -961,6 +961,7 @@ export const LANG_ID = {
   "· tier {0}": "· tingkat {0}",
   "· {0} at {1}": "· {0} di {1}",
   // audit
+  "Dig and haul until you have {0}, then buy {1}.": "Gali dan angkut sampai punya {0}, lalu beli {1}.",
   "[i0] Special offers": "[i0] Penawaran spesial",
   "potatoes picked": "kentang dipetik",
   "earned": "didapat",

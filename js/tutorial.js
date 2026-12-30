@@ -1,14 +1,19 @@
 // Guided first five minutes: a bouncing arrow and a short tip for each step.
 // Steps advance on their own when the player does the thing. G.s.tut: 0..5, then 99 when done.
-import { G, save } from './state.js?v=41';
+import { G, save } from './state.js?v=42';
+import { UPGRADES, upgCost } from './data.js?v=42';
 
 const $ = (id) => document.getElementById(id);
 // target: CSS selector, or 'field' for the potato field. done(): has the player done it?
+// wait(): while the step can't be done yet (not enough cash), a different tip and target.
+const gripCost = () => upgCost(UPGRADES.find((u) => u.id === 'grip'), 0);
 const STEPS = [
   { text: 'Tap the field to dig potatoes!', target: 'field', done: (s) => s.taps >= 5 },
   { text: 'Tap Haul to carry your basket to the storehouse and sell it.', target: '#haul', done: (s) => s.trips >= 1 },
   { text: 'You earned cash! Open Upgrades.', target: '#tabs [data-tab="upgrades"]', done: (s, open) => open === 'upgrades' || (s.upg.grip || 0) > 0 },
-  { text: 'Buy Strong Grip to dig more potatoes with every tap.', target: '[data-upg="grip"] .buy', done: (s) => (s.upg.grip || 0) > 0 },
+  { text: 'Buy Strong Grip to dig more potatoes with every tap.', target: '[data-upg="grip"] .buy', done: (s) => (s.upg.grip || 0) > 0,
+    // the first haul is often a few dollars short: say how much is needed, and point back at the field
+    wait: (s, open) => (s.cash >= gripCost() ? null : { text: `Dig and haul until you have $${gripCost()}, then buy Strong Grip.`, target: open ? '#sheetclose' : G.s.carried > 0 ? '#haul' : 'field' }) },
   { text: 'Dig and haul until you have $25, then open Tools.', target: '#tabs [data-tab="items"]', done: (s, open) => open === 'items' || (s.tools.pitchfork || 0) > 0 },
   { text: 'Buy a Pitchfork. Tools dig for you, even while you rest!', target: '[data-tool="pitchfork"] .buy:not(.alt)', done: (s) => (s.tools.pitchfork || 0) > 0 },
 ];
@@ -27,12 +32,13 @@ export function tickTutorial(openTab) {
     return tickTutorial(openTab);
   }
   if (!$('title').classList.contains('hide') || !$('modal').hidden) { if (el) el.hidden = true; return; }
+  const now = (step.wait && step.wait(G.s, openTab)) || step;
   let r;
-  if (step.target === 'field') {
+  if (now.target === 'field') {
     const c = $('game').getBoundingClientRect();
     r = { left: c.left + c.width * 0.35, top: c.top + c.height * 0.5, width: c.width * 0.3, height: 10 };
   } else {
-    const t = document.querySelector(step.target);
+    const t = document.querySelector(now.target);
     // a target inside a closed panel: point at nothing until it's visible
     if (!t || !t.offsetParent) { if (el) el.hidden = true; return; }
     r = t.getBoundingClientRect();
@@ -45,7 +51,7 @@ export function tickTutorial(openTab) {
     document.getElementById('app').appendChild(el);
   }
   el.hidden = false;
-  el.querySelector('span').textContent = step.text;
+  el.querySelector('span').textContent = now.text;
   const app = $('app').getBoundingClientRect();
   const cx = r.left + r.width / 2 - app.left, top = r.top - app.top;
   const arrow = el.querySelector('.tutarrow'), bubble = el.querySelector('.tutbubble');
