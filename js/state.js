@@ -1,9 +1,9 @@
 // Game state and all rules. No DOM access here so it can be tested in Node.
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
-  GOLDEN, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
-} from './data.js?v=22';
-import { rng, dayKey, fmt } from './util.js?v=22';
+  GOLDEN, ACHIEVEMENTS, eventNow, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
+} from './data.js?v=23';
+import { rng, dayKey, fmt } from './util.js?v=23';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -32,7 +32,11 @@ export function newState() {
     look: { ...DEFAULT_LOOK },
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
     settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false },
-    seenIntro: false,
+    seenIntro: false, eventSeen: 0,
+    boostUntil: 0,       // ad boost: cash x2 until this time (ms)
+    jar: 0, jarLevel: 0, // Spud Jar
+    ach: {},             // achievements claimed: id -> true
+    rushes: 0, bestStreak: 0,
   };
 }
 
@@ -55,18 +59,20 @@ export function recalc() {
   const sk = (id) => lvl(s.skills, id), up = (id) => lvl(s.upg, id);
   st.seedMult = 1 + SEED_BONUS * (s.seeds || 0);
   st.rush = G.rushUntil > Date.now() ? GOLDEN.mult : 1; // Golden Rush: tools and basket x5
-  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult * (1 + 0.1 * sk('L1'));
+  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult * Math.pow(1.05, sk('L1'));
   st.critChance = Math.min(0.75, 0.03 + 0.02 * up('lucky') + 0.03 * sk('h2'));
   st.critMult = 5 + sk('h3');
-  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult * (1 + 0.1 * sk('L3')) * st.rush);
+  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult * Math.pow(1.05, sk('L3')) * st.rush);
   const rawTrip = 5 * Math.pow(0.9, up('boots')) * Math.pow(0.85, up('conveyor')) * Math.pow(0.94, sk('c2'));
   st.trip = Math.max(TRIP_MIN, rawTrip);
   st.tripCapped = rawTrip <= TRIP_MIN;
   st.dual = sk('c3') > 0;
   // most potatoes per second the basket and trips can carry to the storehouse
   st.hauler = up('hauler') > 0;
-  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2')) * (1 + 0.1 * sk('L4'));
-  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * (1 + 0.1 * sk('L2')) * st.rush;
+  st.boost = (s.boostUntil || 0) > Date.now() ? SHOP.boost.mult : 1;
+  st.starter = ownsProduct(SHOP.starter.id) ? SHOP.starter.cashMult : 1;
+  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2')) * Math.pow(1.05, sk('L4')) * st.boost * st.starter;
+  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * Math.pow(1.05, sk('L2')) * st.rush;
   st.toolRates = {};
   st.toolRate = 0;
   TOOLS.forEach((t, idx) => {
@@ -147,6 +153,7 @@ export function tap() {
   if (got > 0 && Math.random() < COIN_CHANCE) {
     coin = coinValue(s.map);
     s.coins += coin;
+    fillJar(coin);
     s.coinsFound++;
     dailyAdd('coin', 1);
   }
@@ -175,6 +182,7 @@ function deliver() {
 export function tick(dt) {
   const s = G.s;
   if (G.st.rush > 1 && G.rushUntil <= Date.now()) recalc(); // Golden Rush ended
+  if (G.st.boost > 1 && (s.boostUntil || 0) <= Date.now()) recalc(); // cash boost ended
   if (G.haul) {
     G.haul.t += dt;
     if (!G.haul.delivered && G.haul.t >= G.haul.dur / 2) { G.haul.delivered = true; deliver(); }
@@ -294,9 +302,19 @@ export function setMap(i) {
 
 // ---------- Golden Rush ----------
 G.rushUntil = 0;
-export function startRush(now = Date.now()) { G.rushUntil = now + GOLDEN.rush * 1000; recalc(); emit('rush'); }
+export function startRush(now = Date.now()) { G.rushUntil = now + GOLDEN.rush * 1000; G.rushExtended = false; G.s.rushes = (G.s.rushes || 0) + 1; recalc(); emit('rush'); }
+// ad reward: one extra minute, once per rush
+export function extendRush(now = Date.now()) {
+  if (G.rushUntil <= now || G.rushExtended) return false;
+  G.rushUntil += SHOP.rushAdSec * 1000; G.rushExtended = true; return true;
+}
+// how often golden potatoes sprout (seconds), and from which farm: the festival doubles it
+export function goldenTiming(now = Date.now()) {
+  const fest = eventNow(now) && eventNow(now).id === 'golden';
+  return { every: fest ? GOLDEN.every.map((x) => x / 2) : GOLDEN.every, fromMap: fest ? 0 : GOLDEN.fromMap };
+}
 export const rushLeft = (now = Date.now()) => Math.max(0, (G.rushUntil - now) / 1000);
-export const goldenUnlocked = () => G.s.unlockedMax >= GOLDEN.fromMap;
+export const goldenUnlocked = (now = Date.now()) => G.s.unlockedMax >= goldenTiming(now).fromMap;
 
 // ---------- suggested upgrade ----------
 // The one upgrade most worth buying next, with a reason, or null. Used for the Upgrades alert.
@@ -318,9 +336,10 @@ export function suggestedUpgrade() {
 // lifetime potatoes are kept; cash, upgrades, tools, tune-ups and farms are not.
 export const seedsFor = (runTotal) => Math.floor(Math.sqrt(Math.max(0, runTotal) / 1e12));
 export const replantReady = () => G.s.unlockedMax >= REPLANT_AT && seedsFor(G.s.runTotal) >= 1;
+export const replantMult = (now = Date.now()) => (eventNow(now) && eventNow(now).id === 'seeds' ? 2 : 1);
 export function replant() {
   if (!replantReady()) return 0;
-  const s = G.s, gain = seedsFor(s.runTotal);
+  const s = G.s, gain = seedsFor(s.runTotal) * replantMult();
   s.bestMap = Math.max(s.bestMap, s.unlockedMax);
   s.seeds += gain;
   s.replants++;
@@ -330,6 +349,46 @@ export function replant() {
   mapState(0);
   emit('replant', { gain, reward: s.replants <= PRESTIGE_MAX ? prestigeItem(s.replants) : null });
   return gain;
+}
+
+// ---------- cash boost (rewarded ad) ----------
+export function addBoost(now = Date.now()) {
+  const b = SHOP.boost, s = G.s;
+  const from = Math.max(now, s.boostUntil || 0);
+  s.boostUntil = Math.min(now + b.maxHours * 3600e3, from + b.hours * 3600e3);
+  recalc();
+  return s.boostUntil - now;
+}
+export const boostLeft = (now = Date.now()) => Math.max(0, ((G.s.boostUntil || 0) - now) / 1000);
+export const canBoost = (now = Date.now()) => boostLeft(now) < SHOP.boost.maxHours * 3600 - 60;
+// welcome back: an ad doubles the cash earned while away
+export function creditOfflineDouble(off) {
+  if (!off || !(off.cash > 0) || off.doubled) return 0;
+  off.doubled = true; G.s.cash += off.cash; return off.cash;
+}
+
+// ---------- Spud Jar ----------
+// Fills with every Skill Coin earned in play (digging, challenges, achievements), up to its size.
+export const jarCap = () => SHOP.jar.cap + SHOP.jar.capPerLevel * (G.s.jarLevel || 0);
+export const jarPayout = () => Math.floor((G.s.jar || 0) * (1 + SHOP.jar.bonusPerLevel * (G.s.jarLevel || 0)));
+export const jarReady = () => (G.s.jar || 0) >= SHOP.jar.min;
+export function fillJar(n) { G.s.jar = Math.min(jarCap(), (G.s.jar || 0) + n); }
+
+// ---------- achievements ----------
+export function achExtra() {
+  const allLooks = UNLOCKS.length;
+  return { looks: unlockedCount(), allLooks, toolsOwned: TOOLS.every((t) => (G.s.tools[t.id] || 0) > 0) };
+}
+export function achState() {
+  const x = achExtra();
+  return ACHIEVEMENTS.map((a) => ({ a, done: !!a.test(G.s, G.st, x), claimed: !!(G.s.ach && G.s.ach[a.id]) }));
+}
+export const achClaimable = () => achState().filter((r) => r.done && !r.claimed).length;
+export function claimAch(id) {
+  const r = achState().find((x) => x.a.id === id);
+  if (!r || !r.done || r.claimed) return 0;
+  G.s.ach[id] = true; G.s.coins += r.a.coins; fillJar(r.a.coins);
+  return r.a.coins;
 }
 
 // ---------- daily challenges ----------
@@ -362,10 +421,11 @@ export const dailyReward = (t) =>
 export function claimDaily(i) {
   const t = G.s.daily.tasks[i];
   if (!t || t.claimed || t.prog < t.target) return 0;
-  if (!G.s.daily.streakCounted) { G.s.daily.streak++; G.s.daily.streakCounted = true; }
+  if (!G.s.daily.streakCounted) { G.s.daily.streak++; G.s.daily.streakCounted = true; G.s.bestStreak = Math.max(G.s.bestStreak || 0, G.s.daily.streak); }
   t.claimed = true;
   const r = dailyReward(t);
   G.s.coins += r;
+  fillJar(r);
   return r;
 }
 
@@ -420,10 +480,11 @@ const levels = (o) => {
 // Repairs anything in a loaded save that could break the game (bad numbers, out-of-range maps).
 function validate() {
   const s = G.s, base = newState();
-  for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap'])
+  for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap', 'boostUntil', 'jar', 'jarLevel', 'rushes', 'bestStreak'])
     s[k] = Math.max(0, num(s[k]));
   for (const k of ['seed', 'created', 'lastSeen']) s[k] = num(s[k], base[k]);
   s.unlockedMax = Math.max(0, Math.floor(num(s.unlockedMax)));
+  if (!s.ach || typeof s.ach !== 'object') s.ach = {};
   s.seeds = Math.floor(s.seeds); s.replants = Math.floor(s.replants);
   s.bestMap = Math.max(Math.floor(s.bestMap), s.unlockedMax);
   s.runTotal = Math.min(s.runTotal, s.total);
@@ -487,6 +548,7 @@ export function loadIap() {
   G.iap = {
     owned: arr(p && p.owned), credited: arr(p && p.credited), firstUsed: arr(p && p.firstUsed),
     ads: p && p.ads && typeof p.ads.day === 'string' ? { day: p.ads.day, count: Math.max(0, Math.floor(num(p.ads.count))) } : { day: '', count: 0 },
+    synced: !!(p && p.synced),
   };
 }
 export function saveIap() { try { localStorage.setItem(IAP_KEY, JSON.stringify(G.iap)); } catch (e) { /* ignore */ } }
@@ -495,8 +557,27 @@ export const ownsProduct = (id) => G.iap.owned.includes(id);
 export function grantProducts(ids) {
   let changed = false;
   for (const id of ids) if (!G.iap.owned.includes(id)) { G.iap.owned.push(id); changed = true; }
-  if (changed) saveIap();
+  if (changed) { saveIap(); recalc(); } // the Starter Pack changes cash per potato
   return changed;
+}
+// First time the store's purchase history is read on this install: consumables in it (coin packs,
+// Spud Jars) were already credited on the phone that bought them, so only remember them.
+// Without this, reinstalling the game would hand out every coin pack again.
+export function syncLedger(txIds) {
+  if (G.iap.synced) return false;
+  for (const id of txIds) if (id && !G.iap.credited.includes(id)) G.iap.credited.push(id);
+  if (G.iap.credited.length > 500) G.iap.credited.splice(0, G.iap.credited.length - 500);
+  G.iap.synced = true; saveIap();
+  return true;
+}
+// Spud Jar bought: pay out what's in it (with its level bonus), once per Google transaction.
+export function creditJar(transactionId) {
+  if (!transactionId || G.iap.credited.includes(transactionId)) return 0;
+  G.iap.credited.push(transactionId);
+  const coins = jarPayout();
+  G.s.coins += coins; G.s.jar = 0; G.s.jarLevel = (G.s.jarLevel || 0) + 1;
+  saveIap(); save();
+  return coins;
 }
 // Coin pack bought: credit it once per Google transaction. Returns the coins added (0 if already credited).
 export function creditCoinPurchase(productId, transactionId) {
@@ -517,11 +598,17 @@ export function adsLeftToday() {
   const today = dayKey();
   return G.iap.ads.day === today ? Math.max(0, SHOP.adsPerDay - G.iap.ads.count) : SHOP.adsPerDay;
 }
-export function creditAdReward() {
-  if (adsLeftToday() <= 0) return 0;
+// Uses one of today's ads (every kind of rewarded ad shares the daily cap). False if none are left.
+export function useAd() {
+  if (adsLeftToday() <= 0) return false;
   const today = dayKey();
   if (G.iap.ads.day !== today) G.iap.ads = { day: today, count: 0 };
   G.iap.ads.count++;
+  saveIap();
+  return true;
+}
+export function creditAdReward() {
+  if (!useAd()) return 0;
   G.s.coins += SHOP.adCoins;
   saveIap(); save();
   return SHOP.adCoins;

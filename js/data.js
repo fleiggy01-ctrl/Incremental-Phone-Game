@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=22';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=23';
 
 export const GAME = {
   name: 'Spudillion',
@@ -77,10 +77,10 @@ export const SKILLS = [
   { id: 'f2', b: 'luck',  name: 'Golden Spuds',    desc: '+10% cash per potato',         max: 10, base: 3, growth: 1.6,  req: 'f1' },
   { id: 'f3', b: 'luck',  name: 'Offline Dreams',  desc: 'Offline tools work 15 points harder (base 50%)',        max: 5,  base: 4, growth: 1.7,  req: 'f1' },
   // Legend: opens after the first Replant, no level cap. Somewhere to spend Skill Coins once the tree is full.
-  { id: 'L1', b: 'legend', name: 'Legendary Hands',  desc: '+10% hand dig power per level',  max: Infinity, base: 15, growth: 1.12, replant: true },
-  { id: 'L2', b: 'legend', name: 'Legendary Tools',  desc: '+10% power for all tools per level', max: Infinity, base: 15, growth: 1.12, replant: true },
-  { id: 'L3', b: 'legend', name: 'Legendary Basket', desc: '+10% basket size per level',     max: Infinity, base: 15, growth: 1.12, replant: true },
-  { id: 'L4', b: 'legend', name: 'Legendary Market', desc: '+10% cash per potato per level', max: Infinity, base: 15, growth: 1.12, replant: true },
+  { id: 'L1', b: 'legend', name: 'Legendary Hands',  desc: 'Hand dig power x1.05 per level',     max: Infinity, base: 15, growth: 1.05, replant: true },
+  { id: 'L2', b: 'legend', name: 'Legendary Tools',  desc: 'All tools x1.05 per level',          max: Infinity, base: 15, growth: 1.05, replant: true },
+  { id: 'L3', b: 'legend', name: 'Legendary Basket', desc: 'Basket size x1.05 per level',        max: Infinity, base: 15, growth: 1.05, replant: true },
+  { id: 'L4', b: 'legend', name: 'Legendary Market', desc: 'Cash per potato x1.05 per level',    max: Infinity, base: 15, growth: 1.05, replant: true },
   { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% Skill Coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
 ];
 export const skillCost = (s, lvl) => Math.min(1e300, Math.ceil(s.base * Math.pow(s.growth, lvl)));
@@ -101,7 +101,7 @@ export const LOOK_OPTS = {
   hair: ['short', 'long', 'ponytail', 'bun', 'curly', 'braids', 'mohawk', 'bald'],
   hairColor: HAIRC,
   hat: ['none', 'straw', 'cap', 'beanie', 'bandana', 'cowboy', 'sunhat', 'tophat', 'crown', 'pirate', 'chef', 'wizard', 'flowercrown',
-    'dragonhat', 'earmuffs', 'sharkhood', 'dinohood', 'captain', 'fairyband', 'acorn', 'safari', 'propeller', 'rainhat', 'visor', 'nightcap', 'bunnyears', 'robohelm'],
+    'goldstraw', 'dragonhat', 'earmuffs', 'sharkhood', 'dinohood', 'captain', 'fairyband', 'acorn', 'safari', 'propeller', 'rainhat', 'visor', 'nightcap', 'bunnyears', 'robohelm'],
   hatColor: CLOTH,
   shirt: CLOTH,
   pattern: ['plain', 'plaid', 'stripes'],
@@ -192,7 +192,7 @@ export function unlockName(key) {
     case 'hairColor': return `${HAIR_NAMES[v]} hair colour`;
     case 'hair': return `${cap(v)} hair style`;
     case 'hat': return { cap: 'Cap', beanie: 'Beanie', bandana: 'Bandana', cowboy: 'Cowboy hat', sunhat: 'Sun hat', tophat: 'Top hat', crown: 'Potato crown',
-      pirate: 'Pirate hat', chef: "Chef's hat", wizard: 'Wizard hat', flowercrown: 'Flower crown', ...DAILY_HAT_NAMES }[v];
+      pirate: 'Pirate hat', chef: "Chef's hat", wizard: 'Wizard hat', flowercrown: 'Flower crown', goldstraw: 'Golden straw hat', ...DAILY_HAT_NAMES }[v];
     case 'pattern': return `${cap(v)} shirt`;
     case 'length': return 'Short overalls';
     case 'extra': return { scarf: 'Scarf', glasses: 'Glasses', freckles: 'Freckles', shades: 'Sunglasses', bowtie: 'Bow tie', eyepatch: 'Eye patch', ...DAILY_EXTRA_NAMES }[v];
@@ -219,7 +219,7 @@ export const DAILY_THEMES = [
   { theme: 'moonlit', name: 'Moonlit Night Farm', desc: 'A big moon, stars and fireflies, with owls and sleepy sheep.' },
   { theme: 'blossom', name: 'Cherry Blossom Farm', desc: 'Cherry trees, tulips and drifting petals, with lambs and bunnies.' },
   { theme: 'robots', name: 'Robot Farm', desc: 'Gears, solar panels and drones, with robot cows and hens.' },
-].map((t) => ({ ...t, id: `dtheme_${t.theme}`, grants: [`theme:${t.theme}`], price: 'A$9.99' }));
+].map((t) => ({ ...t, id: `dtheme_${t.theme}`, grants: [`theme:${t.theme}`], price: 'A$4.99' }));
 // Themes tied to a real date skip the daily rotation: they're on sale from 14 days before the date
 // until the end of the day after it (AEST), every year.
 // Lunar New Year (first day of the first lunar month), 2026-2050:
@@ -260,13 +260,20 @@ export const isDaily = (id) => DAILY_IDS.has(id);
 // bigger packs. The first purchase of each pack uses its "_first" product at 10% off.
 // Cosmetics bought here can't be unlocked any other way, and outfit/seasonal pieces aren't sold alone.
 export const SHOP = {
+  // 100 Skill Coins per A$4.99, a small starter pack, and bigger bonuses on bigger packs
   coinPacks: [
+    { id: 'coins_25', coins: 25, bonus: 0, price: 'A$1.49', firstPrice: 'A$1.34' },
     { id: 'coins_100', coins: 100, bonus: 0, price: 'A$4.99', firstPrice: 'A$4.49' },
-    { id: 'coins_210', coins: 210, bonus: 5, price: 'A$9.99', firstPrice: 'A$8.99' },
-    { id: 'coins_440', coins: 440, bonus: 10, price: 'A$19.99', firstPrice: 'A$17.99' },
-    { id: 'coins_600', coins: 600, bonus: 20, price: 'A$24.99', firstPrice: 'A$22.49' },
-    { id: 'coins_1500', coins: 1500, bonus: 50, price: 'A$49.99', firstPrice: 'A$44.99' },
+    { id: 'coins_250', coins: 250, bonus: 25, price: 'A$9.99', firstPrice: 'A$8.99' },
+    { id: 'coins_560', coins: 560, bonus: 40, price: 'A$19.99', firstPrice: 'A$17.99' },
+    { id: 'coins_750', coins: 750, bonus: 50, price: 'A$24.99', firstPrice: 'A$22.49' },
+    { id: 'coins_1750', coins: 1750, bonus: 75, price: 'A$49.99', firstPrice: 'A$44.99' },
   ],
+  // one-time: doubles cash per potato forever, plus a hat that can't be got any other way
+  starter: { id: 'starter_pack', name: 'Starter Pack', desc: 'Double cash for every potato, forever, plus the Golden straw hat.', grants: ['hat:goldstraw'], price: 'A$4.99', fromMap: 1, cashMult: 2 },
+  // Spud Jar: fills with 1 Skill Coin for every Skill Coin you earn in play; buy it to open it
+  jar: { id: 'spud_jar', price: 'A$2.99', min: 60, cap: 300, capPerLevel: 50, bonusPerLevel: 0.1 },
+
   seasons: [
     { id: 'season_christmas', name: 'Christmas', desc: 'A snowy farm with twinkling lights, plus a Santa suit.', grants: ['outfit:santa', 'theme:christmas'], price: 'A$9.99' },
     { id: 'season_easter', name: 'Easter', desc: 'Painted eggs and spring flowers, plus an Easter bunny suit.', grants: ['outfit:bunny', 'theme:easter'], price: 'A$9.99' },
@@ -294,10 +301,12 @@ export const SHOP = {
     { id: 'item_eyepatch', name: 'Eye patch', grants: ['extra:eyepatch'], price: 'A$2.99' },
   ],
   adCoins: 2,       // coins per rewarded ad
-  adsPerDay: 10,    // daily cap on rewarded ads
+  adsPerDay: 10,    // daily cap on all rewarded ads together
+  boost: { mult: 2, hours: 4, maxHours: 8 }, // ad: double cash for 4 hours (stacks to 8)
+  rushAdSec: 60,    // ad: add 60 s to a Golden Rush, once per rush
 };
 export const firstId = (packId) => packId + '_first';
-export const COSMETIC_PRODUCTS = [...SHOP.seasons, ...SHOP.themes, ...SHOP.outfits, ...SHOP.items, ...DAILY_THEMES, ...DAILY_ITEMS];
+export const COSMETIC_PRODUCTS = [...SHOP.seasons, ...SHOP.themes, ...SHOP.outfits, ...SHOP.items, ...DAILY_THEMES, ...DAILY_ITEMS, SHOP.starter];
 
 // ---- When seasonal packs are on sale (AEST): from 14 days before the holiday to its end ----
 // Returns { start, end } in ms for the window that is open at `now` or the next one to open.
@@ -326,7 +335,7 @@ export function productAvailable(id, now = Date.now()) {
 }
 // look key ('hat:pirate') -> product that grants it
 export const PREMIUM = new Map(COSMETIC_PRODUCTS.flatMap((p) => p.grants.map((g) => [g, p.id])));
-export const ALL_PRODUCT_IDS = [...SHOP.coinPacks.flatMap((p) => [p.id, firstId(p.id)]), ...COSMETIC_PRODUCTS.map((p) => p.id)];
+export const ALL_PRODUCT_IDS = [...SHOP.coinPacks.flatMap((p) => [p.id, firstId(p.id)]), SHOP.jar.id, ...COSMETIC_PRODUCTS.map((p) => p.id)];
 
 // ---- Hidden coins: a flat 1% chance on every hand dig. Nothing changes the chance. ----
 export const COIN_CHANCE = 0.01;
@@ -412,3 +421,36 @@ export const DAILY_TEMPLATES = [
   { id: 'buy',     text: (n) => `Buy ${n} upgrades or tools`,            target: () => 5 },
   { id: 'coin',    text: (n) => `Find ${n} hidden Skill Coins while digging`,    target: () => 2 },
 ];
+
+// ---- Weekend events (free, AEST Saturday and Sunday), alternating each week ----
+export const EVENTS = {
+  seeds: { name: 'Double Seed Potatoes weekend', desc: 'Replant this weekend for twice the Seed Potatoes.' },
+  golden: { name: 'Golden Potato Festival', desc: 'Golden potatoes sprout twice as often, on every farm.' },
+};
+export function eventNow(now = Date.now()) {
+  const d = new Date(now + 10 * 3600e3), dow = d.getUTCDay();  // AEST
+  if (dow !== 6 && dow !== 0) return null;
+  const sat = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - (dow === 0 ? 1 : 0)) - 10 * 3600e3;
+  const week = Math.floor((sat + 10 * 3600e3) / (7 * 86400e3));
+  const id = week % 2 ? 'seeds' : 'golden';
+  return { id, ...EVENTS[id], ends: sat + 2 * 86400e3 };
+}
+
+// ---- Achievements: one-time Skill Coin rewards ----
+// test(s, st, x): s = save, st = derived stats, x = { looks, allLooks, toolsOwned } computed by the game
+const big = (n) => (n < 1e6 ? n.toLocaleString('en') : fmt(n).replace('.00', ''));
+const A = (id, name, desc, coins, test) => ({ id, name, desc, coins, test });
+export const ACHIEVEMENTS = [
+  ...[[1e3, 5], [1e6, 10], [1e9, 20], [1e12, 30], [1e18, 50], [1e24, 75], [1e30, 100]].map(([n, c], i) =>
+    A(`pick${i}`, ['First Harvest', 'Spud Millionaire', 'Billion-Spud Farmer', 'Trillion Tater', 'Potato Magnate', 'Tuber Tycoon', 'Potato Empire'][i], `Pick ${big(n)} potatoes in total`, c, (s) => s.total >= n)),
+  ...[[5, 10], [10, 20], [20, 30], [30, 50], [40, 75]].map(([n, c]) => A(`farm${n}`, `Farm ${n}`, `Reach farm ${n}`, c, (s) => Math.max(s.unlockedMax, s.bestMap || 0) + 1 >= n)),
+  ...[[1, 15], [10, 30], [25, 50], [50, 75], [100, 150]].map(([n, c]) => A(`replant${n}`, n === 1 ? 'Fresh Start' : `Replanted x${n}`, n === 1 ? 'Replant for the first time' : `Replant ${n} times`, c, (s) => (s.replants || 0) >= n)),
+  ...[[1e3, 5], [1e4, 15], [1e5, 40]].map(([n, c]) => A(`taps${n}`, ['Green Thumbs', 'Dirt Under the Nails', 'Iron Grip'][Math.log10(n) - 3], `Dig ${big(n)} times by hand`, c, (s) => s.taps >= n)),
+  ...[[10, 10], [100, 40]].map(([n, c]) => A(`coins${n}`, n === 10 ? 'Coin Finder' : 'Treasure Hunter', `Find ${n} hidden Skill Coins`, c, (s) => s.coinsFound >= n)),
+  ...[[7, 20], [30, 60]].map(([n, c]) => A(`streak${n}`, n === 7 ? 'Week of Work' : 'Month of Harvests', `Reach a ${n}-day daily challenge streak`, c, (s) => (s.bestStreak || 0) >= n)),
+  ...[[1, 10], [50, 40]].map(([n, c]) => A(`rush${n}`, n === 1 ? 'Gold Rush' : 'Golden Touch', n === 1 ? 'Start a Golden Rush' : `Start ${n} Golden Rushes`, c, (s) => (s.rushes || 0) >= n)),
+  A('tools', 'Full Toolshed', 'Own at least one of every tool', 75, (s, st, x) => x.toolsOwned),
+  A('looks', 'Dressed for Success', 'Unlock every look you can get by picking', 50, (s, st, x) => x.looks >= x.allLooks),
+  A('hauler', 'Hired Help', 'Hire the Hired Hauler', 5, (s) => (s.upg.hauler || 0) > 0),
+];
+

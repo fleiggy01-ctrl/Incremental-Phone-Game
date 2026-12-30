@@ -6,12 +6,12 @@
 //   collection MANUAL_ONLY, diagnostics off, ad tracking off.
 // - AdMob: non-personalised ads only (npa), Google's consent form where the law requires it, and an
 //   ad only ever plays after the player taps "Watch an ad".
-import { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId, productAvailable, isDaily, seasonWindow } from './data.js?v=22';
+import { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId, productAvailable, isDaily, seasonWindow } from './data.js?v=23';
 import {
   G, grantProducts, ownsProduct, creditCoinPurchase, firstDiscountAvailable, markFirstUsed,
-  adsLeftToday, creditAdReward,
-} from './state.js?v=22';
-import { isNative } from './native.js?v=22';
+  adsLeftToday, creditAdReward, useAd, creditJar, syncLedger, jarReady, addBoost, extendRush, creditOfflineDouble,
+} from './state.js?v=23';
+import { isNative } from './native.js?v=23';
 
 // RevenueCat public SDK key. "test_" keys use RevenueCat's Test Store (no real money).
 // Before release, replace with the Google Play key from RevenueCat (starts with "goog_").
@@ -77,10 +77,13 @@ function applyCustomerInfo(info) {
   const active = (info.entitlements && info.entitlements.active) || {};
   for (const id of Object.keys(active)) if (COSMETIC_IDS.has(id)) owned.push(id);
   const txs = Array.isArray(info.nonSubscriptionTransactions) ? info.nonSubscriptionTransactions : [];
+  // fresh install: old consumable orders were credited on the phone that bought them
+  syncLedger(txs.filter((t) => COIN_IDS.has(t.productIdentifier) || t.productIdentifier === SHOP.jar.id).map((t) => t.transactionIdentifier));
   const credited = [];
   for (const tx of txs) {
     const id = tx.productIdentifier;
     if (COSMETIC_IDS.has(id)) owned.push(id);
+    else if (id === SHOP.jar.id) { const c = creditJar(tx.transactionIdentifier); if (c) credited.push(c); }
     else if (COIN_IDS.has(id)) {
       const coins = creditCoinPurchase(id, tx.transactionIdentifier);
       if (coins) credited.push(coins);
@@ -136,6 +139,7 @@ export async function buy(productId) {
   if (COSMETIC_IDS.has(productId) && ownsProduct(productId)) return { ok: true, owned: true };
   const product = shop.products.get(productId);
   if (!product) return { ok: false, message: purchaseErrorMessage({ code: ERR.UNAVAILABLE }) };
+  if (productId === SHOP.jar.id && !jarReady()) return { ok: false, message: `The Spud Jar opens once it holds ${SHOP.jar.min} Skill Coins.` };
   if (shop.busy) return { ok: false, message: null };
   shop.busy = true; changed();
   try {
@@ -146,7 +150,10 @@ export async function buy(productId) {
     }
     const res = await Purchases.purchaseStoreProduct({ product });
     let coins = 0;
-    if (COIN_IDS.has(productId)) {
+    if (productId === SHOP.jar.id) {
+      const txId = res.transaction && res.transaction.transactionIdentifier;
+      if (txId) coins = creditJar(txId);
+    } else if (COIN_IDS.has(productId)) {
       // credit by Google's order id; if it is missing, the matching transaction in customerInfo credits it
       const txId = res.transaction && res.transaction.transactionIdentifier;
       if (txId) coins = creditCoinPurchase(productId, txId);
@@ -216,8 +223,9 @@ async function loadAd() {
   }
   changed();
 }
-// Only ever called from the player's tap on "Watch an ad".
-export async function watchAd() {
+// Plays one rewarded ad. Only ever called from the player's tap on a "Watch" button.
+// Resolves { ok, message } and calls reward() only if the ad was watched to the end.
+async function rewardedAd(reward, notFinished = 'Watch the whole ad to get the reward.') {
   const { AdMob } = P();
   if (!AdMob) return { ok: false, message: 'Ads are available in the Android app.' };
   if (adsLeftToday() <= 0) return { ok: false, message: 'That is all the ads for today. Come back tomorrow!' };
@@ -226,11 +234,10 @@ export async function watchAd() {
   if (shop.adBusy) return { ok: false, message: null };
   shop.adBusy = true; changed();
   try {
-    const reward = await AdMob.showRewardVideoAd();
+    const done = await AdMob.showRewardVideoAd();
     shop.adReady = false;
-    if (!reward) return { ok: false, message: 'Watch the whole ad to earn Skill Coins.' };
-    const coins = creditAdReward();
-    return { ok: coins > 0, coins };
+    if (!done) return { ok: false, message: notFinished };
+    return { ok: true, ...reward() };
   } catch (e) {
     shop.adReady = false;
     return { ok: false, message: 'The ad could not play. Try again in a moment.' };
@@ -239,6 +246,11 @@ export async function watchAd() {
     loadAd(); // get the next one ready
   }
 }
+export const watchAd = () => rewardedAd(() => ({ coins: creditAdReward() }), 'Watch the whole ad to earn Skill Coins.');
+export const watchBoostAd = () => rewardedAd(() => (useAd() ? (addBoost(), { message: `Cash x${SHOP.boost.mult}! Your boost is running.` }) : {}));
+export const watchRushAd = () => rewardedAd(() => (useAd() && extendRush() ? { message: `Golden Rush +${SHOP.rushAdSec} seconds!` } : {}));
+export const watchOfflineAd = (off) => rewardedAd(() => (useAd() ? { cash: creditOfflineDouble(off) } : {}));
+export const adsAvailable = () => isNative && shop.consentOk && adsLeftToday() > 0;
 
 // The random RevenueCat ID for this copy of the game, for support emails (e.g. data deletion).
 export async function supportId() {

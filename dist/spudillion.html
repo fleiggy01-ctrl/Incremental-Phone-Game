@@ -73,7 +73,7 @@ button:focus-visible { outline: 3px solid var(--gold-l); outline-offset: 1px; }
 .bar { position: relative; flex: 1; height: 16px; background: var(--wood-dd); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); }
 .bar i { position: absolute; inset: 2px auto 2px 2px; width: 0; max-width: calc(100% - 4px); background: var(--green); box-shadow: inset 0 3px 0 var(--green-l), inset 0 -2px 0 var(--green-d); }
 .bar em { position: absolute; inset: 0; text-align: center; font-style: normal; font-size: 11px; line-height: 16px; color: var(--cream); text-shadow: 1px 1px 0 var(--outline); }
-#canvaswrap { flex: 1; min-height: 0; overflow: hidden; box-shadow: 0 3px 0 var(--outline), 0 -3px 0 var(--outline); }
+#canvaswrap { position: relative; flex: 1; min-height: 0; overflow: hidden; box-shadow: 0 3px 0 var(--outline), 0 -3px 0 var(--outline); }
 #game { width: 100%; height: 100%; image-rendering: pixelated; touch-action: none; display: block; }
 #haul { position: relative; margin: 6px 8px; padding: 12px; border: 0; overflow: hidden; font-size: 16px; color: var(--cream);
   background: var(--planks), var(--wood); clip-path: var(--notch-lg);
@@ -315,6 +315,19 @@ h2, h3, #sheettitle, .branch, .big, .buy, .chip, .seg button, .subtabs button, #
 .chip.hattoggle.on .px { opacity: 1; }
 /* five Me sub-tabs must fit on one row: size the labels to the screen */
 .subtabs button { font-size: clamp(9px, 2.75vw, 12px); letter-spacing: 0; padding-left: 1px; padding-right: 1px; }
+/* welcome back summary */
+.wb { display: flex; gap: 8px; justify-content: center; margin: 6px 0 10px; }
+.wb > div { flex: 1; background: var(--parch-l); padding: 8px 4px; clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--parch-dd); display: grid; justify-items: center; gap: 2px; }
+.wb .px { width: 22px; height: 22px; }
+.wb b { font-family: var(--pixel); font-size: 20px; }
+.wb small { color: var(--ink-dim); font-size: 11px; }
+/* golden rush ad button, over the top of the field */
+#rushad { position: absolute; left: 50%; transform: translateX(-50%); bottom: 10px; z-index: 6; white-space: nowrap; background: var(--gold); color: var(--outline);
+  font-family: var(--pixel); font-size: 14px; padding: 7px 12px 9px; border: 0; clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline), inset 0 -3px 0 2px var(--gold-d); animation: pulse .7s infinite alternate; }
+.row.starter { box-shadow: inset 0 0 0 2px var(--outline), inset 0 0 0 4px var(--gold); background: #fff3c8; }
+.note.event { background: #e8f4ff; color: #1f3f6a; padding: 6px 8px; clip-path: var(--notch); box-shadow: inset 0 0 0 2px #3a7ae0; }
+.note.event .px { width: 12px; height: 12px; vertical-align: -2px; }
+.row.jar .bar { margin: 4px 0 2px; }
 </style>
 </head>
 <body>
@@ -332,7 +345,7 @@ h2, h3, #sheettitle, .branch, .big, .buy, .chip, .seg button, .subtabs button, #
         <span id="mapname">Home Garden</span>
         <div class="bar"><i id="mapfill"></i><em id="mappct">0%</em></div>
       </div>
-      <div id="canvaswrap"><canvas id="game" width="192" height="300"></canvas></div>
+      <div id="canvaswrap"><canvas id="game" width="192" height="300"></canvas><button id="rushad" type="button" hidden>Watch an ad: +60s Golden Rush</button></div>
       <button id="haul" type="button"><i id="haulfill"></i><span id="haulicon" data-icon="basket"></span><span id="haultext">Basket empty</span></button>
       <div id="toasts" aria-live="polite"></div>
     </main>
@@ -362,7 +375,7 @@ h2, h3, #sheettitle, .branch, .big, .buy, .chip, .seg button, .subtabs button, #
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '22';</script>
+  <script>window.SPUD_BUILD = '23';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -527,10 +540,10 @@ const SKILLS = [
   { id: 'f2', b: 'luck',  name: 'Golden Spuds',    desc: '+10% cash per potato',         max: 10, base: 3, growth: 1.6,  req: 'f1' },
   { id: 'f3', b: 'luck',  name: 'Offline Dreams',  desc: 'Offline tools work 15 points harder (base 50%)',        max: 5,  base: 4, growth: 1.7,  req: 'f1' },
   // Legend: opens after the first Replant, no level cap. Somewhere to spend Skill Coins once the tree is full.
-  { id: 'L1', b: 'legend', name: 'Legendary Hands',  desc: '+10% hand dig power per level',  max: Infinity, base: 15, growth: 1.12, replant: true },
-  { id: 'L2', b: 'legend', name: 'Legendary Tools',  desc: '+10% power for all tools per level', max: Infinity, base: 15, growth: 1.12, replant: true },
-  { id: 'L3', b: 'legend', name: 'Legendary Basket', desc: '+10% basket size per level',     max: Infinity, base: 15, growth: 1.12, replant: true },
-  { id: 'L4', b: 'legend', name: 'Legendary Market', desc: '+10% cash per potato per level', max: Infinity, base: 15, growth: 1.12, replant: true },
+  { id: 'L1', b: 'legend', name: 'Legendary Hands',  desc: 'Hand dig power x1.05 per level',     max: Infinity, base: 15, growth: 1.05, replant: true },
+  { id: 'L2', b: 'legend', name: 'Legendary Tools',  desc: 'All tools x1.05 per level',          max: Infinity, base: 15, growth: 1.05, replant: true },
+  { id: 'L3', b: 'legend', name: 'Legendary Basket', desc: 'Basket size x1.05 per level',        max: Infinity, base: 15, growth: 1.05, replant: true },
+  { id: 'L4', b: 'legend', name: 'Legendary Market', desc: 'Cash per potato x1.05 per level',    max: Infinity, base: 15, growth: 1.05, replant: true },
   { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% Skill Coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
 ];
 const skillCost = (s, lvl) => Math.min(1e300, Math.ceil(s.base * Math.pow(s.growth, lvl)));
@@ -551,7 +564,7 @@ const LOOK_OPTS = {
   hair: ['short', 'long', 'ponytail', 'bun', 'curly', 'braids', 'mohawk', 'bald'],
   hairColor: HAIRC,
   hat: ['none', 'straw', 'cap', 'beanie', 'bandana', 'cowboy', 'sunhat', 'tophat', 'crown', 'pirate', 'chef', 'wizard', 'flowercrown',
-    'dragonhat', 'earmuffs', 'sharkhood', 'dinohood', 'captain', 'fairyband', 'acorn', 'safari', 'propeller', 'rainhat', 'visor', 'nightcap', 'bunnyears', 'robohelm'],
+    'goldstraw', 'dragonhat', 'earmuffs', 'sharkhood', 'dinohood', 'captain', 'fairyband', 'acorn', 'safari', 'propeller', 'rainhat', 'visor', 'nightcap', 'bunnyears', 'robohelm'],
   hatColor: CLOTH,
   shirt: CLOTH,
   pattern: ['plain', 'plaid', 'stripes'],
@@ -642,7 +655,7 @@ function unlockName(key) {
     case 'hairColor': return `${HAIR_NAMES[v]} hair colour`;
     case 'hair': return `${cap(v)} hair style`;
     case 'hat': return { cap: 'Cap', beanie: 'Beanie', bandana: 'Bandana', cowboy: 'Cowboy hat', sunhat: 'Sun hat', tophat: 'Top hat', crown: 'Potato crown',
-      pirate: 'Pirate hat', chef: "Chef's hat", wizard: 'Wizard hat', flowercrown: 'Flower crown', ...DAILY_HAT_NAMES }[v];
+      pirate: 'Pirate hat', chef: "Chef's hat", wizard: 'Wizard hat', flowercrown: 'Flower crown', goldstraw: 'Golden straw hat', ...DAILY_HAT_NAMES }[v];
     case 'pattern': return `${cap(v)} shirt`;
     case 'length': return 'Short overalls';
     case 'extra': return { scarf: 'Scarf', glasses: 'Glasses', freckles: 'Freckles', shades: 'Sunglasses', bowtie: 'Bow tie', eyepatch: 'Eye patch', ...DAILY_EXTRA_NAMES }[v];
@@ -669,7 +682,7 @@ const DAILY_THEMES = [
   { theme: 'moonlit', name: 'Moonlit Night Farm', desc: 'A big moon, stars and fireflies, with owls and sleepy sheep.' },
   { theme: 'blossom', name: 'Cherry Blossom Farm', desc: 'Cherry trees, tulips and drifting petals, with lambs and bunnies.' },
   { theme: 'robots', name: 'Robot Farm', desc: 'Gears, solar panels and drones, with robot cows and hens.' },
-].map((t) => ({ ...t, id: `dtheme_${t.theme}`, grants: [`theme:${t.theme}`], price: 'A$9.99' }));
+].map((t) => ({ ...t, id: `dtheme_${t.theme}`, grants: [`theme:${t.theme}`], price: 'A$4.99' }));
 // Themes tied to a real date skip the daily rotation: they're on sale from 14 days before the date
 // until the end of the day after it (AEST), every year.
 // Lunar New Year (first day of the first lunar month), 2026-2050:
@@ -710,13 +723,20 @@ const isDaily = (id) => DAILY_IDS.has(id);
 // bigger packs. The first purchase of each pack uses its "_first" product at 10% off.
 // Cosmetics bought here can't be unlocked any other way, and outfit/seasonal pieces aren't sold alone.
 const SHOP = {
+  // 100 Skill Coins per A$4.99, a small starter pack, and bigger bonuses on bigger packs
   coinPacks: [
+    { id: 'coins_25', coins: 25, bonus: 0, price: 'A$1.49', firstPrice: 'A$1.34' },
     { id: 'coins_100', coins: 100, bonus: 0, price: 'A$4.99', firstPrice: 'A$4.49' },
-    { id: 'coins_210', coins: 210, bonus: 5, price: 'A$9.99', firstPrice: 'A$8.99' },
-    { id: 'coins_440', coins: 440, bonus: 10, price: 'A$19.99', firstPrice: 'A$17.99' },
-    { id: 'coins_600', coins: 600, bonus: 20, price: 'A$24.99', firstPrice: 'A$22.49' },
-    { id: 'coins_1500', coins: 1500, bonus: 50, price: 'A$49.99', firstPrice: 'A$44.99' },
+    { id: 'coins_250', coins: 250, bonus: 25, price: 'A$9.99', firstPrice: 'A$8.99' },
+    { id: 'coins_560', coins: 560, bonus: 40, price: 'A$19.99', firstPrice: 'A$17.99' },
+    { id: 'coins_750', coins: 750, bonus: 50, price: 'A$24.99', firstPrice: 'A$22.49' },
+    { id: 'coins_1750', coins: 1750, bonus: 75, price: 'A$49.99', firstPrice: 'A$44.99' },
   ],
+  // one-time: doubles cash per potato forever, plus a hat that can't be got any other way
+  starter: { id: 'starter_pack', name: 'Starter Pack', desc: 'Double cash for every potato, forever, plus the Golden straw hat.', grants: ['hat:goldstraw'], price: 'A$4.99', fromMap: 1, cashMult: 2 },
+  // Spud Jar: fills with 1 Skill Coin for every Skill Coin you earn in play; buy it to open it
+  jar: { id: 'spud_jar', price: 'A$2.99', min: 60, cap: 300, capPerLevel: 50, bonusPerLevel: 0.1 },
+
   seasons: [
     { id: 'season_christmas', name: 'Christmas', desc: 'A snowy farm with twinkling lights, plus a Santa suit.', grants: ['outfit:santa', 'theme:christmas'], price: 'A$9.99' },
     { id: 'season_easter', name: 'Easter', desc: 'Painted eggs and spring flowers, plus an Easter bunny suit.', grants: ['outfit:bunny', 'theme:easter'], price: 'A$9.99' },
@@ -744,10 +764,12 @@ const SHOP = {
     { id: 'item_eyepatch', name: 'Eye patch', grants: ['extra:eyepatch'], price: 'A$2.99' },
   ],
   adCoins: 2,       // coins per rewarded ad
-  adsPerDay: 10,    // daily cap on rewarded ads
+  adsPerDay: 10,    // daily cap on all rewarded ads together
+  boost: { mult: 2, hours: 4, maxHours: 8 }, // ad: double cash for 4 hours (stacks to 8)
+  rushAdSec: 60,    // ad: add 60 s to a Golden Rush, once per rush
 };
 const firstId = (packId) => packId + '_first';
-const COSMETIC_PRODUCTS = [...SHOP.seasons, ...SHOP.themes, ...SHOP.outfits, ...SHOP.items, ...DAILY_THEMES, ...DAILY_ITEMS];
+const COSMETIC_PRODUCTS = [...SHOP.seasons, ...SHOP.themes, ...SHOP.outfits, ...SHOP.items, ...DAILY_THEMES, ...DAILY_ITEMS, SHOP.starter];
 
 // ---- When seasonal packs are on sale (AEST): from 14 days before the holiday to its end ----
 // Returns { start, end } in ms for the window that is open at `now` or the next one to open.
@@ -776,7 +798,7 @@ function productAvailable(id, now = Date.now()) {
 }
 // look key ('hat:pirate') -> product that grants it
 const PREMIUM = new Map(COSMETIC_PRODUCTS.flatMap((p) => p.grants.map((g) => [g, p.id])));
-const ALL_PRODUCT_IDS = [...SHOP.coinPacks.flatMap((p) => [p.id, firstId(p.id)]), ...COSMETIC_PRODUCTS.map((p) => p.id)];
+const ALL_PRODUCT_IDS = [...SHOP.coinPacks.flatMap((p) => [p.id, firstId(p.id)]), SHOP.jar.id, ...COSMETIC_PRODUCTS.map((p) => p.id)];
 
 // ---- Hidden coins: a flat 1% chance on every hand dig. Nothing changes the chance. ----
 const COIN_CHANCE = 0.01;
@@ -863,11 +885,44 @@ const DAILY_TEMPLATES = [
   { id: 'coin',    text: (n) => `Find ${n} hidden Skill Coins while digging`,    target: () => 2 },
 ];
 
-return {GAME,W,H,GRID,DOOR,HOME,TOOLS,MILESTONES,TUNE_MAX,UPGRADES,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,PRESTIGE_MAX,PRESTIGE_FAMILIES,PRESTIGE_MATERIALS,PRESTIGE_PETS,prestigeItem,PRESTIGE_ITEMS,PRESTIGE_SLOTS,prestigeFor,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,DAILY_THEMES,THEME_DATES,DATED_THEMES,DAILY_ITEMS,dailyTheme,ROTATING_THEMES,dailyItem,dailyEnds,isDaily,SHOP,firstId,COSMETIC_PRODUCTS,seasonWindow,productAvailable,PREMIUM,ALL_PRODUCT_IDS,COIN_CHANCE,coinValue,GOLDEN,DECOR_SIZE,mapTarget,mapValue,mapDef,DAILY_TEMPLATES};
+// ---- Weekend events (free, AEST Saturday and Sunday), alternating each week ----
+const EVENTS = {
+  seeds: { name: 'Double Seed Potatoes weekend', desc: 'Replant this weekend for twice the Seed Potatoes.' },
+  golden: { name: 'Golden Potato Festival', desc: 'Golden potatoes sprout twice as often, on every farm.' },
+};
+function eventNow(now = Date.now()) {
+  const d = new Date(now + 10 * 3600e3), dow = d.getUTCDay();  // AEST
+  if (dow !== 6 && dow !== 0) return null;
+  const sat = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - (dow === 0 ? 1 : 0)) - 10 * 3600e3;
+  const week = Math.floor((sat + 10 * 3600e3) / (7 * 86400e3));
+  const id = week % 2 ? 'seeds' : 'golden';
+  return { id, ...EVENTS[id], ends: sat + 2 * 86400e3 };
+}
+
+// ---- Achievements: one-time Skill Coin rewards ----
+// test(s, st, x): s = save, st = derived stats, x = { looks, allLooks, toolsOwned } computed by the game
+const big = (n) => (n < 1e6 ? n.toLocaleString('en') : fmt(n).replace('.00', ''));
+const A = (id, name, desc, coins, test) => ({ id, name, desc, coins, test });
+const ACHIEVEMENTS = [
+  ...[[1e3, 5], [1e6, 10], [1e9, 20], [1e12, 30], [1e18, 50], [1e24, 75], [1e30, 100]].map(([n, c], i) =>
+    A(`pick${i}`, ['First Harvest', 'Spud Millionaire', 'Billion-Spud Farmer', 'Trillion Tater', 'Potato Magnate', 'Tuber Tycoon', 'Potato Empire'][i], `Pick ${big(n)} potatoes in total`, c, (s) => s.total >= n)),
+  ...[[5, 10], [10, 20], [20, 30], [30, 50], [40, 75]].map(([n, c]) => A(`farm${n}`, `Farm ${n}`, `Reach farm ${n}`, c, (s) => Math.max(s.unlockedMax, s.bestMap || 0) + 1 >= n)),
+  ...[[1, 15], [10, 30], [25, 50], [50, 75], [100, 150]].map(([n, c]) => A(`replant${n}`, n === 1 ? 'Fresh Start' : `Replanted x${n}`, n === 1 ? 'Replant for the first time' : `Replant ${n} times`, c, (s) => (s.replants || 0) >= n)),
+  ...[[1e3, 5], [1e4, 15], [1e5, 40]].map(([n, c]) => A(`taps${n}`, ['Green Thumbs', 'Dirt Under the Nails', 'Iron Grip'][Math.log10(n) - 3], `Dig ${big(n)} times by hand`, c, (s) => s.taps >= n)),
+  ...[[10, 10], [100, 40]].map(([n, c]) => A(`coins${n}`, n === 10 ? 'Coin Finder' : 'Treasure Hunter', `Find ${n} hidden Skill Coins`, c, (s) => s.coinsFound >= n)),
+  ...[[7, 20], [30, 60]].map(([n, c]) => A(`streak${n}`, n === 7 ? 'Week of Work' : 'Month of Harvests', `Reach a ${n}-day daily challenge streak`, c, (s) => (s.bestStreak || 0) >= n)),
+  ...[[1, 10], [50, 40]].map(([n, c]) => A(`rush${n}`, n === 1 ? 'Gold Rush' : 'Golden Touch', n === 1 ? 'Start a Golden Rush' : `Start ${n} Golden Rushes`, c, (s) => (s.rushes || 0) >= n)),
+  A('tools', 'Full Toolshed', 'Own at least one of every tool', 75, (s, st, x) => x.toolsOwned),
+  A('looks', 'Dressed for Success', 'Unlock every look you can get by picking', 50, (s, st, x) => x.looks >= x.allLooks),
+  A('hauler', 'Hired Help', 'Hire the Hired Hauler', 5, (s) => (s.upg.hauler || 0) > 0),
+];
+
+
+return {GAME,W,H,GRID,DOOR,HOME,TOOLS,MILESTONES,TUNE_MAX,UPGRADES,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,PRESTIGE_MAX,PRESTIGE_FAMILIES,PRESTIGE_MATERIALS,PRESTIGE_PETS,prestigeItem,PRESTIGE_ITEMS,PRESTIGE_SLOTS,prestigeFor,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,DAILY_THEMES,THEME_DATES,DATED_THEMES,DAILY_ITEMS,dailyTheme,ROTATING_THEMES,dailyItem,dailyEnds,isDaily,SHOP,firstId,COSMETIC_PRODUCTS,seasonWindow,productAvailable,PREMIUM,ALL_PRODUCT_IDS,COIN_CHANCE,coinValue,GOLDEN,DECOR_SIZE,mapTarget,mapValue,mapDef,DAILY_TEMPLATES,EVENTS,eventNow,ACHIEVEMENTS};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
-const { TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS, GOLDEN, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX, } = M_data;
+const { TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS, GOLDEN, ACHIEVEMENTS, eventNow, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX, } = M_data;
 
 const { rng, dayKey, fmt } = M_util;
 
@@ -899,7 +954,11 @@ function newState() {
     look: { ...DEFAULT_LOOK },
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
     settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false },
-    seenIntro: false,
+    seenIntro: false, eventSeen: 0,
+    boostUntil: 0,       // ad boost: cash x2 until this time (ms)
+    jar: 0, jarLevel: 0, // Spud Jar
+    ach: {},             // achievements claimed: id -> true
+    rushes: 0, bestStreak: 0,
   };
 }
 
@@ -922,18 +981,20 @@ function recalc() {
   const sk = (id) => lvl(s.skills, id), up = (id) => lvl(s.upg, id);
   st.seedMult = 1 + SEED_BONUS * (s.seeds || 0);
   st.rush = G.rushUntil > Date.now() ? GOLDEN.mult : 1; // Golden Rush: tools and basket x5
-  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult * (1 + 0.1 * sk('L1'));
+  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult * Math.pow(1.05, sk('L1'));
   st.critChance = Math.min(0.75, 0.03 + 0.02 * up('lucky') + 0.03 * sk('h2'));
   st.critMult = 5 + sk('h3');
-  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult * (1 + 0.1 * sk('L3')) * st.rush);
+  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult * Math.pow(1.05, sk('L3')) * st.rush);
   const rawTrip = 5 * Math.pow(0.9, up('boots')) * Math.pow(0.85, up('conveyor')) * Math.pow(0.94, sk('c2'));
   st.trip = Math.max(TRIP_MIN, rawTrip);
   st.tripCapped = rawTrip <= TRIP_MIN;
   st.dual = sk('c3') > 0;
   // most potatoes per second the basket and trips can carry to the storehouse
   st.hauler = up('hauler') > 0;
-  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2')) * (1 + 0.1 * sk('L4'));
-  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * (1 + 0.1 * sk('L2')) * st.rush;
+  st.boost = (s.boostUntil || 0) > Date.now() ? SHOP.boost.mult : 1;
+  st.starter = ownsProduct(SHOP.starter.id) ? SHOP.starter.cashMult : 1;
+  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2')) * Math.pow(1.05, sk('L4')) * st.boost * st.starter;
+  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * Math.pow(1.05, sk('L2')) * st.rush;
   st.toolRates = {};
   st.toolRate = 0;
   TOOLS.forEach((t, idx) => {
@@ -1014,6 +1075,7 @@ function tap() {
   if (got > 0 && Math.random() < COIN_CHANCE) {
     coin = coinValue(s.map);
     s.coins += coin;
+    fillJar(coin);
     s.coinsFound++;
     dailyAdd('coin', 1);
   }
@@ -1042,6 +1104,7 @@ function deliver() {
 function tick(dt) {
   const s = G.s;
   if (G.st.rush > 1 && G.rushUntil <= Date.now()) recalc(); // Golden Rush ended
+  if (G.st.boost > 1 && (s.boostUntil || 0) <= Date.now()) recalc(); // cash boost ended
   if (G.haul) {
     G.haul.t += dt;
     if (!G.haul.delivered && G.haul.t >= G.haul.dur / 2) { G.haul.delivered = true; deliver(); }
@@ -1161,9 +1224,19 @@ function setMap(i) {
 
 // ---------- Golden Rush ----------
 G.rushUntil = 0;
-function startRush(now = Date.now()) { G.rushUntil = now + GOLDEN.rush * 1000; recalc(); emit('rush'); }
+function startRush(now = Date.now()) { G.rushUntil = now + GOLDEN.rush * 1000; G.rushExtended = false; G.s.rushes = (G.s.rushes || 0) + 1; recalc(); emit('rush'); }
+// ad reward: one extra minute, once per rush
+function extendRush(now = Date.now()) {
+  if (G.rushUntil <= now || G.rushExtended) return false;
+  G.rushUntil += SHOP.rushAdSec * 1000; G.rushExtended = true; return true;
+}
+// how often golden potatoes sprout (seconds), and from which farm: the festival doubles it
+function goldenTiming(now = Date.now()) {
+  const fest = eventNow(now) && eventNow(now).id === 'golden';
+  return { every: fest ? GOLDEN.every.map((x) => x / 2) : GOLDEN.every, fromMap: fest ? 0 : GOLDEN.fromMap };
+}
 const rushLeft = (now = Date.now()) => Math.max(0, (G.rushUntil - now) / 1000);
-const goldenUnlocked = () => G.s.unlockedMax >= GOLDEN.fromMap;
+const goldenUnlocked = (now = Date.now()) => G.s.unlockedMax >= goldenTiming(now).fromMap;
 
 // ---------- suggested upgrade ----------
 // The one upgrade most worth buying next, with a reason, or null. Used for the Upgrades alert.
@@ -1185,9 +1258,10 @@ function suggestedUpgrade() {
 // lifetime potatoes are kept; cash, upgrades, tools, tune-ups and farms are not.
 const seedsFor = (runTotal) => Math.floor(Math.sqrt(Math.max(0, runTotal) / 1e12));
 const replantReady = () => G.s.unlockedMax >= REPLANT_AT && seedsFor(G.s.runTotal) >= 1;
+const replantMult = (now = Date.now()) => (eventNow(now) && eventNow(now).id === 'seeds' ? 2 : 1);
 function replant() {
   if (!replantReady()) return 0;
-  const s = G.s, gain = seedsFor(s.runTotal);
+  const s = G.s, gain = seedsFor(s.runTotal) * replantMult();
   s.bestMap = Math.max(s.bestMap, s.unlockedMax);
   s.seeds += gain;
   s.replants++;
@@ -1197,6 +1271,46 @@ function replant() {
   mapState(0);
   emit('replant', { gain, reward: s.replants <= PRESTIGE_MAX ? prestigeItem(s.replants) : null });
   return gain;
+}
+
+// ---------- cash boost (rewarded ad) ----------
+function addBoost(now = Date.now()) {
+  const b = SHOP.boost, s = G.s;
+  const from = Math.max(now, s.boostUntil || 0);
+  s.boostUntil = Math.min(now + b.maxHours * 3600e3, from + b.hours * 3600e3);
+  recalc();
+  return s.boostUntil - now;
+}
+const boostLeft = (now = Date.now()) => Math.max(0, ((G.s.boostUntil || 0) - now) / 1000);
+const canBoost = (now = Date.now()) => boostLeft(now) < SHOP.boost.maxHours * 3600 - 60;
+// welcome back: an ad doubles the cash earned while away
+function creditOfflineDouble(off) {
+  if (!off || !(off.cash > 0) || off.doubled) return 0;
+  off.doubled = true; G.s.cash += off.cash; return off.cash;
+}
+
+// ---------- Spud Jar ----------
+// Fills with every Skill Coin earned in play (digging, challenges, achievements), up to its size.
+const jarCap = () => SHOP.jar.cap + SHOP.jar.capPerLevel * (G.s.jarLevel || 0);
+const jarPayout = () => Math.floor((G.s.jar || 0) * (1 + SHOP.jar.bonusPerLevel * (G.s.jarLevel || 0)));
+const jarReady = () => (G.s.jar || 0) >= SHOP.jar.min;
+function fillJar(n) { G.s.jar = Math.min(jarCap(), (G.s.jar || 0) + n); }
+
+// ---------- achievements ----------
+function achExtra() {
+  const allLooks = UNLOCKS.length;
+  return { looks: unlockedCount(), allLooks, toolsOwned: TOOLS.every((t) => (G.s.tools[t.id] || 0) > 0) };
+}
+function achState() {
+  const x = achExtra();
+  return ACHIEVEMENTS.map((a) => ({ a, done: !!a.test(G.s, G.st, x), claimed: !!(G.s.ach && G.s.ach[a.id]) }));
+}
+const achClaimable = () => achState().filter((r) => r.done && !r.claimed).length;
+function claimAch(id) {
+  const r = achState().find((x) => x.a.id === id);
+  if (!r || !r.done || r.claimed) return 0;
+  G.s.ach[id] = true; G.s.coins += r.a.coins; fillJar(r.a.coins);
+  return r.a.coins;
 }
 
 // ---------- daily challenges ----------
@@ -1229,10 +1343,11 @@ const dailyReward = (t) =>
 function claimDaily(i) {
   const t = G.s.daily.tasks[i];
   if (!t || t.claimed || t.prog < t.target) return 0;
-  if (!G.s.daily.streakCounted) { G.s.daily.streak++; G.s.daily.streakCounted = true; }
+  if (!G.s.daily.streakCounted) { G.s.daily.streak++; G.s.daily.streakCounted = true; G.s.bestStreak = Math.max(G.s.bestStreak || 0, G.s.daily.streak); }
   t.claimed = true;
   const r = dailyReward(t);
   G.s.coins += r;
+  fillJar(r);
   return r;
 }
 
@@ -1287,10 +1402,11 @@ const levels = (o) => {
 // Repairs anything in a loaded save that could break the game (bad numbers, out-of-range maps).
 function validate() {
   const s = G.s, base = newState();
-  for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap'])
+  for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap', 'boostUntil', 'jar', 'jarLevel', 'rushes', 'bestStreak'])
     s[k] = Math.max(0, num(s[k]));
   for (const k of ['seed', 'created', 'lastSeen']) s[k] = num(s[k], base[k]);
   s.unlockedMax = Math.max(0, Math.floor(num(s.unlockedMax)));
+  if (!s.ach || typeof s.ach !== 'object') s.ach = {};
   s.seeds = Math.floor(s.seeds); s.replants = Math.floor(s.replants);
   s.bestMap = Math.max(Math.floor(s.bestMap), s.unlockedMax);
   s.runTotal = Math.min(s.runTotal, s.total);
@@ -1354,6 +1470,7 @@ function loadIap() {
   G.iap = {
     owned: arr(p && p.owned), credited: arr(p && p.credited), firstUsed: arr(p && p.firstUsed),
     ads: p && p.ads && typeof p.ads.day === 'string' ? { day: p.ads.day, count: Math.max(0, Math.floor(num(p.ads.count))) } : { day: '', count: 0 },
+    synced: !!(p && p.synced),
   };
 }
 function saveIap() { try { localStorage.setItem(IAP_KEY, JSON.stringify(G.iap)); } catch (e) { /* ignore */ } }
@@ -1362,8 +1479,27 @@ const ownsProduct = (id) => G.iap.owned.includes(id);
 function grantProducts(ids) {
   let changed = false;
   for (const id of ids) if (!G.iap.owned.includes(id)) { G.iap.owned.push(id); changed = true; }
-  if (changed) saveIap();
+  if (changed) { saveIap(); recalc(); } // the Starter Pack changes cash per potato
   return changed;
+}
+// First time the store's purchase history is read on this install: consumables in it (coin packs,
+// Spud Jars) were already credited on the phone that bought them, so only remember them.
+// Without this, reinstalling the game would hand out every coin pack again.
+function syncLedger(txIds) {
+  if (G.iap.synced) return false;
+  for (const id of txIds) if (id && !G.iap.credited.includes(id)) G.iap.credited.push(id);
+  if (G.iap.credited.length > 500) G.iap.credited.splice(0, G.iap.credited.length - 500);
+  G.iap.synced = true; saveIap();
+  return true;
+}
+// Spud Jar bought: pay out what's in it (with its level bonus), once per Google transaction.
+function creditJar(transactionId) {
+  if (!transactionId || G.iap.credited.includes(transactionId)) return 0;
+  G.iap.credited.push(transactionId);
+  const coins = jarPayout();
+  G.s.coins += coins; G.s.jar = 0; G.s.jarLevel = (G.s.jarLevel || 0) + 1;
+  saveIap(); save();
+  return coins;
 }
 // Coin pack bought: credit it once per Google transaction. Returns the coins added (0 if already credited).
 function creditCoinPurchase(productId, transactionId) {
@@ -1384,11 +1520,17 @@ function adsLeftToday() {
   const today = dayKey();
   return G.iap.ads.day === today ? Math.max(0, SHOP.adsPerDay - G.iap.ads.count) : SHOP.adsPerDay;
 }
-function creditAdReward() {
-  if (adsLeftToday() <= 0) return 0;
+// Uses one of today's ads (every kind of rewarded ad shares the daily cap). False if none are left.
+function useAd() {
+  if (adsLeftToday() <= 0) return false;
   const today = dayKey();
   if (G.iap.ads.day !== today) G.iap.ads = { day: today, count: 0 };
   G.iap.ads.count++;
+  saveIap();
+  return true;
+}
+function creditAdReward() {
+  if (!useAd()) return 0;
   G.s.coins += SHOP.adCoins;
   saveIap(); save();
   return SHOP.adCoins;
@@ -1411,7 +1553,7 @@ function resetSave() {
   G.s = newState(); G.haul = null; recalc(); mapState(0); G.ready = true;
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,prestigeTier,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,rushLeft,goldenUnlocked,suggestedUpgrade,seedsFor,replantReady,replant,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,creditAdReward,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,prestigeTier,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,goldenUnlocked,suggestedUpgrade,seedsFor,replantReady,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,stopSaving,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,resetSave};
 })();
 const M_native = (() => {
 // Android app integration (Capacitor). Everything here is a no-op in a normal browser.
@@ -3399,7 +3541,7 @@ const M_shop = (() => {
 //   ad only ever plays after the player taps "Watch an ad".
 const { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId, productAvailable, isDaily, seasonWindow } = M_data;
 
-const { G, grantProducts, ownsProduct, creditCoinPurchase, firstDiscountAvailable, markFirstUsed, adsLeftToday, creditAdReward, } = M_state;
+const { G, grantProducts, ownsProduct, creditCoinPurchase, firstDiscountAvailable, markFirstUsed, adsLeftToday, creditAdReward, useAd, creditJar, syncLedger, jarReady, addBoost, extendRush, creditOfflineDouble, } = M_state;
 
 const { isNative } = M_native;
 
@@ -3468,10 +3610,13 @@ function applyCustomerInfo(info) {
   const active = (info.entitlements && info.entitlements.active) || {};
   for (const id of Object.keys(active)) if (COSMETIC_IDS.has(id)) owned.push(id);
   const txs = Array.isArray(info.nonSubscriptionTransactions) ? info.nonSubscriptionTransactions : [];
+  // fresh install: old consumable orders were credited on the phone that bought them
+  syncLedger(txs.filter((t) => COIN_IDS.has(t.productIdentifier) || t.productIdentifier === SHOP.jar.id).map((t) => t.transactionIdentifier));
   const credited = [];
   for (const tx of txs) {
     const id = tx.productIdentifier;
     if (COSMETIC_IDS.has(id)) owned.push(id);
+    else if (id === SHOP.jar.id) { const c = creditJar(tx.transactionIdentifier); if (c) credited.push(c); }
     else if (COIN_IDS.has(id)) {
       const coins = creditCoinPurchase(id, tx.transactionIdentifier);
       if (coins) credited.push(coins);
@@ -3527,6 +3672,7 @@ async function buy(productId) {
   if (COSMETIC_IDS.has(productId) && ownsProduct(productId)) return { ok: true, owned: true };
   const product = shop.products.get(productId);
   if (!product) return { ok: false, message: purchaseErrorMessage({ code: ERR.UNAVAILABLE }) };
+  if (productId === SHOP.jar.id && !jarReady()) return { ok: false, message: `The Spud Jar opens once it holds ${SHOP.jar.min} Skill Coins.` };
   if (shop.busy) return { ok: false, message: null };
   shop.busy = true; changed();
   try {
@@ -3537,7 +3683,10 @@ async function buy(productId) {
     }
     const res = await Purchases.purchaseStoreProduct({ product });
     let coins = 0;
-    if (COIN_IDS.has(productId)) {
+    if (productId === SHOP.jar.id) {
+      const txId = res.transaction && res.transaction.transactionIdentifier;
+      if (txId) coins = creditJar(txId);
+    } else if (COIN_IDS.has(productId)) {
       // credit by Google's order id; if it is missing, the matching transaction in customerInfo credits it
       const txId = res.transaction && res.transaction.transactionIdentifier;
       if (txId) coins = creditCoinPurchase(productId, txId);
@@ -3607,8 +3756,9 @@ async function loadAd() {
   }
   changed();
 }
-// Only ever called from the player's tap on "Watch an ad".
-async function watchAd() {
+// Plays one rewarded ad. Only ever called from the player's tap on a "Watch" button.
+// Resolves { ok, message } and calls reward() only if the ad was watched to the end.
+async function rewardedAd(reward, notFinished = 'Watch the whole ad to get the reward.') {
   const { AdMob } = P();
   if (!AdMob) return { ok: false, message: 'Ads are available in the Android app.' };
   if (adsLeftToday() <= 0) return { ok: false, message: 'That is all the ads for today. Come back tomorrow!' };
@@ -3617,11 +3767,10 @@ async function watchAd() {
   if (shop.adBusy) return { ok: false, message: null };
   shop.adBusy = true; changed();
   try {
-    const reward = await AdMob.showRewardVideoAd();
+    const done = await AdMob.showRewardVideoAd();
     shop.adReady = false;
-    if (!reward) return { ok: false, message: 'Watch the whole ad to earn Skill Coins.' };
-    const coins = creditAdReward();
-    return { ok: coins > 0, coins };
+    if (!done) return { ok: false, message: notFinished };
+    return { ok: true, ...reward() };
   } catch (e) {
     shop.adReady = false;
     return { ok: false, message: 'The ad could not play. Try again in a moment.' };
@@ -3630,6 +3779,11 @@ async function watchAd() {
     loadAd(); // get the next one ready
   }
 }
+const watchAd = () => rewardedAd(() => ({ coins: creditAdReward() }), 'Watch the whole ad to earn Skill Coins.');
+const watchBoostAd = () => rewardedAd(() => (useAd() ? (addBoost(), { message: `Cash x${SHOP.boost.mult}! Your boost is running.` }) : {}));
+const watchRushAd = () => rewardedAd(() => (useAd() && extendRush() ? { message: `Golden Rush +${SHOP.rushAdSec} seconds!` } : {}));
+const watchOfflineAd = (off) => rewardedAd(() => (useAd() ? { cash: creditOfflineDouble(off) } : {}));
+const adsAvailable = () => isNative && shop.consentOk && adsLeftToday() > 0;
 
 // The random RevenueCat ID for this copy of the game, for support emails (e.g. data deletion).
 async function supportId() {
@@ -3645,7 +3799,7 @@ async function adPrivacyOptions() {
   try { await AdMob.showPrivacyOptionsForm(); return true; } catch (e) { return false; }
 }
 
-return {REVENUECAT_API_KEY,ADMOB_REWARDED_UNIT,ADS_TESTING,onShopChange,shop,shopNow,purchaseErrorMessage,initShop,setShopToast,priceOf,buy,coinPackProduct,restorePurchases,initAds,watchAd,supportId,adPrivacyOptions};
+return {REVENUECAT_API_KEY,ADMOB_REWARDED_UNIT,ADS_TESTING,onShopChange,shop,shopNow,purchaseErrorMessage,initShop,setShopToast,priceOf,buy,coinPackProduct,restorePurchases,initAds,watchAd,watchBoostAd,watchRushAd,watchOfflineAd,adsAvailable,supportId,adPrivacyOptions};
 })();
 const M_cloud = (() => {
 // Cloud saves through Google Play Games (Android app only).
@@ -3815,7 +3969,7 @@ const M_alerts = (() => {
 // differs from the one saved when the player last had the tab open (G.s.seen).
 const { LOOK_OPTS, PRESTIGE_SLOTS, SHOP, DATED_THEMES, productAvailable, dailyTheme, dailyItem } = M_data;
 
-const { G, isUnlocked } = M_state;
+const { G, isUnlocked, achState } = M_state;
 
 const { shopNow } = M_shop;
 
@@ -3860,14 +4014,17 @@ function signature(key) {
   const [area, tab] = key.split(':');
   if (area === 'me') return meSig(tab);
   if (area === 'shop') return shopSig(tab, shopNow());
-  if (area === 'daily') return dailySig();
+  if (area === 'daily') return tab === 'ach' ? achSig() : dailySig();
   return '';
 }
-const ALL_KEYS = [...Object.keys(ME_GROUPS).map((g) => `me:${g}`), ...SHOP_TABS.map((t) => `shop:${t}`), 'daily'];
+const ALL_KEYS = [...Object.keys(ME_GROUPS).map((g) => `me:${g}`), ...SHOP_TABS.map((t) => `shop:${t}`), 'daily:today', 'daily:ach'];
+// achievements: which ones are ready to claim
+const achSig = () => hash(achState().filter((r) => r.done && !r.claimed).map((r) => r.a.id).join(','));
 
 // First run with alerts (new players and older saves): treat everything as already seen.
 function initAlerts() {
   if (!G.s.seen || typeof G.s.seen !== 'object') G.s.seen = {};
+  if (typeof G.s.seen.daily === 'string') { G.s.seen['daily:today'] = G.s.seen.daily; delete G.s.seen.daily; } // older saves
   for (const k of ALL_KEYS) if (typeof G.s.seen[k] !== 'string') G.s.seen[k] = signature(k);
 }
 const hasAlert = (key) => !!G.s.seen && signature(key) !== G.s.seen[key];
@@ -4102,9 +4259,9 @@ return {unlockAudio,applyVolumes,suspendAudio,resumeAudio,sfx};
 })();
 const M_ui = (() => {
 // DOM side: HUD, tabs, panels, character creator, modals.
-const { GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS: O, TUNE_MAX, COIN_CHANCE, MILESTONES, mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS, seasonWindow, productAvailable, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily, } = M_data;
+const { GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS: O, TUNE_MAX, COIN_CHANCE, MILESTONES, mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS, seasonWindow, productAvailable, eventNow, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily, } = M_data;
 
-const { G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress, claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday, replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade, } = M_state;
+const { G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress, claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday, replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade, boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult, } = M_state;
 
 const { fmt, fmtTime, fmtCountdown } = M_util;
 
@@ -4120,7 +4277,7 @@ const { px, portraitURL } = M_icons;
 
 const { isNative, buzz, applySystemBars } = M_native;
 
-const { shop, buy, restorePurchases, watchAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow } = M_shop;
+const { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } = M_shop;
 
 const { sfx, applyVolumes, unlockAudio } = M_audio;
 
@@ -4324,7 +4481,13 @@ function badge(btn, on) {
 let sugTipped = null;
 function updateAlerts() {
   badge(document.querySelector('#tabs [data-tab="me"]'), anyAlert('me:'));
-  badge(document.querySelector('#tabs [data-tab="daily"]'), hasAlert('daily'));
+  badge(document.querySelector('#tabs [data-tab="daily"]'), hasAlert('daily:today') || hasAlert('daily:ach'));
+  // Starter Pack: say so once, when it first appears in the shop
+  if (G.ready && !G.s.starterShown && G.s.unlockedMax >= SHOP.starter.fromMap && !ownsProduct(SHOP.starter.id) && isNative && document.getElementById('title').classList.contains('hide')) {
+    G.s.starterShown = true; save();
+    choice(`<h3>${px('star')} Starter Pack</h3><p>${SHOP.starter.desc}</p><p class="note">A one-time offer for new farmers. It stays in the Shop's Coins tab.</p>`,
+      [{ text: `Have a look (${priceOf(SHOP.starter.id, SHOP.starter.price)})`, onClick: () => openShop(SHOP.starter.id, 'coins') }, { text: 'Maybe later', alt: true, onClick: () => {} }]);
+  }
   // a suggested upgrade the player can afford: blink on Upgrades, and say so once
   const sug = suggestedUpgrade(), ready = !!sug && G.s.cash >= sug.cost;
   const upTab = document.querySelector('#tabs [data-tab="upgrades"]');
@@ -4582,7 +4745,16 @@ function panelSkills() {
 }
 
 function panelDaily() {
-  const root = el('div');
+  const outer = el('div');
+  const panes = { today: el('div', 'pane'), ach: el('div', 'pane') };
+  let active = achClaimable() && !G.s.daily.tasks.some((t) => !t.claimed && t.prog >= t.target) ? 'ach' : 'today';
+  const tabs = subTabs([['today', 'Challenges'], ['ach', 'Achievements']], active, (id) => { active = id; panes.today.hidden = id !== 'today'; panes.ach.hidden = id !== 'ach'; }, 'daily');
+  outer.appendChild(tabs.el);
+  outer.append(panes.today, panes.ach);
+  panes.today.hidden = active !== 'today'; panes.ach.hidden = active !== 'ach';
+  const root = panes.today;
+  const ev = el('div', 'note event');
+  root.appendChild(ev);
   const head = el('div', 'note');
   root.appendChild(head);
   const rows = G.s.daily.tasks.map((t, i) => {
@@ -4606,9 +4778,30 @@ function panelDaily() {
     const now = new Date(), end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
     setText(head, `New challenges in ${fmtTime((end - now) / 1000)}. Streak: ${G.s.daily.streak} day${G.s.daily.streak === 1 ? '' : 's'} (bonus Skill Coins on every claim).`);
     rows.forEach((f) => f());
-    markSeen('daily'); updateAlerts();
+    const e = eventNow();
+    ev.hidden = !e;
+    if (e) setHTML(ev, `${px('star')} <b>${e.name}</b>: ${e.desc} Ends in ${fmtCountdown(e.ends - Date.now())}.`);
+    achRows.forEach((f) => f());
+    setText(achHead, `${achState().filter((r) => r.claimed).length} of ${achState().length} achievements claimed.`);
+    markSeen(`daily:${active}`); tabs.refresh(); updateAlerts();
   };
-  return { el: root, update };
+  // achievements
+  const achHead = panes.ach.appendChild(el('div', 'note'));
+  const achRows = achState().map(({ a }) => {
+    const row = el('div', 'row task');
+    row.innerHTML = `<div class="ic">${px('ranks', 'lg')}</div><div class="info"><b>${a.name}</b><small>${a.desc}</small></div>`;
+    const btn = el('button', 'buy coin', '');
+    btn.onclick = () => { const c = claimAch(a.id); if (c) { sfx.coin(); buzz('medium'); toast(`${a.name}: +${c} Skill Coins`, 'coin'); save(); update(); } };
+    row.appendChild(btn);
+    panes.ach.appendChild(row);
+    return () => {
+      const r = achState().find((x) => x.a.id === a.id);
+      row.classList.toggle('locked', !r.done);
+      setHTML(btn, r.claimed ? `Done ${px('check')}` : `Claim<small>${coinTag(a.coins)}</small>`);
+      btn.classList.toggle('no', r.claimed || !r.done);
+    };
+  });
+  return { el: outer, update };
 }
 
 function panelRanks() {
@@ -5042,6 +5235,60 @@ function panelShop({ focus, tab } = {}) {
       btn.classList.toggle('no', !isNative || left <= 0 || shop.adBusy);
     });
   }
+  // cash boost for an ad
+  {
+    const row = el('div', 'row');
+    row.innerHTML = `<div class="ic">${px('cash', 'lg')}</div><div class="info"><b>Watch an ad: cash x${SHOP.boost.mult} for ${SHOP.boost.hours} hours</b><small class="bst"></small></div>`;
+    const btn = el('button', 'buy coin', '');
+    btn.onclick = () => act(watchBoostAd, btn);
+    row.appendChild(btn);
+    panes.coins.appendChild(row);
+    rows.push(() => {
+      const left = boostLeft();
+      setText(row.querySelector('.bst'), left > 0 ? `Boost running: ${fmtTime(left)} left. Stacks up to ${SHOP.boost.maxHours} hours.` : `Stacks up to ${SHOP.boost.maxHours} hours. Shares today's ${SHOP.adsPerDay} ads.`);
+      setHTML(btn, shop.adBusy ? '…' : `Watch<small>x${SHOP.boost.mult} cash</small>`);
+      btn.classList.toggle('no', !adsAvailable() || !canBoost() || shop.adBusy);
+    });
+  }
+  // starter pack: from farm 2 until bought
+  {
+    const sp = SHOP.starter;
+    const head = panes.coins.appendChild(el('div', 'branch', `${px('star')} Starter Pack`));
+    const row = el('div', 'row starter');
+    row.dataset.product = sp.id;
+    row.appendChild(shopPreview(sp.grants));
+    row.appendChild(el('div', 'info', `<b>${sp.name} <span class="lvl ltd">Best value</span></b><small>${sp.desc}</small><small class="excl">One-time purchase · Shop Exclusive</small>`));
+    const btn = el('button', 'buy', '');
+    btn.onclick = () => act(() => buy(sp.id), btn);
+    row.appendChild(btn);
+    panes.coins.appendChild(row);
+    rows.push(() => {
+      const show = G.s.unlockedMax >= sp.fromMap && !ownsProduct(sp.id);
+      row.hidden = head.hidden = !show;
+      setHTML(btn, shop.busy ? '…' : `Buy<small>${priceOf(sp.id, sp.price)}</small>`);
+      btn.classList.toggle('no', !isNative || shop.busy);
+    });
+  }
+  // Spud Jar
+  {
+    const j = SHOP.jar;
+    panes.coins.appendChild(el('div', 'branch', `${px('coin')} Spud Jar`));
+    const row = el('div', 'row jar');
+    row.innerHTML = `<div class="ic">${px('coin', 'lg')}</div><div class="info"><b>Spud Jar <span class="lvl jl"></span></b><small>Fills with a Skill Coin for every Skill Coin you earn while playing. Open it to keep them all.</small><div class="bar"><i></i><em></em></div><small class="jn"></small></div>`;
+    const btn = el('button', 'buy', '');
+    btn.onclick = () => act(() => buy(j.id), btn);
+    row.appendChild(btn);
+    panes.coins.appendChild(row);
+    rows.push(() => {
+      const cap = jarCap(), n = G.s.jar || 0;
+      row.querySelector('i').style.width = Math.min(100, (n / cap) * 100) + '%';
+      setText(row.querySelector('em'), `${fmt(n)} / ${fmt(cap)}`);
+      setText(row.querySelector('.jl'), G.s.jarLevel ? `Lv ${G.s.jarLevel}` : '');
+      setText(row.querySelector('.jn'), jarReady() ? `Open for ${fmt(jarPayout())} Skill Coins${G.s.jarLevel ? ` (+${Math.round(j.bonusPerLevel * 100 * G.s.jarLevel)}% jar bonus)` : ''}. A bigger jar each time.` : `Opens at ${j.min} Skill Coins.`);
+      setHTML(btn, shop.busy ? '…' : `Open<small>${priceOf(j.id, j.price)}</small>`);
+      btn.classList.toggle('no', !isNative || shop.busy || !jarReady());
+    });
+  }
   panes.coins.appendChild(el('div', 'branch', `${px('coin')} Skill Coin packs`));
   for (const pack of SHOP.coinPacks) {
     const row = el('div', 'row');
@@ -5116,9 +5363,9 @@ return {readTime,toast,backPressed,releaseModals,modal,choice,updateHud,updateMe
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
-const { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, mapDef, UNLOCKS, unlockName } = M_data;
+const { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, SHOP, eventNow, mapDef, UNLOCKS, unlockName } = M_data;
 
-const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, goldenUnlocked, } = M_state;
+const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, } = M_state;
 
 const { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier } = M_sprites;
 
@@ -5138,7 +5385,7 @@ const { sfx, unlockAudio, suspendAudio, resumeAudio } = M_audio;
 
 const { isNative, initNative, buzz } = M_native;
 
-const { initShop, initAds, setShopToast } = M_shop;
+const { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } = M_shop;
 
 const { initCloud, uploadNow } = M_cloud;
 
@@ -5213,7 +5460,7 @@ let bg = null, bgMap = -1;
 let time = 0, digT = 0, visAcc = 0, lastHint = 0, lastClearToast = -99;
 // Golden potato (farm 15 on): sprouts on a plot now and then; tap it for a Golden Rush.
 let golden = null, goldenNext = GOLDEN.every[0] / 2, goldenTipped = false;
-const goldenWait = () => GOLDEN.every[0] + Math.random() * (GOLDEN.every[1] - GOLDEN.every[0]);
+const goldenWait = () => { const e = goldenTiming().every; return e[0] + Math.random() * (e[1] - e[0]); };
 
 const plotCenter = (i) => ({ x: GRID.x + (i % GRID.cols) * GRID.tile + GRID.tile / 2, y: GRID.y + Math.floor(i / GRID.cols) * GRID.tile + 8 });
 
@@ -5313,6 +5560,11 @@ function render() {
     if (f.coin) drawCoin(ctx, f.x + w / 2 + 4, f.y - 4);
   }
   ctx.globalAlpha = 1;
+  const bl = boostLeft();
+  if (bl > 0 && rushLeft() <= 0) {
+    const h = Math.floor(bl / 3600), m = Math.floor((bl % 3600) / 60), sec = Math.floor(bl % 60);
+    drawPixelText(ctx, `CASH X${SHOP.boost.mult}  ${h ? h + ':' + String(m).padStart(2, '0') : m}:${String(sec).padStart(2, '0')}`, W / 2, GRID.y - 3, '#9aff7a', '#103a10');
+  }
   const rl = rushLeft();
   if (rl > 0) {
     drawPixelText(ctx, `GOLDEN RUSH X${GOLDEN.mult}  ${Math.ceil(rl)}S`, W / 2, GRID.y - 3, Math.floor(time * 4) % 2 ? '#ffe060' : '#ffffff', '#3a2000');
@@ -5368,6 +5620,10 @@ function update(dt) {
 
   // regrow plots
   for (const p of plots) if (p.g < 1) p.g = Math.min(1, p.g + dt / 1.4);
+
+  // golden rush: optional ad for one more minute
+  const ra = $('rushad'), showRa = rushLeft() > 0 && !G.rushExtended && adsAvailable();
+  if (ra.hidden === showRa) ra.hidden = !showRa;
 
   // golden potato
   if (golden) { golden.life -= dt; if (golden.life <= 0) { golden = null; goldenNext = goldenWait(); } }
@@ -5527,6 +5783,18 @@ function boot() {
 
   // Android app: purchases and opt-in rewarded ads (nothing happens in a browser)
   setShopToast((m) => toast(m, 'coin'));
+  $('rushad').onclick = async () => {
+    unlockAudio();
+    const r = await watchRushAd();
+    if (r.ok && r.message) { toast(r.message, 'star'); sfx.crit(); } else if (r.message) toast(r.message, 'close');
+  };
+  // weekend event: say so once per weekend, after Play
+  setInterval(() => {
+    const ev = eventNow();
+    if (!ev || !$('title').classList.contains('hide') || G.s.eventSeen === ev.ends) return;
+    G.s.eventSeen = ev.ends; save();
+    toast(`${ev.name}! ${ev.desc}`, 'star', { tip: true });
+  }, 3000);
   if (isNative) { initShop(); initAds(); }
 
   // Android app: cloud save through Google Play Games (does nothing until it is set up)
@@ -5598,7 +5866,19 @@ function sizeTitleArt() {
 }
 
 function welcomeBack(off) {
-  modal(`<h3>Welcome back!</h3><p>You were away ${fmtTime(off.elapsed)}.</p><p>Your tools picked <b>${fmt(Math.floor(off.amt))}</b> potatoes${off.hauled ? ` and earned <b>${px('cash')}${fmt(off.cash)}</b>` : ' (they are waiting in your basket)'}.</p>`, 'Great');
+  const html = `<h3>${px('house')} Welcome back!</h3><p>You were away <b>${fmtTime(off.elapsed)}</b>.</p>`
+    + `<div class="wb"><div>${px('potato')}<b>${fmt(Math.floor(off.amt))}</b><small>potatoes picked</small></div>`
+    + (off.hauled ? `<div>${px('cash')}<b>$${fmt(off.cash)}</b><small>earned</small></div>` : '') + '</div>'
+    + (off.hauled ? '' : '<p class="note">They are waiting in your basket. Hire the Hired Hauler to sell them while you are away.</p>');
+  if (!(off.cash > 0) || !adsAvailable()) { modal(html, 'Collect'); return; }
+  choice(html, [
+    { text: `Watch an ad: collect x2 ($${fmt(off.cash * 2)})`, onClick: async () => {
+      const r = await watchOfflineAd(off);
+      if (r.ok && r.cash) { toast(`+$${fmt(r.cash)} for watching. Thanks!`, 'cash'); sfx.coin(); }
+      else if (r.message) toast(r.message, 'close');
+    } },
+    { text: 'Collect', alt: true, onClick: () => {} },
+  ]);
 }
 
 // The Android app ships its files on the device, so it needs no offline cache.
@@ -5608,7 +5888,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '22';
+const BUILD = '23';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

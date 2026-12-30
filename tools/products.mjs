@@ -11,6 +11,7 @@ for (const p of D.SHOP.coinPacks) {
   add(p.id, `${p.coins} Skill Coins`, 'Skill Coins for the Skill Tree', p.price);
   add(D.firstId(p.id), `${p.coins} Skill Coins (first purchase)`, 'Skill Coins for the Skill Tree. 10% off your first purchase of this pack', p.firstPrice);
 }
+add(D.SHOP.jar.id, 'Spud Jar', 'Open the Spud Jar and keep the Skill Coins it has collected', D.SHOP.jar.price);
 for (const p of D.COSMETIC_PRODUCTS) add(p.id, p.name, p.desc || `Cosmetic for your farmer: ${p.name}`, p.price);
 const header = 'Product ID,Published State,Purchase Type,Auto Translate,Locale; Title; Description,Auto Fill Prices,Price,Pricing Template ID';
 mkdirSync(new URL('../store/', import.meta.url), { recursive: true });

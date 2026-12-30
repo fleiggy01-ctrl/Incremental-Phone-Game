@@ -1,9 +1,9 @@
 // Headless economy check: a simple bot plays and we print when each map unlocks.
 import assert from 'node:assert/strict';
-import * as D from '../js/data.js?v=22';
-import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=22';
-import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=22';
-import { replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN } from '../js/state.js?v=22';
+import * as D from '../js/data.js?v=23';
+import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=23';
+import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=23';
+import { syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN } from '../js/state.js?v=23';
 
 // data sanity
 for (let i = 0; i < 300; i++) {
@@ -103,12 +103,12 @@ console.log('look unlocks:', D.UNLOCKS.length, 'first at', D.UNLOCKS[0].at, 'las
 {
   G.s = newState(); recalc(); G.s.total = 0; delete G.s.seen;
   initAlerts();
-  assert.equal(hasAlert('me:clothes'), false); assert.equal(hasAlert('daily'), false);
+  assert.equal(hasAlert('me:clothes'), false); assert.equal(hasAlert('daily:today'), false);
   G.s.total = 1e6; // unlocks caps, dyes and more
   assert.equal(hasAlert('me:clothes'), true, 'new clothes unlocked');
   markSeen('me:clothes'); assert.equal(hasAlert('me:clothes'), false, 'cleared once seen');
   G.s.daily = { day: 'other', tasks: [], streak: 0, streakCounted: false };
-  assert.equal(hasAlert('daily'), true, 'new daily challenges');
+  assert.equal(hasAlert('daily:today'), true, 'new daily challenges');
   console.log('tab alerts: ok');
 }
 
@@ -188,11 +188,11 @@ globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v
   // shop ledger: coin packs credit once per Google order, first-purchase discount once per pack,
   // cosmetics owned forever (and survive Reset progress), ads capped per day
   store.clear(); G.ready = true; G.s = newState(); recalc(); loadIap();
-  assert.equal(D.SHOP.coinPacks.map((p) => p.coins).join(','), '100,210,440,600,1500');
-  assert.equal(creditCoinPurchase('coins_210_first', 'GPA.1'), 210);
-  assert.equal(creditCoinPurchase('coins_210_first', 'GPA.1'), 0, 'same order never credited twice');
-  assert.equal(G.s.coins, 210);
-  assert.equal(firstDiscountAvailable('coins_210'), false); assert.equal(firstDiscountAvailable('coins_100'), true);
+  assert.equal(D.SHOP.coinPacks.map((p) => p.coins).join(','), '25,100,250,560,750,1750');
+  assert.equal(creditCoinPurchase('coins_250_first', 'GPA.1'), 250);
+  assert.equal(creditCoinPurchase('coins_250_first', 'GPA.1'), 0, 'same order never credited twice');
+  assert.equal(G.s.coins, 250);
+  assert.equal(firstDiscountAvailable('coins_250'), false); assert.equal(firstDiscountAvailable('coins_100'), true);
   assert.equal(creditCoinPurchase('item_hat_pirate', 'GPA.2'), 0, 'cosmetics are not coins');
   assert.equal(isUnlocked('hat', 'pirate'), false);
   grantProducts(['item_hat_pirate', 'season_christmas']);
@@ -201,11 +201,39 @@ globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v
   G.s.total = 1e15; assert.equal(isUnlocked('outfit', 'knight'), false, 'potatoes never unlock shop items');
   // a fresh save keeps the ledger
   G.s = newState(); recalc(); loadIap();
-  assert.ok(ownsProduct('season_christmas')); assert.equal(creditCoinPurchase('coins_210_first', 'GPA.1'), 0);
+  assert.ok(ownsProduct('season_christmas')); assert.equal(creditCoinPurchase('coins_250_first', 'GPA.1'), 0);
   for (let i = 0; i < D.SHOP.adsPerDay; i++) assert.equal(creditAdReward(), D.SHOP.adCoins);
   assert.equal(adsLeftToday(), 0); assert.equal(creditAdReward(), 0, 'daily ad cap');
   assert.equal(G.s.coins, D.SHOP.adsPerDay * D.SHOP.adCoins);
+  // reinstall: the first sync remembers old consumable orders instead of crediting them again
+  store.clear(); loadIap(); G.s = newState(); recalc();
+  syncLedger(['GPA.old1', 'GPA.old2']);
+  assert.equal(creditCoinPurchase('coins_100', 'GPA.old1'), 0, 'no free coins after a reinstall');
+  assert.equal(creditCoinPurchase('coins_100', 'GPA.new'), 100, 'new purchases still credit');
+  assert.equal(syncLedger(['GPA.new2']), false, 'only the first sync');
+  // starter pack doubles cash per potato; Spud Jar fills from play and pays out once
+  const v0 = G.st.valueMult; grantProducts(['starter_pack']); assert.equal(G.st.valueMult, v0 * 2); assert.ok(isUnlocked('hat', 'goldstraw'));
+  G.s.jar = 0; fillJar(1000); assert.equal(G.s.jar, D.SHOP.jar.cap, 'jar has a size');
+  const c0 = G.s.coins; assert.equal(creditJar('GPA.jar1'), D.SHOP.jar.cap); assert.equal(G.s.coins - c0, D.SHOP.jar.cap);
+  assert.equal(G.s.jar, 0); assert.equal(G.s.jarLevel, 1); assert.equal(creditJar('GPA.jar1'), 0);
+  // cash boost from ads: x2, stacks up to 8 hours
+  const v1 = G.st.valueMult; addBoost(); assert.equal(G.st.valueMult, v1 * 2);
+  for (let i = 0; i < 6; i++) addBoost(); assert.ok(boostLeft() <= 8 * 3600 + 1);
   store.clear();
+}
+// weekend events alternate on AEST Saturdays and Sundays
+{
+  const sat = Date.UTC(2027, 0, 8, 14, 0, 0); // 00:00 AEST Sat 9 Jan 2027
+  assert.equal(D.eventNow(sat - 1000), null, 'Friday: no event');
+  const e1 = D.eventNow(sat + 1000), e2 = D.eventNow(sat + 7 * 86400e3 + 1000);
+  assert.ok(e1 && e2 && e1.id !== e2.id, 'alternates each weekend');
+  assert.equal(D.eventNow(sat + 2 * 86400e3 + 1000), null, 'Monday: over');
+  assert.equal(e1.ends, sat + 2 * 86400e3);
+  // achievements claim once
+  G.s = newState(); recalc(); G.s.total = 5000;
+  const a = achState().find((r) => r.a.id === 'pick0'); assert.ok(a.done && !a.claimed);
+  assert.equal(claimAch('pick0'), 5); assert.equal(claimAch('pick0'), 0);
+  console.log('economy (packs, jar, starter, boost, events, achievements): ok');
 }
 console.log('rule checks passed');
 

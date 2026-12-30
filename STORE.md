@@ -56,13 +56,15 @@ Local builds need Node 24+, JDK 21+ and the Android SDK (`ANDROID_HOME`).
 **App name** (30 max): `Spudillion: Potato Farm Idle`
 
 **Short description** (80 max):
-`Dig spuds, buy tools and grow a cozy farm. From humble spud to potato empire!`
+`Idle potato clicker, no forced ads. Dig, upgrade, replant: grow a spud empire!`
 
 **Full description:**
 ```
 From humble spud to potato empire!
 
-Spudillion is a relaxing pixel-art idle game about one very important job: pulling potatoes out of the ground.
+No forced ads, ever: an ad only plays when you tap Watch.
+
+Spudillion is a relaxing pixel-art idle clicker about one very important job: pulling potatoes out of the ground.
 
 Tap the field to dig, fill your basket and haul it to the storehouse. Spend your earnings on stronger hands, bigger baskets and faster boots, then put your feet up while pitchforks, spud vacuums, tractors, drones, satellites and even a Spud Singularity pick for you.
 
@@ -77,23 +79,24 @@ FEATURES
 • Endless farms: clear 98% of a field to unlock the next one, each paying more per potato
 • A farmhouse that gets a little nicer on every new farm
 • Dress up your farmer: unlock hair styles, hats, colours and outfits as you pick
-• Daily challenges with streak bonuses
-• Keep earning while you're away
+• Daily challenges with streak bonuses, and 29 achievements to collect
+• Free weekend events: Double Seed Potatoes and the Golden Potato Festival
+• Keep earning while you're away, and double it when you come back if you like
 • Cows, sheep and chickens wander the farm; birds drift by
 • Original relaxing music, plays offline, no accounts
-• Optional: seasonal themes (Christmas, Easter, Halloween, Summer), outfits and Skill Coin packs in the Shop, and ads only when you choose to watch one for Skill Coins
+• Optional: a Starter Pack, the Spud Jar, Skill Coin packs, seasonal and daily themes and outfits in the Shop. Ads only play when you choose to watch one for a reward
 
 Made by Busted Plugger Studios.
 ```
 
-**Category:** Game → Casual. **Tags:** Idle, Farming, Casual, Pixel art, Offline.
+**Category:** Game → Casual. **Tags:** Idle, Clicker, Tycoon, Farming, Pixel art, Offline.
 
 **Graphics** (all in `store/`):
 | Asset | File | Play requirement |
 |---|---|---|
 | App icon | `store/icon-512.png` | 512 x 512 PNG |
 | Feature graphic | `store/feature-graphic.png` | 1024 x 500 |
-| Phone screenshots | `store/screenshot-00-title.png` to `screenshot-05-skills.png` | 2 to 8, 9:16, 1080 x 1920 |
+| Phone screenshots | `store/screenshot-00.png` to `screenshot-07.png`, captioned (00 carries the tagline) | 2 to 8, 9:16, 1080 x 1920 |
 
 **Privacy policy URL:** `https://bustedpluggerstudios.com/spudillion/privacy.html`
 
