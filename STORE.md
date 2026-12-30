@@ -64,7 +64,7 @@ From humble spud to potato empire!
 
 No forced ads, ever: an ad only plays when you tap Watch.
 
-Spudillion is a relaxing pixel-art idle clicker about one very important job: pulling potatoes out of the ground.
+Spudillion is a relaxing pixel-art idle clicker and incremental farming tycoon about one very important job: pulling potatoes out of the ground.
 
 Tap the field to dig, fill your basket and haul it to the storehouse. Spend your earnings on stronger hands, bigger baskets and faster boots, then put your feet up while pitchforks, spud vacuums, tractors, drones, satellites and even a Spud Singularity pick for you.
 
@@ -82,6 +82,9 @@ FEATURES
 • Dress up your farmer: unlock hair styles, hats, colours and outfits as you pick
 • Daily challenges with streak bonuses, and 29 achievements to collect
 • A daily gift calendar, weather, a travelling merchant and animals you can pat
+• Day and night that follow your clock, with lit windows and fireflies after dark
+• Play upright or on its side, on phones, foldables and tablets
+• Save backups, larger text and a high-contrast option
 • A collection book of every look, theme and Replant reward
 • Free weekend events: Double Seed Potatoes and the Golden Potato Festival
 • Keep earning while you're away, and double it when you come back if you like

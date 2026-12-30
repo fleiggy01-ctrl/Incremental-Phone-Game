@@ -28,6 +28,9 @@ RECURSOS
 • Vista seu fazendeiro: libere cortes de cabelo, chapéus, cores e roupas conforme você colhe
 • Desafios diários com bônus de sequência e 29 conquistas para colecionar
 • Um calendário de presentes diários, clima, um mercador viajante e bichinhos para fazer carinho
+• Dia e noite que seguem o seu relógio, com janelas acesas e vaga-lumes no escuro
+• Jogue na vertical ou na horizontal, em celulares, dobráveis e tablets
+• Backups do jogo, texto maior e opção de alto contraste
 • Um álbum de coleção com todos os visuais, temas e recompensas de Replantio
 • Eventos grátis de fim de semana: Batatas-semente em dobro e o Festival da Batata Dourada
 • Continue ganhando enquanto estiver fora e dobre os ganhos ao voltar, se quiser
