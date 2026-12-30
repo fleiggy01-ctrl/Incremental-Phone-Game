@@ -46,6 +46,12 @@ button:focus-visible { outline: 3px solid var(--gold-l); outline-offset: 1px; }
   background: #3a2414; overflow: hidden; padding-top: env(safe-area-inset-top); }
 
 /* ---------- shared pieces ---------- */
+/* Consistency rules (keep to these when adding UI):
+   - Corners: every box uses the same pixel notch, var(--notch) (3px), or var(--notch-lg) for big frames.
+   - Icons are drawn on a 14x14 pixel grid with a dark outline. Sizes: 12 (inside small text),
+     14 (inside body text), 21 (headings, stats, toasts, HUD), 28 (tabs and big row icons).
+   - Text: 11/12 small print, 13/14 body, 16 headings in panels, 18-24 pixel-font numbers and titles.
+     Smaller sizes appear only where narrow phones need them to fit. */
 .woodbar { background: var(--planks), var(--wood); }
 .btn3d, .buy, .chip, .seg button, .big, .hudbtn, #sheetclose {
   border: 0; clip-path: var(--notch); position: relative;
@@ -64,7 +70,7 @@ button:focus-visible { outline: 3px solid var(--gold-l); outline-offset: 1px; }
 .stat b.long { font-size: 14px; letter-spacing: -0.2px; }
 .stat b.xlong { font-size: 12px; letter-spacing: -0.4px; }
 .hudbtn { flex: none; width: 38px; padding: 0; background: var(--wood-l); display: grid; place-items: center; }
-.hudbtn .px { width: 24px; height: 24px; }
+.hudbtn .px { width: 21px; height: 21px; }
 
 /* ---------- stage ---------- */
 #stage { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; background: var(--planks), var(--wood-d); }
@@ -81,7 +87,7 @@ button:focus-visible { outline: 3px solid var(--gold-l); outline-offset: 1px; }
   display: flex; align-items: center; justify-content: center; gap: 8px; }
 #haul i { position: absolute; inset: 5px auto 8px 5px; width: 0; background: rgba(92,184,60,.7); transition: width .1s; }
 #haul span { position: relative; text-shadow: 1px 1px 0 var(--outline), -1px 0 0 var(--outline), 0 -1px 0 var(--outline); }
-#haul .px { width: 24px; height: 24px; }
+#haul .px { width: 21px; height: 21px; }
 #haul.ready { animation: pulse .7s infinite alternate; }
 #haul:active { transform: translateY(2px); }
 #haul.shake { animation: shake .25s; }
@@ -93,11 +99,11 @@ button:focus-visible { outline: 3px solid var(--gold-l); outline-offset: 1px; }
   display: flex; align-items: center; gap: 6px; text-align: left;
   box-shadow: inset 0 0 0 2px var(--outline), inset 0 -3px 0 2px var(--parch-d); animation: fade 2.6s forwards; }
 .toast.tip { box-shadow: inset 0 0 0 2px var(--outline), inset 0 0 0 4px var(--gold), inset 0 -3px 0 4px var(--parch-d); }
-.toast > .px { flex: none; width: 18px; height: 18px; }
+.toast > .px { flex: none; width: 21px; height: 21px; }
 .toast .msg { flex: 1; }
 .toast .tclose { flex: none; width: 26px; height: 26px; padding: 0; border: 0; background: var(--wood-l); display: grid; place-items: center; clip-path: var(--notch);
   box-shadow: inset 0 0 0 2px var(--outline), inset 0 -3px 0 0 rgba(0,0,0,.25); }
-.toast .tclose .px { width: 10px; height: 10px; }
+.toast .tclose .px { width: 12px; height: 12px; }
 .toast.gone { opacity: 0; transition: opacity .15s; }
 @keyframes fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
 
@@ -121,7 +127,7 @@ button:focus-visible { outline: 3px solid var(--gold-l); outline-offset: 1px; }
 #sheet > header { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 8px; }
 #sheet h2 { margin: 0; font-size: 18px; color: var(--cream); text-shadow: 2px 2px 0 var(--outline); }
 #sheetclose { width: 34px; height: 34px; padding: 0; background: var(--wood-l); display: grid; place-items: center; }
-#sheetclose .px { width: 16px; height: 16px; }
+#sheetclose .px { width: 14px; height: 14px; }
 #sheetbody { flex: 1; overflow-y: auto; padding: 8px; background: var(--parch); clip-path: var(--notch);
   box-shadow: inset 0 0 0 2px var(--outline), inset 0 4px 0 2px var(--parch-d); -webkit-overflow-scrolling: touch; }
 
@@ -138,7 +144,7 @@ button:focus-visible { outline: 3px solid var(--gold-l); outline-offset: 1px; }
 canvas.ic { width: 30px; height: 30px; }
 .row .info { flex: 1; min-width: 0; }
 .row .info b { display: block; color: var(--ink); }
-.row .info small { color: var(--ink-dim); display: block; font-size: 11.5px; font-weight: 600; }
+.row .info small { color: var(--ink-dim); display: block; font-size: 12px; font-weight: 600; }
 .lvl { color: #b0560e; font-size: 12px; margin-left: 4px; }
 .lvl.ltd, .lvl .ltd { background: #d03040; color: #fff; padding: 0 4px; font-size: 10px; clip-path: var(--notch); white-space: nowrap; }
 .buy { flex: none; min-width: 80px; background: var(--green); color: var(--cream); padding: 6px 6px 8px; text-align: center; text-shadow: 1px 1px 0 var(--outline); }
@@ -153,8 +159,8 @@ canvas.ic { width: 30px; height: 30px; }
 .nope { animation: nope .25s; }
 @keyframes nope { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 .col { display: flex; flex-direction: column; }
-.branch { margin: 12px 2px 6px; color: var(--ink); font-size: 15px; display: flex; align-items: center; gap: 6px; }
-.branch .px { width: 20px; height: 20px; }
+.branch { margin: 12px 2px 6px; color: var(--ink); font-size: 16px; display: flex; align-items: center; gap: 6px; }
+.branch .px { width: 21px; height: 21px; }
 .task .bar { height: 14px; margin-top: 4px; }
 .task .bar em { line-height: 14px; }
 .rank { display: flex; gap: 8px; padding: 6px 9px; }
@@ -173,7 +179,7 @@ canvas.ic { width: 30px; height: 30px; }
 .opts .chip { flex: none; padding: 6px 10px 8px; text-transform: capitalize; }
 .chip .px { width: 12px; height: 12px; margin-right: 3px; vertical-align: -1px; }
 .chip small { display: block; font-size: 10px; color: var(--ink-dim); text-transform: none; }
-.chip small .px { width: 10px; height: 10px; }
+.chip small .px { width: 12px; height: 12px; }
 .chip.locked { background: #c8b090; color: #7a6040; }
 .sw { width: 32px; height: 32px; padding: 0; border: 0; clip-path: var(--notch); position: relative;
   box-shadow: inset 0 0 0 2px var(--outline), inset 0 -4px 0 0 rgba(0,0,0,.25), inset 0 3px 0 0 rgba(255,255,255,.3); }
@@ -192,7 +198,7 @@ canvas.ic { width: 30px; height: 30px; }
   background: var(--parch); clip-path: var(--notch-lg);
   box-shadow: inset 0 0 0 3px var(--outline), inset 0 0 0 7px var(--wood), inset 0 0 0 9px var(--wood-d), inset 0 0 0 11px var(--outline), inset 0 -16px 0 0 var(--parch-d); }
 .card h3 { margin: 4px 0 10px; font-size: 20px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-.card h3 .px { width: 24px; height: 24px; }
+.card h3 .px { width: 21px; height: 21px; }
 .card p .px { width: 14px; height: 14px; }
 .card .big { margin-top: 12px; }
 .big { background: var(--green); color: var(--cream); padding: 12px 30px 14px; font-size: 20px; text-shadow: 2px 2px 0 var(--outline); }
@@ -203,7 +209,7 @@ canvas.ic { width: 30px; height: 30px; }
 .setting span { width: 64px; }
 .setting output { width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
 .card .chip { width: 100%; margin-top: 8px; padding: 11px 10px 13px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-.card .chip .px { width: 20px; height: 20px; margin: 0; }
+.card .chip .px { width: 21px; height: 21px; margin: 0; }
 input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; height: 28px; background: transparent; margin: 0; }
 input[type=range]::-webkit-slider-runnable-track { height: 10px; background: var(--wood-dd); box-shadow: inset 0 0 0 2px var(--outline), inset 0 3px 0 rgba(0,0,0,.4); }
 input[type=range]::-moz-range-track { height: 10px; background: var(--wood-dd); box-shadow: inset 0 0 0 2px var(--outline); }
@@ -249,7 +255,7 @@ canvas.shopic { width: 44px; height: 66px; flex: none; image-rendering: pixelate
 .chip.premium small { color: #6a3aa8; font-weight: bold; }
 .chip.premium > .px { width: 12px; height: 12px; vertical-align: -1px; margin-right: 2px; }
 .sw .star { position: absolute; top: -1px; right: -1px; width: 14px; height: 14px; background: #8a5ac8; clip-path: var(--notch); display: grid; place-items: center; }
-.sw .star .px { width: 10px; height: 10px; }
+.sw .star .px { width: 12px; height: 12px; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; margin: 0 0 6px; }
 .legend .px { width: 12px; height: 12px; vertical-align: -2px; }
 .excl { color: #6a3aa8; font-weight: bold; }
@@ -260,7 +266,7 @@ canvas.shopic { width: 44px; height: 66px; flex: none; image-rendering: pixelate
 @media (max-width: 349px) {
   #hud { gap: 3px; padding-left: 4px; padding-right: 4px; }
   .stat { gap: 3px; padding: 3px 4px; }
-  .stat .px { width: 15px; height: 15px; }
+  .stat .px { width: 14px; height: 14px; }
   .stat b { font-size: 12px; }
   .stat b.long { font-size: 10px; letter-spacing: -0.4px; }
   .stat b.xlong { font-size: 8.5px; letter-spacing: -0.5px; }
@@ -287,7 +293,7 @@ canvas.shopic { width: 44px; height: 66px; flex: none; image-rendering: pixelate
 
 .row.suggested { box-shadow: inset 0 0 0 2px var(--outline), inset 0 0 0 4px #3aa0ff; }
 .sug { background: #3a7ae0; color: #fff; padding: 0 4px; font-size: 10px; clip-path: var(--notch); white-space: nowrap; }
-.sug .px { width: 10px; height: 10px; vertical-align: -1px; }
+.sug .px { width: 12px; height: 12px; vertical-align: -1px; }
 
 /* pixel lettering for headings, buttons, tabs and numbers */
 :root { --pixel: 'Pixel', system-ui, sans-serif; }
@@ -319,7 +325,7 @@ h2, h3, #sheettitle, .branch, .big, .buy, .chip, .seg button, .subtabs button, #
 /* welcome back summary */
 .wb { display: flex; gap: 8px; justify-content: center; margin: 6px 0 10px; }
 .wb > div { flex: 1; background: var(--parch-l); padding: 8px 4px; clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--parch-dd); display: grid; justify-items: center; gap: 2px; }
-.wb .px { width: 22px; height: 22px; }
+.wb .px { width: 21px; height: 21px; }
 .wb b { font-family: var(--pixel); font-size: 20px; }
 .wb small { color: var(--ink-dim); font-size: 11px; }
 /* golden rush ad button, over the top of the field */
@@ -338,7 +344,7 @@ h2, h3, #sheettitle, .branch, .big, .buy, .chip, .seg button, .subtabs button, #
 @keyframes tutbob { to { translate: 0 6px; } }
 @keyframes tutbobup { to { translate: 0 -6px; } }
 #tut .tutbubble { position: absolute; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; padding: 9px 10px; background: var(--parch-l); color: var(--ink);
-  clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline), inset 0 0 0 4px var(--gold); font-size: 15px; pointer-events: none; }
+  clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline), inset 0 0 0 4px var(--gold); font-size: 16px; pointer-events: none; }
 #tut .tutskip { pointer-events: auto; }
 #tut .tutbubble span { flex: 1; }
 #tut .tutskip { border: 0; background: var(--parch-d); color: var(--ink-dim); font-size: 11px; padding: 4px 8px; clip-path: var(--notch); }
@@ -348,7 +354,7 @@ h2, h3, #sheettitle, .branch, .big, .buy, .chip, .seg button, .subtabs button, #
 .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0; }
 .calday { background: var(--parch-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--parch-dd); display: grid; justify-items: center; gap: 2px; padding: 5px 0 6px; }
 .calday small { font-size: 9px; color: var(--ink-dim); }
-.calday .px { width: 16px; height: 16px; }
+.calday .px { width: 14px; height: 14px; }
 .calday b { font-family: var(--pixel); font-size: 13px; }
 .calday.got { opacity: .45; }
 .calday.now { background: var(--gold-l); box-shadow: inset 0 0 0 2px var(--outline), inset 0 0 0 4px var(--gold); animation: pulse .7s infinite alternate; }
@@ -420,7 +426,7 @@ html[lang=hi] body { line-height: 1.45; }
 
 /* ---------- feedback: Skill Coins fly to the top bar, milestones get confetti ---------- */
 .flycoin { position: absolute; z-index: 70; pointer-events: none; transform: translate(-50%, -50%); }
-.flycoin .px { width: 18px; height: 18px; display: block; filter: drop-shadow(1px 1px 0 var(--outline)); }
+.flycoin .px { width: 21px; height: 21px; display: block; filter: drop-shadow(1px 1px 0 var(--outline)); }
 .stat.bump { animation: bump .35s ease-out; }
 @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
 .confetti { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 60; pointer-events: none; image-rendering: pixelated; }
@@ -430,7 +436,7 @@ html[lang=hi] body { line-height: 1.45; }
   clip-path: var(--notch); box-shadow: inset 0 0 0 3px var(--outline), inset 0 3px 0 3px var(--gold-l), inset 0 -4px 0 3px var(--gold-d);
   transform: translate(-50%, -50%); animation: milestone 1.9s ease-out forwards; }
 .milestone.small { font-size: 18px; top: 40%; animation-duration: 1.3s; }
-.milestone .px { width: 20px; height: 20px; }
+.milestone .px { width: 21px; height: 21px; }
 @keyframes milestone { 0% { transform: translate(-50%, -50%) scale(.4); opacity: 0; } 15% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
   25% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { transform: translate(-50%, -60%) scale(1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .stat.bump, .milestone { animation: none; } }
@@ -472,11 +478,11 @@ html[lang=hi] body { line-height: 1.45; }
   transform: translate(-50%, 0); animation: trophyin .35s cubic-bezier(.2,1.4,.5,1); }
 .trophy.out { animation: trophyout .26s ease-in forwards; }
 .trophy .cup { flex: none; width: 34px; height: 34px; display: grid; place-items: center; background: var(--wood-dd); clip-path: var(--notch); }
-.trophy .cup .px { width: 24px; height: 24px; }
+.trophy .cup .px { width: 28px; height: 28px; }
 .trophy .tx { display: flex; flex-direction: column; min-width: 0; text-shadow: 1px 1px 0 var(--outline); }
 .trophy small { font-size: 11px; color: var(--gold-l); }
 .trophy b { font-family: var(--pixel); font-weight: 400; font-size: 20px; line-height: 1; }
-.trophy em { font-style: normal; font-size: 11.5px; }
+.trophy em { font-style: normal; font-size: 12px; }
 @keyframes trophyin { from { transform: translate(-50%, -120%); opacity: 0; } }
 @keyframes trophyout { to { transform: translate(-50%, -120%); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .trophy, .trophy.out, .buy.pop { animation: none; } }
@@ -487,17 +493,69 @@ html[lang=hi] body { line-height: 1.45; }
 @keyframes titleout { to { opacity: 0; } }
 /* What's new, My stats, Save backup */
 .newlist, .statgrid { margin: 8px 0; text-align: left; }
-.newrow { display: flex; align-items: center; gap: 10px; padding: 6px 8px; margin-bottom: 4px; background: var(--parch-l); clip-path: var(--notch); font-size: 13.5px; }
-.newrow .px { flex: none; width: 20px; height: 20px; }
+.newrow { display: flex; align-items: center; gap: 10px; padding: 6px 8px; margin-bottom: 4px; background: var(--parch-l); clip-path: var(--notch); font-size: 13px; }
+.newrow .px { flex: none; width: 21px; height: 21px; }
 .statrow { display: flex; align-items: center; gap: 8px; padding: 4px 8px; margin-bottom: 3px; background: var(--parch-l); clip-path: var(--notch); font-size: 13px; }
-.statrow .px { flex: none; width: 16px; height: 16px; }
+.statrow .px { flex: none; width: 14px; height: 14px; }
 .statrow span { flex: 1; }
 .statrow b { font-family: var(--pixel); font-weight: 400; font-size: 18px; color: var(--green-d); white-space: nowrap; }
 textarea.savecode { display: block; width: 100%; margin: 6px 0; padding: 8px; resize: none; border: 0; font: 12px/1.3 ui-monospace, monospace; color: var(--ink);
   background: var(--cream); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); word-break: break-all; user-select: text; -webkit-user-select: text; }
 .chip.autosave { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; }
-.chip.autosave small { margin-left: auto; font-size: 11.5px; }
+.chip.autosave small { margin-left: auto; font-size: 12px; }
 .chip.autosave small .px { width: 12px; height: 12px; vertical-align: -2px; }
+/* a collected gift day shows a tick, not only a faded colour */
+.calday { position: relative; }
+.calday.got::after { content: ''; position: absolute; top: 3px; right: 3px; width: 8px; height: 7px; background: var(--green-d);
+  clip-path: polygon(0 3px, 2px 3px, 3px 5px, 6px 0, 8px 0, 8px 1px, 3px 7px, 2px 7px, 0 4px); }
+
+/* ---------- High contrast (Settings) ----------
+   Darker text, stronger frames, and states told apart by pattern and outline as well as colour:
+   a Buy button you can't afford yet is striped; one you can afford has a bright frame. */
+html.hc { --ink-dim: #3a200c; --parch: #fff0cc; --parch-l: #fffaf0; }
+html.hc .note, html.hc small, html.hc .row .info small { color: var(--ink); }
+html.hc .row, html.hc .calday, html.hc .statrow, html.hc .whatif, html.hc .newrow { box-shadow: inset 0 0 0 2px var(--outline); }
+html.hc .row.locked { opacity: 1; filter: grayscale(1); }
+html.hc .buy:not(.no) { box-shadow: inset 0 0 0 2px var(--outline), inset 0 0 0 4px #fff, inset 0 -5px 0 0 rgba(0,0,0,.28); }
+html.hc .buy.no { color: #fff; background: repeating-linear-gradient(135deg, #7a6448 0 4px, #66523a 4px 8px); }
+html.hc .buy.no.filling { background: linear-gradient(90deg, rgba(80,120,40,.85) calc(var(--fill) * 100%), transparent 0), repeating-linear-gradient(135deg, #7a6448 0 4px, #66523a 4px 8px); }
+html.hc .bar em, html.hc #haul span, html.hc .stat b { text-shadow: 1px 1px 0 #000, -1px 0 0 #000, 0 -1px 0 #000, 1px 0 0 #000; }
+html.hc .toast { box-shadow: inset 0 0 0 3px var(--outline); }
+html.hc .chip.on, html.hc .seg button.on, html.hc .subtabs button.on { outline: 3px solid var(--outline); outline-offset: -5px; }
+html.hc .alert { box-shadow: 0 0 0 2px #fff; }
+
+/* ---------- Phones on their side ----------
+   The tabs become a column on the right, the farm fills the middle, and panels open beside it. */
+@media (orientation: landscape) and (max-height: 560px) {
+  #app { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) 78px; grid-template-rows: auto minmax(0, 1fr);
+    padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  #hud { grid-column: 1 / -1; padding: 4px 6px 5px; }
+  #hud .stat { padding: 2px 7px; }
+  #stage { grid-column: 1; grid-row: 2; }
+  #mapbar { padding: 4px 8px 2px; }
+  #haul { margin: 4px 8px; padding: 7px; }
+  #tabs { grid-column: 2; grid-row: 2; flex-direction: column; gap: 3px; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); overflow-y: auto;
+    box-shadow: -3px 0 0 var(--outline), inset 3px 0 0 var(--wood); }
+  #tabs button { flex: 1 1 0; min-height: 34px; padding: 2px 0; font-size: 9px; }
+  #tabs button .px { width: 21px; height: 21px; }
+  #tabs button.on { transform: translateX(-3px); }
+  #sheet { left: auto; right: 84px; top: 52px; bottom: 6px; width: min(460px, 58%); height: auto; max-height: none; }
+  #title { padding-top: 4vh; gap: 6px; }
+  .title-play { bottom: calc(14% + env(safe-area-inset-bottom)); }
+  .trophy { min-width: 0; max-width: 60%; }
+  .card { max-height: 96%; }
+}
+
+/* ---------- Foldables and small tablets ----------
+   Between a phone and a tablet (an unfolded phone): a little wider and a little bigger. */
+@media (min-width: 560px) and (max-width: 699px) and (min-height: 640px) {
+  #app { max-width: 680px; }
+  #hud, #tabs, #haul, #mapbar, #toasts { zoom: 1.2; }
+  #modalcard { zoom: calc(1.15 * var(--text)); }
+}
+/* a skill that needs the one above it: a small pixel elbow arrow (the font has no ↳) */
+.subskill { display: inline-block; width: 9px; height: 9px; margin-right: 4px; background: var(--ink-dim); vertical-align: 0;
+  clip-path: polygon(0 0, 2px 0, 2px 5px, 6px 5px, 6px 3px, 9px 6px, 6px 9px, 6px 7px, 0 7px); }
 </style>
 </head>
 <body>
@@ -515,7 +573,7 @@ textarea.savecode { display: block; width: 100%; margin: 6px 0; padding: 8px; re
         <span id="mapname">Home Garden</span>
         <div class="bar"><i id="mapfill"></i><em id="mappct">0%</em></div>
       </div>
-      <div id="canvaswrap"><canvas id="game" width="192" height="300"></canvas><button id="rushad" type="button" hidden>Watch an ad: +60s Golden Rush</button></div>
+      <div id="canvaswrap"><canvas id="game" width="192" height="300" role="button" aria-label="Potato field. Tap to dig."></canvas><button id="rushad" type="button" hidden>Watch an ad: +60s Golden Rush</button></div>
       <button id="haul" type="button"><i id="haulfill"></i><span id="haulicon" data-icon="basket"></span><span id="haultext">Basket empty</span></button>
       <div id="toasts" aria-live="polite"></div>
     </main>
@@ -545,7 +603,7 @@ textarea.savecode { display: block; width: 100%; margin: 6px 0; padding: 8px; re
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '45';</script>
+  <script>window.SPUD_BUILD = '46';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -1640,6 +1698,20 @@ const LANG_ES = {
   "nonillion": "quintillón",
   "decillion": "mil quintillones",
   // audit
+  "Day and night follow your clock, with lit windows and fireflies after dark.": "El día y la noche siguen tu reloj, con ventanas iluminadas y luciérnagas al oscurecer.",
+  "New in Settings: high contrast, and day and night on or off.": "Nuevo en Ajustes: alto contraste, y día y noche sí o no.",
+  "Turn your phone on its side to play in landscape.": "Gira el teléfono de lado para jugar en horizontal.",
+  "[i0] Day and night: on": "[i0] Día y noche: sí",
+  "[i0] Day and night: off": "[i0] Día y noche: no",
+  "[i0] High contrast: on": "[i0] Alto contraste: sí",
+  "[i0] High contrast: off": "[i0] Alto contraste: no",
+  "Potato field. Tap to dig.": "Campo de papas. Toca para cavar.",
+  "Settings": "Ajustes",
+  "Cash": "Dinero",
+  "Skill Coins (skill tree)": "Monedas de talento (árbol de talentos)",
+  "Total potatoes picked": "Papas recogidas en total",
+  "to": "a",
+  "© {0} Busted Plugger Studios. All rights reserved.": "© {0} Busted Plugger Studios. Todos los derechos reservados.",
   "[i0] What's new": "[i0] Novedades",
   "Hold a Buy button to keep buying.": "Mantén pulsado un botón Comprar para seguir comprando.",
   "Hold an upgrade, tool or skill to see exactly what the next one changes.": "Mantén pulsada una mejora, herramienta o talento para ver exactamente qué cambia la siguiente.",
@@ -2783,6 +2855,20 @@ const LANG_PT = {
   "nonillion": "nonilhão",
   "decillion": "decilhão",
   // audit
+  "Day and night follow your clock, with lit windows and fireflies after dark.": "O dia e a noite seguem o seu relógio, com janelas acesas e vaga-lumes no escuro.",
+  "New in Settings: high contrast, and day and night on or off.": "Novo em Ajustes: alto contraste, e dia e noite ligado ou desligado.",
+  "Turn your phone on its side to play in landscape.": "Vire o celular de lado para jogar na horizontal.",
+  "[i0] Day and night: on": "[i0] Dia e noite: ligado",
+  "[i0] Day and night: off": "[i0] Dia e noite: desligado",
+  "[i0] High contrast: on": "[i0] Alto contraste: ligado",
+  "[i0] High contrast: off": "[i0] Alto contraste: desligado",
+  "Potato field. Tap to dig.": "Campo de batatas. Toque para cavar.",
+  "Settings": "Ajustes",
+  "Cash": "Dinheiro",
+  "Skill Coins (skill tree)": "Moedas de Habilidade (árvore de habilidades)",
+  "Total potatoes picked": "Total de batatas colhidas",
+  "to": "para",
+  "© {0} Busted Plugger Studios. All rights reserved.": "© {0} Busted Plugger Studios. Todos os direitos reservados.",
   "[i0] What's new": "[i0] Novidades",
   "Hold a Buy button to keep buying.": "Segure um botão Comprar para continuar comprando.",
   "Hold an upgrade, tool or skill to see exactly what the next one changes.": "Segure uma melhoria, ferramenta ou habilidade para ver exatamente o que a próxima muda.",
@@ -3930,6 +4016,20 @@ const LANG_DE = {
   "nonillion": "Quintillion",
   "decillion": "Quintilliarde",
   // audit
+  "Day and night follow your clock, with lit windows and fireflies after dark.": "Tag und Nacht folgen deiner Uhr, mit hellen Fenstern und Glühwürmchen im Dunkeln.",
+  "New in Settings: high contrast, and day and night on or off.": "Neu in den Einstellungen: hoher Kontrast und Tag und Nacht an oder aus.",
+  "Turn your phone on its side to play in landscape.": "Dreh dein Handy zur Seite, um im Querformat zu spielen.",
+  "[i0] Day and night: on": "[i0] Tag und Nacht: an",
+  "[i0] Day and night: off": "[i0] Tag und Nacht: aus",
+  "[i0] High contrast: on": "[i0] Hoher Kontrast: an",
+  "[i0] High contrast: off": "[i0] Hoher Kontrast: aus",
+  "Potato field. Tap to dig.": "Kartoffelfeld. Tippe zum Graben.",
+  "Settings": "Einstellungen",
+  "Cash": "Geld",
+  "Skill Coins (skill tree)": "Skill-Münzen (Skillbaum)",
+  "Total potatoes picked": "Kartoffeln insgesamt geerntet",
+  "to": "auf",
+  "© {0} Busted Plugger Studios. All rights reserved.": "© {0} Busted Plugger Studios. Alle Rechte vorbehalten.",
   "[i0] What's new": "[i0] Neuigkeiten",
   "Hold a Buy button to keep buying.": "Halte einen Kaufen-Knopf gedrückt, um weiter zu kaufen.",
   "Hold an upgrade, tool or skill to see exactly what the next one changes.": "Halte ein Upgrade, ein Gerät oder einen Skill gedrückt, um genau zu sehen, was das nächste ändert.",
@@ -5055,6 +5155,20 @@ const LANG_ID = {
   "nonillion": "noniliun",
   "decillion": "desiliun",
   // audit
+  "Day and night follow your clock, with lit windows and fireflies after dark.": "Siang dan malam mengikuti jammu, dengan jendela menyala dan kunang-kunang saat gelap.",
+  "New in Settings: high contrast, and day and night on or off.": "Baru di Pengaturan: kontras tinggi, serta siang dan malam aktif atau mati.",
+  "Turn your phone on its side to play in landscape.": "Miringkan ponselmu untuk bermain dalam mode lanskap.",
+  "[i0] Day and night: on": "[i0] Siang dan malam: aktif",
+  "[i0] Day and night: off": "[i0] Siang dan malam: mati",
+  "[i0] High contrast: on": "[i0] Kontras tinggi: aktif",
+  "[i0] High contrast: off": "[i0] Kontras tinggi: mati",
+  "Potato field. Tap to dig.": "Ladang kentang. Ketuk untuk menggali.",
+  "Settings": "Pengaturan",
+  "Cash": "Uang",
+  "Skill Coins (skill tree)": "Koin Skill (pohon skill)",
+  "Total potatoes picked": "Total kentang dipanen",
+  "to": "ke",
+  "© {0} Busted Plugger Studios. All rights reserved.": "© {0} Busted Plugger Studios. Hak cipta dilindungi.",
   "[i0] What's new": "[i0] Yang baru",
   "Hold a Buy button to keep buying.": "Tahan tombol Beli untuk terus membeli.",
   "Hold an upgrade, tool or skill to see exactly what the next one changes.": "Tahan upgrade, alat, atau skill untuk melihat apa persisnya yang berubah di tingkat berikutnya.",
@@ -6188,6 +6302,20 @@ const LANG_RU = {
   "nonillion": "нониллион",
   "decillion": "дециллион",
   // audit
+  "Day and night follow your clock, with lit windows and fireflies after dark.": "День и ночь идут по твоим часам: вечером горят окна и летают светлячки.",
+  "New in Settings: high contrast, and day and night on or off.": "Новое в настройках: высокий контраст и смена дня и ночи.",
+  "Turn your phone on its side to play in landscape.": "Поверни телефон боком, чтобы играть в горизонтальном режиме.",
+  "[i0] Day and night: on": "[i0] День и ночь: вкл.",
+  "[i0] Day and night: off": "[i0] День и ночь: выкл.",
+  "[i0] High contrast: on": "[i0] Высокий контраст: вкл.",
+  "[i0] High contrast: off": "[i0] Высокий контраст: выкл.",
+  "Potato field. Tap to dig.": "Картофельное поле. Нажми, чтобы копать.",
+  "Settings": "Настройки",
+  "Cash": "Деньги",
+  "Skill Coins (skill tree)": "Монеты навыков (дерево навыков)",
+  "Total potatoes picked": "Всего собрано картошки",
+  "to": "до",
+  "© {0} Busted Plugger Studios. All rights reserved.": "© {0} Busted Plugger Studios. Все права защищены.",
   "[i0] What's new": "[i0] Что нового",
   "Hold a Buy button to keep buying.": "Удерживай кнопку «Купить», чтобы покупать снова и снова.",
   "Hold an upgrade, tool or skill to see exactly what the next one changes.": "Удерживай улучшение, орудие или навык, чтобы увидеть, что изменится со следующим уровнем.",
@@ -7339,6 +7467,20 @@ const LANG_HI = {
   "nonillion": "नॉनिलियन",
   "decillion": "डेसिलियन",
   // audit
+  "Day and night follow your clock, with lit windows and fireflies after dark.": "दिन और रात आपकी घड़ी के साथ चलते हैं, अँधेरे में जलती खिड़कियाँ और जुगनू।",
+  "New in Settings: high contrast, and day and night on or off.": "सेटिंग में नया: हाई कंट्रास्ट, और दिन और रात चालू या बंद।",
+  "Turn your phone on its side to play in landscape.": "लैंडस्केप में खेलने के लिए फ़ोन को आड़ा घुमाएँ।",
+  "[i0] Day and night: on": "[i0] दिन और रात: चालू",
+  "[i0] Day and night: off": "[i0] दिन और रात: बंद",
+  "[i0] High contrast: on": "[i0] हाई कंट्रास्ट: चालू",
+  "[i0] High contrast: off": "[i0] हाई कंट्रास्ट: बंद",
+  "Potato field. Tap to dig.": "आलू का खेत। खोदने के लिए टैप करें।",
+  "Settings": "सेटिंग",
+  "Cash": "कैश",
+  "Skill Coins (skill tree)": "हुनर सिक्के (हुनर पेड़)",
+  "Total potatoes picked": "कुल आलू इकट्ठा किए",
+  "to": "से",
+  "© {0} Busted Plugger Studios. All rights reserved.": "© {0} Busted Plugger Studios. सर्वाधिकार सुरक्षित।",
   "[i0] What's new": "[i0] नया क्या है",
   "Hold a Buy button to keep buying.": "खरीदते रहने के लिए खरीदें बटन को दबाए रखें।",
   "Hold an upgrade, tool or skill to see exactly what the next one changes.": "अगला स्तर क्या बदलेगा, यह ठीक से देखने के लिए किसी अपग्रेड, औज़ार या हुनर को दबाए रखें।",
@@ -8490,6 +8632,20 @@ const LANG_JA = {
   "nonillion": "百穣",
   "decillion": "十溝",
   // audit
+  "Day and night follow your clock, with lit windows and fireflies after dark.": "昼と夜が時計どおりに変わり、暗くなると窓に明かりがともり、ホタルが飛びます。",
+  "New in Settings: high contrast, and day and night on or off.": "設定に追加: ハイコントラストと、昼と夜のオン・オフ。",
+  "Turn your phone on its side to play in landscape.": "スマホを横にすると横画面で遊べます。",
+  "[i0] Day and night: on": "[i0] 昼と夜: オン",
+  "[i0] Day and night: off": "[i0] 昼と夜: オフ",
+  "[i0] High contrast: on": "[i0] ハイコントラスト: オン",
+  "[i0] High contrast: off": "[i0] ハイコントラスト: オフ",
+  "Potato field. Tap to dig.": "じゃがいも畑。タップして掘る。",
+  "Settings": "設定",
+  "Cash": "現金",
+  "Skill Coins (skill tree)": "スキルコイン(スキルツリー)",
+  "Total potatoes picked": "収穫したじゃがいもの合計",
+  "to": "→",
+  "© {0} Busted Plugger Studios. All rights reserved.": "© {0} Busted Plugger Studios. All rights reserved.",
   "[i0] What's new": "[i0] 新機能",
   "Hold a Buy button to keep buying.": "買うボタンを長押しすると、買いつづけられます。",
   "Hold an upgrade, tool or skill to see exactly what the next one changes.": "アップグレード・道具・スキルを長押しすると、次のレベルで何が変わるかがわかります。",
@@ -9623,6 +9779,20 @@ const LANG_KO = {
   "nonillion": "백양",
   "decillion": "10구",
   // audit
+  "Day and night follow your clock, with lit windows and fireflies after dark.": "낮과 밤이 시계에 맞춰 바뀌고, 어두워지면 창문에 불이 켜지고 반딧불이가 날아요.",
+  "New in Settings: high contrast, and day and night on or off.": "설정에 추가: 고대비, 그리고 낮과 밤 켜기/끄기.",
+  "Turn your phone on its side to play in landscape.": "휴대폰을 옆으로 돌리면 가로 화면으로 플레이할 수 있어요.",
+  "[i0] Day and night: on": "[i0] 낮과 밤: 켜짐",
+  "[i0] Day and night: off": "[i0] 낮과 밤: 꺼짐",
+  "[i0] High contrast: on": "[i0] 고대비: 켜짐",
+  "[i0] High contrast: off": "[i0] 고대비: 꺼짐",
+  "Potato field. Tap to dig.": "감자밭. 탭해서 캐요.",
+  "Settings": "설정",
+  "Cash": "현금",
+  "Skill Coins (skill tree)": "스킬 코인 (스킬 트리)",
+  "Total potatoes picked": "캔 감자 합계",
+  "to": "→",
+  "© {0} Busted Plugger Studios. All rights reserved.": "© {0} Busted Plugger Studios. All rights reserved.",
   "[i0] What's new": "[i0] 새 소식",
   "Hold a Buy button to keep buying.": "구매 버튼을 길게 누르면 계속 살 수 있어요.",
   "Hold an upgrade, tool or skill to see exactly what the next one changes.": "업그레이드, 도구, 스킬을 길게 누르면 다음 단계에서 무엇이 달라지는지 정확히 볼 수 있어요.",
@@ -10752,6 +10922,20 @@ const LANG_ZH = {
   "nonillion": "百万亿亿亿",
   "decillion": "十亿亿亿亿",
   // audit
+  "Day and night follow your clock, with lit windows and fireflies after dark.": "昼夜随你的时钟变化，天黑后窗户亮灯，还有萤火虫。",
+  "New in Settings: high contrast, and day and night on or off.": "设置新增：高对比度，以及昼夜变化开关。",
+  "Turn your phone on its side to play in landscape.": "把手机横过来，就能横屏游玩。",
+  "[i0] Day and night: on": "[i0] 昼夜变化：开",
+  "[i0] Day and night: off": "[i0] 昼夜变化：关",
+  "[i0] High contrast: on": "[i0] 高对比度：开",
+  "[i0] High contrast: off": "[i0] 高对比度：关",
+  "Potato field. Tap to dig.": "土豆田。点击挖土豆。",
+  "Settings": "设置",
+  "Cash": "现金",
+  "Skill Coins (skill tree)": "技能币（技能树）",
+  "Total potatoes picked": "挖到的土豆总数",
+  "to": "到",
+  "© {0} Busted Plugger Studios. All rights reserved.": "© {0} Busted Plugger Studios。保留所有权利。",
   "[i0] What's new": "[i0] 新内容",
   "Hold a Buy button to keep buying.": "按住购买按钮，可以一直购买。",
   "Hold an upgrade, tool or skill to see exactly what the next one changes.": "按住升级、工具或技能，就能看到下一级会带来什么变化。",
@@ -11092,12 +11276,27 @@ function translateText(n) {
   if (tr !== n.data) n.data = tr;
   done.set(n, n.data);
 }
+// Labels a screen reader reads out (icon-only buttons), tooltips and placeholders.
+const ATTRS = ['aria-label', 'title', 'placeholder', 'alt'];
+function translateAttrs(el) {
+  for (const a of ATTRS) {
+    const v = el.getAttribute(a);
+    if (!v) continue;
+    const tr = t(v);
+    if (tr !== v) el.setAttribute(a, tr);
+  }
+}
 function translateTree(root) {
   if (!table || !root) return;
   if (root.nodeType === 3) { const p = root.parentNode; if (p) translateTree(p); return; }
-  if (root.nodeType !== 1 || SKIP.has(root.tagName) || root.closest('[data-noi18n]')) return;
+  if (root.nodeType !== 1 || root.closest('[data-noi18n]')) return;
+  translateAttrs(root);
+  if (SKIP.has(root.tagName)) return;
   const kids = [...root.childNodes];
-  if (kids.length && kids.some((n) => n.nodeType === 3 && n.data.trim()) && kids.every(isInline) && kids.some((n) => n.nodeType === 1)) { translateUnit(root); return; }
+  if (kids.length && kids.some((n) => n.nodeType === 3 && n.data.trim()) && kids.every(isInline) && kids.some((n) => n.nodeType === 1)) {
+    root.querySelectorAll('[aria-label],[title]').forEach(translateAttrs);
+    translateUnit(root); return;
+  }
   for (const n of kids) {
     if (n.nodeType === 3) translateText(n);
     else if (n.nodeType === 1) translateTree(n);
@@ -11115,7 +11314,7 @@ function startTranslating() {
       if (n && !seen.has(n)) { seen.add(n); translateTree(n); }
     }
   });
-  observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+  observer.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ATTRS });
 }
 // For building the tables: records every English key seen that has no translation yet.
 function collectKeys() { collect = new Set(); table = table || {}; return collect; }
@@ -11171,6 +11370,11 @@ const WHATS_NEW = [
     ['ranks', 'A trophy pops up when you earn an achievement.'],
     ['gear', 'New in Settings: number style and save backups.'],
     ['star', 'My stats: see your farming life in the Me tab.'],
+  ] },
+  { build: 46, items: [
+    ['star', 'Day and night follow your clock, with lit windows and fireflies after dark.'],
+    ['check', 'New in Settings: high contrast, and day and night on or off.'],
+    ['fullscreen', 'Turn your phone on its side to play in landscape.'],
   ] },
 ];
 const MILESTONES = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 600, 700, 800, 900, 1000, 1250, 1500, 1750, 2000, 2500, 3000];
@@ -11666,7 +11870,7 @@ function newState() {
     upg: {}, tools: {}, tune: {}, skills: {},
     look: { ...DEFAULT_LOOK },
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
-    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, manager: true, textSize: 1, lang: 'auto', numbers: 'letters' },
+    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, manager: true, textSize: 1, lang: 'auto', numbers: 'letters', daynight: true, contrast: false },
     seenIntro: false, eventSeen: 0,
     boostUntil: 0,       // ad boost: cash x2 until this time (ms)
     jar: 0, jarLevel: 0, // Spud Jar
@@ -12299,6 +12503,7 @@ function validate() {
   for (const k of ['master', 'music', 'sfx']) st[k] = Math.min(1, Math.max(0, num(st[k], base.settings[k])));
   st.muted = !!st.muted;
   st.numbers = st.numbers === 'sci' ? 'sci' : 'letters';
+  st.daynight = st.daynight !== false; st.contrast = !!st.contrast;
   st.haptics = st.haptics !== false;
   st.immersive = st.immersive !== false;
   st.battery = st.battery === true;
@@ -13194,6 +13399,18 @@ function drawHouse(c, p, tier, pick = null) {
   rect(c, '#b88840', 157, 25, 6, 3); rect(c, '#d9a85b', 158, 24, 4, 4); rect(c, '#b88840', 159, 26, 1, 1); rect(c, '#b88840', 161, 25, 1, 1);
 }
 
+// What lights up on the farmhouse at night (js/daynight.js): windows and door lanterns.
+function houseLights(tier, pick = null) {
+  const list = pick || autoHouse(tier);
+  const side = (n, sd) => n <= tier && list.includes(`${n}${sd}`);
+  const out = [];
+  if (side(1, 'L')) out.push([140, 28, 7, 7, 'win']);
+  if (side(1, 'R')) out.push([173, 28, 7, 7, 'win']);
+  if (side(5, 'L')) out.push([147, 41, 3, 3, 'lamp']);
+  if (side(5, 'R')) out.push([170, 41, 3, 3, 'lamp']);
+  return out;
+}
+
 // ---------------- Map background (cached per map) ----------------
 function renderMapBg(def, house = [houseTier(def.i), null]) {
   const cv = document.createElement('canvas');
@@ -13267,7 +13484,65 @@ function drawPlot(c, cx, cy, g, pal, t) {
   rect(c, '#d9a85b', cx - 3, cy + 2, 3, 2);
 }
 
-return {drawPlayer,PLAYER_BOX,drawPet,drawTrail,ICONS,drawIcon,drawPotato,drawDecor,drawCoin,HOUSE_STEPS,houseTier,houseFor,HOUSE_PAIRS,autoHouse,drawHouse,renderMapBg,renderSurround,drawPlot};
+return {drawPlayer,PLAYER_BOX,drawPet,drawTrail,ICONS,drawIcon,drawPotato,drawDecor,drawCoin,HOUSE_STEPS,houseTier,houseFor,HOUSE_PAIRS,autoHouse,drawHouse,houseLights,renderMapBg,renderSurround,drawPlot};
+})();
+const M_daynight = (() => {
+// Day and night by the phone's clock: a warm tint at dawn and dusk, a soft blue night with lit
+// farmhouse windows, glowing lanterns and fireflies. Purely decorative (Settings can switch it off).
+// The night tint is kept light so the field stays easy to read.
+
+// For testing: window.__spud.hour = 22 forces a time of day.
+const clockHour = (now = new Date()) => (typeof window !== 'undefined' && window.__spud && typeof window.__spud.hour === 'number' ? window.__spud.hour : now.getHours() + now.getMinutes() / 60);
+const ramp = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a)));
+// night: 0 by day, 1 at night (dusk 19:00-20:30, dawn 5:00-6:30). warm: dawn and dusk glow.
+function dayPhase(h = clockHour()) {
+  const night = h >= 12 ? ramp(h, 19, 20.5) : 1 - ramp(h, 5, 6.5);
+  const warm = Math.max(0, 1 - Math.abs(h - 18.6) / 1.4) + Math.max(0, 1 - Math.abs(h - 6.2) / 1.2);
+  return { night, warm: Math.min(1, warm) };
+}
+
+const flies = Array.from({ length: 12 }, () => ({ x: Math.random(), y: Math.random(), p: Math.random() * 6, s: 0.5 + Math.random() }));
+
+// Draws over the farm (game units; ctx already translated). lights: [[x, y, w, h, kind]] from houseLights().
+// bounds: the visible area { x0, x1, y0, y1 }.
+function drawDayNight(c, t, phase, lights, bounds) {
+  const { night, warm } = phase;
+  const w = bounds.x1 - bounds.x0, h = bounds.y1 - bounds.y0;
+  if (warm > 0.01) { c.fillStyle = `rgba(255,150,70,${(0.10 * warm).toFixed(3)})`; c.fillRect(bounds.x0, bounds.y0, w, h); }
+  if (night < 0.01) return;
+  c.fillStyle = `rgba(18,28,78,${(0.26 * night).toFixed(3)})`;
+  c.fillRect(bounds.x0, bounds.y0, w, h);
+  // lit windows and lanterns, with a soft glow around them
+  for (const [x, y, lw, lh, kind] of lights) {
+    const flick = kind === 'lamp' ? 0.85 + 0.15 * Math.sin(t * 9 + x) : 1;
+    c.fillStyle = `rgba(255,210,110,${(0.16 * night * flick).toFixed(3)})`;
+    c.fillRect(x - 2, y - 2, lw + 4, lh + 4);
+    c.fillStyle = `rgba(255,220,120,${(0.10 * night * flick).toFixed(3)})`;
+    c.fillRect(x - 4, y - 1, lw + 8, lh + 2);
+    if (kind === 'win') {
+      c.fillStyle = `rgba(255,214,110,${(0.9 * night).toFixed(3)})`;
+      c.fillRect(x, y, 3, 3); c.fillRect(x + 4, y, 3, 3); c.fillRect(x, y + 4, 3, 3); c.fillRect(x + 4, y + 4, 3, 3);
+    } else {
+      c.fillStyle = `rgba(255,236,150,${(0.95 * night * flick).toFixed(3)})`;
+      c.fillRect(x, y, lw, lh);
+    }
+  }
+  // fireflies drifting over the grass, blinking slowly
+  if (night > 0.5) {
+    for (const f of flies) {
+      const x = bounds.x0 + ((f.x * w + Math.sin(t * 0.3 * f.s + f.p) * 18) % w + w) % w;
+      const y = bounds.y0 + ((f.y * h + Math.cos(t * 0.25 * f.s + f.p) * 12) % h + h) % h;
+      const a = Math.max(0, Math.sin(t * 1.3 * f.s + f.p)) * (night - 0.5) * 2;
+      if (a < 0.05) continue;
+      c.fillStyle = `rgba(220,255,120,${a.toFixed(3)})`;
+      c.fillRect(Math.round(x), Math.round(y), 1, 1);
+      c.fillStyle = `rgba(220,255,120,${(a * 0.3).toFixed(3)})`;
+      c.fillRect(Math.round(x) - 1, Math.round(y), 3, 1); c.fillRect(Math.round(x), Math.round(y) - 1, 1, 3);
+    }
+  }
+}
+
+return {clockHour,dayPhase,drawDayNight};
 })();
 const M_icons = (() => {
 // Pixel-art UI icons, drawn from text maps and given the same dark outline as the farmer.
@@ -13953,7 +14228,7 @@ const { G } = M_state;
 const { rng } = M_util;
 
 
-const SW = 120;
+let SW = 120; // 120 game pixels across; wider when the phone is on its side
 let canvas = null, ctx = null, SH = 260, running = false, last = 0, time = 0;
 let herd = [], clouds = [], birds = [], nextBird = 3, grass = null, layoutKey = '';
 
@@ -13964,9 +14239,12 @@ const band = () => ({ x0: 8, x1: SW - 8, y0: horizon() + 52, y1: Math.round(SH *
 function resize() {
   const r = canvas.parentElement.getBoundingClientRect();
   if (r.width < 10) return;
-  const sh = Math.max(180, Math.round((SW * r.height) / r.width));
-  if (sh === SH && canvas.width === SW) return;
-  SH = sh;
+  // portrait: 120 across and as tall as the screen; on its side: 180 tall and as wide as the screen
+  const wide = r.width > r.height * 1.2;
+  const sw = wide ? Math.round((180 * r.width) / r.height) : 120;
+  const sh = wide ? 180 : Math.max(180, Math.round((120 * r.height) / r.width));
+  if (sh === SH && sw === SW && canvas.width === SW) return;
+  SW = sw; SH = sh;
   canvas.width = SW; canvas.height = SH;
   ctx.imageSmoothingEnabled = false;
   grass = null;
@@ -15578,7 +15856,41 @@ function startMusic() {
   timer = setInterval(schedule, 100);
 }
 
-return {unlockAudio,applyVolumes,suspendAudio,resumeAudio,sfx,setMusicMood};
+// ---------- ambient sounds ----------
+// Very quiet background life: birds by day, crickets at night, and rain while it rains.
+// They play on the effects volume (Settings > Effects).
+const ambient = {
+  bird: () => {
+    const f = 2200 + Math.random() * 900, n = 2 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) beep(f, f * (1.15 + Math.random() * 0.2), 0.07, 'sine', 0.012, i * (0.09 + Math.random() * 0.04));
+  },
+  cricket: () => {
+    const f = 4200 + Math.random() * 500;
+    for (let i = 0; i < 3; i++) beep(f, f, 0.025, 'sine', 0.006, i * 0.06);
+  },
+};
+let rainSrc = null, rainGain = null;
+function setRain(on) {
+  if (!ctx || ctx.state !== 'running') { if (!on) rainSrc = null; return; }
+  const t = ctx.currentTime;
+  if (on && !rainSrc) {
+    const len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    rainSrc = ctx.createBufferSource(); rainSrc.buffer = buf; rainSrc.loop = true;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 300;
+    rainGain = ctx.createGain(); rainGain.gain.setValueAtTime(0, t); rainGain.gain.linearRampToValueAtTime(0.035, t + 2);
+    rainSrc.connect(lp).connect(hp).connect(rainGain).connect(sfxBus);
+    rainSrc.start();
+  } else if (!on && rainSrc) {
+    const src = rainSrc, g = rainGain;
+    rainSrc = null; rainGain = null;
+    g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 2);
+    setTimeout(() => { try { src.stop(); } catch (e) { /* already stopped */ } g.disconnect(); }, 2200);
+  }
+}
+
+return {unlockAudio,applyVolumes,suspendAudio,resumeAudio,sfx,setMusicMood,ambient,setRain};
 })();
 const M_names = (() => {
 // Game names that can appear inside sentences, so translations can swap them in as one piece.
@@ -15913,7 +16225,7 @@ function details(title, desc, rowsHtml, costLine) {
 }
 // once: how holding works
 function holdTip() {
-  if (G.s.holdTip) return;
+  if (G.s.holdTip || G.s.tut < 99) return; // not during the guided start: it has its own tips
   G.s.holdTip = true; save();
   toast('Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.', 'hand', { tip: true });
 }
@@ -15943,10 +16255,12 @@ function closeSheet() {
 // What a farm adds besides cash: a farmhouse upgrade (farms 2-13), then a bigger basket there
 const farmPerk = (i) => (basketBonus(i) > 0 ? `${px('basket')} Basket +${Math.round(basketBonus(i) * 100)}%` : `${px('house')} ${HOUSE_STEPS[houseTier(i)]}`);
 // Every panel is the same size, with the same strip of farm showing above and below it.
+const landscape = () => window.matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
 function sizeSheet() {
   const sh = $('sheet');
   if (sh.hidden) { sh.style.top = ''; return; }
   sh.style.top = '';
+  if (landscape()) return; // phone on its side: the panel sits beside the farm (CSS)
   // measured from the layout, not the slide-in animation: the sheet's bottom is its CSS 'bottom'
   const box = sh.offsetParent.getBoundingClientRect(), z = parseFloat(getComputedStyle(sh).zoom) || 1;
   const sheetBottom = box.bottom - parseFloat(getComputedStyle(sh).bottom) * z;
@@ -16281,7 +16595,7 @@ function panelSkills() {
     if (br.id === 'legend') root.appendChild(el('div', 'note', 'Legend skills open after your first Replant, have no level cap and are kept when you Replant.'));
     SKILLS.filter((s) => s.b === br.id).forEach((sk) => {
       const row = el('div', 'row');
-      const indent = sk.req ? '↳ ' : '';
+      const indent = sk.req ? '<i class="subskill" aria-hidden="true"></i>' : ''; // needs the skill above it
       row.innerHTML = `<div class="info"><b>${indent}${sk.name}<span class="lvl"></span></b><small>${sk.desc}</small><small class="req"></small></div>`;
       const btn = el('button', 'buy coin', '');
       row.appendChild(btn);
@@ -16489,7 +16803,8 @@ function buildCreator({ onDone, doneText, first = false, startGroup = null } = {
     const btns = opts.map((o, i) => {
       const val = kind === 'sw' ? i : o;
       const b = el('button', kind, '');
-      if (kind === 'sw') b.style.background = o;
+      b.type = 'button';
+      if (kind === 'sw') { b.style.background = o; b.setAttribute('aria-label', label); } // colour swatches have no text
       b.onclick = () => {
         if (!isUnlocked(key, val)) {
           const product = PREMIUM.get(lookKey(key, val));
@@ -16512,6 +16827,7 @@ function buildCreator({ onDone, doneText, first = false, startGroup = null } = {
       btns.forEach(({ b, val, o }) => {
       const locked = !isUnlocked(key, val);
       b.classList.toggle('on', G.s.look[key] === val);
+      b.setAttribute('aria-pressed', G.s.look[key] === val ? 'true' : 'false');
       b.classList.toggle('locked', locked);
       const premium = PREMIUM.has(lookKey(key, val));
       b.classList.toggle('premium', premium);
@@ -16697,7 +17013,10 @@ function toggleMute() {
   applyVolumes(); updateMuteButton(); save();
 }
 let settingsQueued = false;
-function applyTextSize() { document.documentElement.style.setProperty('--text', String(G.s.settings.textSize || 1)); }
+function applyTextSize() {
+  document.documentElement.style.setProperty('--text', String(G.s.settings.textSize || 1));
+  document.documentElement.classList.toggle('hc', !!G.s.settings.contrast); // high contrast
+}
 function openSettings() {
   if (settingsQueued) return;
   settingsQueued = true;
@@ -16749,6 +17068,14 @@ function buildSettings(card, done) {
   const numsLabel = () => { nums.innerHTML = `${px('chart')} Numbers: ${st.numbers === 'sci' ? 'scientific' : 'letters'} <small data-noi18n>${st.numbers === 'sci' ? '3.20e15' : '3.20Qa'}</small>`; };
   nums.onclick = () => { st.numbers = st.numbers === 'sci' ? 'letters' : 'sci'; setNumberStyle(st.numbers); numsLabel(); buzz('tick'); save(); updateHud(); };
   numsLabel();
+  const dn = el('button', 'chip', '');
+  const dnLabel = () => { dn.innerHTML = `${px('star')} Day and night: ${st.daynight !== false ? 'on' : 'off'}`; };
+  dn.onclick = () => { st.daynight = st.daynight === false; dnLabel(); buzz('tick'); save(); };
+  dnLabel();
+  const hc = el('button', 'chip', '');
+  const hcLabel = () => { hc.innerHTML = `${px('check')} High contrast: ${st.contrast ? 'on' : 'off'}`; };
+  hc.onclick = () => { st.contrast = !st.contrast; applyTextSize(); hcLabel(); buzz('tick'); save(); };
+  hcLabel();
   const bat = el('button', 'chip', '');
   const batLabel = () => { bat.innerHTML = `${px('star')} Battery saver: ${st.battery ? 'on (30 fps)' : 'off'}`; };
   bat.onclick = () => { st.battery = !st.battery; batLabel(); save(); };
@@ -16761,7 +17088,7 @@ function buildSettings(card, done) {
   sel.value = st.lang || 'auto';
   sel.onchange = () => { st.lang = sel.value; save(); location.reload(); };
   lrow.appendChild(sel);
-  card.append(mute, vib, fs, bat, ts, nums, lrow);
+  card.append(mute, vib, fs, bat, dn, ts, hc, nums, lrow);
   // number guide and credits open their own popups, then come back to Settings
   const guide = el('button', 'chip', `${px('chart')} Number guide`);
   guide.onclick = () => { done(); numberGuide(); };
@@ -17232,7 +17559,9 @@ const { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonu
 
 const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, } = M_state;
 
-const { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor } = M_sprites;
+const { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } = M_sprites;
+
+const { dayPhase, drawDayNight } = M_daynight;
 
 const { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } = M_life;
 
@@ -17255,7 +17584,7 @@ const { tickTutorial, onTutorialDone, tutorialActive } = M_tutorial;
 
 const { px, hydrateIcons } = M_icons;
 
-const { sfx, unlockAudio, suspendAudio, resumeAudio, setMusicMood } = M_audio;
+const { sfx, unlockAudio, suspendAudio, resumeAudio, setMusicMood, ambient, setRain } = M_audio;
 
 const { isNative, initNative, buzz, askForReview } = M_native;
 
@@ -17458,6 +17787,12 @@ function render() {
     ctx.fillStyle = `rgba(255,220,120,${(0.08 + 0.03 * Math.sin(time * 2)).toFixed(3)})`; ctx.fillRect(-view.ox, -view.oy, view.cw, view.ch);
   }
   if (merchant) drawMerchant();
+  // time of day (Settings > Day and night)
+  if (s.settings.daynight !== false) {
+    const ph = dayPhase();
+    if (lightsKey !== bgKey) { lightsKey = bgKey; lights = houseLights(house[0], house[1]); }
+    drawDayNight(ctx, time, ph, lights, bounds);
+  }
 
   // effects
   drawDigFx(ctx);
@@ -17486,7 +17821,7 @@ function render() {
     ctx.fillRect(0, 0, view.cw, view.ch);
   }
 }
-let fadeMap = -1, fadeT = 0;
+let fadeMap = -1, fadeT = 0, lightsKey = '', lights = [], ambientT = 5;
 const FADE = 0.45;
 
 // Travelling merchant beside the field, with a little cart. Blinks just before leaving.
@@ -17507,7 +17842,7 @@ function drawMerchant() {
   R('#ffffff', 1, -29 + bob, 10, 7); R('#ffffff', 3, -22 + bob, 2, 1); R('#2a1a10', 5, -27 + bob, 2, 1); R('#2a1a10', 3, -27 + bob, 1, 3); R('#2a1a10', 8, -27 + bob, 1, 3);
 }
 // Test hook, only when the game is opened as a local file (never in the app or online).
-if (location.protocol === 'file:') window.__spud = { merchant: (kind = 'boost') => { merchant = { life: MERCHANT.stays, kind }; }, weather: (k) => startWeather(k) };
+if (location.protocol === 'file:') window.__spud = { merchant: (kind = 'boost') => { merchant = { life: MERCHANT.stays, kind }; }, weather: (k) => startWeather(k), hour: undefined };
 function tapMerchant() {
   const m = MERCHANT, k = merchant.kind;
   const html = k === 'boost'
@@ -17616,6 +17951,14 @@ function update(dt) {
     }
   }
   if (playing && !document.hidden) G.s.playTime = (G.s.playTime || 0) + dt;
+  // background life: birds by day, crickets at night, rain while it rains
+  setRain(playing && weatherNow() === 'rain');
+  ambientT -= dt;
+  if (playing && ambientT <= 0) {
+    const night = G.s.settings.daynight !== false && dayPhase().night > 0.5;
+    ambientT = night ? 2.5 + Math.random() * 4 : 7 + Math.random() * 10;
+    if (night) ambient.cricket(); else if (weatherNow() !== 'rain') ambient.bird();
+  }
   // a newly earned achievement slides in from the top
   if (playing) { achT += dt; if (achT >= 1) { achT = 0; checkTrophies(); } }
   // Farm Manager buys every couple of seconds
@@ -17911,7 +18254,8 @@ function drawTitleArt() {
 function sizeTitleArt() {
   const logo = titleArt['logo-img'];
   if (!logo) return;
-  const k = Math.min(4, (Math.min(window.innerWidth, 520) * 0.9) / logo.width);
+  // phones on their side: sized by the height as well, so the logo, Play and the legal line all fit
+  const k = Math.min(4, (Math.min(window.innerWidth, 520) * 0.9) / logo.width, window.innerHeight < 560 && window.innerWidth > window.innerHeight ? (window.innerHeight * 0.16) / logo.height : 9);
   for (const [id, cv] of Object.entries(titleArt)) {
     const kk = id === 'legal-img' ? Math.min(k * 0.75, (Math.min(window.innerWidth, 520) * 0.9) / cv.width) : k;
     const img = $(id);
@@ -17951,7 +18295,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '45';
+const BUILD = '46';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

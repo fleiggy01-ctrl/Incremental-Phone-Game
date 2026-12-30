@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=45';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=46';
 
 export const GAME = {
   name: 'Spudillion',
@@ -44,6 +44,11 @@ export const WHATS_NEW = [
     ['ranks', 'A trophy pops up when you earn an achievement.'],
     ['gear', 'New in Settings: number style and save backups.'],
     ['star', 'My stats: see your farming life in the Me tab.'],
+  ] },
+  { build: 46, items: [
+    ['star', 'Day and night follow your clock, with lit windows and fireflies after dark.'],
+    ['check', 'New in Settings: high contrast, and day and night on or off.'],
+    ['fullscreen', 'Turn your phone on its side to play in landscape.'],
   ] },
 ];
 export const MILESTONES = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 600, 700, 800, 900, 1000, 1250, 1500, 1750, 2000, 2500, 3000];

@@ -2,8 +2,8 @@
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
-} from './data.js?v=45';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=45';
+} from './data.js?v=46';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=46';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -30,7 +30,7 @@ export function newState() {
     upg: {}, tools: {}, tune: {}, skills: {},
     look: { ...DEFAULT_LOOK },
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
-    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, manager: true, textSize: 1, lang: 'auto', numbers: 'letters' },
+    settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, manager: true, textSize: 1, lang: 'auto', numbers: 'letters', daynight: true, contrast: false },
     seenIntro: false, eventSeen: 0,
     boostUntil: 0,       // ad boost: cash x2 until this time (ms)
     jar: 0, jarLevel: 0, // Spud Jar
@@ -663,6 +663,7 @@ function validate() {
   for (const k of ['master', 'music', 'sfx']) st[k] = Math.min(1, Math.max(0, num(st[k], base.settings[k])));
   st.muted = !!st.muted;
   st.numbers = st.numbers === 'sci' ? 'sci' : 'letters';
+  st.daynight = st.daynight !== false; st.contrast = !!st.contrast;
   st.haptics = st.haptics !== false;
   st.immersive = st.immersive !== false;
   st.battery = st.battery === true;

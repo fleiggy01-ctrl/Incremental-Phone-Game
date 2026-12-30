@@ -1,9 +1,9 @@
 // Headless economy check: a simple bot plays and we print when each map unlocks.
 import assert from 'node:assert/strict';
-import * as D from '../js/data.js?v=45';
-import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=45';
-import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=45';
-import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN, cleanHouse, resetSave } from '../js/state.js?v=45';
+import * as D from '../js/data.js?v=46';
+import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=46';
+import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=46';
+import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN, cleanHouse, resetSave } from '../js/state.js?v=46';
 
 // data sanity
 for (let i = 0; i < 300; i++) {

@@ -4,7 +4,7 @@
 // Frostbite Hills" share one key. Keys are looked up in the language's table (js/lang.js);
 // anything missing stays in English, so the game never shows a blank.
 // Text split by <b> and similar tags is translated as a whole, with the tags kept in place.
-import { LANG_TABLES } from './lang.js?v=45';
+import { LANG_TABLES } from './lang.js?v=46';
 
 export const LANGS = [
   ['en', 'English'], ['es', 'Español'], ['pt', 'Português'], ['de', 'Deutsch'], ['id', 'Bahasa Indonesia'],
@@ -178,12 +178,27 @@ function translateText(n) {
   if (tr !== n.data) n.data = tr;
   done.set(n, n.data);
 }
+// Labels a screen reader reads out (icon-only buttons), tooltips and placeholders.
+const ATTRS = ['aria-label', 'title', 'placeholder', 'alt'];
+function translateAttrs(el) {
+  for (const a of ATTRS) {
+    const v = el.getAttribute(a);
+    if (!v) continue;
+    const tr = t(v);
+    if (tr !== v) el.setAttribute(a, tr);
+  }
+}
 export function translateTree(root) {
   if (!table || !root) return;
   if (root.nodeType === 3) { const p = root.parentNode; if (p) translateTree(p); return; }
-  if (root.nodeType !== 1 || SKIP.has(root.tagName) || root.closest('[data-noi18n]')) return;
+  if (root.nodeType !== 1 || root.closest('[data-noi18n]')) return;
+  translateAttrs(root);
+  if (SKIP.has(root.tagName)) return;
   const kids = [...root.childNodes];
-  if (kids.length && kids.some((n) => n.nodeType === 3 && n.data.trim()) && kids.every(isInline) && kids.some((n) => n.nodeType === 1)) { translateUnit(root); return; }
+  if (kids.length && kids.some((n) => n.nodeType === 3 && n.data.trim()) && kids.every(isInline) && kids.some((n) => n.nodeType === 1)) {
+    root.querySelectorAll('[aria-label],[title]').forEach(translateAttrs);
+    translateUnit(root); return;
+  }
   for (const n of kids) {
     if (n.nodeType === 3) translateText(n);
     else if (n.nodeType === 1) translateTree(n);
@@ -201,7 +216,7 @@ export function startTranslating() {
       if (n && !seen.has(n)) { seen.add(n); translateTree(n); }
     }
   });
-  observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+  observer.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ATTRS });
 }
 // For building the tables: records every English key seen that has no translation yet.
 export function collectKeys() { collect = new Set(); table = table || {}; return collect; }

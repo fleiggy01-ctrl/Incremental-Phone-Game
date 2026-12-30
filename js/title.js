@@ -1,13 +1,13 @@
 // Animated title screen: sky, sun, drifting clouds, hills, the farmhouse, the farmer and a
 // small herd (one or two each of sheep, chickens and cows) wandering the meadow.
 // Drawn at a chunky pixel scale (120 game pixels across) behind the logo and Play button.
-import { mapDef } from './data.js?v=45';
-import { drawHouse, drawPlayer, houseTier, houseFor } from './sprites.js?v=45';
-import { animalSprite, ANIMAL_SPEED } from './life.js?v=45';
-import { G } from './state.js?v=45';
-import { rng } from './util.js?v=45';
+import { mapDef } from './data.js?v=46';
+import { drawHouse, drawPlayer, houseTier, houseFor } from './sprites.js?v=46';
+import { animalSprite, ANIMAL_SPEED } from './life.js?v=46';
+import { G } from './state.js?v=46';
+import { rng } from './util.js?v=46';
 
-const SW = 120;
+let SW = 120; // 120 game pixels across; wider when the phone is on its side
 let canvas = null, ctx = null, SH = 260, running = false, last = 0, time = 0;
 let herd = [], clouds = [], birds = [], nextBird = 3, grass = null, layoutKey = '';
 
@@ -18,9 +18,12 @@ const band = () => ({ x0: 8, x1: SW - 8, y0: horizon() + 52, y1: Math.round(SH *
 function resize() {
   const r = canvas.parentElement.getBoundingClientRect();
   if (r.width < 10) return;
-  const sh = Math.max(180, Math.round((SW * r.height) / r.width));
-  if (sh === SH && canvas.width === SW) return;
-  SH = sh;
+  // portrait: 120 across and as tall as the screen; on its side: 180 tall and as wide as the screen
+  const wide = r.width > r.height * 1.2;
+  const sw = wide ? Math.round((180 * r.width) / r.height) : 120;
+  const sh = wide ? 180 : Math.max(180, Math.round((120 * r.height) / r.width));
+  if (sh === SH && sw === SW && canvas.width === SW) return;
+  SW = sw; SH = sh;
   canvas.width = SW; canvas.height = SH;
   ctx.imageSmoothingEnabled = false;
   grass = null;
