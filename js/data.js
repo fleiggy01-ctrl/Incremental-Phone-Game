@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=42';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=43';
 
 export const GAME = {
   name: 'Spudillion',
@@ -385,6 +385,9 @@ const FARM_LOOKS = [
   { g: [195, 30, 58], soil: [25, 25, 39], canopy: 185, flower: 55, roof: 238, wall: 210 },  // Starlit: twilight blue-green
   { g: [32, 52, 53], soil: [20, 40, 37], canopy: 22, flower: 50, roof: 200, wall: 30 },     // Crooked: autumn
 ];
+// Which of the 12 looks a farm uses (the six hand-made farms are matched to the nearest look);
+// the music follows it too.
+export const farmLook = (i) => (i < HAND_MAPS.length ? [0, 3, 7, 11, 4, 2][i] : ((i - HAND_MAPS.length) % 144) % 12);
 export function mapDef(i) {
   if (cache.has(i)) return cache.get(i);
   const r = rng('spud-map-' + i);

@@ -22,6 +22,8 @@ These are things only the owner (fleiggy01-ctrl) can do. At the start of a sessi
 - [ ] Payments profile: ask an accountant about GST registration (if not GST-registered, Google may charge 10% GST on its service fee). Trader declaration for the EU shows a public address/phone: use a business address.
 - [ ] Translations (es, pt, de, id, ru, hi, ja, ko, zh) were drafted by Kiro: before launch, have a native speaker play through each language (Settings > Language) and send corrections. Files: `js/lang_<code>.js`.
 - [ ] Optional: localised Play Store listings (title/short/full description, screenshots) for the 9 languages. Kiro can draft them from STORE.md.
+- [ ] After the Play Console account exists: notifications (e.g. "Your daily gift is ready", "Your basket is full") and real Play Games achievements and leaderboards. Owner put these on the list on 30 Dec 2026.
+- [ ] When setting up the listing: add the 9 translated listings and screenshots from `store/listings/` and `store/screenshots/` (Manage translations).
 
 ## Decided
 - Shop: coin packs 100/210/440/600/1500 for A$4.99/9.99/19.99/24.99/49.99 (bonus 0/5/10/20/50%), first purchase of each 10% off via `_first` products; seasonal themes (background + outfit) A$9.99; full outfits A$9.99; single items A$2.99; shop cosmetics never unlockable otherwise; no subscriptions/Pro. Ads opt-in only, 2 coins each, 10/day cap (Kiro's default, owner did not specify).

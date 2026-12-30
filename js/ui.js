@@ -3,25 +3,27 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=42';
+} from './data.js?v=43';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult,
   calReady, calIndex, claimCal, managerOn,
-} from './state.js?v=42';
-import { fmt, fmtTime, fmtCountdown } from './util.js?v=42';
-import { drawThemeSample } from './themes.js?v=42';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=42';
-import { LANGS } from './i18n.js?v=42';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=42';
-import { loadBoard } from './leaderboard.js?v=42';
-import { px, portraitURL } from './icons.js?v=42';
-import { isNative, buzz, applySystemBars } from './native.js?v=42';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=42';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=42';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=42';
+} from './state.js?v=43';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo } from './util.js?v=43';
+import { signCanvas } from './pixelfont.js?v=43';
+import { drawThemeSample } from './themes.js?v=43';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=43';
+import { LANGS } from './i18n.js?v=43';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp } from './fx.js?v=43';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=43';
+import { loadBoard } from './leaderboard.js?v=43';
+import { px, portraitURL } from './icons.js?v=43';
+import { isNative, buzz, applySystemBars } from './native.js?v=43';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=43';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=43';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=43';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -160,11 +162,12 @@ function statText(e, txt) {
   e.classList.toggle('long', txt.length === 5 || txt.length === 6);
   e.classList.toggle('xlong', txt.length >= 7);
 }
+setCoinRefresh(() => statText($('coins'), fmt(coinDisplay(G.s.coins))));
 export function updateHud() {
   const s = G.s, st = G.st;
   const def = mapDef(s.map), pct = Math.min(100, mapProgress(s.map) * 100);
   statText($('cash'), fmt(s.cash));
-  statText($('coins'), fmt(s.coins));
+  statText($('coins'), fmt(coinDisplay(s.coins)));
   statText($('total'), fmt(Math.floor(s.total)));
   setText($('mapname'), def.name);
   const pctTxt = pct.toFixed(1);
@@ -199,7 +202,7 @@ function setHaulIcon(name) {
 let lastDenied = 0;
 function denied(btn, msg = 'Not enough cash yet') {
   btn.classList.remove('nope'); void btn.offsetWidth; btn.classList.add('nope');
-  sfx.full();
+  sfx.denied();
   if (msg && Date.now() - lastDenied > 1200) { lastDenied = Date.now(); toast(msg); }
 }
 const cashTag = (n) => `${px('cash')}${fmt(n)}`;
@@ -219,6 +222,7 @@ export function initTabs() {
   $('sheetclose').onclick = closeSheet;
 }
 export function closeSheet() {
+  if (!$('sheet').hidden) sfx.close();
   $('sheet').hidden = true;
   $('sheet').classList.remove('tall'); $('sheet').style.top = '';
   current = null;
@@ -244,6 +248,7 @@ window.addEventListener('resize', () => requestAnimationFrame(sizeSheet));
 export const openTabName = () => (current ? current.tab : null);
 export function openTab(tab, opts = {}) {
   if (current && current.tab === tab && !opts.focus && !opts.tab && !opts.group) { closeSheet(); return; }
+  sfx.open();
   const builders = { book: panelBook, shop: panelShop, upgrades: panelUpgrades, items: panelItems, maps: panelMaps, skills: panelSkills, daily: panelDaily, ranks: panelRanks, me: panelMe };
   const panel = builders[tab](opts);
   current = { tab, panel };
@@ -300,7 +305,7 @@ function subTabs(defs, active, onPick, area) {
   const btns = defs.map(([id, label]) => {
     const b = el('button', id === active ? 'on' : '', label);
     b.type = 'button';
-    b.onclick = () => { btns.forEach((x) => x.classList.toggle('on', x === b)); onPick(id); markSeen(`${area}:${id}`); refresh(); updateAlerts(); };
+    b.onclick = () => { if (!b.classList.contains('on')) sfx.tab(); btns.forEach((x) => x.classList.toggle('on', x === b)); onPick(id); markSeen(`${area}:${id}`); refresh(); updateAlerts(); };
     bar.appendChild(b);
     return b;
   });
@@ -399,7 +404,10 @@ function panelItems() {
     const tune = el('button', 'buy alt', '');
     col.append(btn, tune);
     row.appendChild(col);
-    btn.onclick = () => { if (buyTool(t.id, buyMode)) { sfx.buy(); buzz('medium'); update(); } else denied(btn); };
+    btn.onclick = () => {
+      const first = !(G.s.tools[t.id] > 0);
+      if (buyTool(t.id, buyMode)) { sfx.buy(); buzz('medium'); update(); if (first) { celebrate('small', 'New tool!'); sfx.sparkle(); } } else denied(btn);
+    };
     tune.onclick = () => { if (tuneTool(t.id)) { sfx.buy(); buzz('medium'); update(); } else denied(tune, (G.s.tools[t.id] || 0) ? null : `Buy a ${t.name} first`); };
     rows.push(() => {
       row.hidden = !shown(idx);
@@ -444,9 +452,10 @@ function replantCard() {
       [{ text: 'Replant now', onClick: () => {
         const got = replant();
         if (got) {
-          closeSheet(); sfx.unlock(); buzz('heavy'); save();
+          closeSheet(); sfx.replant(); buzz('heavy'); save();
           toast(`Replanted! +${fmt(got)} Seed Potatoes. Hands, tools and basket are now x${seedX(G.s.seeds)} as strong.`, 'potato');
           const reward = G.s.replants <= PRESTIGE_MAX ? prestigeItem(G.s.replants) : null;
+          if (reward) { celebrate('small', 'Replant reward!'); sfx.sparkle(); }
           if (reward) modal(`<h3>${px('star')} Replant tier ${reward.tier}</h3><p>You earned the <b>${reward.name}</b>. Wear it from the Me tab.</p>`, 'Great!');
         }
       } }, { text: 'Not yet', onClick: () => {}, alt: true, cancel: true }]);
@@ -992,6 +1001,13 @@ function buildSettings(card, done) {
   sel.onchange = () => { st.lang = sel.value; save(); location.reload(); };
   lrow.appendChild(sel);
   card.append(mute, vib, fs, bat, ts, lrow);
+  // number guide and credits open their own popups, then come back to Settings
+  const guide = el('button', 'chip', `${px('chart')} Number guide`);
+  guide.onclick = () => { done(); numberGuide(); };
+  const about = el('button', 'chip', `${px('star')} About & credits`);
+  about.onclick = () => { done(); aboutCredits(); };
+  card.append(guide, about);
+
   if (!isNative && !fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
   if (isNative && cloud.available) card.appendChild(cloudSection());
   if (isNative) {
@@ -1014,6 +1030,28 @@ function buildSettings(card, done) {
   const close = el('button', 'big', 'Close');
   close.onclick = done;
   card.appendChild(close);
+}
+
+// Settings > Number guide: what K, M, B… Dc mean.
+function numberGuide() {
+  const rows = NUMBER_SUFFIXES.slice(1).map((sfx, i) => `<div class="numrow"><b>${sfx}</b><span>${NUMBER_NAMES[i + 1]}</span><small>${tenTo((i + 1) * 3)}</small></div>`).join('');
+  modal(`<h3>${px('chart')} Number guide</h3><p class="note">Big numbers are shortened. Tap the cash or potato counter at the top to see a number in words.</p><div class="numgrid">${rows}</div>`, 'Close', openSettings);
+}
+// Settings > About & credits
+const SUPPORT = 'support@bustedpluggerstudios.com';
+function aboutCredits() {
+  const sign = signCanvas(['Busted Plugger', 'Studios']).toDataURL();
+  modal(`<h3>${px('star')} About & credits</h3>`
+    + `<img class="pxart credsign" src="${sign}" alt="Busted Plugger Studios">`
+    + `<p class="ver"><b>${GAME.name}</b> <span>v${GAME.version} (${window.SPUD_BUILD || ''})</span></p><p class="note">${GAME.tagline}</p>`
+    + `<div class="creds"><div><small>Made by</small><b>${GAME.studio}</b></div>`
+    + `<div><small>Art and animation</small><b>Drawn in code, pixel by pixel</b></div>`
+    + `<div><small>Music and sound</small><b>Made by the game as you play</b></div>`
+    + `<div><small>Pixel font</small><b>Jersey 10</b><small>The Soft Type Project · SIL Open Font License</small></div></div>`
+    + `<p class="note">Thanks for playing!</p><p class="note">Questions or ideas? Email us.</p>`
+    + `<p class="note"><a href="mailto:${SUPPORT}">${SUPPORT}</a> · <a href="${GAME.privacyUrl}" target="_blank" rel="noopener">Privacy policy</a></p>`
+    + `<p class="note">&copy; ${GAME.year} ${GAME.studio}</p>`,
+  'Close', openSettings);
 }
 
 // Cloud save status and buttons (Android app with Play Games set up).

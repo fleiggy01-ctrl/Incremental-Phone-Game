@@ -417,6 +417,44 @@ html[lang=hi] body { line-height: 1.45; }
 .wb > div.cash { background: linear-gradient(#e8f8d8, #9ae070); box-shadow: inset 0 0 0 2px var(--green-d), inset 0 -3px 0 2px var(--green); }
 .wb > div.pot b, .wb > div.cash b { color: var(--cream); font-size: 22px; text-shadow: 2px 0 0 var(--outline), -2px 0 0 var(--outline), 0 2px 0 var(--outline), 0 -2px 0 var(--outline), 2px 2px 0 var(--outline); }
 .wb > div.pot small, .wb > div.cash small { color: var(--ink); font-weight: 700; }
+
+/* ---------- feedback: Skill Coins fly to the top bar, milestones get confetti ---------- */
+.flycoin { position: absolute; z-index: 70; pointer-events: none; transform: translate(-50%, -50%); }
+.flycoin .px { width: 18px; height: 18px; display: block; filter: drop-shadow(1px 1px 0 var(--outline)); }
+.stat.bump { animation: bump .35s ease-out; }
+@keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.confetti { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 60; pointer-events: none; image-rendering: pixelated; }
+.milestone { position: absolute; left: 50%; top: 34%; z-index: 61; pointer-events: none; display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  padding: 10px 18px 12px; background: var(--gold); color: var(--cream); font-family: var(--pixel); font-size: 24px;
+  text-shadow: 2px 0 0 var(--outline), -2px 0 0 var(--outline), 0 2px 0 var(--outline), 0 -2px 0 var(--outline), 2px 2px 0 var(--outline);
+  clip-path: var(--notch); box-shadow: inset 0 0 0 3px var(--outline), inset 0 3px 0 3px var(--gold-l), inset 0 -4px 0 3px var(--gold-d);
+  transform: translate(-50%, -50%); animation: milestone 1.9s ease-out forwards; }
+.milestone.small { font-size: 18px; top: 40%; animation-duration: 1.3s; }
+.milestone .px { width: 20px; height: 20px; }
+@keyframes milestone { 0% { transform: translate(-50%, -50%) scale(.4); opacity: 0; } 15% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+  25% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { transform: translate(-50%, -60%) scale(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .stat.bump, .milestone { animation: none; } }
+/* Settings > Number guide and About & credits */
+.numgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin: 8px 0 4px; text-align: left; }
+.numrow { display: flex; align-items: baseline; gap: 6px; padding: 4px 8px; background: var(--parch-l); clip-path: var(--notch); }
+.numrow b { font-family: var(--pixel); font-size: 18px; min-width: 26px; color: var(--gold-d); }
+.numrow span { flex: 1; font-size: 13px; }
+.numrow small { color: var(--ink-dim); font-size: 12px; }
+.credsign { width: min(70%, 240px); height: auto; margin: 4px auto 8px; display: block; image-rendering: pixelated; }
+.creds { display: grid; gap: 6px; margin: 8px 0; text-align: left; }
+.creds > div { padding: 6px 10px; background: var(--parch-l); clip-path: var(--notch); }
+.creds small { display: block; color: var(--ink-dim); font-size: 11px; }
+.creds b { font-size: 14px; }
+/* first run: the farmer creator in a card over the title screen's animated farm */
+#title.creating > :not(#titlescene) { visibility: hidden; }
+.fullscreen.overscene { z-index: 45; background: none; box-shadow: none; padding: 14px 12px; display: flex; align-items: flex-start; justify-content: center; }
+.creatorcard { width: 100%; max-width: 440px; margin: auto 0; padding: 16px 16px 18px; background: var(--parch); clip-path: var(--notch-lg);
+  box-shadow: inset 0 0 0 3px var(--outline), inset 0 0 0 7px var(--wood), inset 0 0 0 9px var(--wood-d), inset 0 0 0 11px var(--outline); }
+.creatorcard h2 { margin: 6px 0 12px; text-align: center; }
+/* numbers stay in the pixel font in every language (it has all the digits and K, M, Qa… endings) */
+.stat b, #mappct { font-family: 'Pixel', var(--pixel); }
+/* gift calendar: the amount stays on one line, shrinking a little for longer words ("30 Min.") */
+.calday b { white-space: nowrap; font-size: clamp(10px, 3.2vw, 13px); }
 </style>
 </head>
 <body>
@@ -464,7 +502,7 @@ html[lang=hi] body { line-height: 1.45; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '42';</script>
+  <script>window.SPUD_BUILD = '43';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -491,6 +529,19 @@ function rng(seed) {
 }
 
 const SUF = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+// What each short number ending means (short scale); shown in Settings > Number guide
+const NUMBER_NAMES = ['', 'thousand', 'million', 'billion', 'trillion', 'quadrillion', 'quintillion', 'sextillion', 'septillion', 'octillion', 'nonillion', 'decillion'];
+const NUMBER_SUFFIXES = SUF;
+const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+const tenTo = (e) => `10${String(e).split('').map((d) => SUP[d]).join('')}`;
+// "3.20Qa" -> "3.20Qa = 3.20 quadrillion"; small numbers -> null
+function numberInWords(n) {
+  if (!(n >= 1000) || !isFinite(n)) return null;
+  const e = Math.floor(Math.log10(n) / 3);
+  if (e >= SUF.length) return `${fmt(n)} = ${(n / Math.pow(10, Math.floor(Math.log10(n)))).toFixed(2)} × ${tenTo(Math.floor(Math.log10(n)))}`;
+  const short = fmt(n);
+  return `${short} = ${short.slice(0, -SUF[e].length)} ${NUMBER_NAMES[e]}`;
+}
 
 function fmt(n) {
   if (!isFinite(n)) return '∞';
@@ -546,7 +597,7 @@ function easterDate(y) {
 }
 
 
-return {hashStr,rng,fmt,fmtTime,hsl,clamp,dayKey,AEST_OFFSET,aest,aestMidnight,aestDay,fmtCountdown,easterDate};
+return {hashStr,rng,NUMBER_NAMES,NUMBER_SUFFIXES,tenTo,numberInWords,fmt,fmtTime,hsl,clamp,dayKey,AEST_OFFSET,aest,aestMidnight,aestDay,fmtCountdown,easterDate};
 })();
 const M_lang_es = (() => {
 // Spanish translations for Spudillion. Keys are the English text; see js/i18n.js.
@@ -1511,6 +1562,35 @@ const LANG_ES = {
   "Halo": "Halo",
   "Sparkle Trail": "Estela brillante",
   "Wings": "Alas",
+  // polish: milestones, number guide, credits
+  "New farm unlocked!": "¡Granja nueva!",
+  "[i0] New farm unlocked!": "[i0] ¡Granja nueva!",
+  "New tool!": "¡Herramienta nueva!",
+  "Replant reward!": "¡Premio de replantar!",
+  "[i0] Number guide": "[i0] Guía de números",
+  "[i0] About & credits": "[i0] Acerca de y créditos",
+  "Big numbers are shortened. Tap the cash or potato counter at the top to see a number in words.": "Los números grandes se acortan. Toca el contador de dinero o de papas de arriba para ver un número con palabras.",
+  "Big numbers get short names. See Settings > Number guide.": "Los números grandes tienen nombres cortos. Mira Ajustes > Guía de números.",
+  "Made by": "Hecho por",
+  "Art and animation": "Arte y animación",
+  "Drawn in code, pixel by pixel": "Dibujado con código, píxel a píxel",
+  "Music and sound": "Música y sonido",
+  "Made by the game as you play": "Hecho por el juego mientras juegas",
+  "Pixel font": "Fuente pixelada",
+  "Thanks for playing!": "¡Gracias por jugar!",
+  "Questions or ideas? Email us.": "¿Preguntas o ideas? Escríbenos.",
+  "Privacy policy": "Política de privacidad",
+  "thousand": "mil",
+  "million": "millón",
+  "billion": "mil millones",
+  "trillion": "billón",
+  "quadrillion": "mil billones",
+  "quintillion": "trillón",
+  "sextillion": "mil trillones",
+  "septillion": "cuatrillón",
+  "octillion": "mil cuatrillones",
+  "nonillion": "quintillón",
+  "decillion": "mil quintillones",
   // audit
   "Dig and haul until you have {0}, then buy {1}.": "Cava y lleva hasta tener {0}, y luego compra {1}.",
   "[i0] Special offers": "[i0] Ofertas especiales",
@@ -2557,6 +2637,35 @@ const LANG_PT = {
   "· tier {0}": "· nível {0}",
   "· {0} at {1}": "· {0} com {1}",
   // farm names: nouns carry their gender/number (m, f, mp, fp); adjectives have all four forms
+  // polish: milestones, number guide, credits
+  "New farm unlocked!": "Nova fazenda!",
+  "[i0] New farm unlocked!": "[i0] Nova fazenda!",
+  "New tool!": "Nova ferramenta!",
+  "Replant reward!": "Prêmio de replantar!",
+  "[i0] Number guide": "[i0] Guia de números",
+  "[i0] About & credits": "[i0] Sobre e créditos",
+  "Big numbers are shortened. Tap the cash or potato counter at the top to see a number in words.": "Números grandes são abreviados. Toque no contador de dinheiro ou de batatas lá em cima para ver o número por extenso.",
+  "Big numbers get short names. See Settings > Number guide.": "Números grandes têm nomes curtos. Veja Ajustes > Guia de números.",
+  "Made by": "Feito por",
+  "Art and animation": "Arte e animação",
+  "Drawn in code, pixel by pixel": "Desenhado com código, pixel por pixel",
+  "Music and sound": "Música e som",
+  "Made by the game as you play": "Feito pelo jogo enquanto você joga",
+  "Pixel font": "Fonte pixelada",
+  "Thanks for playing!": "Obrigado por jogar!",
+  "Questions or ideas? Email us.": "Dúvidas ou ideias? Mande um e-mail.",
+  "Privacy policy": "Política de privacidade",
+  "thousand": "mil",
+  "million": "milhão",
+  "billion": "bilhão",
+  "trillion": "trilhão",
+  "quadrillion": "quatrilhão",
+  "quintillion": "quintilhão",
+  "sextillion": "sextilhão",
+  "septillion": "septilhão",
+  "octillion": "octilhão",
+  "nonillion": "nonilhão",
+  "decillion": "decilhão",
   // audit
   "Dig and haul until you have {0}, then buy {1}.": "Cave e leve até ter {0}, depois compre {1}.",
   "[i0] Special offers": "[i0] Ofertas especiais",
@@ -3607,6 +3716,35 @@ const LANG_DE = {
   s: '',
   es: '',
   // farm names: adjective stem + ending that matches the noun's gender (e / er / es)
+  // polish: milestones, number guide, credits
+  "New farm unlocked!": "Neuer Hof!",
+  "[i0] New farm unlocked!": "[i0] Neuer Hof!",
+  "New tool!": "Neues Gerät!",
+  "Replant reward!": "Neupflanz-Belohnung!",
+  "[i0] Number guide": "[i0] Zahlen-Guide",
+  "[i0] About & credits": "[i0] Info & Mitwirkende",
+  "Big numbers are shortened. Tap the cash or potato counter at the top to see a number in words.": "Große Zahlen werden gekürzt. Tippe oben auf den Geld- oder Kartoffelzähler, um eine Zahl in Worten zu sehen.",
+  "Big numbers get short names. See Settings > Number guide.": "Große Zahlen haben kurze Namen. Schau unter Einstellungen > Zahlen-Guide.",
+  "Made by": "Gemacht von",
+  "Art and animation": "Grafik und Animation",
+  "Drawn in code, pixel by pixel": "Im Code gezeichnet, Pixel für Pixel",
+  "Music and sound": "Musik und Klang",
+  "Made by the game as you play": "Vom Spiel gemacht, während du spielst",
+  "Pixel font": "Pixelschrift",
+  "Thanks for playing!": "Danke fürs Spielen!",
+  "Questions or ideas? Email us.": "Fragen oder Ideen? Schreib uns.",
+  "Privacy policy": "Datenschutzerklärung",
+  "thousand": "Tausend",
+  "million": "Million",
+  "billion": "Milliarde",
+  "trillion": "Billion",
+  "quadrillion": "Billiarde",
+  "quintillion": "Trillion",
+  "sextillion": "Trilliarde",
+  "septillion": "Quadrillion",
+  "octillion": "Quadrilliarde",
+  "nonillion": "Quintillion",
+  "decillion": "Quintilliarde",
   // audit
   "Dig and haul until you have {0}, then buy {1}.": "Grabe und bring weg, bis du {0} hast, dann kauf {1}.",
   "[i0] Special offers": "[i0] Sonderangebote",
@@ -4635,6 +4773,35 @@ const LANG_ID = {
   "· cleared {0}x": "· selesai {0}x",
   "· tier {0}": "· tingkat {0}",
   "· {0} at {1}": "· {0} di {1}",
+  // polish: milestones, number guide, credits
+  "New farm unlocked!": "Ladang baru!",
+  "[i0] New farm unlocked!": "[i0] Ladang baru!",
+  "New tool!": "Alat baru!",
+  "Replant reward!": "Hadiah Tanam Ulang!",
+  "[i0] Number guide": "[i0] Panduan angka",
+  "[i0] About & credits": "[i0] Tentang & kredit",
+  "Big numbers are shortened. Tap the cash or potato counter at the top to see a number in words.": "Angka besar dipersingkat. Ketuk penghitung uang atau kentang di atas untuk melihat angka dalam kata-kata.",
+  "Big numbers get short names. See Settings > Number guide.": "Angka besar punya nama singkat. Lihat Pengaturan > Panduan angka.",
+  "Made by": "Dibuat oleh",
+  "Art and animation": "Seni dan animasi",
+  "Drawn in code, pixel by pixel": "Digambar dengan kode, piksel demi piksel",
+  "Music and sound": "Musik dan suara",
+  "Made by the game as you play": "Dibuat oleh game saat kamu bermain",
+  "Pixel font": "Font piksel",
+  "Thanks for playing!": "Terima kasih sudah bermain!",
+  "Questions or ideas? Email us.": "Ada pertanyaan atau ide? Kirim email ke kami.",
+  "Privacy policy": "Kebijakan privasi",
+  "thousand": "ribu",
+  "million": "juta",
+  "billion": "miliar",
+  "trillion": "triliun",
+  "quadrillion": "kuadriliun",
+  "quintillion": "kuintiliun",
+  "sextillion": "sekstiliun",
+  "septillion": "septiliun",
+  "octillion": "oktiliun",
+  "nonillion": "noniliun",
+  "decillion": "desiliun",
   // audit
   "Dig and haul until you have {0}, then buy {1}.": "Gali dan angkut sampai punya {0}, lalu beli {1}.",
   "[i0] Special offers": "[i0] Penawaran spesial",
@@ -5671,6 +5838,35 @@ const LANG_RU = {
 "· cleared {0}x": "· пройдено {0}x",
 "· tier {0}": "· ступень {0}",
 "· {0} at {1}": "· {0} на {1}",
+  // polish: milestones, number guide, credits
+  "New farm unlocked!": "Новая ферма!",
+  "[i0] New farm unlocked!": "[i0] Новая ферма!",
+  "New tool!": "Новое орудие!",
+  "Replant reward!": "Награда за пересадку!",
+  "[i0] Number guide": "[i0] Как читать числа",
+  "[i0] About & credits": "[i0] Об игре и авторах",
+  "Big numbers are shortened. Tap the cash or potato counter at the top to see a number in words.": "Большие числа сокращаются. Нажми на счётчик денег или картошки вверху, чтобы увидеть число словами.",
+  "Big numbers get short names. See Settings > Number guide.": "У больших чисел короткие названия. Смотри Настройки > Как читать числа.",
+  "Made by": "Создатели",
+  "Art and animation": "Рисунки и анимация",
+  "Drawn in code, pixel by pixel": "Нарисовано кодом, пиксель за пикселем",
+  "Music and sound": "Музыка и звуки",
+  "Made by the game as you play": "Игра сама создаёт, пока ты играешь",
+  "Pixel font": "Пиксельный шрифт",
+  "Thanks for playing!": "Спасибо, что играешь!",
+  "Questions or ideas? Email us.": "Есть вопросы или идеи? Напиши нам.",
+  "Privacy policy": "Политика конфиденциальности",
+  "thousand": "тысяча",
+  "million": "миллион",
+  "billion": "миллиард",
+  "trillion": "триллион",
+  "quadrillion": "квадриллион",
+  "quintillion": "квинтиллион",
+  "sextillion": "секстиллион",
+  "septillion": "септиллион",
+  "octillion": "октиллион",
+  "nonillion": "нониллион",
+  "decillion": "дециллион",
   // audit
   "Dig and haul until you have {0}, then buy {1}.": "Копай и отвози, пока не будет {0}, потом купи {1}.",
   "[i0] Special offers": "[i0] Особые предложения",
@@ -6725,6 +6921,35 @@ const LANG_HI = {
   "· cleared {0}x": "· {0} बार पूरा किया",
   "· tier {0}": "· स्तर {0}",
   "· {0} at {1}": "· {1} पर {0}",
+  // polish: milestones, number guide, credits
+  "New farm unlocked!": "नया फ़ार्म!",
+  "[i0] New farm unlocked!": "[i0] नया फ़ार्म!",
+  "New tool!": "नया औज़ार!",
+  "Replant reward!": "रीप्लांट इनाम!",
+  "[i0] Number guide": "[i0] संख्या गाइड",
+  "[i0] About & credits": "[i0] जानकारी और क्रेडिट",
+  "Big numbers are shortened. Tap the cash or potato counter at the top to see a number in words.": "बड़ी संख्याएँ छोटी करके दिखाई जाती हैं। शब्दों में संख्या देखने के लिए ऊपर नकद या आलू के काउंटर पर टैप करें।",
+  "Big numbers get short names. See Settings > Number guide.": "बड़ी संख्याओं के छोटे नाम होते हैं। सेटिंग > संख्या गाइड देखें।",
+  "Made by": "बनाने वाले",
+  "Art and animation": "कला और एनिमेशन",
+  "Drawn in code, pixel by pixel": "कोड से बनाया, पिक्सेल दर पिक्सेल",
+  "Music and sound": "संगीत और आवाज़ें",
+  "Made by the game as you play": "खेलते समय गेम खुद बनाता है",
+  "Pixel font": "पिक्सेल फ़ॉन्ट",
+  "Thanks for playing!": "खेलने के लिए धन्यवाद!",
+  "Questions or ideas? Email us.": "सवाल या आइडिया? हमें ईमेल करें।",
+  "Privacy policy": "गोपनीयता नीति",
+  "thousand": "हज़ार",
+  "million": "मिलियन",
+  "billion": "अरब",
+  "trillion": "ट्रिलियन",
+  "quadrillion": "क्वाड्रिलियन",
+  "quintillion": "क्विंटिलियन",
+  "sextillion": "सेक्सटिलियन",
+  "septillion": "सेप्टिलियन",
+  "octillion": "ऑक्टिलियन",
+  "nonillion": "नॉनिलियन",
+  "decillion": "डेसिलियन",
   // audit
   "Dig and haul until you have {0}, then buy {1}.": "खोदते और ढोते रहें जब तक {0} न हो जाएँ, फिर {1} खरीदें।",
   "[i0] Special offers": "[i0] ख़ास ऑफ़र",
@@ -6736,7 +6961,7 @@ const LANG_HI = {
   "[i0] Your basket holds <1>{0} more</1> there.": "[i0] वहाँ आपकी टोकरी में <1>{0} ज़्यादा</1> आता है।",
   "Maps never run out. Each one pays more per potato. Your farmhouse gets nicer on each new farm up to farm {0}, and from farm {1} your basket holds {2} more on every new farm.": "नक्शे कभी खत्म नहीं होते। हर एक में आलू के ज़्यादा पैसे मिलते हैं। फ़ार्म {0} तक हर नए फ़ार्म पर आपका फ़ार्महाउस और अच्छा होता है, और फ़ार्म {1} से हर नए फ़ार्म पर टोकरी में {2} ज़्यादा आता है।",
   "{0} lucky dig payout": "लकी खुदाई की कमाई {0}",
-  "{0} min": "{0} मिनट",
+  "{0} min": "{0} मि.",
   "Stuck on this farm? Replant in the Maps tab for {0} Seed Potatoes and come back stronger.": "इस फ़ार्म पर अटक गए? नक्शे टैब में रीप्लांट करें, {0} बीज आलू पाएँ और ज़्यादा ताक़तवर बनकर लौटें।",
   // Me > House sides, reset in Settings
   "Left": "बायाँ",
@@ -7779,6 +8004,35 @@ const LANG_JA = {
   "· cleared {0}x": "· クリア {0} 回",
   "· tier {0}": "· 段階 {0}",
   "· {0} at {1}": "· {1} で {0}",
+  // polish: milestones, number guide, credits
+  "New farm unlocked!": "新しい農場!",
+  "[i0] New farm unlocked!": "[i0] 新しい農場!",
+  "New tool!": "新しい道具!",
+  "Replant reward!": "植え替えのごほうび!",
+  "[i0] Number guide": "[i0] 数の見かた",
+  "[i0] About & credits": "[i0] 作った人たち",
+  "Big numbers are shortened. Tap the cash or potato counter at the top to see a number in words.": "大きな数は短く表示されます。上のお金かじゃがいものカウンターをタップすると、数を言葉で見られます。",
+  "Big numbers get short names. See Settings > Number guide.": "大きな数には短い名前がつきます。設定 > 数の見かた を見てね。",
+  "Made by": "作った人",
+  "Art and animation": "アートとアニメ",
+  "Drawn in code, pixel by pixel": "コードで1ピクセルずつ描きました",
+  "Music and sound": "音楽と効果音",
+  "Made by the game as you play": "遊ぶあいだにゲームが作ります",
+  "Pixel font": "ピクセルフォント",
+  "Thanks for playing!": "遊んでくれてありがとう!",
+  "Questions or ideas? Email us.": "質問やアイデアはメールでどうぞ。",
+  "Privacy policy": "プライバシーポリシー",
+  "thousand": "千",
+  "million": "百万",
+  "billion": "十億",
+  "trillion": "兆",
+  "quadrillion": "千兆",
+  "quintillion": "百京",
+  "sextillion": "十垓",
+  "septillion": "秭",
+  "octillion": "千秭",
+  "nonillion": "百穣",
+  "decillion": "十溝",
   // audit
   "Dig and haul until you have {0}, then buy {1}.": "{0} たまるまで掘って運び、{1} を買おう。",
   "[i0] Special offers": "[i0] 特別オファー",
@@ -8815,6 +9069,35 @@ const LANG_KO = {
   "· cleared {0}x": "· {0}번 클리어",
   "· tier {0}": "· {0}단계",
   "· {0} at {1}": "· {1}에서 {0}",
+  // polish: milestones, number guide, credits
+  "New farm unlocked!": "새 농장!",
+  "[i0] New farm unlocked!": "[i0] 새 농장!",
+  "New tool!": "새 도구!",
+  "Replant reward!": "다시 심기 보상!",
+  "[i0] Number guide": "[i0] 숫자 안내",
+  "[i0] About & credits": "[i0] 정보 및 제작진",
+  "Big numbers are shortened. Tap the cash or potato counter at the top to see a number in words.": "큰 숫자는 줄여서 보여 줘요. 위쪽의 돈이나 감자 숫자를 누르면 숫자를 글자로 볼 수 있어요.",
+  "Big numbers get short names. See Settings > Number guide.": "큰 숫자에는 짧은 이름이 있어요. 설정 > 숫자 안내를 보세요.",
+  "Made by": "만든 사람",
+  "Art and animation": "그림과 애니메이션",
+  "Drawn in code, pixel by pixel": "코드로 한 픽셀씩 그렸어요",
+  "Music and sound": "음악과 소리",
+  "Made by the game as you play": "플레이하는 동안 게임이 만들어요",
+  "Pixel font": "픽셀 글꼴",
+  "Thanks for playing!": "플레이해 줘서 고마워요!",
+  "Questions or ideas? Email us.": "궁금한 점이나 아이디어가 있나요? 이메일을 보내 주세요.",
+  "Privacy policy": "개인정보 처리방침",
+  "thousand": "천",
+  "million": "백만",
+  "billion": "십억",
+  "trillion": "조",
+  "quadrillion": "천조",
+  "quintillion": "백경",
+  "sextillion": "십해",
+  "septillion": "자",
+  "octillion": "천자",
+  "nonillion": "백양",
+  "decillion": "10구",
   // audit
   "Dig and haul until you have {0}, then buy {1}.": "{0}이 모일 때까지 캐고 운반한 다음 {1}을 사요.",
   "[i0] Special offers": "[i0] 특별 혜택",
@@ -9847,6 +10130,35 @@ const LANG_ZH = {
   s: '\u200b',
   es: '\u200b',
   // farm names: "<adjective><noun>"
+  // polish: milestones, number guide, credits
+  "New farm unlocked!": "新农场！",
+  "[i0] New farm unlocked!": "[i0] 新农场！",
+  "New tool!": "新工具！",
+  "Replant reward!": "重种奖励！",
+  "[i0] Number guide": "[i0] 数字指南",
+  "[i0] About & credits": "[i0] 关于与制作名单",
+  "Big numbers are shortened. Tap the cash or potato counter at the top to see a number in words.": "大数字会缩短显示。点一下上方的金钱或土豆计数，就能用文字查看数字。",
+  "Big numbers get short names. See Settings > Number guide.": "大数字有简短的名字。请看 设置 > 数字指南。",
+  "Made by": "制作",
+  "Art and animation": "美术与动画",
+  "Drawn in code, pixel by pixel": "用代码一个像素一个像素画出来",
+  "Music and sound": "音乐与音效",
+  "Made by the game as you play": "由游戏在你玩的时候生成",
+  "Pixel font": "像素字体",
+  "Thanks for playing!": "感谢你的游玩！",
+  "Questions or ideas? Email us.": "有问题或想法？给我们发邮件吧。",
+  "Privacy policy": "隐私政策",
+  "thousand": "千",
+  "million": "百万",
+  "billion": "十亿",
+  "trillion": "万亿",
+  "quadrillion": "千万亿",
+  "quintillion": "百亿亿",
+  "sextillion": "十万亿亿",
+  "septillion": "亿亿亿",
+  "octillion": "千亿亿亿",
+  "nonillion": "百万亿亿亿",
+  "decillion": "十亿亿亿亿",
   // audit
   "Dig and haul until you have {0}, then buy {1}.": "挖土豆并运走，攒到 {0} 后购买{1}。",
   "[i0] Special offers": "[i0] 特别优惠",
@@ -10540,6 +10852,9 @@ const FARM_LOOKS = [
   { g: [195, 30, 58], soil: [25, 25, 39], canopy: 185, flower: 55, roof: 238, wall: 210 },  // Starlit: twilight blue-green
   { g: [32, 52, 53], soil: [20, 40, 37], canopy: 22, flower: 50, roof: 200, wall: 30 },     // Crooked: autumn
 ];
+// Which of the 12 looks a farm uses (the six hand-made farms are matched to the nearest look);
+// the music follows it too.
+const farmLook = (i) => (i < HAND_MAPS.length ? [0, 3, 7, 11, 4, 2][i] : ((i - HAND_MAPS.length) % 144) % 12);
 function mapDef(i) {
   if (cache.has(i)) return cache.get(i);
   const r = rng('spud-map-' + i);
@@ -10646,7 +10961,7 @@ const WEATHER_TIMING = { every: [480, 900], lasts: 120 };
 const MERCHANT = { every: [600, 1200], stays: 60, boostMult: 3, boostSec: 180, cashShare: 0.1, coinPrice: 5, coinCashMin: 60 };
 
 
-return {GAME,W,H,GRID,DOOR,HOME,TOOLS,MILESTONES,TUNE_MAX,UPGRADES,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,PRESTIGE_MAX,PRESTIGE_FAMILIES,PRESTIGE_MATERIALS,PRESTIGE_PETS,prestigeItem,PRESTIGE_ITEMS,PRESTIGE_SLOTS,prestigeFor,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,DAILY_THEMES,THEME_DATES,DATED_THEMES,DAILY_ITEMS,dailyTheme,ROTATING_THEMES,dailyItem,dailyEnds,isDaily,SHOP,firstId,COSMETIC_PRODUCTS,seasonWindow,productAvailable,PREMIUM,ALL_PRODUCT_IDS,COIN_CHANCE,coinValue,GOLDEN,basketBonus,ADJ,NOUN,DECOR_SIZE,mapTarget,mapValue,mapDef,DAILY_TEMPLATES,EVENTS,eventNow,ACHIEVEMENTS,CALENDAR,WEATHER,WEATHER_TIMING,MERCHANT};
+return {GAME,W,H,GRID,DOOR,HOME,TOOLS,MILESTONES,TUNE_MAX,UPGRADES,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,PRESTIGE_MAX,PRESTIGE_FAMILIES,PRESTIGE_MATERIALS,PRESTIGE_PETS,prestigeItem,PRESTIGE_ITEMS,PRESTIGE_SLOTS,prestigeFor,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,DAILY_THEMES,THEME_DATES,DATED_THEMES,DAILY_ITEMS,dailyTheme,ROTATING_THEMES,dailyItem,dailyEnds,isDaily,SHOP,firstId,COSMETIC_PRODUCTS,seasonWindow,productAvailable,PREMIUM,ALL_PRODUCT_IDS,COIN_CHANCE,coinValue,GOLDEN,basketBonus,ADJ,NOUN,DECOR_SIZE,mapTarget,mapValue,farmLook,mapDef,DAILY_TEMPLATES,EVENTS,eventNow,ACHIEVEMENTS,CALENDAR,WEATHER,WEATHER_TIMING,MERCHANT};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
@@ -12312,6 +12627,141 @@ function hydrateIcons(root = document) {
 }
 
 return {iconURL,px,portraitURL,hydrateIcons};
+})();
+const M_fx = (() => {
+// Little moments of feedback: Skill Coins flying to the top bar, confetti for milestones, numbers
+// that count up. Pure DOM and canvas over the game; nothing here changes the game state.
+const { px } = M_icons;
+
+const { t } = M_i18n;
+
+
+const $ = (id) => document.getElementById(id);
+const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Where the player last touched the screen (a dug-up coin, a Claim button), to fly coins from.
+let lastPointer = { x: 0, y: 0, t: 0 };
+document.addEventListener('pointerdown', (e) => { lastPointer = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
+const sourcePoint = () => {
+  if (performance.now() - lastPointer.t < 1500) return lastPointer;
+  const r = $('app').getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+};
+
+// ---------- Skill Coins fly to the coin counter ----------
+// The counter waits for the coins to land, then rolls up to the new total.
+let shown = null, holdUntil = 0, rollFrom = 0, rollStart = 0, rollTo = 0, onLand = null, refresh = null, ticking = false;
+const FLY_MS = 650, ROLL_MS = 600;
+function setCoinLanding(fn) { onLand = fn; }
+// fn() redraws the coin counter; it is called every frame while coins are flying or rolling
+function setCoinRefresh(fn) { refresh = fn; }
+function tick() {
+  if (!refresh) return;
+  refresh();
+  if (performance.now() < rollStart + ROLL_MS) requestAnimationFrame(tick); else ticking = false;
+}
+// The number the HUD should show for Skill Coins right now (called with the real total).
+function coinDisplay(actual) {
+  const now = performance.now();
+  if (shown === null) { shown = actual; rollTo = actual; return actual; }
+  if (actual < rollTo || actual < shown) { shown = actual; rollTo = actual; holdUntil = 0; return actual; } // spent: show at once
+  if (actual > rollTo) {
+    // new coins: fly them in, hold the old number until they land, then roll up
+    flyCoins(sourcePoint(), actual - rollTo);
+    rollFrom = shown; rollTo = actual; holdUntil = now + FLY_MS; rollStart = holdUntil;
+    if (!ticking) { ticking = true; requestAnimationFrame(tick); }
+  }
+  if (now < holdUntil) return Math.round(shown);
+  const k = Math.min(1, (now - rollStart) / ROLL_MS);
+  shown = rollFrom + (rollTo - rollFrom) * (1 - Math.pow(1 - k, 3));
+  if (k >= 1) shown = rollTo;
+  return Math.round(shown);
+}
+function flyCoins(from, n) {
+  const target = document.querySelector('#hud .stat:nth-child(2) .px') || $('coins');
+  if (!target || reduced()) { if (onLand) onLand(); return; }
+  const app = $('app').getBoundingClientRect(), to = target.getBoundingClientRect();
+  const count = Math.max(1, Math.min(8, Math.ceil(Math.log2(n + 1)) + 1));
+  for (let i = 0; i < count; i++) {
+    const c = document.createElement('span');
+    c.className = 'flycoin';
+    c.innerHTML = px('coin');
+    const sx = from.x - app.left + (Math.random() - 0.5) * 30, sy = from.y - app.top + (Math.random() - 0.5) * 20;
+    c.style.left = `${sx}px`; c.style.top = `${sy}px`;
+    $('app').appendChild(c);
+    const dx = to.left + to.width / 2 - app.left - sx, dy = to.top + to.height / 2 - app.top - sy;
+    const delay = i * 45;
+    c.animate([
+      { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${dx * 0.35}px), calc(-50% + ${dy * 0.35 - 30}px)) scale(1.15)`, opacity: 1, offset: 0.4 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.7)`, opacity: 0.9 },
+    ], { duration: FLY_MS - 120, delay, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).onfinish = () => {
+      c.remove();
+      if (i === count - 1) { bump(target.closest('.stat')); if (onLand) onLand(); }
+    };
+  }
+}
+function bump(el) {
+  if (!el) return;
+  el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+}
+
+// ---------- confetti and a banner for milestones ----------
+// kind: 'big' (new farm), 'small' (new tool, Replant reward). title: banner text (English; translated here).
+function celebrate(kind = 'small', title = '') {
+  if (reduced()) return;
+  const app = $('app'), r = app.getBoundingClientRect();
+  const cv = document.createElement('canvas');
+  cv.className = 'confetti';
+  const W = Math.round(r.width / 3), H = Math.round(r.height / 3); // chunky pixels
+  cv.width = W; cv.height = H;
+  app.appendChild(cv);
+  const c = cv.getContext('2d');
+  const colors = ['#ffd84a', '#ff7aa0', '#6ab8f0', '#8fe070', '#ffffff', '#f0b828', '#c88aff'];
+  const n = kind === 'big' ? 90 : 36;
+  const bits = Array.from({ length: n }, () => ({
+    x: W / 2 + (Math.random() - 0.5) * W * (kind === 'big' ? 0.9 : 0.4), y: kind === 'big' ? -Math.random() * H * 0.4 : H * 0.42,
+    vx: (Math.random() - 0.5) * (kind === 'big' ? 30 : 70), vy: kind === 'big' ? 20 + Math.random() * 30 : -40 - Math.random() * 50,
+    s: 1 + Math.floor(Math.random() * 2), col: colors[Math.floor(Math.random() * colors.length)], spin: Math.random() * 6,
+  }));
+  let last = performance.now(), age = 0;
+  const life = kind === 'big' ? 2.2 : 1.3;
+  const frame = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; age += dt;
+    c.clearRect(0, 0, W, H);
+    c.globalAlpha = Math.max(0, Math.min(1, (life - age) / 0.5));
+    for (const b of bits) {
+      b.vy += 60 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.spin += dt * 8;
+      c.fillStyle = b.col;
+      c.fillRect(Math.round(b.x), Math.round(b.y), b.s + (Math.sin(b.spin) > 0 ? 1 : 0), b.s);
+    }
+    if (age < life) requestAnimationFrame(frame); else cv.remove();
+  };
+  requestAnimationFrame(frame);
+  if (title) {
+    const ban = document.createElement('div');
+    ban.className = `milestone ${kind}`;
+    ban.innerHTML = `${px('star')}<span></span>${px('star')}`;
+    ban.querySelector('span').textContent = t(title);
+    app.appendChild(ban);
+    setTimeout(() => ban.remove(), kind === 'big' ? 1900 : 1300);
+  }
+}
+
+// ---------- numbers that count up (welcome back) ----------
+// el's text is replaced by fmt(value) while counting from 0 to `to`.
+function countUp(el, to, fmt, prefix = '', ms = 900) {
+  if (!el || !(to > 0) || reduced()) return;
+  const start = performance.now();
+  const step = (now) => {
+    const k = Math.min(1, (now - start) / ms);
+    el.textContent = prefix + fmt(to * (1 - Math.pow(1 - k, 3)));
+    if (k < 1 && el.isConnected) requestAnimationFrame(step); else if (el.isConnected) el.textContent = prefix + fmt(to);
+  };
+  requestAnimationFrame(step);
+}
+
+return {setCoinLanding,setCoinRefresh,coinDisplay,celebrate,countUp};
 })();
 const M_life = (() => {
 // Farm life: a few grazing animals and the occasional bird. Purely decorative.
@@ -14174,12 +14624,39 @@ const sfx = {
   coin: () => [988, 1319].forEach((f, i) => beep(f, f, i ? 0.3 : 0.08, 'square', 0.05, i * 0.08)),
   buy: () => beep(400, 700, 0.1, 'square', 0.04),
   unlock: () => [392, 523, 659, 784].forEach((f, i) => beep(f, f, 0.2, 'triangle', 0.07, i * 0.12)),
+  // interface: soft, short and quieter than the game sounds
+  open: () => beep(520, 640, 0.06, 'triangle', 0.035),
+  close: () => beep(640, 480, 0.06, 'triangle', 0.03),
+  tab: () => beep(740, 740, 0.035, 'triangle', 0.03),
+  denied: () => { beep(220, 200, 0.07, 'square', 0.035); beep(196, 180, 0.09, 'square', 0.03, 0.08); },
+  land: () => beep(1568, 1568, 0.05, 'triangle', 0.025),
+  sparkle: () => [1047, 1319, 1568, 2093].forEach((f, i) => beep(f, f, 0.12, 'triangle', 0.03, 0.05 + i * 0.06)),
+  // Replant: a slow rising arpeggio, like something growing
+  replant: () => [262, 330, 392, 523, 659, 784].forEach((f, i) => beep(f, f, 0.28, 'triangle', 0.06, i * 0.1)),
 };
 
+// Each farm look has its own musical mood: a home key, a tempo and a melody scale, so a lavender
+// field sounds a little different from a sandy one. Called when the farm changes.
+const MOODS = [
+  { key: 55, bpm: 76, penta: [0, 2, 4, 7, 9] },  // Mossy
+  { key: 53, bpm: 70, penta: [0, 2, 4, 7, 9] },  // Whispering
+  { key: 57, bpm: 80, penta: [0, 2, 4, 7, 9] },  // Crimson
+  { key: 60, bpm: 82, penta: [0, 2, 4, 7, 9] },  // Golden
+  { key: 57, bpm: 68, penta: [0, 3, 5, 7, 10] }, // Misty: minor pentatonic, slower
+  { key: 53, bpm: 64, penta: [0, 2, 4, 7, 9] },  // Sleepy: slowest
+  { key: 55, bpm: 74, penta: [0, 3, 5, 7, 10] }, // Thunder
+  { key: 60, bpm: 78, penta: [0, 2, 4, 7, 9] },  // Emerald
+  { key: 57, bpm: 72, penta: [0, 2, 5, 7, 9] },  // Dusty
+  { key: 53, bpm: 66, penta: [0, 3, 5, 7, 10] }, // Lonely
+  { key: 55, bpm: 68, penta: [0, 2, 4, 7, 11] }, // Starlit
+  { key: 60, bpm: 76, penta: [0, 2, 4, 7, 9] },  // Crooked
+];
+let mood = MOODS[0];
+function setMusicMood(i) { mood = MOODS[((i % 12) + 12) % 12]; key = mood.key; }
+
 // ---------- music ----------
-const BPM = 76, BEAT = 60 / BPM, EIGHTH = BEAT / 2;
 const MAJOR = [0, 2, 4, 5, 7, 9, 11];
-const PENTA = [0, 2, 4, 7, 9];
+const beatLen = () => 60 / mood.bpm;
 const PROGRESSIONS = [[1, 5, 6, 4], [1, 4, 6, 5], [6, 4, 1, 5], [1, 6, 4, 5], [4, 1, 5, 6], [1, 4, 1, 5]];
 const KEYS = [53, 55, 57, 60]; // F, G, A, C (MIDI root of the pad octave)
 const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
@@ -14212,7 +14689,7 @@ function pad(notes, t, dur) {
 function melodyNote(t, chord) {
   // walk a two-octave pentatonic scale in small steps, landing on chord tones at bar starts
   const scale = [];
-  for (let o = 0; o < 3; o++) for (const p of PENTA) scale.push(key + 12 + o * 12 + p);
+  for (let o = 0; o < 3; o++) for (const p of mood.penta) scale.push(key + 12 + o * 12 + p);
   const moves = [-2, -1, -1, 0, 1, 1, 2];
   melIdx = Math.max(2, Math.min(scale.length - 3, melIdx + moves[Math.floor(Math.random() * moves.length)]));
   let n = scale[melIdx];
@@ -14233,9 +14710,11 @@ function schedule() {
     if (step % 64 === 0) {
       // every 8 bars, maybe move to a new progression or key
       if (Math.random() < 0.6) prog = PROGRESSIONS[Math.floor(Math.random() * PROGRESSIONS.length)];
-      if (Math.random() < 0.25) key = KEYS[Math.floor(Math.random() * KEYS.length)];
+      // now and then wander to a neighbouring key, always coming home to the farm's own key
+      key = Math.random() < 0.2 ? mood.key + (Math.random() < 0.5 ? 5 : -5) : mood.key;
     }
     const chord = chordNotes(prog[bar % 4]);
+    const BEAT = beatLen(), EIGHTH = BEAT / 2;
     const audible = !s.muted && s.music > 0;
     if (audible) {
       if (pos === 0) pad(chord, nextTime, BEAT * 4.2);
@@ -14252,11 +14731,11 @@ function schedule() {
 function startMusic() {
   if (timer) return;
   prog = PROGRESSIONS[Math.floor(Math.random() * PROGRESSIONS.length)];
-  key = KEYS[Math.floor(Math.random() * KEYS.length)];
+  key = mood.key;
   timer = setInterval(schedule, 100);
 }
 
-return {unlockAudio,applyVolumes,suspendAudio,resumeAudio,sfx};
+return {unlockAudio,applyVolumes,suspendAudio,resumeAudio,sfx,setMusicMood};
 })();
 const M_names = (() => {
 // Game names that can appear inside sentences, so translations can swap them in as one piece.
@@ -14264,12 +14743,14 @@ const { TOOLS, UPGRADES, SKILLS, COSMETIC_PRODUCTS, PRESTIGE_ITEMS, UNLOCKS, unl
 
 const { HOUSE_STEPS } = M_sprites;
 
+const { NUMBER_NAMES } = M_util;
+
 function gameNames() {
   const out = [];
   for (const x of [...TOOLS, ...UPGRADES, ...SKILLS, ...COSMETIC_PRODUCTS, ...PRESTIGE_ITEMS, ...ACHIEVEMENTS]) out.push(x.name);
   for (const u of UNLOCKS) out.push(unlockName(u.key));
   for (let i = 0; i < 60; i++) out.push(mapDef(i).name);
-  out.push(...HOUSE_STEPS, ...HAIR_NAMES, ...DYE_NAMES, ...Object.values(WEATHER).map((w) => w.name), ...Object.values(EVENTS).map((e) => e.name));
+  out.push(...NUMBER_NAMES.slice(1), ...HOUSE_STEPS, ...HAIR_NAMES, ...DYE_NAMES, ...Object.values(WEATHER).map((w) => w.name), ...Object.values(EVENTS).map((e) => e.name));
   return out;
 }
 
@@ -14281,13 +14762,17 @@ const { GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS: O, TUNE_MAX, COIN_CH
 
 const { G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress, claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday, replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade, boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult, calReady, calIndex, claimCal, managerOn, } = M_state;
 
-const { fmt, fmtTime, fmtCountdown } = M_util;
+const { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo } = M_util;
+
+const { signCanvas } = M_pixelfont;
 
 const { drawThemeSample } = M_themes;
 
 const { ME_GROUPS, hasAlert, anyAlert, markSeen } = M_alerts;
 
 const { LANGS } = M_i18n;
+
+const { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp } = M_fx;
 
 const { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } = M_sprites;
 
@@ -14441,11 +14926,12 @@ function statText(e, txt) {
   e.classList.toggle('long', txt.length === 5 || txt.length === 6);
   e.classList.toggle('xlong', txt.length >= 7);
 }
+setCoinRefresh(() => statText($('coins'), fmt(coinDisplay(G.s.coins))));
 function updateHud() {
   const s = G.s, st = G.st;
   const def = mapDef(s.map), pct = Math.min(100, mapProgress(s.map) * 100);
   statText($('cash'), fmt(s.cash));
-  statText($('coins'), fmt(s.coins));
+  statText($('coins'), fmt(coinDisplay(s.coins)));
   statText($('total'), fmt(Math.floor(s.total)));
   setText($('mapname'), def.name);
   const pctTxt = pct.toFixed(1);
@@ -14480,7 +14966,7 @@ function setHaulIcon(name) {
 let lastDenied = 0;
 function denied(btn, msg = 'Not enough cash yet') {
   btn.classList.remove('nope'); void btn.offsetWidth; btn.classList.add('nope');
-  sfx.full();
+  sfx.denied();
   if (msg && Date.now() - lastDenied > 1200) { lastDenied = Date.now(); toast(msg); }
 }
 const cashTag = (n) => `${px('cash')}${fmt(n)}`;
@@ -14500,6 +14986,7 @@ function initTabs() {
   $('sheetclose').onclick = closeSheet;
 }
 function closeSheet() {
+  if (!$('sheet').hidden) sfx.close();
   $('sheet').hidden = true;
   $('sheet').classList.remove('tall'); $('sheet').style.top = '';
   current = null;
@@ -14525,6 +15012,7 @@ window.addEventListener('resize', () => requestAnimationFrame(sizeSheet));
 const openTabName = () => (current ? current.tab : null);
 function openTab(tab, opts = {}) {
   if (current && current.tab === tab && !opts.focus && !opts.tab && !opts.group) { closeSheet(); return; }
+  sfx.open();
   const builders = { book: panelBook, shop: panelShop, upgrades: panelUpgrades, items: panelItems, maps: panelMaps, skills: panelSkills, daily: panelDaily, ranks: panelRanks, me: panelMe };
   const panel = builders[tab](opts);
   current = { tab, panel };
@@ -14581,7 +15069,7 @@ function subTabs(defs, active, onPick, area) {
   const btns = defs.map(([id, label]) => {
     const b = el('button', id === active ? 'on' : '', label);
     b.type = 'button';
-    b.onclick = () => { btns.forEach((x) => x.classList.toggle('on', x === b)); onPick(id); markSeen(`${area}:${id}`); refresh(); updateAlerts(); };
+    b.onclick = () => { if (!b.classList.contains('on')) sfx.tab(); btns.forEach((x) => x.classList.toggle('on', x === b)); onPick(id); markSeen(`${area}:${id}`); refresh(); updateAlerts(); };
     bar.appendChild(b);
     return b;
   });
@@ -14680,7 +15168,10 @@ function panelItems() {
     const tune = el('button', 'buy alt', '');
     col.append(btn, tune);
     row.appendChild(col);
-    btn.onclick = () => { if (buyTool(t.id, buyMode)) { sfx.buy(); buzz('medium'); update(); } else denied(btn); };
+    btn.onclick = () => {
+      const first = !(G.s.tools[t.id] > 0);
+      if (buyTool(t.id, buyMode)) { sfx.buy(); buzz('medium'); update(); if (first) { celebrate('small', 'New tool!'); sfx.sparkle(); } } else denied(btn);
+    };
     tune.onclick = () => { if (tuneTool(t.id)) { sfx.buy(); buzz('medium'); update(); } else denied(tune, (G.s.tools[t.id] || 0) ? null : `Buy a ${t.name} first`); };
     rows.push(() => {
       row.hidden = !shown(idx);
@@ -14725,9 +15216,10 @@ function replantCard() {
       [{ text: 'Replant now', onClick: () => {
         const got = replant();
         if (got) {
-          closeSheet(); sfx.unlock(); buzz('heavy'); save();
+          closeSheet(); sfx.replant(); buzz('heavy'); save();
           toast(`Replanted! +${fmt(got)} Seed Potatoes. Hands, tools and basket are now x${seedX(G.s.seeds)} as strong.`, 'potato');
           const reward = G.s.replants <= PRESTIGE_MAX ? prestigeItem(G.s.replants) : null;
+          if (reward) { celebrate('small', 'Replant reward!'); sfx.sparkle(); }
           if (reward) modal(`<h3>${px('star')} Replant tier ${reward.tier}</h3><p>You earned the <b>${reward.name}</b>. Wear it from the Me tab.</p>`, 'Great!');
         }
       } }, { text: 'Not yet', onClick: () => {}, alt: true, cancel: true }]);
@@ -15273,6 +15765,13 @@ function buildSettings(card, done) {
   sel.onchange = () => { st.lang = sel.value; save(); location.reload(); };
   lrow.appendChild(sel);
   card.append(mute, vib, fs, bat, ts, lrow);
+  // number guide and credits open their own popups, then come back to Settings
+  const guide = el('button', 'chip', `${px('chart')} Number guide`);
+  guide.onclick = () => { done(); numberGuide(); };
+  const about = el('button', 'chip', `${px('star')} About & credits`);
+  about.onclick = () => { done(); aboutCredits(); };
+  card.append(guide, about);
+
   if (!isNative && !fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
   if (isNative && cloud.available) card.appendChild(cloudSection());
   if (isNative) {
@@ -15295,6 +15794,28 @@ function buildSettings(card, done) {
   const close = el('button', 'big', 'Close');
   close.onclick = done;
   card.appendChild(close);
+}
+
+// Settings > Number guide: what K, M, B… Dc mean.
+function numberGuide() {
+  const rows = NUMBER_SUFFIXES.slice(1).map((sfx, i) => `<div class="numrow"><b>${sfx}</b><span>${NUMBER_NAMES[i + 1]}</span><small>${tenTo((i + 1) * 3)}</small></div>`).join('');
+  modal(`<h3>${px('chart')} Number guide</h3><p class="note">Big numbers are shortened. Tap the cash or potato counter at the top to see a number in words.</p><div class="numgrid">${rows}</div>`, 'Close', openSettings);
+}
+// Settings > About & credits
+const SUPPORT = 'support@bustedpluggerstudios.com';
+function aboutCredits() {
+  const sign = signCanvas(['Busted Plugger', 'Studios']).toDataURL();
+  modal(`<h3>${px('star')} About & credits</h3>`
+    + `<img class="pxart credsign" src="${sign}" alt="Busted Plugger Studios">`
+    + `<p class="ver"><b>${GAME.name}</b> <span>v${GAME.version} (${window.SPUD_BUILD || ''})</span></p><p class="note">${GAME.tagline}</p>`
+    + `<div class="creds"><div><small>Made by</small><b>${GAME.studio}</b></div>`
+    + `<div><small>Art and animation</small><b>Drawn in code, pixel by pixel</b></div>`
+    + `<div><small>Music and sound</small><b>Made by the game as you play</b></div>`
+    + `<div><small>Pixel font</small><b>Jersey 10</b><small>The Soft Type Project · SIL Open Font License</small></div></div>`
+    + `<p class="note">Thanks for playing!</p><p class="note">Questions or ideas? Email us.</p>`
+    + `<p class="note"><a href="mailto:${SUPPORT}">${SUPPORT}</a> · <a href="${GAME.privacyUrl}" target="_blank" rel="noopener">Privacy policy</a></p>`
+    + `<p class="note">&copy; ${GAME.year} ${GAME.studio}</p>`,
+  'Close', openSettings);
 }
 
 // Cloud save status and buttons (Android app with Play Games set up).
@@ -15628,7 +16149,7 @@ return {readTime,toast,backPressed,releaseModals,modal,choice,updateHud,updateMe
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
-const { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName } = M_data;
+const { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName } = M_data;
 
 const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, replantReady, seedsFor, replantMult, } = M_state;
 
@@ -15644,6 +16165,9 @@ const { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMut
 
 const { initAlerts } = M_alerts;
 
+const { celebrate, countUp, setCoinLanding } = M_fx;
+
+setCoinLanding(() => sfx.land());
 const { t, pickLang, setNames, setMapWords, startTranslating, collectKeys } = M_i18n;
 
 const { gameNames } = M_names;
@@ -15652,7 +16176,7 @@ const { tickTutorial, onTutorialDone, tutorialActive } = M_tutorial;
 
 const { px, hydrateIcons } = M_icons;
 
-const { sfx, unlockAudio, suspendAudio, resumeAudio } = M_audio;
+const { sfx, unlockAudio, suspendAudio, resumeAudio, setMusicMood } = M_audio;
 
 const { isNative, initNative, buzz, askForReview } = M_native;
 
@@ -15664,7 +16188,7 @@ const { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } = M_themes;
 
 const { submitScore } = M_leaderboard;
 
-const { fmt, fmtTime, clamp, dayKey } = M_util;
+const { numberInWords, fmt, fmtTime, clamp, dayKey } = M_util;
 
 
 const $ = (id) => document.getElementById(id);
@@ -15734,6 +16258,7 @@ let golden = null, goldenNext = GOLDEN.every[0] / 2, goldenTipped = false;
 // Weather, the travelling merchant and pets (all decorative plus a small bonus).
 const between = ([a, b]) => a + Math.random() * (b - a);
 const stuck = { farm: -1, t: 0, told: false }; // for the Replant nudge
+let hauledHint = null; // the haul the "your farmer is hauling" tip was shown for
 let weatherNext = between(WEATHER_TIMING.every), merchant = null, merchantNext = between(MERCHANT.every), petNext = 30, managerT = 0;
 const rain = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), v: 0.8 + Math.random() * 0.5 }));
 const goldenWait = () => { const e = goldenTiming().every; return e[0] + Math.random() * (e[1] - e[0]); };
@@ -15771,11 +16296,13 @@ on((type, d) => {
     sfx.unlock(); buzz('heavy'); save();
     if (d.map === 9) setTimeout(askForReview, 4000); // reaching farm 10 is a happy moment
     const tier = houseTier(d.map), grew = tier > houseTier(d.map - 1);
-    modal(`<h3>${px('maps')} New map unlocked!</h3><p><b>${mapDef(d.map).name}</b> is open. Potatoes there pay more.</p>` +
+    // confetti and a banner first, then the details
+    celebrate('big', 'New farm unlocked!');
+    setTimeout(() => modal(`<h3>${px('maps')} New farm unlocked!</h3><p><b>${mapDef(d.map).name}</b> is open. Potatoes there pay more.</p>` +
       (basketBonus(d.map) > 0 ? `<p>${px('basket')} Your basket holds <b>${Math.round(basketBonus(d.map) * 100)}% more</b> there.</p>` : '') +
       (grew && Array.isArray(G.s.house) ? `<p>${px('house')} New farmhouse upgrade: <b>${HOUSE_STEPS[tier]}</b>. Switch it on in Me > House.</p>`
         : grew ? `<p>${px('house')} Your farmhouse there has a new upgrade: <b>${HOUSE_STEPS[tier]}</b>.</p>` : '') +
-      `<p>Open the <b>Maps</b> tab to head over.</p>`, 'Nice!');
+      `<p>Open the <b>Maps</b> tab to head over.</p>`, 'Nice!'), 1300);
   } else if (type === 'mapclear') {
     if (time - lastClearToast > 5) {
       lastClearToast = time;
@@ -15804,7 +16331,7 @@ function render() {
   const s = G.s, def = mapDef(s.map);
   // redrawn when the farm or the farmhouse choice (Me > House) changes
   const house = houseFor(s, s.map), bgKey = `${s.map}|${house[0]}|${house[1] ? house[1].join(',') : 'auto'}`;
-  if (bgMap !== bgKey) { bg = renderMapBg(def, house); bgMap = bgKey; }
+  if (bgMap !== bgKey) { bg = renderMapBg(def, house); bgMap = bgKey; setMusicMood(farmLook(s.map)); }
   const key = `${s.map}|${view.cw}|${view.ch}`;
   if (surroundKey !== key) { surroundKey = key; surround = renderSurround(def, view.cw, view.ch, view.ox, view.oy); }
   ctx.drawImage(surround, 0, 0);
@@ -16061,7 +16588,8 @@ canvas.addEventListener('pointerdown', (e) => {
     const h = $('haul'); h.classList.remove('shake'); void h.offsetWidth; h.classList.add('shake');
     if (time - lastHint > 2) { lastHint = time; toast('Basket full! Haul it to the storehouse.', 'basket', { tip: true }); }
   } else if (res.r === 'hauling') {
-    if (time - lastHint > 2) { lastHint = time; toast('Your farmer is hauling. Dig again when they get back.', 'walk', { tip: true }); }
+    // once per trip: tapping again during the same haul stays quiet
+    if (hauledHint !== G.haul) { hauledHint = G.haul; toast('Your farmer is hauling. Dig again when they get back.', 'walk', { tip: true }); }
   }
 });
 $('haul').addEventListener('animationend', (e) => { if (e.animationName === 'shake') $('haul').classList.remove('shake'); });
@@ -16126,19 +16654,28 @@ function boot() {
   coinStat.setAttribute('role', 'button');
   coinStat.setAttribute('aria-label', 'Skill Coins: open the Shop');
   coinStat.onclick = () => { unlockAudio(); openShop(); };
+  // cash and potato counters: tap to see the number in words ("3.20Qa = 3.20 quadrillion")
+  for (const [id, get] of [['cash', () => G.s.cash], ['total', () => G.s.total]]) {
+    const st = $(id).closest('.stat');
+    st.style.cursor = 'pointer';
+    st.onclick = () => { const w = numberInWords(get()); toast(w || 'Big numbers get short names. See Settings > Number guide.', id === 'cash' ? 'cash' : 'potato'); };
+  }
   $('settings').onclick = () => { unlockAudio(); openSettings(); };
   updateMuteButton();
   $('play').onclick = () => {
     unlockAudio();
     if (!G.s.seenIntro) {
+      // the creator sits in a card over the animated farm from the title screen
       const scr = document.createElement('div');
-      scr.className = 'fullscreen';
+      scr.className = 'fullscreen overscene';
+      const card = document.createElement('div');
+      card.className = 'creatorcard';
       const h = document.createElement('h2');
       h.textContent = 'Create your farmer';
-      scr.append(h, buildCreator({ first: true, doneText: 'Start picking!', onDone: () => { G.s.seenIntro = true; save(); scr.remove(); startGame(); } }));
+      card.append(h, buildCreator({ first: true, doneText: 'Start picking!', onDone: () => { G.s.seenIntro = true; save(); scr.remove(); $('title').classList.remove('creating'); $('title').classList.add('hide'); stopTitle(); startGame(); } }));
+      scr.appendChild(card);
       $('app').appendChild(scr);
-      $('title').classList.add('hide');
-      stopTitle();
+      $('title').classList.add('creating');
     } else {
       startGame();
       if (off) welcomeBack(off);
@@ -16251,6 +16788,14 @@ function welcomeBack(off) {
     + `<div class="wb"><div class="pot">${px('potato')}<b>${fmt(Math.floor(off.amt))}</b><small>potatoes picked</small></div>`
     + (off.hauled ? `<div class="cash">${px('cash')}<b>$${fmt(off.cash)}</b><small>earned</small></div>` : '') + '</div>'
     + (off.hauled ? '' : '<p class="note">They are waiting in your basket. Hire the Hired Hauler to sell them while you are away.</p>');
+  // the two numbers count up once the popup is on screen
+  const animate = () => {
+    const pot = document.querySelector('#modalinner .wb .pot b'), cash = document.querySelector('#modalinner .wb .cash b');
+    if (!pot) { if (tries++ < 600) setTimeout(animate, 100); return; } // waits behind other popups for up to a minute
+    countUp(pot, Math.floor(off.amt), (v) => fmt(Math.floor(v)));
+    if (cash) countUp(cash, off.cash, (v) => fmt(v), '$');
+  };
+  let tries = 0; setTimeout(animate, 50);
   if (!(off.cash > 0) || !adsAvailable()) { modal(html, 'Collect'); return; }
   choice(html, [
     { text: `Watch an ad: collect x2 ($${fmt(off.cash * 2)})`, onClick: async () => {
@@ -16269,7 +16814,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '42';
+const BUILD = '43';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }
