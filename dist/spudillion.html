@@ -409,6 +409,7 @@ html[lang=hi] body { line-height: 1.45; }
 .modalx:active { transform: translateY(2px); }
 /* Me: taller sheet, as far below the top bar as it is above the haul button */
 #sheet.tall { height: auto; max-height: none; }
+#app.sheet-tall #mapbar { visibility: hidden; }
 </style>
 </head>
 <body>
@@ -456,7 +457,7 @@ html[lang=hi] body { line-height: 1.45; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '35';</script>
+  <script>window.SPUD_BUILD = '36';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -14381,7 +14382,7 @@ function initTabs() {
 }
 function closeSheet() {
   $('sheet').hidden = true;
-  $('sheet').classList.remove('tall'); $('sheet').style.top = '';
+  $('sheet').classList.remove('tall'); $('sheet').style.top = ''; $('app').classList.remove('sheet-tall');
   current = null;
   clearInterval(tickHandle);
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.remove('on'));
@@ -14412,6 +14413,7 @@ function openTab(tab, opts = {}) {
   body.scrollTop = 0;
   $('sheet').hidden = false;
   $('sheet').classList.toggle('tall', TALL_TABS.has(tab));
+  $('app').classList.toggle('sheet-tall', TALL_TABS.has(tab)); // the farm name bar would peek out above it
   sizeSheet();
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   clearInterval(tickHandle);
@@ -16144,7 +16146,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '35';
+const BUILD = '36';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }
