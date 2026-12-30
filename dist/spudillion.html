@@ -187,7 +187,8 @@ canvas.ic { width: 30px; height: 30px; }
 
 /* ---------- modal + settings ---------- */
 #modal { position: absolute; inset: 0; background: rgba(20,10,4,.7); display: grid; place-items: center; z-index: 50; padding: 16px; }
-.card { width: 100%; max-height: 90%; overflow-y: auto; text-align: center; padding: 18px 18px 16px; color: var(--ink);
+/* the frame (border, X) stays put and #modalinner scrolls inside it, so options never slide over the border */
+.card { position: relative; width: 100%; max-height: 90%; display: flex; flex-direction: column; overflow: hidden; text-align: center; padding: 11px 11px 16px; color: var(--ink);
   background: var(--parch); clip-path: var(--notch-lg);
   box-shadow: inset 0 0 0 3px var(--outline), inset 0 0 0 7px var(--wood), inset 0 0 0 9px var(--wood-d), inset 0 0 0 11px var(--outline), inset 0 -16px 0 0 var(--parch-d); }
 .card h3 { margin: 4px 0 10px; font-size: 20px; display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -398,6 +399,16 @@ html[lang=hi] body { line-height: 1.45; }
 .pairrow .pairname { flex: 1; font-size: 13px; }
 .pairrow .chip { flex: none; min-width: 64px; padding: 6px 10px 8px; }
 #modalcard .danger, #modal .danger { margin-top: 12px; }
+
+#modalinner { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 7px 7px 2px; }
+#modalhead { position: relative; flex: none; min-height: 36px; display: flex; align-items: center; justify-content: center; padding: 3px 36px 0; }
+#modalhead h3 { margin: 4px 0 6px; }
+.modalx { position: absolute; top: 3px; right: 3px; z-index: 2; width: 30px; height: 30px; padding: 0; display: grid; place-items: center;
+  background: var(--wood-l); border: 0; clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline), inset 0 -3px 0 2px var(--wood-d); }
+.modalx .px { width: 14px; height: 14px; }
+.modalx:active { transform: translateY(2px); }
+/* Me: taller sheet, as far below the top bar as it is above the haul button */
+#sheet.tall { height: auto; max-height: none; }
 </style>
 </head>
 <body>
@@ -445,7 +456,7 @@ html[lang=hi] body { line-height: 1.45; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '34';</script>
+  <script>window.SPUD_BUILD = '35';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -14216,16 +14227,47 @@ document.addEventListener('click', (e) => {
   }
 }, true);
 let modalBack = null; // what the Android back button does for the open popup
+let modalX = null;    // what the popup's top-right X does
+// The popup frame (border and X) stays put; only the inside scrolls.
+function modalFrame() {
+  const frame = $('modalcard');
+  let inner = $('modalinner');
+  if (!inner) {
+    frame.innerHTML = '';
+    const x = el('button', 'modalx', px('close'));
+    x.id = 'modalx'; x.type = 'button'; x.setAttribute('aria-label', 'Close');
+    x.onclick = () => { if (modalOpen && performance.now() - modalOpenedAt > 300) (modalX || closeModal)(); };
+    const head = el('div', '');
+    head.id = 'modalhead';
+    head.appendChild(x);
+    inner = el('div', '');
+    inner.id = 'modalinner';
+    frame.append(head, inner);
+  }
+  return inner;
+}
+// the popup's title (its first heading) moves into the fixed header next to the X
+function liftTitle(inner) {
+  const head = $('modalhead');
+  head.querySelectorAll('h3').forEach((h) => h.remove());
+  const h = inner.firstElementChild;
+  if (h && h.tagName === 'H3') head.insertBefore(h, head.firstChild);
+}
 function showNextModal() {
   if (modalOpen || modalsHeld || !modalQueue.length) return;
   modalOpen = true;
   modalOpenedAt = performance.now();
-  const card = $('modalcard');
+  const card = modalFrame();
   card.innerHTML = '';
-  modalBack = null;
+  card.scrollTop = 0;
+  modalBack = null; modalX = null;
+  $('modalx').hidden = false;
   modalQueue.shift()(card, closeModal);
+  liftTitle(card);
   // default back action: press the popup's main button
   if (!modalBack) modalBack = () => { const bs = card.querySelectorAll('.big'); if (bs.length) bs[bs.length - 1].click(); else closeModal(); };
+  // default X: a popup with one button presses it (OK, Collect, Close); otherwise it just closes
+  if (!modalX) modalX = () => { const bs = card.querySelectorAll('.big'); if (bs.length === 1) bs[0].click(); else closeModal(); };
   $('modal').hidden = false;
 }
 function closeModal() {
@@ -14252,15 +14294,20 @@ function modal(html, buttonText = 'OK', onClose) {
 }
 
 // A popup with several answers. The back button does nothing here: the player has to pick.
-// buttons: [{ text, onClick, alt }] (alt = secondary styling)
-function choice(html, buttons) {
+// buttons: [{ text, onClick, alt, danger, cancel }] (alt = secondary styling; cancel = what the X does.
+// Without a cancel button the X only closes the popup, and nothing is chosen.)
+// opts.noX: no X at all, the answer buttons are the only way out (the travelling merchant).
+function choice(html, buttons, opts = {}) {
   modalQueue.push((card, close) => {
     card.innerHTML = html;
+    if (opts.noX) $('modalx').hidden = true;
     for (const bt of buttons) {
       const b = el('button', `big wide${bt.alt ? ' alt' : ''}${bt.danger ? ' danger' : ''}`, bt.text);
       b.onclick = () => { close(); bt.onClick(); };
       card.appendChild(b);
+      if (bt.cancel) modalX = () => b.click();
     }
+    if (!modalX) modalX = close;
     modalBack = () => {};
   });
   showNextModal();
@@ -14334,10 +14381,24 @@ function initTabs() {
 }
 function closeSheet() {
   $('sheet').hidden = true;
+  $('sheet').classList.remove('tall'); $('sheet').style.top = '';
   current = null;
   clearInterval(tickHandle);
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.remove('on'));
 }
+// Me is taller: its top sits as far below the top bar as its bottom sits above the haul button.
+const TALL_TABS = new Set(['me']);
+function sizeSheet() {
+  const sh = $('sheet');
+  if (!sh.classList.contains('tall') || sh.hidden) { sh.style.top = ''; return; }
+  sh.style.top = '';
+  // measured from the layout, not the slide-in animation: the sheet's bottom is its CSS 'bottom'
+  const box = sh.offsetParent.getBoundingClientRect(), z = parseFloat(getComputedStyle(sh).zoom) || 1;
+  const sheetBottom = box.bottom - parseFloat(getComputedStyle(sh).bottom) * z;
+  const gap = Math.max(4, $('haul').getBoundingClientRect().top - sheetBottom);
+  sh.style.top = `${($('hud').getBoundingClientRect().bottom - box.top + gap) / z}px`;
+}
+window.addEventListener('resize', () => requestAnimationFrame(sizeSheet));
 const openTabName = () => (current ? current.tab : null);
 function openTab(tab, opts = {}) {
   if (current && current.tab === tab && !opts.focus && !opts.tab && !opts.group) { closeSheet(); return; }
@@ -14350,6 +14411,8 @@ function openTab(tab, opts = {}) {
   body.appendChild(panel.el);
   body.scrollTop = 0;
   $('sheet').hidden = false;
+  $('sheet').classList.toggle('tall', TALL_TABS.has(tab));
+  sizeSheet();
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   clearInterval(tickHandle);
   if (panel.update) { panel.update(); tickHandle = setInterval(panel.update, 250); }
@@ -14375,7 +14438,7 @@ function updateAlerts() {
   if (G.ready && !G.s.starterShown && G.s.unlockedMax >= SHOP.starter.fromMap && !ownsProduct(SHOP.starter.id) && isNative && document.getElementById('title').classList.contains('hide')) {
     G.s.starterShown = true; save();
     choice(`<h3>${px('star')} Starter Pack</h3><p>${SHOP.starter.desc}</p><p class="note">A one-time offer for new farmers. It stays in the Shop's Coins tab.</p>`,
-      [{ text: `Have a look (${priceOf(SHOP.starter.id, SHOP.starter.price)})`, onClick: () => openShop(SHOP.starter.id, 'coins') }, { text: 'Maybe later', alt: true, onClick: () => {} }]);
+      [{ text: `Have a look (${priceOf(SHOP.starter.id, SHOP.starter.price)})`, onClick: () => openShop(SHOP.starter.id, 'coins') }, { text: 'Maybe later', alt: true, cancel: true, onClick: () => {} }]);
   }
   // a suggested upgrade the player can afford: blink on Upgrades, and say so once
   const sug = suggestedUpgrade(), ready = !!sug && G.s.cash >= sug.cost;
@@ -14544,7 +14607,7 @@ function replantCard() {
           const reward = G.s.replants <= PRESTIGE_MAX ? prestigeItem(G.s.replants) : null;
           if (reward) modal(`<h3>${px('star')} Replant tier ${reward.tier}</h3><p>You earned the <b>${reward.name}</b>. Wear it from the Me tab.</p>`, 'Great!');
         }
-      } }, { text: 'Not yet', onClick: () => {}, alt: true }]);
+      } }, { text: 'Not yet', onClick: () => {}, alt: true, cancel: true }]);
   };
   const update = () => {
     const s = G.s, gain = seedsFor(s.runTotal), ready = replantReady();
@@ -15102,7 +15165,7 @@ function buildSettings(card, done) {
     done();
     choice(`<h3>${px('close')} Reset all progress?</h3><p>This starts your farm over. It can't be undone.</p>`
       + `<p><b>You keep:</b> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.<br><b>You lose:</b> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.</p>`,
-      [{ text: 'Keep my farm', onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => { resetSave(); save(); location.reload(); } }]);
+      [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => { resetSave(); save(); location.reload(); } }]);
   };
   danger.append(el('div', 'note', 'Danger zone'), rb);
   card.appendChild(danger);
@@ -15711,8 +15774,8 @@ function tapMerchant() {
       merchant = null; merchantNext = between(m.every); sfx.coin(); buzz('medium');
       toast(k === 'boost' ? `Tools x${m.boostMult} for ${m.boostSec / 60} minutes!` : `+$${fmt(r.cash)} from the merchant!`, 'star');
     } },
-    { text: 'No thanks', alt: true, onClick: () => {} },
-  ]);
+    { text: 'No thanks', alt: true, cancel: true, onClick: () => {} },
+  ], { noX: true }); // the merchant keeps its own "No thanks" instead of an X
 }
 function drawGolden(p, life) {
   const x = Math.round(p.x), y = Math.round(p.y) - 2 - Math.round(Math.abs(Math.sin(time * 4)) * 2);
@@ -15903,7 +15966,7 @@ function startGame() {
   if (calReady() && !tutorialActive() && G.s.giftOffered !== dayKey()) {
     G.s.giftOffered = dayKey(); save();
     choice(`<h3>${px('star')} Your daily gift is ready!</h3><p>Open it in the Daily tab. A new gift every day you play.</p>`,
-      [{ text: 'Open it', onClick: () => openTab('daily') }, { text: 'Later', alt: true, onClick: () => {} }]);
+      [{ text: 'Open it', onClick: () => openTab('daily') }, { text: 'Later', alt: true, cancel: true, onClick: () => {} }]);
   }
 
 }
@@ -16070,7 +16133,7 @@ function welcomeBack(off) {
       if (r.ok && r.cash) { toast(`+$${fmt(r.cash)} for watching. Thanks!`, 'cash'); sfx.coin(); }
       else if (r.message) toast(r.message, 'close');
     } },
-    { text: 'Collect', alt: true, onClick: () => {} },
+    { text: 'Collect', alt: true, cancel: true, onClick: () => {} },
   ]);
 }
 
@@ -16081,7 +16144,7 @@ if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '34';
+const BUILD = '35';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

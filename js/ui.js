@@ -3,25 +3,25 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=34';
+} from './data.js?v=35';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult,
   calReady, calIndex, claimCal, managerOn,
-} from './state.js?v=34';
-import { fmt, fmtTime, fmtCountdown } from './util.js?v=34';
-import { drawThemeSample } from './themes.js?v=34';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=34';
-import { LANGS } from './i18n.js?v=34';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=34';
-import { loadBoard } from './leaderboard.js?v=34';
-import { px, portraitURL } from './icons.js?v=34';
-import { isNative, buzz, applySystemBars } from './native.js?v=34';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=34';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=34';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=34';
+} from './state.js?v=35';
+import { fmt, fmtTime, fmtCountdown } from './util.js?v=35';
+import { drawThemeSample } from './themes.js?v=35';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=35';
+import { LANGS } from './i18n.js?v=35';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=35';
+import { loadBoard } from './leaderboard.js?v=35';
+import { px, portraitURL } from './icons.js?v=35';
+import { isNative, buzz, applySystemBars } from './native.js?v=35';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=35';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=35';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=35';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -66,16 +66,47 @@ document.addEventListener('click', (e) => {
   }
 }, true);
 let modalBack = null; // what the Android back button does for the open popup
+let modalX = null;    // what the popup's top-right X does
+// The popup frame (border and X) stays put; only the inside scrolls.
+function modalFrame() {
+  const frame = $('modalcard');
+  let inner = $('modalinner');
+  if (!inner) {
+    frame.innerHTML = '';
+    const x = el('button', 'modalx', px('close'));
+    x.id = 'modalx'; x.type = 'button'; x.setAttribute('aria-label', 'Close');
+    x.onclick = () => { if (modalOpen && performance.now() - modalOpenedAt > 300) (modalX || closeModal)(); };
+    const head = el('div', '');
+    head.id = 'modalhead';
+    head.appendChild(x);
+    inner = el('div', '');
+    inner.id = 'modalinner';
+    frame.append(head, inner);
+  }
+  return inner;
+}
+// the popup's title (its first heading) moves into the fixed header next to the X
+function liftTitle(inner) {
+  const head = $('modalhead');
+  head.querySelectorAll('h3').forEach((h) => h.remove());
+  const h = inner.firstElementChild;
+  if (h && h.tagName === 'H3') head.insertBefore(h, head.firstChild);
+}
 function showNextModal() {
   if (modalOpen || modalsHeld || !modalQueue.length) return;
   modalOpen = true;
   modalOpenedAt = performance.now();
-  const card = $('modalcard');
+  const card = modalFrame();
   card.innerHTML = '';
-  modalBack = null;
+  card.scrollTop = 0;
+  modalBack = null; modalX = null;
+  $('modalx').hidden = false;
   modalQueue.shift()(card, closeModal);
+  liftTitle(card);
   // default back action: press the popup's main button
   if (!modalBack) modalBack = () => { const bs = card.querySelectorAll('.big'); if (bs.length) bs[bs.length - 1].click(); else closeModal(); };
+  // default X: a popup with one button presses it (OK, Collect, Close); otherwise it just closes
+  if (!modalX) modalX = () => { const bs = card.querySelectorAll('.big'); if (bs.length === 1) bs[0].click(); else closeModal(); };
   $('modal').hidden = false;
 }
 function closeModal() {
@@ -102,15 +133,20 @@ export function modal(html, buttonText = 'OK', onClose) {
 }
 
 // A popup with several answers. The back button does nothing here: the player has to pick.
-// buttons: [{ text, onClick, alt }] (alt = secondary styling)
-export function choice(html, buttons) {
+// buttons: [{ text, onClick, alt, danger, cancel }] (alt = secondary styling; cancel = what the X does.
+// Without a cancel button the X only closes the popup, and nothing is chosen.)
+// opts.noX: no X at all, the answer buttons are the only way out (the travelling merchant).
+export function choice(html, buttons, opts = {}) {
   modalQueue.push((card, close) => {
     card.innerHTML = html;
+    if (opts.noX) $('modalx').hidden = true;
     for (const bt of buttons) {
       const b = el('button', `big wide${bt.alt ? ' alt' : ''}${bt.danger ? ' danger' : ''}`, bt.text);
       b.onclick = () => { close(); bt.onClick(); };
       card.appendChild(b);
+      if (bt.cancel) modalX = () => b.click();
     }
+    if (!modalX) modalX = close;
     modalBack = () => {};
   });
   showNextModal();
@@ -184,10 +220,24 @@ export function initTabs() {
 }
 export function closeSheet() {
   $('sheet').hidden = true;
+  $('sheet').classList.remove('tall'); $('sheet').style.top = '';
   current = null;
   clearInterval(tickHandle);
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.remove('on'));
 }
+// Me is taller: its top sits as far below the top bar as its bottom sits above the haul button.
+const TALL_TABS = new Set(['me']);
+function sizeSheet() {
+  const sh = $('sheet');
+  if (!sh.classList.contains('tall') || sh.hidden) { sh.style.top = ''; return; }
+  sh.style.top = '';
+  // measured from the layout, not the slide-in animation: the sheet's bottom is its CSS 'bottom'
+  const box = sh.offsetParent.getBoundingClientRect(), z = parseFloat(getComputedStyle(sh).zoom) || 1;
+  const sheetBottom = box.bottom - parseFloat(getComputedStyle(sh).bottom) * z;
+  const gap = Math.max(4, $('haul').getBoundingClientRect().top - sheetBottom);
+  sh.style.top = `${($('hud').getBoundingClientRect().bottom - box.top + gap) / z}px`;
+}
+window.addEventListener('resize', () => requestAnimationFrame(sizeSheet));
 export const openTabName = () => (current ? current.tab : null);
 export function openTab(tab, opts = {}) {
   if (current && current.tab === tab && !opts.focus && !opts.tab && !opts.group) { closeSheet(); return; }
@@ -200,6 +250,8 @@ export function openTab(tab, opts = {}) {
   body.appendChild(panel.el);
   body.scrollTop = 0;
   $('sheet').hidden = false;
+  $('sheet').classList.toggle('tall', TALL_TABS.has(tab));
+  sizeSheet();
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   clearInterval(tickHandle);
   if (panel.update) { panel.update(); tickHandle = setInterval(panel.update, 250); }
@@ -225,7 +277,7 @@ export function updateAlerts() {
   if (G.ready && !G.s.starterShown && G.s.unlockedMax >= SHOP.starter.fromMap && !ownsProduct(SHOP.starter.id) && isNative && document.getElementById('title').classList.contains('hide')) {
     G.s.starterShown = true; save();
     choice(`<h3>${px('star')} Starter Pack</h3><p>${SHOP.starter.desc}</p><p class="note">A one-time offer for new farmers. It stays in the Shop's Coins tab.</p>`,
-      [{ text: `Have a look (${priceOf(SHOP.starter.id, SHOP.starter.price)})`, onClick: () => openShop(SHOP.starter.id, 'coins') }, { text: 'Maybe later', alt: true, onClick: () => {} }]);
+      [{ text: `Have a look (${priceOf(SHOP.starter.id, SHOP.starter.price)})`, onClick: () => openShop(SHOP.starter.id, 'coins') }, { text: 'Maybe later', alt: true, cancel: true, onClick: () => {} }]);
   }
   // a suggested upgrade the player can afford: blink on Upgrades, and say so once
   const sug = suggestedUpgrade(), ready = !!sug && G.s.cash >= sug.cost;
@@ -394,7 +446,7 @@ function replantCard() {
           const reward = G.s.replants <= PRESTIGE_MAX ? prestigeItem(G.s.replants) : null;
           if (reward) modal(`<h3>${px('star')} Replant tier ${reward.tier}</h3><p>You earned the <b>${reward.name}</b>. Wear it from the Me tab.</p>`, 'Great!');
         }
-      } }, { text: 'Not yet', onClick: () => {}, alt: true }]);
+      } }, { text: 'Not yet', onClick: () => {}, alt: true, cancel: true }]);
   };
   const update = () => {
     const s = G.s, gain = seedsFor(s.runTotal), ready = replantReady();
@@ -952,7 +1004,7 @@ function buildSettings(card, done) {
     done();
     choice(`<h3>${px('close')} Reset all progress?</h3><p>This starts your farm over. It can't be undone.</p>`
       + `<p><b>You keep:</b> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.<br><b>You lose:</b> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.</p>`,
-      [{ text: 'Keep my farm', onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => { resetSave(); save(); location.reload(); } }]);
+      [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => { resetSave(); save(); location.reload(); } }]);
   };
   danger.append(el('div', 'note', 'Danger zone'), rb);
   card.appendChild(danger);
