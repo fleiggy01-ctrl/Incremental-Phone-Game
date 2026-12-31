@@ -580,8 +580,8 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
 #cobtn { flex: none; width: 34px; height: 26px; display: grid; place-items: center; background: var(--wood-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); padding: 0; }
 #cobtn .px { width: 22px; height: 22px; }
 #cobtn.on { background: var(--parch-l); }
-#copanel { position: absolute; z-index: 5; left: 0; right: 0; top: 0; max-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--parch); padding: 0 8px; transition: max-height .25s ease, padding .25s ease; box-shadow: inset 0 -3px 0 var(--outline); color: var(--ink); }
-#copanel.open { max-height: 72%; padding: 6px 8px 8px; }
+#copanel { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: 100%; box-sizing: border-box; max-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--parch); padding: 0 8px; transition: max-height .25s ease, padding .25s ease; box-shadow: inset 0 -3px 0 var(--outline); color: var(--ink); }
+#copanel.open { max-height: 100%; padding: 6px 8px 8px; }
 #copanel .cohead { display: flex; align-items: baseline; gap: 8px; position: sticky; top: -6px; background: var(--parch); padding: 4px 0; z-index: 1; }
 #copanel .cohead b { font-size: 17px; }
 #copanel .cohead small { color: var(--ink-dim); flex: 1; }
@@ -656,7 +656,7 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '59';</script>
+  <script>window.SPUD_BUILD = '60';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -19967,7 +19967,7 @@ function panelMe({ group } = {}) {
 return {readTime,toast,backPressed,releaseModals,modal,customModal,coHooks,choice,updateHud,updateMeIcon,initTabs,closeSheet,openTabName,openTab,openShop,updateAlerts,buildCreator,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,applyTextSize,openSettings};
 })();
 const M_coui = (() => {
-// The Commune menu: a button at the left of the farm bar slides a panel down over the top of the
+// The Commune menu: a button at the left of the farm bar slides a panel down over the whole
 // farm (the farm keeps its size); a dot on the button and a popup say when it opens. Join, the week's goal, members (visit, send a
 // boost, vote), boosts the group sent you, Hybridisations and the outfits for 25 and 50 wins.
 const { CO, CO_BOOSTS, HYBRID, HYBRID_MAX, CO_OUTFITS } = M_data;
@@ -21137,7 +21137,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '59';
+const BUILD = '60';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

@@ -56,7 +56,7 @@ speed. This list takes about 15 minutes.
 Send Kiro anything that looks wrong, with the phone model.
 
 ## Communes (about 3 minutes, needs farm 5)
-- [ ] Tap the button at the left of the bar above the farm. The panel slides down over the top of the farm, and the farm stays the same size. Tap it again and the panel closes.
+- [ ] Tap the button at the left of the bar above the farm. The panel slides down over the whole farm, and the farm stays the same size. Tap it again and the panel closes.
 - [ ] Join a Commune. Four players show, and the week's goal bar fills as the members' potatoes come in.
 - [ ] **Go there**. The bar above the farm turns blue and the farm starts at 1. Collect some potatoes: "your potatoes this week" goes up. **Back to my farm** brings your own farm back exactly as you left it.
 - [ ] **Boost** a member: the free boost works once, then it asks for skill coins.
