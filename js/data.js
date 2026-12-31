@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=62';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=63';
 
 export const GAME = {
   name: 'Spudillion',
@@ -380,6 +380,9 @@ export const PREMIUM = new Map(COSMETIC_PRODUCTS.flatMap((p) => p.grants.map((g)
 export const ALL_PRODUCT_IDS = [...SHOP.coinPacks.flatMap((p) => [p.id, firstId(p.id)]), SHOP.jar.id, ...COSMETIC_PRODUCTS.map((p) => p.id)];
 
 // ---- Hidden coins: a flat 1% chance on every hand dig. Nothing changes the chance. ----
+// A hand dig also turns up this many seconds of the tools' digging, so tapping keeps paying once the
+// tools are big (a dig is the hand's potatoes plus 0.2 s of tools: tapping 2 times a second adds 40%).
+export const TAP_TOOL_SEC = 0.2;
 export const COIN_CHANCE = 0.01;
 export const coinValue = () => 1; // the same on every map
 // Golden potatoes: from farm 15, one sometimes sprouts; tapping it starts a Golden Rush.
@@ -544,9 +547,10 @@ export const CO = {
   unlockMap: 4,            // map index reached before the Commune opens (farm 5)
   minMembers: 4, maxMembers: 6,
   maxLevel: 99,            // farms 1..100 (map index 0..99)
-  target: 1.1e25,          // potatoes the whole group needs in a week: 5 casual players' week (12 min a day, test/commune-sim.mjs)
+  target: 1.55e24,         // potatoes the whole group needs in a week: 5 sensible casual players' week (12 min a day, test/commune-sim.mjs; was 1.1e25 before time away stopped counting a Golden Rush)
   shareCap: 0.4,           // one player's potatoes count up to 40% of the target, so it takes at least three players
   voteAfterDays: 2,        // votes open on day 3 of the week
+  minPlay: 20 * 60,        // seconds on the Commune farm in a week to share the prize (about 3 minutes a day)
   freePerDay: 1, paidPerDay: 5,
 };
 // Boosts players send each other (bought with Skill Coins; one free Dig Frenzy a day)
@@ -580,5 +584,5 @@ export const weekOf = (now = Date.now()) => Math.floor((aestDay(now) + 3) / 7);
 export const weekStart = (w) => Date.UTC(2026, 0, 1) + (w * 7 - 3) * 86400e3 - 10 * 3600e3;
 // Stage 1 members: potatoes a week on the Commune farm for each play style, and how a week's potatoes
 // build up day by day (share of the week by the end of day 0..7). From test/commune-sim.mjs.
-export const CO_PROFILES = { idle: 7e17, casual: 2.2e24, regular: 9.4e24, hardcore: 9.6e25 };
+export const CO_PROFILES = { idle: 4.6e18, casual: 3.2e23, regular: 2.4e24, hardcore: 3.5e25 };   // a week on the Commune farm (test/commune-sim.mjs, 31 Dec)
 export const CO_CURVE = [0, 0.01, 0.06, 0.18, 0.33, 0.55, 0.78, 1];

@@ -1320,6 +1320,8 @@ export const LANG_DE = {
   "Congratulations!": "Glückwunsch!",
   "Tap the button at the left of the bar above your farm to join.": "Tippe auf den Knopf links in der Leiste über deinem Hof, um beizutreten.",
   "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "Du hast Hof {0} erreicht und kannst jetzt einer <0>Kommune</0> beitreten: Tu dich mit anderen Bauern für ein Kartoffelziel pro Woche zusammen und gewinne dauerhafte Boni für deine Höfe.",
+  "Farm on the Commune farm for {0} more minutes this week to share the prize.": "Bewirtschafte diese Woche noch {0} Minuten den Kommune-Hof, um den Preis zu teilen.",
+  "You farmed on the Commune farm for less than {0} minutes, so there is no Hybridisation for you this time. Help out this week to share the next one!": "Du warst weniger als {0} Minuten auf dem Kommune-Hof, deshalb gibt es diesmal keine Kreuzung für dich. Hilf diese Woche mit, dann teilst du die nächste!",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },

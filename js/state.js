@@ -2,9 +2,9 @@
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
-  CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult,
-} from './data.js?v=62';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=62';
+  CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, TAP_TOOL_SEC,
+} from './data.js?v=63';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=63';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -136,15 +136,17 @@ export function valuePerPotato(i = G.s.map) {
 // ---------- picking ----------
 // Picks up to n potatoes, limited by basket room. If the field is cleared part way,
 // it regrows and picking carries on into the new crop.
-export function pick(n) {
+// direct: the potatoes skip the basket and are sold at the storehouse straight away (hand digs
+// while the Hired Hauler's trips keep the basket busy).
+export function pick(n, direct = false) {
   const s = G.s;
   let got = 0;
   for (let k = 0; k < 50 && n - got > 1e-9; k++) {
     const def = mapDef(s.map), m = mapState(s.map);
-    const amt = Math.min(n - got, G.st.capacity - s.carried, def.target - m.picked);
+    const amt = Math.min(n - got, direct ? Infinity : G.st.capacity - s.carried, def.target - m.picked);
     if (!(amt > 0)) break;
-    s.carried += amt;
-    s.carriedCash += amt * valuePerPotato();
+    if (direct) { s.cash += amt * valuePerPotato(); s.delivered += amt; }
+    else { s.carried += amt; s.carriedCash += amt * valuePerPotato(); }
     s.total += amt;
     if (onCoFarm()) s.co.pots += amt; else s.runTotal += amt;   // Commune potatoes count for the group, not for Replant
     m.picked += amt;
@@ -171,12 +173,21 @@ function checkMap() {
 
 export const isFull = () => G.s.carried >= G.st.capacity - 1e-6;
 
+// A hand dig. Before the Hired Hauler, the basket has to be hauled by hand, so digs wait for it.
+// Once the Hired Hauler is working the basket is nearly always full or on its way, so a dig never
+// waits: what it turns up goes straight to the storehouse. Every dig also brings up TAP_TOOL_SEC
+// seconds of the tools' work, so tapping stays worth it when the tools are big.
 export function tap() {
-  if (G.haul) return { r: 'hauling' };
-  if (isFull()) return { r: 'full' };
+  const direct = G.st.hauler && (!!G.haul || isFull());
+  if (!direct) {
+    if (G.haul) return { r: 'hauling' };
+    if (isFull()) return { r: 'full' };
+  }
   const s = G.s;
   const crit = Math.random() < G.st.critChance;
-  const got = pick(G.st.handPower * (crit ? G.st.critMult : 1));
+  const cash0 = s.cash;
+  const got = pick(G.st.handPower * (crit ? G.st.critMult : 1) + G.st.toolRate * TAP_TOOL_SEC, direct);
+  const sold = direct ? s.cash - cash0 : 0;
   s.taps++;
   dailyAdd('taps', 1);
   if (crit) { s.crits++; dailyAdd('crit', 1); }
@@ -189,7 +200,7 @@ export function tap() {
     s.coinsFound++;
     dailyAdd('coin', 1);
   }
-  return { r: 'ok', got, crit, coin };
+  return { r: 'ok', got, crit, coin, sold };
 }
 
 export function startHaul() {
@@ -225,7 +236,8 @@ export function tick(dt) {
   }
   if (G.st.toolRate > 0 && (!G.haul || G.st.dual)) pick(G.st.toolRate * dt);
   if (G.st.hauler && !G.haul && isFull()) startHaul();
-  s.lastSeen = Date.now();
+  if (s.co && s.co.active) s.co.playT = (s.co.playT || 0) + dt;   // time played on the Commune farm this week
+  s.lastSeen = Date.now(); seenNow(s.lastSeen);
 }
 
 // ---------- look unlocks ----------
@@ -455,7 +467,18 @@ export function useCoinBoost(id, now = Date.now()) {
 export const incomePerSec = () => Math.max(1, (G.st.toolRate + G.st.handPower * 3) * valuePerPotato());
 
 // ---------- daily gift calendar ----------
-export const calReady = () => (G.s.cal || {}).day !== dayKey();
+// ---------- the phone clock ----------
+// The latest time this save has seen. Setting the phone clock back does not move it back, so the
+// daily challenges, the gift calendar, the ad limit and time away only ever move forward.
+// (A clock that was more than 30 days ahead is taken as a mistake that has been fixed.)
+export function seenNow(now = Date.now()) {
+  const s = G.s;
+  if (!(s.maxNow > now) || s.maxNow - now > 30 * 86400e3) s.maxNow = now;
+  return s.maxNow;
+}
+export const today = () => dayKey(new Date(seenNow()));
+
+export const calReady = () => (G.s.cal || {}).day !== today();
 export const calIndex = () => ((G.s.cal && G.s.cal.n) || 0) % CALENDAR.length;
 export function claimCal() {
   if (!calReady()) return null;
@@ -463,7 +486,7 @@ export function claimCal() {
   if (g.coins) { s.coins += g.coins; fillJar(g.coins); }
   if (g.cash) { out.cashAmt = incomePerSec() * 60 * g.cash; s.cash += out.cashAmt; }
   if (g.boost) addBoost(Date.now(), g.boost);
-  s.cal = { day: dayKey(), n: ((s.cal && s.cal.n) || 0) + 1 };
+  s.cal = { day: today(), n: ((s.cal && s.cal.n) || 0) + 1 };
   return out;
 }
 
@@ -555,7 +578,7 @@ function prevDay(key) {
   return dayKey(new Date(y, m - 1, d - 1));
 }
 export function ensureDaily() {
-  const s = G.s, key = dayKey();
+  const s = G.s, key = today();
   if (s.daily.day === key) return false;
   const old = s.daily;
   const streak = old.day === prevDay(key) && old.tasks.some((t) => t.claimed) ? old.streak : 0;
@@ -591,14 +614,40 @@ export function claimDaily(i) {
 // Credits item picking for the time since lastSeen (capped at 8h, at reduced efficiency).
 // With a Hired Hauler the potatoes are sold and the field regrows as needed; without one
 // the items can only fill the basket.
-export function applyOffline(now = Date.now()) {
+// How much timed boosts add on average between from and to (ms): boosts is a list of [until, mult].
+// Boosts that overlap multiply, exactly as they do while playing.
+export function boostShare(from, to, boosts) {
+  if (!(to > from)) return 1;
+  const cuts = [...new Set([from, to, ...boosts.map((b) => b[0]).filter((u) => u > from && u < to)])].sort((a, b) => a - b);
+  let sum = 0;
+  for (let k = 0; k + 1 < cuts.length; k++) sum += (cuts[k + 1] - cuts[k]) * boosts.reduce((m, [u, x]) => (u > cuts[k] ? m * x : m), 1);
+  return sum / (to - from);
+}
+// Time away is paid at the farm's normal rates. A Golden Rush, the weather and the merchant's boost
+// wait while the game is closed (see pauseTimers), so they don't count; ad, Market Rush and Dig Frenzy
+// boosts run on the clock, so they count for the part of the time away they were still on.
+// since: when the time away started (the Commune swap passes the other farm's own time).
+export function applyOffline(now = Date.now(), since = null) {
   const s = G.s;
-  const last = Number(s.lastSeen);
+  const last = since !== null ? Number(since) : Math.max(Number(s.lastSeen), s.maxNow || 0);
   s.lastSeen = now;
   if (!Number.isFinite(last)) return null;
   const elapsed = Math.min(Math.max(0, (now - last) / 1000), awayCap());
-  const rate = G.st.toolRate;
-  if (elapsed < 60 || !(rate > 0)) return null;
+  if (elapsed < 60) return null;
+  const keep = { rush: G.rushUntil, weather: G.weather, merchant: G.merchantUntil, boost: s.boostUntil, market: s.marketUntil, frenzy: s.co ? s.co.frenzyUntil : 0 };
+  G.rushUntil = 0; G.weather = null; G.merchantUntil = 0; s.boostUntil = 0; s.marketUntil = 0; if (s.co) s.co.frenzyUntil = 0;
+  recalc();
+  const to = last + elapsed * 1000;
+  const valueShare = boostShare(last, to, [[keep.boost || 0, SHOP.boost.mult], [keep.market || 0, SHOP.coinBoosts[0].mult]]);
+  const toolShare = onCoFarm() ? boostShare(last, to, [[keep.frenzy || 0, CO_BOOSTS[0].mult]]) : 1;
+  try { return awayPay(elapsed, G.st.toolRate * toolShare, valueShare); } finally {
+    G.rushUntil = keep.rush; G.weather = keep.weather; G.merchantUntil = keep.merchant; s.boostUntil = keep.boost; s.marketUntil = keep.market; if (s.co) s.co.frenzyUntil = keep.frenzy;
+    recalc();
+  }
+}
+function awayPay(elapsed, rate, valueShare) {
+  const s = G.s;
+  if (!(rate > 0)) return null;
   const eff = (0.5 + 0.15 * lvl(s.skills, 'f3')) * (ownsProduct(SHOP.pro.id) ? SHOP.pro.awayMult : 1) * (1 + hybridBonus('away'));   // Pro Farmer: time away earns double
   if (!G.st.hauler) {
     const got = pick(rate * elapsed * eff);
@@ -611,7 +660,7 @@ export function applyOffline(now = Date.now()) {
     const def = mapDef(s.map), m = mapState(s.map);
     const chunk = Math.min(left, def.target - m.picked);
     if (!(chunk > 0)) break;
-    cash += chunk * valuePerPotato();
+    cash += chunk * valuePerPotato() * valueShare;
     m.picked += chunk; amt += chunk; left -= chunk;
     checkMap();
   }
@@ -625,7 +674,7 @@ export function applyOffline(now = Date.now()) {
 export function save() {
   if (!G.ready) return;
   try {
-    G.s.lastSeen = Date.now();
+    G.s.lastSeen = Date.now(); seenNow(G.s.lastSeen);
     const json = JSON.stringify(G.s);
     localStorage.setItem(SAVE_KEY, json);
     keepAutosave(json);
@@ -704,8 +753,9 @@ export function cleanHouse(h) {
 
 function validate() {
   const s = G.s, base = newState();
-  for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap', 'boostUntil', 'marketUntil', 'jar', 'jarLevel', 'rushes', 'bestStreak', 'playTime', 'stuckT'])
+  for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap', 'boostUntil', 'marketUntil', 'jar', 'jarLevel', 'rushes', 'bestStreak', 'playTime', 'stuckT', 'maxNow', 'coPicks', 'resetAt'])
     s[k] = Math.max(0, num(s[k]));
+  s.coPicks = Math.floor(Math.min(s.coPicks, 60));
   for (const k of ['seed', 'created', 'lastSeen']) s[k] = num(s[k], base[k]);
   s.unlockedMax = Math.max(0, Math.floor(num(s.unlockedMax)));
   s.boostInv = { market: Math.min(999, Math.floor(Math.max(0, num((s.boostInv || {}).market)))), warp: Math.min(999, Math.floor(Math.max(0, num((s.boostInv || {}).warp)))) };
@@ -758,14 +808,17 @@ function validateCo() {
   if (!c || typeof c !== 'object' || !c.group || !Array.isArray(c.group.members) || !c.other || typeof c.other !== 'object') { s.co = null; return; }
   const o = c.other, f = freshCoFarm();
   for (const k of ['cash', 'carried', 'carriedCash']) o[k] = Math.max(0, num(o[k]));
-  o.unlockedMax = Math.min(CO.maxLevel, Math.max(0, Math.floor(num(o.unlockedMax))));
+  c.active = !!c.active;
+  // other is the Commune farm while the player is home, and the home farm while on the Commune farm:
+  // only the Commune farm stops at level 100 (home farms have no top)
+  o.unlockedMax = Math.max(0, Math.floor(num(o.unlockedMax)));
+  if (!c.active) o.unlockedMax = Math.min(CO.maxLevel, o.unlockedMax);
   o.map = Math.min(o.unlockedMax, Math.max(0, Math.floor(num(o.map))));
   for (const k of ['upg', 'tools', 'tune']) o[k] = levels(o[k]);
   if (!o.maps || typeof o.maps !== 'object') o.maps = {};
   for (const k of Object.keys(f)) if (o[k] === undefined) o[k] = f[k];
-  c.active = !!c.active;
   if (c.active) { s.unlockedMax = Math.min(s.unlockedMax, CO.maxLevel); s.map = Math.min(s.map, s.unlockedMax); }
-  for (const k of ['pots', 'week', 'frenzyUntil', 'otherSeen', 'picks', 'joined']) c[k] = Math.max(0, num(c[k]));
+  for (const k of ['pots', 'week', 'frenzyUntil', 'otherSeen', 'picks', 'joined', 'playT']) c[k] = Math.max(0, num(c[k]));
   c.picks = Math.floor(Math.min(c.picks, 52));
   if (!Array.isArray(c.inbox)) c.inbox = [];
   if (!Array.isArray(c.voted)) c.voted = [];
@@ -859,14 +912,14 @@ export const firstDiscountAvailable = (packId) => !G.iap.firstUsed.includes(pack
 export function markFirstUsed(packId) { if (!G.iap.firstUsed.includes(packId)) { G.iap.firstUsed.push(packId); saveIap(); } }
 // Rewarded ads: SHOP.adsPerDay per local day, SHOP.adCoins each.
 export function adsLeftToday() {
-  const today = dayKey();
-  return G.iap.ads.day === today ? Math.max(0, SHOP.adsPerDay - G.iap.ads.count) : SHOP.adsPerDay;
+  const day = today();
+  return G.iap.ads.day === day ? Math.max(0, SHOP.adsPerDay - G.iap.ads.count) : SHOP.adsPerDay;
 }
 // Uses one of today's ads (every kind of rewarded ad shares the daily cap). False if none are left.
 export function useAd() {
   if (adsLeftToday() <= 0) return false;
-  const today = dayKey();
-  if (G.iap.ads.day !== today) G.iap.ads = { day: today, count: 0 };
+  const day = today();
+  if (G.iap.ads.day !== day) G.iap.ads = { day, count: 0 };
   G.iap.ads.count++;
   saveIap();
   return true;
@@ -895,7 +948,7 @@ function migrate(p) {
 // settings, achievements already claimed and Replant tier rewards. Shop purchases live in their own
 // ledger, so bought outfits, items and themes stay too. Looks unlocked by picking potatoes go back
 // to locked (sanitizeLook takes off anything no longer unlocked).
-export const RESET_KEEPS = ['co', 'hybrid', 'coWins', 'name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip'];
+export const RESET_KEEPS = ['co', 'hybrid', 'coWins', 'coPicks', 'maxNow', 'daily', 'cal', 'name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip'];
 export function resetSave() {
   if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;

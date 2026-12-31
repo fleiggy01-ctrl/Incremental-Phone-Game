@@ -1,8 +1,8 @@
 // Cloud saves through Google Play Games (Android app only).
 // The save is kept in the player's own Play Games account; it never reaches the studio.
 // Everything here is a no-op in a browser or until Play Games is set up in the app.
-import { G, save, stopSaving, SAVE_KEY, IAP_KEY } from './state.js?v=62';
-import { isNative } from './native.js?v=62';
+import { G, save, stopSaving, SAVE_KEY, IAP_KEY } from './state.js?v=63';
+import { isNative } from './native.js?v=63';
 
 const C = typeof window !== 'undefined' ? window.Capacitor : null;
 const plugin = () => (isNative && C.Plugins && C.Plugins.PlayGamesSaves) || null;
@@ -60,8 +60,11 @@ export function mergeIap(a, b) {
 //  'restore' - this phone has no game yet: load the cloud save straight away
 //  'ask'     - the cloud save is further along than this phone: let the player choose
 //  'keep'    - this phone is up to date (or ahead): keep it and upload it later
+//  After "Reset all progress" on this phone, an older cloud save is never brought back: this phone's
+//  fresh farm is kept and replaces it.
 export function decide(cloudSave, hadLocalSave) {
   if (!cloudSave) return 'keep';
+  if (G.s.resetAt && !(cloudSave.at > G.s.resetAt)) return 'keep';
   if (!hadLocalSave || (G.s.total === 0 && !G.s.seenIntro)) return cloudSave.total > 0 ? 'restore' : 'keep';
   return cloudSave.total > G.s.total ? 'ask' : 'keep';
 }

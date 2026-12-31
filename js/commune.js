@@ -6,9 +6,9 @@
 // group is the same every time the game opens. Everything they do is worked out from the clock.
 // Stage 2 (launch): `service` below is swapped for Firebase (see FIREBASE.md). The calls stay the same:
 // join, members, send, vote, leave, deleteAccount. Only made-up member code lives in this file.
-import { CO, CO_BOOSTS, CO_PROFILES, CO_CURVE, HYBRID, HYBRID_MAX, CO_OUTFITS, CO_ADJ, CO_NAMES, CO_GROUP, weekOf, weekStart, LOOK_OPTS, TOOLS, UPGRADES, mapDef } from './data.js?v=62';
-import { G, recalc, newState, CO_FIELDS, onCoFarm, mainFarms, freshCoFarm, applyOffline, incomePerSec } from './state.js?v=62';
-import { rng, hashStr, aestDay } from './util.js?v=62';
+import { CO, CO_BOOSTS, CO_PROFILES, CO_CURVE, HYBRID, HYBRID_MAX, CO_OUTFITS, CO_ADJ, CO_NAMES, CO_GROUP, weekOf, weekStart, LOOK_OPTS, TOOLS, UPGRADES, mapDef } from './data.js?v=63';
+import { G, recalc, newState, CO_FIELDS, onCoFarm, mainFarms, freshCoFarm, applyOffline, incomePerSec } from './state.js?v=63';
+import { rng, hashStr, aestDay } from './util.js?v=63';
 
 const DAY = 86400e3;
 const dayStart = (d) => Date.UTC(2026, 0, 1) + d * DAY - 10 * 3600e3;   // AEST midnight of day d (util.js aestDay)
@@ -87,7 +87,8 @@ const shown = (g, now) => g.members.filter((m) => m.joined <= now);
 export function joinCommune(now = Date.now()) {
   if (G.s.co || !coUnlocked()) return false;
   const g = service.join(now);
-  G.s.co = { group: g, active: false, other: freshCoFarm(), otherSeen: now, pots: 0, week: weekOf(now), joined: now, frenzyUntil: 0, picks: 0, inbox: [], gifts: { frenzy: 0, sack: 0 }, sent: { day: 0, free: 0, paid: 0 }, voted: [] };
+  G.s.co = { group: g, active: false, other: freshCoFarm(), otherSeen: now, pots: 0, week: weekOf(now), joined: now, frenzyUntil: 0, picks: G.s.coPicks || 0, playT: 0, inbox: [], gifts: { frenzy: 0, sack: 0 }, sent: { day: 0, free: 0, paid: 0 }, voted: [] };
+  G.s.coPicks = 0;
   return true;
 }
 // Switch between the player's own farm and the Commune farm. The farm being left keeps its time:
@@ -101,14 +102,15 @@ export function coSwap(now = Date.now()) {
   c.otherSeen = now;
   G.haul = null;
   recalc();
-  const last = s.lastSeen; s.lastSeen = seen;
-  const off = applyOffline(now);
+  const last = s.lastSeen;
+  const off = applyOffline(now, seen);
   s.lastSeen = last > now ? last : now;
   return off;
 }
 export function leaveCommune() {
   if (!G.s.co) return;
   if (onCoFarm()) coSwap();
+  G.s.coPicks = G.s.co.picks || 0;   // Hybridisations won but not picked yet wait for the next Commune
   G.s.co = null;
   recalc();
 }
@@ -129,15 +131,16 @@ export function coCheck(now = Date.now()) {
   if (!c) return null;
   const out = { gifts: [], settled: null, joinedNew: [], outfits: [] };
   const w = weekOf(now);
-  if (w !== c.week) {
+  // Only a later week settles: a phone clock set back must not settle the week early (or twice).
+  if (w > c.week) {
     const end = weekStart(c.week + 1) - 1, total = counted(c.pots) + shown(c.group, end).reduce((a, m) => a + counted(memberPots(m, end, c.week)), 0);
-    const won = total >= CO.target;
-    out.settled = { won, total, week: c.week, pots: c.pots };
+    const won = total >= CO.target, helped = (c.playT || 0) >= CO.minPlay;
+    out.settled = { won, helped, total, week: c.week, pots: c.pots };
     const before = G.s.coWins || 0;
-    if (won) { G.s.coWins = before + 1; c.picks += 1; }
+    if (won && helped) { G.s.coWins = before + 1; c.picks += 1; }
     out.outfits = grantOutfits(before);
     if (c.active) coSwap(now);
-    c.other = freshCoFarm(); c.pots = 0; c.week = w; c.voted = []; c.frenzyUntil = 0;
+    c.other = freshCoFarm(); c.pots = 0; c.playT = 0; c.week = w; c.voted = []; c.frenzyUntil = 0;
     for (const m of c.group.members) { m.joined = Math.min(m.joined, weekStart(w)); m.bonus = 0; }
     c.group.members = c.group.members.filter((m) => m.joined <= now);
     while (c.group.members.length < CO.maxMembers - 1) { const m = service.newcomer(c.group, weekStart(w)); c.group.members.push(m); }

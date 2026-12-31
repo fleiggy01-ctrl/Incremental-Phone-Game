@@ -12,7 +12,7 @@ globalThis.Date = class extends RealDate {
   static now() { return simNow; }
 };
 
-const V = '?v=62';
+const V = '?v=63';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const C = await import('../js/commune.js' + V);
@@ -192,3 +192,5 @@ function play(name, p) {
 const RESULTS = {};
 for (const [name, p] of Object.entries(PROFILES)) if (!only || only === name) play(name, p);
 if (RESULTS.casual) console.log(`target ${fmt(D.CO.target)}: 4 casual ${(4 * RESULTS.casual / D.CO.target * 100).toFixed(0)}%, 5 casual ${(5 * RESULTS.casual / D.CO.target * 100).toFixed(0)}%, 6 casual ${(6 * RESULTS.casual / D.CO.target * 100).toFixed(0)}%`);
+const sc = RESULTS['casual-reads-hints'];
+if (sc) console.log(`sensible casual (reads hints): 4 players ${(4 * sc / D.CO.target * 100).toFixed(0)}%, 5 players ${(5 * sc / D.CO.target * 100).toFixed(0)}%, 6 players ${(6 * sc / D.CO.target * 100).toFixed(0)}% of the target`);

@@ -1320,6 +1320,8 @@ export const LANG_ZH = {
   "Congratulations!": "恭喜！",
   "Tap the button at the left of the bar above your farm to join.": "点击农场上方栏左侧的按钮即可加入。",
   "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "你到达了第 {0} 个农场，现在可以加入<0>公社</0>：和其他农夫组队完成每周土豆目标，为你的农场赢得永久加成。",
+  "Farm on the Commune farm for {0} more minutes this week to share the prize.": "本周再在公社农场经营 {0} 分钟，就能分享奖励。",
+  "You farmed on the Commune farm for less than {0} minutes, so there is no Hybridisation for you this time. Help out this week to share the next one!": "你在公社农场经营不到 {0} 分钟，所以这次没有你的杂交加成。本周来帮忙，一起分享下一次奖励吧！",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: '青苔', Whispering: '低语', Crimson: '赤红', Golden: '金色', Misty: '薄雾', Sleepy: '瞌睡', Thunder: '雷鸣', Emerald: '翡翠', Dusty: '尘土', Lonely: '孤独', Starlit: '星光', Crooked: '弯弯' },
   _noun: { Hollow: '山谷', Acres: '田野', Terrace: '梯田', Ridge: '山脊', Basin: '盆地', Glen: '幽谷', Commons: '公地', Bottoms: '洼地', Heath: '荒原', Orchard: '果园', Fen: '沼泽', Steppe: '草原' },

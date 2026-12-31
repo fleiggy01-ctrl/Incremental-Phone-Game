@@ -1,9 +1,9 @@
 // Headless economy check: a simple bot plays and we print when each map unlocks.
 import assert from 'node:assert/strict';
-import * as D from '../js/data.js?v=62';
-import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=62';
-import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=62';
-import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN, cleanHouse, resetSave, buyCoinBoost, useCoinBoost, marketLeft } from '../js/state.js?v=62';
+import * as D from '../js/data.js?v=63';
+import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=63';
+import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=63';
+import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN, cleanHouse, resetSave, buyCoinBoost, useCoinBoost, marketLeft } from '../js/state.js?v=63';
 
 // data sanity
 for (let i = 0; i < 300; i++) {
@@ -345,12 +345,48 @@ console.log('map', G.s.map, 'unlockedMax', G.s.unlockedMax, 'total', Math.round(
 
 // Long Nap (away time), the time-skip ad and the "Next goal" bar
 {
-  const S = await import('../js/state.js?v=62');
+  const S = await import('../js/state.js?v=63');
   G.s = newState(); recalc();
   assert.equal(S.awayCap(), 8 * 3600);
   G.s.skills.f5 = 16; assert.equal(S.awayCap(), 24 * 3600, 'Long Nap reaches 24 hours');
   const c0 = G.s.cash, got = S.creditSkip(); assert.ok(got > 0 && G.s.cash === c0 + got);
   G.s = newState(); recalc(); G.s.total = 600; G.s.tut = 99;
   const g = S.nextGoal(); assert.ok(g && g.a.id === 'pick0' && g.v === 600 && g.goal === 1e3, 'nearest goal is the first harvest');
+
+  // ---- audit fixes (31 Dec) ----
+  // a Golden Rush waits while the game is closed, so it does not multiply the time away
+  const t0 = Date.now();
+  const away = (setup) => { G.s = newState(); G.s.upg = { hauler: 1, basket: 10 }; G.s.tools = { pitchfork: 20 }; G.rushUntil = 0; recalc(); G.s.lastSeen = t0 - 8 * 3600e3; setup(); return applyOffline(t0).cash; };
+  const plain = away(() => {});
+  const rushed = away(() => startRush());
+  assert.ok(Math.abs(rushed / plain - 1) < 1e-9, `a rush does not multiply time away (x${rushed / plain})`);
+  assert.ok(G.st.rush > 1, 'the rush is still there afterwards');
+  G.rushUntil = 0; recalc();
+  // an ad boost counts only for the part of the time away it was still on
+  const half = away(() => { G.s.boostUntil = t0 - 4 * 3600e3; recalc(); });
+  assert.ok(Math.abs(half / plain - 1.5) < 1e-6, `x2 for half the time away pays x1.5 (x${half / plain})`);
+  assert.equal(applyOffline(t0), null, 'time away is paid once');
+  // a clock set back brings back neither the gift nor the challenges nor the ads
+  { G.s = newState(); recalc(); const real = Date.now; let fake = real(); Date.now = () => fake;
+    try {
+      S.seenNow(); assert.ok(calReady()); claimCal(); assert.ok(!calReady());
+      S.ensureDaily(); const day = G.s.daily.day, ads = adsLeftToday();
+      fake -= 3 * 86400e3;
+      assert.ok(!calReady(), 'clock back: no new gift'); S.ensureDaily(); assert.equal(G.s.daily.day, day, 'clock back: same challenges'); assert.equal(adsLeftToday(), ads);
+      fake += 4 * 86400e3; assert.ok(calReady(), 'the next real day brings the next gift');
+    } finally { Date.now = real; } }
+  // taps: with the Hired Hauler a dig never waits for the basket, and brings up some of the tools' work
+  G.s = newState(); G.s.upg = { hauler: 1 }; G.s.tools = { pitchfork: 50 }; recalc();
+  G.s.carried = G.st.capacity; G.haul = { t: 0, dur: 1, delivered: false };
+  const cash1 = G.s.cash, tr = tap();
+  assert.equal(tr.r, 'ok', 'a dig while the farmer hauls still digs'); assert.ok(tr.sold > 0 && G.s.cash > cash1, 'and is sold at once');
+  assert.ok(tr.got >= G.st.toolRate * D.TAP_TOOL_SEC, 'a dig brings up some of the tools');
+  G.haul = null; G.s = newState(); recalc(); G.s.carried = G.st.capacity; assert.equal(tap().r, 'full', 'before the Hired Hauler, a full basket still has to be hauled');
+  // after Reset all progress, an older cloud save is not brought back
+  { const Cl = await import('../js/cloud.js?v=63'); G.s = newState(); G.s.resetAt = Date.now(); G.s.seenIntro = true;
+    assert.equal(Cl.decide({ at: G.s.resetAt - 1000, total: 1e9 }, true), 'keep'); assert.equal(Cl.decide({ at: G.s.resetAt + 1000, total: 1e9 }, true), 'ask'); }
+  // reloading on the Commune farm keeps a home farm past 100
+  { const Co = await import('../js/commune.js?v=63'); G.s = newState(); G.s.unlockedMax = 120; G.s.map = 120; G.s.bestMap = 120; G.s.tut = 99; recalc();
+    Co.joinCommune(); Co.coSwap(); save(); load(); Co.coSwap(); assert.equal(G.s.unlockedMax, 120, 'home farm 120 survives a reload on the Commune farm'); }
   console.log('extras OK');
 }

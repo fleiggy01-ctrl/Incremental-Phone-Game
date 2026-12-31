@@ -62,3 +62,13 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] **Boost** a member: the free boost works once, then it asks for skill coins.
 - [ ] **Visit** a member: their farmer and farm show, and the "Visiting ..." bar with **Back** sits where the haul bar is (the farmhouse is not covered). Their farmer walks to the farmhouse at the slow starting pace with no "+$" over it. Tapping an animal shows a heart and its sound only. None of your own farm's sounds play (no haul chime), only music. **Back** (or the phone's back button) returns, and your cash has kept going up at your normal speed.
 - [ ] Settings → Danger zone → **Delete online account**: after you confirm, you are out of the Commune and your farms are unchanged.
+- [ ] The Commune menu says how many more minutes to farm on the Commune farm this week to share the prize, and the number goes down while you play there.
+- [ ] **Boost** → **Potato Sack** with enough Skill Coins: "You sent ... a Potato Sack!" and the coins go down.
+- [ ] An achievement earned while the Commune menu is open (or while visiting) only slides in after you close it.
+
+## Fixes from the 31 Dec audit (about 5 minutes)
+- [ ] With the Hired Hauler and some tools, tap the field quickly while the farmer is hauling: every tap digs, shows the potatoes and a green "+$", and no "Your farmer is hauling" message appears.
+- [ ] Before the Hired Hauler (new farm): a full basket still says "Basket full! Haul it to the storehouse."
+- [ ] Tap a golden potato, press Home during the Golden Rush, come back a few minutes later: the away cash is the normal amount, and the rush carries on with the time it had left.
+- [ ] Claim the daily gift, set the phone's date back a day and reopen: no new gift, challenges or ads. Set the date back to today.
+- [ ] Signed in to Play Games: Settings → Reset all progress. After the restart the fresh farm stays (the old farm is not offered back).

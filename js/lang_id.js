@@ -1316,6 +1316,8 @@ export const LANG_ID = {
   "Congratulations!": "Selamat!",
   "Tap the button at the left of the bar above your farm to join.": "Ketuk tombol di kiri bilah di atas ladangmu untuk bergabung.",
   "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "Kamu mencapai ladang {0}, jadi sekarang bisa gabung <0>Komune</0>: bekerja sama dengan petani lain untuk target kentang mingguan dan menangkan bonus permanen untuk ladangmu.",
+  "Farm on the Commune farm for {0} more minutes this week to share the prize.": "Bertani di ladang Komune {0} menit lagi minggu ini untuk ikut mendapat hadiah.",
+  "You farmed on the Commune farm for less than {0} minutes, so there is no Hybridisation for you this time. Help out this week to share the next one!": "Kamu bertani di ladang Komune kurang dari {0} menit, jadi kali ini tidak ada Hibridisasi untukmu. Bantu minggu ini supaya ikut mendapat yang berikutnya!",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
