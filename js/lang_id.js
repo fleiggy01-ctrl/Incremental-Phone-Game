@@ -1312,6 +1312,10 @@ export const LANG_ID = {
   "Thrifty farmer {0}": "Petani hemat {0}",
   "Night shift is now {0}!": "Sif malam sekarang {0}!",
   "Night shift {0}": "Sif malam {0}",
+  "[i0] Congratulations!": "[i0] Selamat!",
+  "Congratulations!": "Selamat!",
+  "Tap the button at the left of the bar above your farm to join.": "Ketuk tombol di kiri bilah di atas ladangmu untuk bergabung.",
+  "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "Kamu mencapai ladang {0}, jadi sekarang bisa gabung <0>Komune</0>: bekerja sama dengan petani lain untuk target kentang mingguan dan menangkan bonus permanen untuk ladangmu.",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {

@@ -1316,6 +1316,10 @@ export const LANG_DE = {
   "Thrifty farmer {0}": "Sparsamer Bauer {0}",
   "Night shift is now {0}!": "Nachtschicht ist jetzt {0}!",
   "Night shift {0}": "Nachtschicht {0}",
+  "[i0] Congratulations!": "[i0] Glückwunsch!",
+  "Congratulations!": "Glückwunsch!",
+  "Tap the button at the left of the bar above your farm to join.": "Tippe auf den Knopf links in der Leiste über deinem Hof, um beizutreten.",
+  "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "Du hast Hof {0} erreicht und kannst jetzt einer <0>Kommune</0> beitreten: Tu dich mit anderen Bauern für ein Kartoffelziel pro Woche zusammen und gewinne dauerhafte Boni für deine Höfe.",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },

@@ -580,8 +580,8 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
 #cobtn { flex: none; width: 34px; height: 26px; display: grid; place-items: center; background: var(--wood-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); padding: 0; }
 #cobtn .px { width: 22px; height: 22px; }
 #cobtn.on { background: var(--parch-l); }
-#copanel { flex: none; max-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--parch); padding: 0 8px; transition: max-height .25s ease, padding .25s ease; box-shadow: inset 0 -3px 0 var(--outline); color: var(--ink); }
-#copanel.open { max-height: 44vh; padding: 6px 8px 8px; }
+#copanel { position: absolute; z-index: 5; left: 0; right: 0; top: 0; max-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--parch); padding: 0 8px; transition: max-height .25s ease, padding .25s ease; box-shadow: inset 0 -3px 0 var(--outline); color: var(--ink); }
+#copanel.open { max-height: 72%; padding: 6px 8px 8px; }
 #copanel .cohead { display: flex; align-items: baseline; gap: 8px; position: sticky; top: -6px; background: var(--parch); padding: 4px 0; z-index: 1; }
 #copanel .cohead b { font-size: 17px; }
 #copanel .cohead small { color: var(--ink-dim); flex: 1; }
@@ -604,7 +604,9 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
 #visitbar span { flex: 1; }
 #visitbar button { background: var(--green); color: var(--cream); clip-path: var(--notch); padding: 6px 14px; font-weight: 800; text-shadow: 1px 1px 0 var(--outline); }
 #app.visiting #haul, #app.visiting #goalbar { visibility: hidden; }
-@media (orientation: landscape) and (max-height: 560px) { #copanel.open { max-height: 50vh; } }
+#cobtn { position: relative; }
+#cobtn .alert { top: -7px; right: -7px; }
+#cobtn { clip-path: none; }
 </style>
 </head>
 <body>
@@ -624,8 +626,7 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
         <div class="bar"><i id="mapfill"></i><em id="mappct">0%</em></div>
       </div>
       <button id="goalbar" type="button" hidden><span id="goaltext"></span><i id="goalfill"></i></button>
-      <section id="copanel" aria-label="Commune" aria-hidden="true"></section>
-      <div id="canvaswrap"><div id="visitbar" hidden></div><canvas id="game" width="192" height="300" role="button" aria-label="Potato field. Tap to dig."></canvas><button id="rushad" type="button" hidden>Watch an ad: +60s Golden Rush</button></div>
+      <div id="canvaswrap"><section id="copanel" aria-label="Commune" aria-hidden="true"></section><div id="visitbar" hidden></div><canvas id="game" width="192" height="300" role="button" aria-label="Potato field. Tap to dig."></canvas><button id="rushad" type="button" hidden>Watch an ad: +60s Golden Rush</button></div>
       <button id="haul" type="button"><i id="haulfill"></i><span id="haulicon" data-icon="basket"></span><span id="haultext">Basket empty</span></button>
       <div id="toasts" aria-live="polite"></div>
     </main>
@@ -655,7 +656,7 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '58';</script>
+  <script>window.SPUD_BUILD = '59';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -2072,6 +2073,10 @@ const LANG_ES = {
   "Thrifty farmer {0}": "Granjero ahorrador {0}",
   "Night shift is now {0}!": "¡Turno de noche: ahora {0}!",
   "Night shift {0}": "Turno de noche {0}",
+  "[i0] Congratulations!": "[i0] ¡Felicidades!",
+  "Congratulations!": "¡Felicidades!",
+  "Tap the button at the left of the bar above your farm to join.": "Toca el botón a la izquierda de la barra sobre tu granja para unirte.",
+  "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "Llegaste a la granja {0}, así que ya puedes unirte a una <0>comuna</0>: forma equipo con otros granjeros para una meta semanal de papas y gana bonos permanentes para tus granjas.",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
@@ -3414,6 +3419,10 @@ const LANG_PT = {
   "Thrifty farmer {0}": "Fazendeiro econômico {0}",
   "Night shift is now {0}!": "Turno da noite: agora {0}!",
   "Night shift {0}": "Turno da noite {0}",
+  "[i0] Congratulations!": "[i0] Parabéns!",
+  "Congratulations!": "Parabéns!",
+  "Tap the button at the left of the bar above your farm to join.": "Toque no botão à esquerda da barra acima da sua fazenda para entrar.",
+  "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "Você chegou à fazenda {0} e já pode entrar em uma <0>comuna</0>: junte-se a outros fazendeiros para uma meta semanal de batatas e ganhe bônus permanentes para suas fazendas.",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
@@ -4760,6 +4769,10 @@ const LANG_DE = {
   "Thrifty farmer {0}": "Sparsamer Bauer {0}",
   "Night shift is now {0}!": "Nachtschicht ist jetzt {0}!",
   "Night shift {0}": "Nachtschicht {0}",
+  "[i0] Congratulations!": "[i0] Glückwunsch!",
+  "Congratulations!": "Glückwunsch!",
+  "Tap the button at the left of the bar above your farm to join.": "Tippe auf den Knopf links in der Leiste über deinem Hof, um beizutreten.",
+  "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "Du hast Hof {0} erreicht und kannst jetzt einer <0>Kommune</0> beitreten: Tu dich mit anderen Bauern für ein Kartoffelziel pro Woche zusammen und gewinne dauerhafte Boni für deine Höfe.",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },
@@ -6084,6 +6097,10 @@ const LANG_ID = {
   "Thrifty farmer {0}": "Petani hemat {0}",
   "Night shift is now {0}!": "Sif malam sekarang {0}!",
   "Night shift {0}": "Sif malam {0}",
+  "[i0] Congratulations!": "[i0] Selamat!",
+  "Congratulations!": "Selamat!",
+  "Tap the button at the left of the bar above your farm to join.": "Ketuk tombol di kiri bilah di atas ladangmu untuk bergabung.",
+  "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "Kamu mencapai ladang {0}, jadi sekarang bisa gabung <0>Komune</0>: bekerja sama dengan petani lain untuk target kentang mingguan dan menangkan bonus permanen untuk ladangmu.",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
@@ -7416,6 +7433,11 @@ const LANG_RU = {
   "Thrifty farmer {0}": "Бережливый фермер {0}",
   "Night shift is now {0}!": "Ночная смена: теперь {0}!",
   "Night shift {0}": "Ночная смена {0}",
+  "[i0] Congratulations!": "[i0] Поздравляем!",
+  "Congratulations!": "Поздравляем!",
+  "Tap the button at the left of the bar above your farm to join.": "Нажми кнопку слева на полосе над фермой, чтобы вступить.",
+  "Later": "Позже",
+  "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "Ты добрался до фермы {0} и теперь можешь вступить в <0>Коммуну</0>: объединись с другими фермерами ради недельной цели по картошке и получай постоянные бонусы для своих ферм.",
   _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {
@@ -8766,6 +8788,10 @@ const LANG_HI = {
   "Thrifty farmer {0}": "किफ़ायती किसान {0}",
   "Night shift is now {0}!": "रात की पाली अब {0}!",
   "Night shift {0}": "रात की पाली {0}",
+  "[i0] Congratulations!": "[i0] बधाई हो!",
+  "Congratulations!": "बधाई हो!",
+  "Tap the button at the left of the bar above your farm to join.": "जुड़ने के लिए अपने फ़ार्म के ऊपर वाली पट्टी के बाईं ओर का बटन दबाएँ।",
+  "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "आप फ़ार्म {0} तक पहुँच गए, इसलिए अब आप <0>कम्यून</0> से जुड़ सकते हैं: हफ़्ते के आलू लक्ष्य के लिए दूसरे किसानों के साथ टीम बनाएँ और अपने फ़ार्म के लिए स्थायी बोनस जीतें।",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },
@@ -10115,6 +10141,10 @@ const LANG_JA = {
   "Thrifty farmer {0}": "倹約家の農夫 {0}",
   "Night shift is now {0}!": "夜勤 が {0} に!",
   "Night shift {0}": "夜勤 {0}",
+  "[i0] Congratulations!": "[i0] おめでとう!",
+  "Congratulations!": "おめでとう!",
+  "Tap the button at the left of the bar above your farm to join.": "参加するには、農場の上のバーの左にあるボタンをタップ。",
+  "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "農場 {0} に到達したので、<0>コミューン</0>に参加できるようになりました。ほかの農夫と組んで毎週のじゃがいも目標に挑み、農場にずっと効くボーナスを手に入れよう。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",
@@ -11446,6 +11476,10 @@ const LANG_KO = {
   "Thrifty farmer {0}": "알뜰한 농부 {0}",
   "Night shift is now {0}!": "야간 근무 이제 {0}!",
   "Night shift {0}": "야간 근무 {0}",
+  "[i0] Congratulations!": "[i0] 축하해요!",
+  "Congratulations!": "축하해요!",
+  "Tap the button at the left of the bar above your farm to join.": "참가하려면 농장 위 막대 왼쪽의 버튼을 누르세요.",
+  "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "농장 {0}에 도착해서 이제 <0>코뮌</0>에 참가할 수 있어요. 다른 농부와 팀을 이뤄 주간 감자 목표에 도전하고, 농장에 계속 적용되는 보너스를 얻어요.",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: "이끼 낀", Whispering: "속삭이는", Crimson: "진홍빛", Golden: "황금빛", Misty: "안개 낀", Sleepy: "졸린", Thunder: "천둥", Emerald: "에메랄드", Dusty: "먼지 낀", Lonely: "외로운", Starlit: "별빛", Crooked: "구불구불" },
   _noun: { Hollow: "골짜기", Acres: "에이커", Terrace: "계단밭", Ridge: "산등성이", Basin: "분지", Glen: "계곡", Commons: "공유지", Bottoms: "저지대", Heath: "황야", Orchard: "과수원", Fen: "늪지", Steppe: "초원" },
@@ -12773,6 +12807,10 @@ const LANG_ZH = {
   "Thrifty farmer {0}": "精打细算的农夫 {0}",
   "Night shift is now {0}!": "夜班现在是 {0}！",
   "Night shift {0}": "夜班 {0}",
+  "[i0] Congratulations!": "[i0] 恭喜！",
+  "Congratulations!": "恭喜！",
+  "Tap the button at the left of the bar above your farm to join.": "点击农场上方栏左侧的按钮即可加入。",
+  "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "你到达了第 {0} 个农场，现在可以加入<0>公社</0>：和其他农夫组队完成每周土豆目标，为你的农场赢得永久加成。",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: '青苔', Whispering: '低语', Crimson: '赤红', Golden: '金色', Misty: '薄雾', Sleepy: '瞌睡', Thunder: '雷鸣', Emerald: '翡翠', Dusty: '尘土', Lonely: '孤独', Starlit: '星光', Crooked: '弯弯' },
   _noun: { Hollow: '山谷', Acres: '田野', Terrace: '梯田', Ridge: '山脊', Basin: '盆地', Glen: '幽谷', Commons: '公地', Bottoms: '洼地', Heath: '荒原', Orchard: '果园', Fen: '沼泽', Steppe: '草原' },
@@ -13688,6 +13726,8 @@ function newState() {
     co: null,               // Commune membership and the Commune farm (see commune.js), null until joined
     hybrid: {},             // Hybridisations won in Communes: { value: 2 } = picked twice
     coWins: 0,              // Commune weeks won
+    coIntro: false,           // the "you can join" popup has been shown
+    coSeen: false,            // the menu has been opened since it opened up (hides its alert dot)
   };
 }
 
@@ -19927,8 +19967,8 @@ function panelMe({ group } = {}) {
 return {readTime,toast,backPressed,releaseModals,modal,customModal,coHooks,choice,updateHud,updateMeIcon,initTabs,closeSheet,openTabName,openTab,openShop,updateAlerts,buildCreator,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,applyTextSize,openSettings};
 })();
 const M_coui = (() => {
-// The Commune menu: a button at the left of the farm bar slides a panel down between the bar and the
-// farm (the farm moves down instead of being covered). Join, the week's goal, members (visit, send a
+// The Commune menu: a button at the left of the farm bar slides a panel down over the top of the
+// farm (the farm keeps its size); a dot on the button and a popup say when it opens. Join, the week's goal, members (visit, send a
 // boost, vote), boosts the group sent you, Hybridisations and the outfits for 25 and 50 wins.
 const { CO, CO_BOOSTS, HYBRID, HYBRID_MAX, CO_OUTFITS } = M_data;
 
@@ -19958,6 +19998,7 @@ const name = (txt) => { const s = el('span', 'who', ''); s.textContent = txt; s.
 let open = false, built = '', touching = false, sig = '';
 
 function initCommune() {
+  updateBadge();
   coHooks.close = () => { if (open) toggle(false); };
   coHooks.isOpen = () => open;
   const b = $('cobtn');
@@ -19976,12 +20017,32 @@ function toggle(force) {
   p.classList.toggle('open', open);
   $('cobtn').classList.toggle('on', open);
   p.setAttribute('aria-hidden', open ? 'false' : 'true');
+  if (open && !G.s.coSeen) { G.s.coSeen = true; save(); }
+  updateBadge();
   if (open) { closeSheet(); sfx.open(); render(true); } else sfx.close();
 }
 const coPanelOpen = () => open;
 
 // ---------- the weekly check (called from the game loop) ----------
+// The menu button shows a dot from the moment Communes open until the player has looked
+function updateBadge() {
+  const b = $('cobtn'), on = coUnlocked() && !G.s.co && !G.s.coSeen;
+  // the same red "!" badge the tabs use
+  let badge = b.querySelector('.alert');
+  if (on && !badge) { badge = el('span', 'alert', '!'); b.appendChild(badge); } else if (!on && badge) badge.remove();
+  b.setAttribute('aria-label', on ? 'Commune (new)' : 'Commune');
+}
+// Reaching farm ${CO.unlockMap + 1}: a popup says Communes are open, once
+function unlockedPopup() {
+  if (G.s.coIntro || G.s.co || !coUnlocked()) return;
+  G.s.coIntro = true;
+  save();
+  choice(`<h3>${ico('star')} Congratulations!</h3><p>You reached farm ${CO.unlockMap + 1}, so you can now join a <b>Commune</b>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.</p><p>Tap the button at the left of the bar above your farm to join.</p>`,
+    [{ text: 'Show me', onClick: () => toggle(true) }, { text: 'Later', alt: true, cancel: true, onClick: () => {} }]);
+}
 function coTick(now = Date.now()) {
+  unlockedPopup();
+  updateBadge();
   if (!G.s.co) return;
   const r = coCheck(now);
   if (!r) return;
@@ -21076,7 +21137,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '58';
+const BUILD = '59';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

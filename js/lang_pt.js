@@ -1313,6 +1313,10 @@ export const LANG_PT = {
   "Thrifty farmer {0}": "Fazendeiro econômico {0}",
   "Night shift is now {0}!": "Turno da noite: agora {0}!",
   "Night shift {0}": "Turno da noite {0}",
+  "[i0] Congratulations!": "[i0] Parabéns!",
+  "Congratulations!": "Parabéns!",
+  "Tap the button at the left of the bar above your farm to join.": "Toque no botão à esquerda da barra acima da sua fazenda para entrar.",
+  "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "Você chegou à fazenda {0} e já pode entrar em uma <0>comuna</0>: junte-se a outros fazendeiros para uma meta semanal de batatas e ganhe bônus permanentes para suas fazendas.",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text

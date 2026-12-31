@@ -3,7 +3,7 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=58';
+} from './data.js?v=59';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
@@ -11,25 +11,25 @@ import {
   buyCoinBoost, useCoinBoost, canUseCoinBoost, marketLeft,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, nextGoal, claimAch, replantMult,
   calReady, calIndex, claimCal, incomePerSec, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
-} from './state.js?v=58';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=58';
-import { signCanvas } from './pixelfont.js?v=58';
-import { drawThemeSample } from './themes.js?v=58';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=58';
-import { LANGS, t, currentLang } from './i18n.js?v=58';
-import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=58';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=58';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=58';
-import { loadBoard } from './leaderboard.js?v=58';
-import { px, portraitURL } from './icons.js?v=58';
-import { isNative, buzz, applySystemBars } from './native.js?v=58';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=58';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=58';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=58';
+} from './state.js?v=59';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=59';
+import { signCanvas } from './pixelfont.js?v=59';
+import { drawThemeSample } from './themes.js?v=59';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=59';
+import { LANGS, t, currentLang } from './i18n.js?v=59';
+import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=59';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=59';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=59';
+import { loadBoard } from './leaderboard.js?v=59';
+import { px, portraitURL } from './icons.js?v=59';
+import { isNative, buzz, applySystemBars } from './native.js?v=59';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=59';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=59';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=59';
 
-import { deleteAccount, frenzyLeft } from './commune.js?v=58';
-import { onCoFarm } from './state.js?v=58';
-import { CO, CO_OUTFITS } from './data.js?v=58';
+import { deleteAccount, frenzyLeft } from './commune.js?v=59';
+import { onCoFarm } from './state.js?v=59';
+import { CO, CO_OUTFITS } from './data.js?v=59';
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };

@@ -1,19 +1,19 @@
-// The Commune menu: a button at the left of the farm bar slides a panel down between the bar and the
-// farm (the farm moves down instead of being covered). Join, the week's goal, members (visit, send a
+// The Commune menu: a button at the left of the farm bar slides a panel down over the top of the
+// farm (the farm keeps its size); a dot on the button and a popup say when it opens. Join, the week's goal, members (visit, send a
 // boost, vote), boosts the group sent you, Hybridisations and the outfits for 25 and 50 wins.
-import { CO, CO_BOOSTS, HYBRID, HYBRID_MAX, CO_OUTFITS } from './data.js?v=58';
-import { G, save, onCoFarm, mainFarms } from './state.js?v=58';
+import { CO, CO_BOOSTS, HYBRID, HYBRID_MAX, CO_OUTFITS } from './data.js?v=59';
+import { G, save, onCoFarm, mainFarms } from './state.js?v=59';
 import {
   coUnlocked, inCommune, joinCommune, coSwap, leaveCommune, members, memberPots, groupTotal, counted, weekLeft, votesOpen,
   freeLeft, paidLeft, sendBoost, useGift, frenzyLeft, vote, hybridChoices, pickHybrid, visitState, publicName, coCheck,
-} from './commune.js?v=58';
-import { toast, choice, customModal, modal, closeSheet, updateHud, coHooks } from './ui.js?v=58';
-import { fmt, fmtTime } from './util.js?v=58';
+} from './commune.js?v=59';
+import { toast, choice, customModal, modal, closeSheet, updateHud, coHooks } from './ui.js?v=59';
+import { fmt, fmtTime } from './util.js?v=59';
 // "3d 4h" for the time left in the week
 const daysLeft = (sec) => { const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600); return d ? `${d}d ${h}h` : fmtTime(sec); };
-import { drawPlayer } from './sprites.js?v=58';
-import { px } from './icons.js?v=58';
-import { sfx, unlockAudio } from './audio.js?v=58';
+import { drawPlayer } from './sprites.js?v=59';
+import { px } from './icons.js?v=59';
+import { sfx, unlockAudio } from './audio.js?v=59';
 const ico = (n) => px(n);
 // the farmer in a small box, for the member list
 function farmerCanvas(look) { const cv = document.createElement('canvas'); cv.width = 22; cv.height = 33; drawPlayer(cv.getContext('2d'), look, 3, 6, {}); cv.className = 'pv'; return cv; }
@@ -24,6 +24,7 @@ const name = (txt) => { const s = el('span', 'who', ''); s.textContent = txt; s.
 let open = false, built = '', touching = false, sig = '';
 
 export function initCommune() {
+  updateBadge();
   coHooks.close = () => { if (open) toggle(false); };
   coHooks.isOpen = () => open;
   const b = $('cobtn');
@@ -42,12 +43,32 @@ export function toggle(force) {
   p.classList.toggle('open', open);
   $('cobtn').classList.toggle('on', open);
   p.setAttribute('aria-hidden', open ? 'false' : 'true');
+  if (open && !G.s.coSeen) { G.s.coSeen = true; save(); }
+  updateBadge();
   if (open) { closeSheet(); sfx.open(); render(true); } else sfx.close();
 }
 export const coPanelOpen = () => open;
 
 // ---------- the weekly check (called from the game loop) ----------
+// The menu button shows a dot from the moment Communes open until the player has looked
+function updateBadge() {
+  const b = $('cobtn'), on = coUnlocked() && !G.s.co && !G.s.coSeen;
+  // the same red "!" badge the tabs use
+  let badge = b.querySelector('.alert');
+  if (on && !badge) { badge = el('span', 'alert', '!'); b.appendChild(badge); } else if (!on && badge) badge.remove();
+  b.setAttribute('aria-label', on ? 'Commune (new)' : 'Commune');
+}
+// Reaching farm ${CO.unlockMap + 1}: a popup says Communes are open, once
+function unlockedPopup() {
+  if (G.s.coIntro || G.s.co || !coUnlocked()) return;
+  G.s.coIntro = true;
+  save();
+  choice(`<h3>${ico('star')} Congratulations!</h3><p>You reached farm ${CO.unlockMap + 1}, so you can now join a <b>Commune</b>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.</p><p>Tap the button at the left of the bar above your farm to join.</p>`,
+    [{ text: 'Show me', onClick: () => toggle(true) }, { text: 'Later', alt: true, cancel: true, onClick: () => {} }]);
+}
 export function coTick(now = Date.now()) {
+  unlockedPopup();
+  updateBadge();
   if (!G.s.co) return;
   const r = coCheck(now);
   if (!r) return;
