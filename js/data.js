@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=64';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=65';
 
 export const GAME = {
   name: 'Spudillion',
@@ -386,7 +386,7 @@ export const TAP_TOOL_SEC = 0.2;
 // Skill Coins are also sold, so the free ones are kept in proportion (31 Dec playtest: heavy tappers
 // dug up 16,000 a month). Hidden coins pay Skill Coins up to TAP_COINS_PER_DAY a day; after that a hidden
 // coin pays TAP_COIN_CASH_MIN minutes of earnings instead. A daily challenge pays at most DAILY_MAX_COINS.
-export const TAP_COINS_PER_DAY = 30;
+export const TAP_COINS_PER_DAY = 20;
 export const TAP_COIN_CASH_MIN = 10;
 export const DAILY_MAX_COINS = 12;
 export const COIN_CHANCE = 0.01;

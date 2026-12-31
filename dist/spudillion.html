@@ -657,7 +657,7 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '64';</script>
+  <script>window.SPUD_BUILD = '65';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -13507,7 +13507,7 @@ const TAP_TOOL_SEC = 0.2;
 // Skill Coins are also sold, so the free ones are kept in proportion (31 Dec playtest: heavy tappers
 // dug up 16,000 a month). Hidden coins pay Skill Coins up to TAP_COINS_PER_DAY a day; after that a hidden
 // coin pays TAP_COIN_CASH_MIN minutes of earnings instead. A daily challenge pays at most DAILY_MAX_COINS.
-const TAP_COINS_PER_DAY = 30;
+const TAP_COINS_PER_DAY = 20;
 const TAP_COIN_CASH_MIN = 10;
 const DAILY_MAX_COINS = 12;
 const COIN_CHANCE = 0.01;
@@ -21302,7 +21302,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '64';
+const BUILD = '65';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

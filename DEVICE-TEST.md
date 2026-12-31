@@ -74,5 +74,5 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] Signed in to Play Games: Settings → Reset all progress. After the restart the fresh farm stays (the old farm is not offered back).
 
 ## Coin balance (1 Jan)
-- [ ] Dig until a hidden Skill Coin pays cash instead (after 30 hidden coins in a day). One message explains it, later finds just show "+$". The next day they pay coins again.
+- [ ] Dig until a hidden Skill Coin pays cash instead (after 20 hidden coins in a day). One message explains it, later finds just show "+$". The next day they pay coins again.
 - [ ] A daily challenge never pays more than 12 Skill Coins, even on a high farm with a long streak and Daily Grind.
