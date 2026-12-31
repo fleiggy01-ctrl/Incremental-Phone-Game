@@ -1,7 +1,7 @@
 // Game names that can appear inside sentences, so translations can swap them in as one piece.
-import { TOOLS, UPGRADES, SKILLS, COSMETIC_PRODUCTS, PRESTIGE_ITEMS, UNLOCKS, unlockName, mapDef, ACHIEVEMENTS, HAIR_NAMES, DYE_NAMES, WEATHER, EVENTS } from './data.js?v=56';
-import { HOUSE_STEPS } from './sprites.js?v=56';
-import { NUMBER_NAMES } from './util.js?v=56';
+import { TOOLS, UPGRADES, SKILLS, COSMETIC_PRODUCTS, PRESTIGE_ITEMS, UNLOCKS, unlockName, mapDef, ACHIEVEMENTS, HAIR_NAMES, DYE_NAMES, WEATHER, EVENTS } from './data.js?v=57';
+import { HOUSE_STEPS } from './sprites.js?v=57';
+import { NUMBER_NAMES } from './util.js?v=57';
 export function gameNames() {
   const out = [];
   for (const x of [...TOOLS, ...UPGRADES, ...SKILLS, ...COSMETIC_PRODUCTS, ...PRESTIGE_ITEMS, ...ACHIEVEMENTS]) out.push(x.name);

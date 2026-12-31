@@ -1,11 +1,11 @@
 // Red "!" alerts on tabs whose selection changed since the player last looked.
 // Each tab has a fingerprint of what it currently offers; the tab alerts while that fingerprint
 // differs from the one saved when the player last had the tab open (G.s.seen).
-import { LOOK_OPTS, PRESTIGE_SLOTS, SHOP, DATED_THEMES, productAvailable, dailyTheme, dailyItems } from './data.js?v=56';
-import { G, isUnlocked, achState, calReady, ownsProduct } from './state.js?v=56';
-import { dayKey } from './util.js?v=56';
-import { houseTier } from './sprites.js?v=56';
-import { shopNow } from './shop.js?v=56';
+import { LOOK_OPTS, PRESTIGE_SLOTS, SHOP, DATED_THEMES, productAvailable, dailyTheme, dailyItems } from './data.js?v=57';
+import { G, isUnlocked, achState, calReady, ownsProduct } from './state.js?v=57';
+import { dayKey } from './util.js?v=57';
+import { houseTier } from './sprites.js?v=57';
+import { shopNow } from './shop.js?v=57';
 
 // Me tab groups: which look slots each sub-tab holds.
 export const ME_GROUPS = {

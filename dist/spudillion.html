@@ -573,6 +573,8 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
 #goalbar[hidden] { display: none; }
 #goalbar #goaltext { position: relative; z-index: 1; }
 #goalbar #goalfill { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--gold); }
+.row .btns { display: flex; gap: 6px; flex: none; }
+.row .btns .buy { min-width: 64px; }
 </style>
 </head>
 <body>
@@ -621,7 +623,7 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '56';</script>
+  <script>window.SPUD_BUILD = '57';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -1893,6 +1895,26 @@ const LANG_ES = {
   "Open for {0} Skill Coins. A bigger jar each time.": "Ábrelo por {0} monedas de talento. Cada vez un frasco más grande.",
   "MAX": "MÁX",
   "Unlocks by picking potatoes": "Se desbloquea recogiendo papas",
+  "CASH": "DINERO",
+  "Grand Harvest": "Gran cosecha",
+  "Bumper Crops": "Cosechas récord",
+  "Boosts": "Impulsos",
+  "Market Rush: cash per potato {0} for {1} minutes": "Fiebre del mercado: dinero por papa {0} durante {1} minutos",
+  "On now: {0} {1} left. Works on top of the ad boost. You have {2}.": "Activo ahora: quedan {0} {1}. Se suma al impulso de los anuncios. Tienes {2}.",
+  "Use": "Usar",
+  "Time Warp: {0} hours of earnings now": "Salto en el tiempo: {0} horas de ganancias ya",
+  "About {0} at your farm's pace. You have {1}.": "Unos {0} al ritmo de tu granja. Tienes {1}.",
+  "Pro Farmer": "Granjero Pro",
+  "Ad rewards straight away, without watching the ad (still {0} a day), and time away earns double.": "Premios de anuncios al instante, sin ver el anuncio (siguen siendo {0} al día), y el tiempo fuera rinde el doble.",
+  "One-time purchase": "Compra única",
+  "Keep it for when you like. Works on top of the ad boost. You have {0}.": "Guárdalo para cuando quieras. Se suma al impulso de los anuncios. Tienes {0}.",
+  "You need {0} Skill Coins": "Necesitas {0} monedas de talento",
+  "Market Rush already has {0} hours on it": "Fiebre del mercado ya tiene {0} horas",
+  "Cash per potato {0} for {1} {2}!": "¡Dinero por papa {0} durante {1} {2}!",
+  "+${0} cash!": "¡+${0} de dinero!",
+  "Opens after {0} Replants": "Se abre tras {0} Replantes",
+  "Get": "Obtener",
+  "That is all the ad rewards for today. Come back tomorrow!": "Esos son todos los premios por anuncios de hoy. ¡Vuelve mañana!",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
@@ -3090,6 +3112,26 @@ const LANG_PT = {
   "Open for {0} Skill Coins. A bigger jar each time.": "Abra por {0} Moedas de Habilidade. Um pote maior a cada vez.",
   "MAX": "MÁX",
   "Unlocks by picking potatoes": "Desbloqueia colhendo batatas",
+  "CASH": "DINHEIRO",
+  "Grand Harvest": "Grande Colheita",
+  "Bumper Crops": "Safras Recorde",
+  "Boosts": "Bônus",
+  "Market Rush: cash per potato {0} for {1} minutes": "Corrida da Feira: dinheiro por batata {0} por {1} minutos",
+  "On now: {0} {1} left. Works on top of the ad boost. You have {2}.": "Ativo agora: faltam {0} {1}. Funciona junto com o bônus dos anúncios. Você tem {2}.",
+  "Use": "Usar",
+  "Time Warp: {0} hours of earnings now": "Salto no Tempo: {0} horas de ganhos agora",
+  "About {0} at your farm's pace. You have {1}.": "Cerca de {0} no ritmo da sua fazenda. Você tem {1}.",
+  "Pro Farmer": "Fazendeiro Pro",
+  "Ad rewards straight away, without watching the ad (still {0} a day), and time away earns double.": "Prêmios de anúncios na hora, sem ver o anúncio (continuam {0} por dia), e o tempo fora rende o dobro.",
+  "One-time purchase": "Compra única",
+  "Keep it for when you like. Works on top of the ad boost. You have {0}.": "Guarde para quando quiser. Funciona junto com o bônus dos anúncios. Você tem {0}.",
+  "You need {0} Skill Coins": "Você precisa de {0} Moedas de Habilidade",
+  "Market Rush already has {0} hours on it": "Corrida da Feira já tem {0} horas",
+  "Cash per potato {0} for {1} {2}!": "Dinheiro por batata {0} por {1} {2}!",
+  "+${0} cash!": "+${0} de dinheiro!",
+  "Opens after {0} Replants": "Abre após {0} Replantios",
+  "Get": "Obter",
+  "That is all the ad rewards for today. Come back tomorrow!": "Esses são todos os prêmios de anúncios de hoje. Volte amanhã!",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
@@ -4291,6 +4333,26 @@ const LANG_DE = {
   "Open for {0} Skill Coins. A bigger jar each time.": "Öffnen für {0} Skill-Münzen. Jedes Mal ein größeres Glas.",
   "MAX": "MAX",
   "Unlocks by picking potatoes": "Wird durch Kartoffelernten freigeschaltet",
+  "CASH": "GELD",
+  "Grand Harvest": "Große Ernte",
+  "Bumper Crops": "Rekordernte",
+  "Boosts": "Boosts",
+  "Market Rush: cash per potato {0} for {1} minutes": "Marktrausch: Geld pro Kartoffel {0} für {1} Minuten",
+  "On now: {0} {1} left. Works on top of the ad boost. You have {2}.": "Läuft jetzt: noch {0} {1}. Wirkt zusätzlich zum Werbe-Boost. Du hast {2}.",
+  "Use": "Einsetzen",
+  "Time Warp: {0} hours of earnings now": "Zeitsprung: {0} Stunden Einnahmen sofort",
+  "About {0} at your farm's pace. You have {1}.": "Etwa {0} im Tempo deines Hofs. Du hast {1}.",
+  "Pro Farmer": "Hof-Profi",
+  "Ad rewards straight away, without watching the ad (still {0} a day), and time away earns double.": "Werbe-Belohnungen sofort, ohne die Werbung anzusehen (weiter {0} pro Tag), und Abwesenheit bringt das Doppelte.",
+  "One-time purchase": "Einmalkauf",
+  "Keep it for when you like. Works on top of the ad boost. You have {0}.": "Heb es dir auf, bis du es brauchst. Wirkt zusätzlich zum Werbe-Boost. Du hast {0}.",
+  "You need {0} Skill Coins": "Du brauchst {0} Skill-Münzen",
+  "Market Rush already has {0} hours on it": "Marktrausch hat schon {0} Stunden",
+  "Cash per potato {0} for {1} {2}!": "Geld pro Kartoffel {0} für {1} {2}!",
+  "+${0} cash!": "+${0} Geld!",
+  "Opens after {0} Replants": "Öffnet sich nach {0} Neupflanzungen",
+  "Get": "Holen",
+  "That is all the ad rewards for today. Come back tomorrow!": "Das waren alle Werbe-Belohnungen für heute. Komm morgen wieder!",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },
@@ -5470,6 +5532,26 @@ const LANG_ID = {
   "Open for {0} Skill Coins. A bigger jar each time.": "Buka dengan {0} Koin Skill. Toples makin besar tiap kali.",
   "MAX": "MAKS",
   "Unlocks by picking potatoes": "Terbuka dengan memanen kentang",
+  "CASH": "UANG",
+  "Grand Harvest": "Panen Raya",
+  "Bumper Crops": "Hasil Melimpah",
+  "Boosts": "Boost",
+  "Market Rush: cash per potato {0} for {1} minutes": "Ledakan Pasar: uang per kentang {0} selama {1} menit",
+  "On now: {0} {1} left. Works on top of the ad boost. You have {2}.": "Sedang aktif: sisa {0} {1}. Bekerja bersama boost iklan. Kamu punya {2}.",
+  "Use": "Pakai",
+  "Time Warp: {0} hours of earnings now": "Lompatan Waktu: penghasilan {0} jam sekarang",
+  "About {0} at your farm's pace. You have {1}.": "Sekitar {0} dengan kecepatan ladangmu. Kamu punya {1}.",
+  "Pro Farmer": "Petani Pro",
+  "Ad rewards straight away, without watching the ad (still {0} a day), and time away earns double.": "Hadiah iklan langsung cair tanpa menonton iklan (tetap {0} sehari), dan waktu saat pergi menghasilkan dua kali lipat.",
+  "One-time purchase": "Sekali beli",
+  "Keep it for when you like. Works on top of the ad boost. You have {0}.": "Simpan untuk kapan saja. Bekerja bersama boost iklan. Kamu punya {0}.",
+  "You need {0} Skill Coins": "Kamu butuh {0} Koin Skill",
+  "Market Rush already has {0} hours on it": "Ledakan Pasar sudah punya {0} jam",
+  "Cash per potato {0} for {1} {2}!": "Uang per kentang {0} selama {1} {2}!",
+  "+${0} cash!": "+${0} uang!",
+  "Opens after {0} Replants": "Terbuka setelah {0} kali Tanam Ulang",
+  "Get": "Ambil",
+  "That is all the ad rewards for today. Come back tomorrow!": "Itu semua hadiah iklan untuk hari ini. Kembali lagi besok!",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
@@ -6657,6 +6739,26 @@ const LANG_RU = {
   "Open for {0} Skill Coins. A bigger jar each time.": "Открыть за {0} монет навыков. Каждый раз банка больше.",
   "MAX": "Макс",
   "Unlocks by picking potatoes": "Открывается, когда копаешь картошку",
+  "CASH": "ДЕНЬГИ",
+  "Grand Harvest": "Великий урожай",
+  "Bumper Crops": "Рекордный урожай",
+  "Boosts": "Бусты",
+  "Market Rush: cash per potato {0} for {1} minutes": "Рыночный бум: деньги за картошку {0} на {1} мин",
+  "On now: {0} {1} left. Works on top of the ad boost. You have {2}.": "Сейчас действует, осталось {0} {1}. Работает вместе с бустом за рекламу. У тебя: {2}.",
+  "Use": "Применить",
+  "Time Warp: {0} hours of earnings now": "Скачок времени: заработок за {0} ч сразу",
+  "About {0} at your farm's pace. You have {1}.": "Примерно {0} в темпе твоей фермы. У тебя: {1}.",
+  "Pro Farmer": "Фермер Про",
+  "Ad rewards straight away, without watching the ad (still {0} a day), and time away earns double.": "Награда за рекламу сразу, без просмотра (по-прежнему {0} в день), а время вне игры приносит вдвое больше.",
+  "One-time purchase": "Разовая покупка",
+  "Keep it for when you like. Works on top of the ad boost. You have {0}.": "Прибереги на потом. Работает вместе с бустом за рекламу. У тебя: {0}.",
+  "You need {0} Skill Coins": "Нужно монет навыков: {0}",
+  "Market Rush already has {0} hours on it": "Рыночный бум: уже {0} ч",
+  "Cash per potato {0} for {1} {2}!": "Деньги за картошку {0} на {1} {2}!",
+  "+${0} cash!": "+${0} денег!",
+  "Opens after {0} Replants": "Откроется после Пересадок: {0}",
+  "Get": "Получить",
+  "That is all the ad rewards for today. Come back tomorrow!": "На сегодня награды за рекламу закончились. Приходи завтра!",
   _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {
@@ -7862,6 +7964,26 @@ const LANG_HI = {
   "Open for {0} Skill Coins. A bigger jar each time.": "{0} हुनर सिक्कों में खोलें। हर बार बड़ी गुल्लक।",
   "MAX": "मैक्स",
   "Unlocks by picking potatoes": "आलू तोड़ने से खुलता है",
+  "CASH": "कैश",
+  "Grand Harvest": "भव्य फ़सल",
+  "Bumper Crops": "भरपूर पैदावार",
+  "Boosts": "बूस्ट",
+  "Market Rush: cash per potato {0} for {1} minutes": "बाज़ार दौड़: {1} मिनट के लिए हर आलू पर कैश {0}",
+  "On now: {0} {1} left. Works on top of the ad boost. You have {2}.": "अभी चालू है: {0} {1} बाकी। विज्ञापन बूस्ट के साथ भी काम करता है। आपके पास {2} हैं।",
+  "Use": "इस्तेमाल करें",
+  "Time Warp: {0} hours of earnings now": "टाइम वार्प: अभी {0} घंटे की कमाई",
+  "About {0} at your farm's pace. You have {1}.": "आपके फ़ार्म की रफ़्तार से लगभग {0}। आपके पास {1} हैं।",
+  "Pro Farmer": "प्रो किसान",
+  "Ad rewards straight away, without watching the ad (still {0} a day), and time away earns double.": "विज्ञापन का इनाम तुरंत, विज्ञापन देखे बिना (अब भी रोज़ {0}), और दूर रहने पर कमाई दोगुनी।",
+  "One-time purchase": "एक बार की ख़रीद",
+  "Keep it for when you like. Works on top of the ad boost. You have {0}.": "जब मन करे तब इस्तेमाल करें। विज्ञापन बूस्ट के साथ भी काम करता है। आपके पास {0} हैं।",
+  "You need {0} Skill Coins": "आपको {0} हुनर सिक्के चाहिए",
+  "Market Rush already has {0} hours on it": "बाज़ार दौड़ में पहले से {0} घंटे हैं",
+  "Cash per potato {0} for {1} {2}!": "हर आलू पर कैश {0}, {1} {2} के लिए!",
+  "+${0} cash!": "+${0} कैश!",
+  "Opens after {0} Replants": "{0} रीप्लांट के बाद खुलता है",
+  "Get": "पाएँ",
+  "That is all the ad rewards for today. Come back tomorrow!": "आज के विज्ञापन इनाम बस इतने ही हैं। कल फिर आएँ!",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },
@@ -9066,6 +9188,26 @@ const LANG_JA = {
   "Open for {0} Skill Coins. A bigger jar each time.": "スキルコイン {0} 枚で開ける。開けるたびにジャーが大きくなります。",
   "MAX": "最大",
   "Unlocks by picking potatoes": "じゃがいもを収穫すると解放",
+  "CASH": "現金",
+  "Grand Harvest": "大収穫祭",
+  "Bumper Crops": "大豊作",
+  "Boosts": "ブースト",
+  "Market Rush: cash per potato {0} for {1} minutes": "マーケットラッシュ: じゃがいも1個の現金 {0} を {1} 分間",
+  "On now: {0} {1} left. Works on top of the ad boost. You have {2}.": "いま発動中: 残り {0} {1}。広告ブーストに重ねて使えます。持っている数: {2}。",
+  "Use": "使う",
+  "Time Warp: {0} hours of earnings now": "タイムワープ: {0} 時間ぶんの収入を今すぐ",
+  "About {0} at your farm's pace. You have {1}.": "農場のペースで約 {0}。持っている数: {1}。",
+  "Pro Farmer": "プロ農家",
+  "Ad rewards straight away, without watching the ad (still {0} a day), and time away earns double.": "広告を見なくてもすぐに広告ごほうびがもらえて(1日 {0} 回まで)、留守中の収入が2倍になります。",
+  "One-time purchase": "1回かぎりの購入",
+  "Keep it for when you like. Works on top of the ad boost. You have {0}.": "好きなときに使えるよう、とっておけます。広告ブーストに重ねて使えます。持っている数: {0}。",
+  "You need {0} Skill Coins": "スキルコインが {0} 枚必要です",
+  "Market Rush already has {0} hours on it": "マーケットラッシュはすでに {0} 時間ぶんあります",
+  "Cash per potato {0} for {1} {2}!": "{1} {2} のあいだ、じゃがいも1個の現金が {0}!",
+  "+${0} cash!": "+${0} 現金!",
+  "Opens after {0} Replants": "{0} 回植え替えると開きます",
+  "Get": "もらう",
+  "That is all the ad rewards for today. Come back tomorrow!": "きょうの広告ごほうびはここまで。また明日来てね!",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",
@@ -10252,6 +10394,26 @@ const LANG_KO = {
   "Open for {0} Skill Coins. A bigger jar each time.": "스킬 코인 {0}개로 열기. 열 때마다 더 큰 저금통이 돼요.",
   "MAX": "최대",
   "Unlocks by picking potatoes": "감자를 캐면 열려요",
+  "CASH": "현금",
+  "Grand Harvest": "대수확제",
+  "Bumper Crops": "풍년",
+  "Boosts": "부스트",
+  "Market Rush: cash per potato {0} for {1} minutes": "마켓 러시: 감자당 현금 {0}, {1}분 동안",
+  "On now: {0} {1} left. Works on top of the ad boost. You have {2}.": "지금 적용 중: {0} {1} 남음. 광고 부스트와 함께 쓸 수 있어요. 보유: {2}개.",
+  "Use": "사용",
+  "Time Warp: {0} hours of earnings now": "타임 워프: 지금 {0}시간 수익",
+  "About {0} at your farm's pace. You have {1}.": "농장 속도로 약 {0}. 보유: {1}개.",
+  "Pro Farmer": "프로 농부",
+  "Ad rewards straight away, without watching the ad (still {0} a day), and time away earns double.": "광고를 보지 않아도 광고 보상을 바로 받고 (하루 {0}번까지), 자리를 비운 동안 수익이 두 배가 돼요.",
+  "One-time purchase": "1회 구매",
+  "Keep it for when you like. Works on top of the ad boost. You have {0}.": "원할 때 쓸 수 있게 보관해 둬요. 광고 부스트와 함께 쓸 수 있어요. 보유: {0}개.",
+  "You need {0} Skill Coins": "스킬 코인 {0}개가 필요해요",
+  "Market Rush already has {0} hours on it": "마켓 러시가 이미 {0}시간 쌓여 있어요",
+  "Cash per potato {0} for {1} {2}!": "{1} {2} 동안 감자당 현금 {0}!",
+  "+${0} cash!": "+${0} 현금!",
+  "Opens after {0} Replants": "{0}번 다시 심으면 열려요",
+  "Get": "받기",
+  "That is all the ad rewards for today. Come back tomorrow!": "오늘 광고 보상은 여기까지예요. 내일 또 만나요!",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: "이끼 낀", Whispering: "속삭이는", Crimson: "진홍빛", Golden: "황금빛", Misty: "안개 낀", Sleepy: "졸린", Thunder: "천둥", Emerald: "에메랄드", Dusty: "먼지 낀", Lonely: "외로운", Starlit: "별빛", Crooked: "구불구불" },
   _noun: { Hollow: "골짜기", Acres: "에이커", Terrace: "계단밭", Ridge: "산등성이", Basin: "분지", Glen: "계곡", Commons: "공유지", Bottoms: "저지대", Heath: "황야", Orchard: "과수원", Fen: "늪지", Steppe: "초원" },
@@ -11434,6 +11596,26 @@ const LANG_ZH = {
   "Open for {0} Skill Coins. A bigger jar each time.": "花 {0} 个技能币打开。每次罐子都会更大。",
   "MAX": "最大",
   "Unlocks by picking potatoes": "收获土豆即可解锁",
+  "CASH": "现金",
+  "Grand Harvest": "丰收盛典",
+  "Bumper Crops": "大丰收",
+  "Boosts": "加成",
+  "Market Rush: cash per potato {0} for {1} minutes": "市场狂潮：每个土豆的现金 {0}，持续 {1} 分钟",
+  "On now: {0} {1} left. Works on top of the ad boost. You have {2}.": "进行中：还剩 {0} {1}。可叠加在广告加成上。你有 {2} 个。",
+  "Use": "使用",
+  "Time Warp: {0} hours of earnings now": "时光穿梭：立刻获得 {0} 小时收益",
+  "About {0} at your farm's pace. You have {1}.": "按你农场的速度约为 {0}。你有 {1} 个。",
+  "Pro Farmer": "专业农夫",
+  "Ad rewards straight away, without watching the ad (still {0} a day), and time away earns double.": "不用看广告就能立刻拿到广告奖励（每天仍限 {0} 次），离开期间收益翻倍。",
+  "One-time purchase": "一次性购买",
+  "Keep it for when you like. Works on top of the ad boost. You have {0}.": "想用的时候再用。可叠加在广告加成上。你有 {0} 个。",
+  "You need {0} Skill Coins": "需要 {0} 个技能币",
+  "Market Rush already has {0} hours on it": "市场狂潮已经叠加了 {0} 小时",
+  "Cash per potato {0} for {1} {2}!": "每个土豆的现金 {0}，持续 {1} {2}！",
+  "+${0} cash!": "+${0} 现金！",
+  "Opens after {0} Replants": "重种 {0} 次后开启",
+  "Get": "领取",
+  "That is all the ad rewards for today. Come back tomorrow!": "今天的广告奖励都领完啦。明天再来吧！",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: '青苔', Whispering: '低语', Crimson: '赤红', Golden: '金色', Misty: '薄雾', Sleepy: '瞌睡', Thunder: '雷鸣', Emerald: '翡翠', Dusty: '尘土', Lonely: '孤独', Starlit: '星光', Crooked: '弯弯' },
   _noun: { Hollow: '山谷', Acres: '田野', Terrace: '梯田', Ridge: '山脊', Basin: '盆地', Glen: '幽谷', Commons: '公地', Bottoms: '洼地', Heath: '荒原', Orchard: '果园', Fen: '沼泽', Steppe: '草原' },
@@ -11814,6 +11996,9 @@ const SKILLS = [
   { id: 'L2', b: 'legend', name: 'Legendary Tools',  desc: 'All tools x1.05 per level',          max: Infinity, base: 15, growth: 1.05, replant: true },
   { id: 'L3', b: 'legend', name: 'Legendary Basket', desc: 'Basket size x1.05 per level',        max: Infinity, base: 15, growth: 1.05, replant: true },
   { id: 'L4', b: 'legend', name: 'Legendary Market', desc: 'Cash per potato x1.05 per level',    max: Infinity, base: 15, growth: 1.05, replant: true },
+  // Master skills: open after 25 Replants, for players deep in the game
+  { id: 'M1', b: 'legend', name: 'Grand Harvest',  desc: 'Cash per potato x1.1 per level',     max: 10, base: 150, growth: 1.3, replant: 25 },
+  { id: 'M2', b: 'legend', name: 'Bumper Crops',   desc: 'All tools x1.1 per level',           max: 10, base: 150, growth: 1.3, replant: 25 },
   { id: 'L5', b: 'legend', name: 'Farm Manager', desc: 'Buys upgrades and tools for you (switch it on or off in Upgrades)', max: 1, base: 100, growth: 1, replant: true },
   { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% Skill Coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
   { id: 'f5', b: 'luck',  name: 'Long Nap',        desc: '+1 hour of away time (8 hours to start)', max: 16, base: 3, growth: 1.3, req: 'f3' },
@@ -12048,9 +12233,17 @@ const SHOP = {
   skipHours: 2,     // time-skip ad: this many hours of earnings straight away
   boost: { mult: 2, hours: 4, maxHours: 8 }, // ad: double cash for 4 hours (stacks to 8)
   rushAdSec: 60,    // ad: add 60 s to a Golden Rush, once per rush
+  // boosts bought with Skill Coins and kept until the player uses them (Shop > Coins)
+  coinBoosts: [
+    { id: 'market', name: 'Market Rush', coins: 15, mult: 3, mins: 30, maxMins: 120 },  // cash per potato x3, adds to the ad boost
+    { id: 'warp', name: 'Time Warp', coins: 25, hours: 2 },                               // 2 hours of earnings now
+  ],
+  // one purchase: ad rewards without watching (the same daily limit), and time away earns double
+  pro: { id: 'pro_farmer', name: 'Pro Farmer', desc: 'Ad rewards straight away without watching the ad, and time away earns double.', grants: [], price: 'A$7.99', awayMult: 2 },
 };
 const firstId = (packId) => packId + '_first';
-const COSMETIC_PRODUCTS = [...SHOP.seasons, ...SHOP.themes, ...SHOP.outfits, ...SHOP.items, ...DAILY_THEMES, ...DAILY_ITEMS, SHOP.starter];
+// (Pro Farmer gives no looks but is kept forever like them, so it lives in the same list)
+const COSMETIC_PRODUCTS = [...SHOP.seasons, ...SHOP.themes, ...SHOP.outfits, ...SHOP.items, ...DAILY_THEMES, ...DAILY_ITEMS, SHOP.starter, SHOP.pro];
 
 // ---- When seasonal packs are on sale (AEST): from 14 days before the holiday to its end ----
 // Returns { start, end } in ms for the window that is open at `now` or the next one to open.
@@ -12275,6 +12468,8 @@ function newState() {
     settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, manager: true, textSize: 1, notify: false, lang: 'auto', numbers: 'letters', daynight: true, contrast: false },
     seenIntro: false, eventSeen: 0,
     boostUntil: 0,       // ad boost: cash x2 until this time (ms)
+    marketUntil: 0,      // Market Rush (bought with Skill Coins): cash per potato x3 until this time (ms)
+    boostInv: { market: 0, warp: 0 }, // coin boosts bought and not used yet
     jar: 0, jarLevel: 0, // Spud Jar
     ach: {},             // achievements claimed: id -> true
     rushes: 0, bestStreak: 0,
@@ -12323,8 +12518,9 @@ function recalc() {
   st.hauler = up('hauler') > 0;
   st.boost = (s.boostUntil || 0) > Date.now() ? SHOP.boost.mult : 1;
   st.starter = ownsProduct(SHOP.starter.id) ? SHOP.starter.cashMult : 1;
-  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2')) * Math.pow(1.05, sk('L4')) * st.boost * st.starter;
-  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * Math.pow(1.05, sk('L2')) * st.rush * st.weatherTools * st.merchant;
+  st.market = (s.marketUntil || 0) > Date.now() ? SHOP.coinBoosts[0].mult : 1;
+  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2')) * Math.pow(1.05, sk('L4')) * Math.pow(1.1, sk('M1')) * st.boost * st.starter * st.market;
+  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * Math.pow(1.05, sk('L2')) * Math.pow(1.1, sk('M2')) * st.rush * st.weatherTools * st.merchant;
   st.toolRates = {};
   st.toolRate = 0;
   TOOLS.forEach((t, idx) => {
@@ -12434,7 +12630,7 @@ function deliver() {
 function tick(dt) {
   const s = G.s;
   if (G.st.rush > 1 && G.rushUntil <= Date.now()) recalc(); // Golden Rush ended
-  if (G.st.boost > 1 && (s.boostUntil || 0) <= Date.now()) recalc(); // cash boost ended
+  if ((G.st.boost > 1 && (s.boostUntil || 0) <= Date.now()) || (G.st.market > 1 && (s.marketUntil || 0) <= Date.now())) recalc(); // a cash boost ended
   if ((G.st.weatherHand > 1 || G.st.weatherTools > 1) && !(G.weather && G.weather.until > Date.now())) recalc(); // weather passed
   if (G.st.merchant > 1 && G.merchantUntil <= Date.now()) recalc(); // merchant boost ended
   if (G.haul) {
@@ -12532,7 +12728,8 @@ function tuneTool(id) {
 function skillState(id) {
   const sk = SKILLS.find((x) => x.id === id);
   const l = lvl(G.s.skills, id);
-  const unlocked = (!sk.req || lvl(G.s.skills, sk.req) > 0) && (!sk.replant || (G.s.replants || 0) > 0);
+  // replant: true opens after the first Replant, a number after that many
+  const unlocked = (!sk.req || lvl(G.s.skills, sk.req) > 0) && (!sk.replant || (G.s.replants || 0) >= (sk.replant === true ? 1 : sk.replant));
   return { sk, l, unlocked, maxed: l >= sk.max, cost: skillCost(sk, l) };
 }
 function buySkill(id) {
@@ -12644,6 +12841,30 @@ function creditOfflineDouble(off) {
 const awayCap = () => OFFLINE_CAP_SEC + 3600 * lvl(G.s.skills, 'f5');
 // time-skip ad: SHOP.skipHours hours of earnings now
 function creditSkip() { const cash = incomePerSec() * 3600 * SHOP.skipHours; G.s.cash += cash; return cash; }
+// ---------- coin boosts (bought with Skill Coins, used when the player likes) ----------
+const coinBoost = (id) => SHOP.coinBoosts.find((b) => b.id === id);
+function buyCoinBoost(id) {
+  const b = coinBoost(id), s = G.s;
+  if (!b || s.coins < b.coins) return false;
+  s.coins -= b.coins;
+  s.boostInv[id] = (s.boostInv[id] || 0) + 1;
+  return true;
+}
+const marketLeft = (now = Date.now()) => Math.max(0, ((G.s.marketUntil || 0) - now) / 1000);
+const canUseCoinBoost = (id, now = Date.now()) => (G.s.boostInv[id] || 0) > 0 && (id !== 'market' || marketLeft(now) < coinBoost('market').maxMins * 60 - 60);
+function useCoinBoost(id, now = Date.now()) {
+  const s = G.s, b = coinBoost(id);
+  if (!b || !canUseCoinBoost(id, now)) return 0;
+  s.boostInv[id]--;
+  if (id === 'market') {
+    s.marketUntil = Math.min(now + b.maxMins * 60e3, Math.max(now, s.marketUntil || 0) + b.mins * 60e3);
+    recalc();
+    return s.marketUntil - now;
+  }
+  const got = incomePerSec() * 3600 * b.hours;
+  s.cash += got;
+  return got;
+}
 const incomePerSec = () => Math.max(1, (G.st.toolRate + G.st.handPower * 3) * valuePerPotato());
 
 // ---------- daily gift calendar ----------
@@ -12789,7 +13010,7 @@ function applyOffline(now = Date.now()) {
   const elapsed = Math.min(Math.max(0, (now - last) / 1000), awayCap());
   const rate = G.st.toolRate;
   if (elapsed < 60 || !(rate > 0)) return null;
-  const eff = 0.5 + 0.15 * lvl(s.skills, 'f3');
+  const eff = (0.5 + 0.15 * lvl(s.skills, 'f3')) * (ownsProduct(SHOP.pro.id) ? SHOP.pro.awayMult : 1);   // Pro Farmer: time away earns double
   if (!G.st.hauler) {
     const got = pick(rate * elapsed * eff);
     return got > 0 ? { elapsed, amt: got, cash: 0, hauled: false } : null;
@@ -12894,10 +13115,11 @@ function cleanHouse(h) {
 
 function validate() {
   const s = G.s, base = newState();
-  for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap', 'boostUntil', 'jar', 'jarLevel', 'rushes', 'bestStreak', 'playTime', 'stuckT'])
+  for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap', 'boostUntil', 'marketUntil', 'jar', 'jarLevel', 'rushes', 'bestStreak', 'playTime', 'stuckT'])
     s[k] = Math.max(0, num(s[k]));
   for (const k of ['seed', 'created', 'lastSeen']) s[k] = num(s[k], base[k]);
   s.unlockedMax = Math.max(0, Math.floor(num(s.unlockedMax)));
+  s.boostInv = { market: Math.min(999, Math.floor(Math.max(0, num((s.boostInv || {}).market)))), warp: Math.min(999, Math.floor(Math.max(0, num((s.boostInv || {}).warp)))) };
   if (!s.ach || typeof s.ach !== 'object') s.ach = {};
   if (!s.cal || typeof s.cal !== 'object' || typeof s.cal.day !== 'string') s.cal = { day: '', n: 0 };
   s.cal.n = Math.max(0, Math.floor(num(s.cal.n)));
@@ -13067,7 +13289,7 @@ function resetSave() {
   G.haul = null; sanitizeLook(); recalc(); mapState(0); G.ready = true;
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,prestigeTier,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,pauseTimers,resumeTimers,goldenUnlocked,suggestedUpgrade,seedsFor,replantReady,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,awayCap,creditSkip,incomePerSec,calReady,calIndex,claimCal,startWeather,weatherNow,merchantDeal,managerOn,managerBuy,patAnimal,petDig,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,nextGoal,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,autosaves,saveSummary,exportCode,readCode,replaceSave,stopSaving,cleanHouse,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,RESET_KEEPS,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,prestigeTier,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,pauseTimers,resumeTimers,goldenUnlocked,suggestedUpgrade,seedsFor,replantReady,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,awayCap,creditSkip,coinBoost,buyCoinBoost,marketLeft,canUseCoinBoost,useCoinBoost,incomePerSec,calReady,calIndex,claimCal,startWeather,weatherNow,merchantDeal,managerOn,managerBuy,patAnimal,petDig,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,nextGoal,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,autosaves,saveSummary,exportCode,readCode,replaceSave,stopSaving,cleanHouse,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,RESET_KEEPS,resetSave};
 })();
 const M_native = (() => {
 // Android app integration (Capacitor). Everything here is a no-op in a normal browser.
@@ -15653,6 +15875,11 @@ async function loadAd() {
 // Plays one rewarded ad. Only ever called from the player's tap on a "Watch" button.
 // Resolves { ok, message } and calls reward() only if the ad was watched to the end.
 async function rewardedAd(reward, notFinished = 'Watch the whole ad to get the reward.') {
+  // Pro Farmer: the reward straight away, no ad (it still counts towards the daily limit)
+  if (ownsProduct(SHOP.pro.id)) {
+    if (adsLeftToday() <= 0) return { ok: false, message: 'That is all the ad rewards for today. Come back tomorrow!' };
+    return { ok: true, ...reward() };
+  }
   const { AdMob } = P();
   if (!AdMob) return { ok: false, message: 'Ads are available in the Android app.' };
   if (adsLeftToday() <= 0) return { ok: false, message: 'That is all the ads for today. Come back tomorrow!' };
@@ -15678,7 +15905,7 @@ const watchBoostAd = () => rewardedAd(() => (useAd() ? (addBoost(), { message: `
 const watchRushAd = () => rewardedAd(() => (useAd() && extendRush() ? { message: `Golden Rush +${SHOP.rushAdSec} seconds!` } : {}));
 const watchSkipAd = () => rewardedAd(() => (useAd() ? { cash: creditSkip(), message: `${SHOP.skipHours} hours of earnings added!` } : {}));
 const watchOfflineAd = (off) => rewardedAd(() => (useAd() ? { cash: creditOfflineDouble(off) } : {}));
-const adsAvailable = () => isNative && shop.consentOk && adsLeftToday() > 0;
+const adsAvailable = () => (ownsProduct(SHOP.pro.id) || (isNative && shop.consentOk)) && adsLeftToday() > 0;
 
 // The random RevenueCat ID for this copy of the game, for support emails (e.g. data deletion).
 async function supportId() {
@@ -16387,7 +16614,7 @@ const M_ui = (() => {
 // DOM side: HUD, tabs, panels, character creator, modals.
 const { GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS: O, TUNE_MAX, COIN_CHANCE, MILESTONES, mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS, seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily, } = M_data;
 
-const { G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress, claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday, replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade, boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, nextGoal, claimAch, replantMult, calReady, calIndex, claimCal, incomePerSec, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary, } = M_state;
+const { G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress, claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday, replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade, buyCoinBoost, useCoinBoost, canUseCoinBoost, marketLeft, boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, nextGoal, claimAch, replantMult, calReady, calIndex, claimCal, incomePerSec, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary, } = M_state;
 
 const { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } = M_util;
 
@@ -17112,7 +17339,7 @@ function panelSkills() {
         if (buySkill(sk.id)) { bought(); update(); return true; }
         if (repeat) return false;
         const st = skillState(sk.id);
-        denied(btn, !st.unlocked ? (sk.replant && !G.s.replants ? 'Replant once (Maps tab) to open Legend skills' : `Learn ${SKILLS.find((x) => x.id === sk.req).name} first`) : st.maxed ? null : 'Not enough Skill Coins. Find hidden Skill Coins while digging by hand.');
+        denied(btn, !st.unlocked ? (sk.replant > 1 ? `Opens after ${sk.replant} Replants` : sk.replant && !G.s.replants ? 'Replant once (Maps tab) to open Legend skills' : `Learn ${SKILLS.find((x) => x.id === sk.req).name} first`) : st.maxed ? null : 'Not enough Skill Coins. Find hidden Skill Coins while digging by hand.');
         return false;
       });
       longPress(row, () => {
@@ -17126,7 +17353,7 @@ function panelSkills() {
         // Swift Feet past the fastest trip: says where the extra speed goes
         const overflow = sk.id === 'c2' && st.unlocked && G.st.tripCapped && !st.maxed;
         setText(row.querySelector('.lvl'), sk.max === Infinity ? ` Lv ${st.l}` : ` ${st.l}/${sk.max}`);
-        setText(row.querySelector('.req'), overflow ? 'Fastest trip reached: extra speed adds basket size' : st.unlocked ? '' : sk.replant && !G.s.replants ? 'Opens after your first Replant' : `Needs ${SKILLS.find((x) => x.id === sk.req).name}`);
+        setText(row.querySelector('.req'), overflow ? 'Fastest trip reached: extra speed adds basket size' : st.unlocked ? '' : sk.replant > 1 ? `Opens after ${sk.replant} Replants` : sk.replant && !G.s.replants ? 'Opens after your first Replant' : `Needs ${SKILLS.find((x) => x.id === sk.req).name}`);
         setHTML(btn, st.maxed ? 'MAX' : `Learn<small>${coinTag(st.cost)}</small>`);
         afford(btn, G.s.coins, st.cost, st.maxed || !st.unlocked);
       });
@@ -17931,8 +18158,8 @@ function panelShop({ focus, tab } = {}) {
     panes.coins.appendChild(row);
     rows.push(() => {
       const left = adsLeftToday();
-      setHTML(btn, shop.adBusy ? '…' : `Watch<small>+${SHOP.adCoins} ${px('coin')}</small>`);
-      btn.classList.toggle('no', !isNative || left <= 0 || shop.adBusy);
+      setHTML(btn, shop.adBusy ? '…' : `${ownsProduct(SHOP.pro.id) ? 'Get' : 'Watch'}<small>+${SHOP.adCoins} ${px('coin')}</small>`);
+      btn.classList.toggle('no', !adsAvailable() || left <= 0 || shop.adBusy);
     });
   }
   // cash boost for an ad
@@ -17946,7 +18173,7 @@ function panelShop({ focus, tab } = {}) {
     rows.push(() => {
       const left = boostLeft();
       setText(row.querySelector('.bst'), left > 0 ? `Boost running: ${fmtTime(left)} left. Stacks up to ${SHOP.boost.maxHours} hours.` : `Stacks up to ${SHOP.boost.maxHours} hours.`);
-      setHTML(btn, shop.adBusy ? '…' : `Watch<small>x${SHOP.boost.mult} ${px('cash')}</small>`);
+      setHTML(btn, shop.adBusy ? '…' : `${ownsProduct(SHOP.pro.id) ? 'Get' : 'Watch'}<small>x${SHOP.boost.mult} ${px('cash')}</small>`);
       btn.classList.toggle('no', !adsAvailable() || !canBoost() || shop.adBusy);
     });
   }
@@ -17960,8 +18187,35 @@ function panelShop({ focus, tab } = {}) {
     panes.coins.appendChild(row);
     rows.push(() => {
       setText(row.querySelector('.skp'), `About $${fmt(incomePerSec() * 3600 * SHOP.skipHours)} at your farm's pace.`);
-      setHTML(btn, shop.adBusy ? '…' : `Watch<small>${SHOP.skipHours}h ${px('cash')}</small>`);
+      setHTML(btn, shop.adBusy ? '…' : `${ownsProduct(SHOP.pro.id) ? 'Get' : 'Watch'}<small>${SHOP.skipHours}h ${px('cash')}</small>`);
       btn.classList.toggle('no', !adsAvailable() || shop.adBusy);
+    });
+  }
+  // boosts bought with Skill Coins, kept until you use them
+  panes.coins.appendChild(el('div', 'branch', `${px('star')} Boosts`));
+  for (const b of SHOP.coinBoosts) {
+    const row = el('div', 'row');
+    const title = b.id === 'market' ? `Market Rush: cash per potato x${b.mult} for ${b.mins} minutes` : `Time Warp: ${b.hours} hours of earnings now`;
+    row.innerHTML = `<div class="ic">${px(b.id === 'market' ? 'cash' : 'daily', 'lg')}</div><div class="info"><b>${title}</b><small class="bnote"></small></div>`;
+    const btns = el('div', 'btns'), use = el('button', 'buy', ''), buyB = el('button', 'buy coin', '');
+    btns.append(use, buyB); row.appendChild(btns);
+    buyB.onclick = () => { if (!buyCoinBoost(b.id)) { denied(buyB, `You need ${b.coins} Skill Coins`); return; } sfx.unlock(); save(); update(); };
+    use.onclick = () => {
+      if (!canUseCoinBoost(b.id)) { denied(use, (G.s.boostInv[b.id] || 0) > 0 ? `Market Rush already has ${b.maxMins / 60} hours on it` : null); return; }
+      const got = useCoinBoost(b.id);
+      if (!got) return;
+      sfx.coin(); toast(b.id === 'market' ? `Cash per potato x${b.mult} for ${fmtTime(marketLeft())}!` : `+$${fmt(got)} cash!`, 'cash'); save(); update();
+    };
+    panes.coins.appendChild(row);
+    rows.push(() => {
+      const have = G.s.boostInv[b.id] || 0, on = b.id === 'market' ? marketLeft() : 0;
+      setText(row.querySelector('.bnote'), b.id === 'market'
+        ? (on > 0 ? `On now: ${fmtTime(on)} left. Works on top of the ad boost. You have ${have}.` : `Keep it for when you like. Works on top of the ad boost. You have ${have}.`)
+        : `About $${fmt(incomePerSec() * 3600 * b.hours)} at your farm's pace. You have ${have}.`);
+      setHTML(buyB, `Buy<small>${b.coins} ${px('coin')}</small>`);
+      buyB.classList.toggle('no', G.s.coins < b.coins);
+      setHTML(use, `Use<small>x${have}</small>`);
+      use.classList.toggle('no', !canUseCoinBoost(b.id));
     });
   }
   // starter pack: from farm 2 until bought
@@ -17983,6 +18237,23 @@ function panelShop({ focus, tab } = {}) {
       row.hidden = head.hidden = !show;
       setHTML(btn, shop.busy ? '…' : `Buy<small>${priceOf(sp.id, sp.price)}</small>`);
       btn.classList.toggle('no', !isNative || shop.busy);
+    });
+  }
+  // Pro Farmer: one purchase, ad rewards without the ads and double earnings while away
+  {
+    const pr = SHOP.pro;
+    const row = el('div', 'row');
+    row.dataset.product = pr.id;
+    row.innerHTML = `<div class="ic">${px('ranks', 'lg')}</div><div class="info"><b>${pr.name}</b><small>Ad rewards straight away, without watching the ad (still ${SHOP.adsPerDay} a day), and time away earns double.</small><small class="excl">One-time purchase</small></div>`;
+    const btn = el('button', 'buy', '');
+    btn.onclick = () => { if (!ownsProduct(pr.id)) act(() => buy(pr.id), btn); };
+    row.appendChild(btn);
+    panes.coins.appendChild(row);
+    rows.push(() => {
+      const own = ownsProduct(pr.id);
+      setHTML(btn, own ? `Owned ${px('check')}` : shop.busy ? '…' : `Buy<small>${priceOf(pr.id, pr.price)}</small>`);
+      btn.classList.toggle('no', !own && (!isNative || shop.busy));
+      btn.classList.toggle('coin', own);
     });
   }
   // Spud Jar
@@ -18124,7 +18395,7 @@ const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
 const { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost } = M_data;
 
-const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, awayCap, } = M_state;
+const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, marketLeft, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, awayCap, } = M_state;
 
 const { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } = M_sprites;
 
@@ -18373,10 +18644,12 @@ function render() {
     if (f.coin) drawCoin(ctx, f.x + w / 2 + 4, f.y - 4);
   }
   ctx.globalAlpha = 1;
-  const bl = boostLeft();
-  if (bl > 0 && rushLeft() <= 0) {
-    const h = Math.floor(bl / 3600), m = Math.floor((bl % 3600) / 60), sec = Math.floor(bl % 60);
-    drawPixelText(ctx, `${t('CASH')} X${SHOP.boost.mult}  ${h ? h + ':' + String(m).padStart(2, '0') : m}:${String(sec).padStart(2, '0')}`, W / 2, GRID.y - 3, '#9aff7a', '#103a10');
+  // cash boosts (ad boost x2, Market Rush x3): the total multiplier and the time until the first one ends
+  const bl = boostLeft(), ml = marketLeft();
+  if ((bl > 0 || ml > 0) && rushLeft() <= 0) {
+    const left = Math.min(...[bl, ml].filter((x) => x > 0)), mult = (bl > 0 ? SHOP.boost.mult : 1) * (ml > 0 ? SHOP.coinBoosts[0].mult : 1);
+    const h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60), sec = Math.floor(left % 60);
+    drawPixelText(ctx, `${t('CASH')} X${mult}  ${h ? h + ':' + String(m).padStart(2, '0') : m}:${String(sec).padStart(2, '0')}`, W / 2, GRID.y - 3, '#9aff7a', '#103a10');
   }
   const rl = rushLeft();
   if (rl > 0) {
@@ -18948,7 +19221,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '56';
+const BUILD = '57';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

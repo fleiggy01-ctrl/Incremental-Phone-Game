@@ -560,3 +560,5 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
 #goalbar[hidden] { display: none; }
 #goalbar #goaltext { position: relative; z-index: 1; }
 #goalbar #goalfill { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--gold); }
+.row .btns { display: flex; gap: 6px; flex: none; }
+.row .btns .buy { min-width: 64px; }

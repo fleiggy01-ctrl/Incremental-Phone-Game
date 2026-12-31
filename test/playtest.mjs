@@ -9,7 +9,7 @@ globalThis.Date = class extends RealDate {
   static now() { return simNow; }
 };
 
-const V = '?v=56';
+const V = '?v=57';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const { G } = S;
@@ -26,6 +26,9 @@ const PROFILES = {
   'hardcore-no-replant': { sessions: [[7, 30], [10, 3], [12, 20], [15, 3], [19, 90], [23, 3]], tapsPerSec: 6, haulDelay: 0.3, shop: 'smart', shopEvery: 5, skills: true, dailies: true },
   'regular-reads-hints': { sessions: [[7, 10], [12, 15], [18, 10], [21, 20]], tapsPerSec: 3.5, haulDelay: 1.5, shop: 'cheapest', shopEvery: 20, skills: true, dailies: true, heedsHints: true, replant: true },
   'casual-reads-hints': { sessions: [[8, 3], [13, 4], [20, 5]], tapsPerSec: 2, haulDelay: 3, shop: 'cheapest', shopEvery: 45, skills: true, dailies: true, heedsHints: true, replant: true },
+  'regular-pro': { sessions: [[7, 10], [12, 15], [18, 10], [21, 20]], tapsPerSec: 3.5, haulDelay: 1.5, shop: 'cheapest', shopEvery: 20, skills: true, dailies: true, heedsHints: true, replant: true, pro: true },
+  'regular-buys-boosts': { sessions: [[7, 10], [12, 15], [18, 10], [21, 20]], tapsPerSec: 3.5, haulDelay: 1.5, shop: 'cheapest', shopEvery: 20, skills: true, dailies: true, heedsHints: true, replant: true, boosts: true },
+  'idler-pro': { sessions: [[8, 2], [20, 2]], tapsPerSec: 0.5, haulDelay: 10, shop: 'cheapest', shopEvery: 30, skills: true, dailies: false, heedsHints: true, replant: true, pro: true },
   idler:    { sessions: [[8, 2], [20, 2]], tapsPerSec: 0.5, haulDelay: 10, shop: 'cheapest', shopEvery: 30, skills: true, dailies: false },
   'idler-reads-hints': { sessions: [[8, 2], [20, 2]], tapsPerSec: 0.5, haulDelay: 10, shop: 'cheapest', shopEvery: 30, skills: true, dailies: false, heedsHints: true, replant: true },
 };
@@ -97,8 +100,10 @@ function play(name, p) {
   const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
   Math.random = rnd;
   simNow = new RealDate(2027, 0, 10, 0, 0, 0).getTime();
-  G.s = S.newState(); G.haul = null; S.recalc(); S.mapState(0);
+  G.s = S.newState(); G.haul = null; G.iap.owned = []; S.recalc(); S.mapState(0);
   G.s.lastSeen = simNow;
+  if (p.pro) S.grantProducts(['pro_farmer']);
+  let boostsUsed = 0;
   const ev = {}; const mark = (k, played) => { if (!(k in ev)) ev[k] = played; };
   const daily = [];
   let tapTry = 0, tapOk = 0, tapFail = {};
@@ -115,6 +120,7 @@ function play(name, p) {
       const off = S.applyOffline(simNow);
       if (off) offlineCash += off.cash;
       S.ensureDaily();
+      if (p.boosts && G.s.coins >= 15 && S.buyCoinBoost('market') && S.useCoinBoost('market', simNow)) boostsUsed++;
       let tapAcc = 0, fullFor = 0, shopT = 0, lastBuyT = 0;
       for (let t = 0; t < mins * 60; t += dt) {
         simNow = start + t * 1000;
@@ -167,8 +173,8 @@ function play(name, p) {
   const maps = Object.entries(ev).filter(([k]) => k.startsWith('map ')).map(([k, v]) => [+k.slice(4), v]).sort((a, b) => a[0] - b[0]);
   console.log('  minutes played on each map: ' + maps.map(([m, v], i) => `${m - 1}:${((v - (i ? maps[i - 1][1] : 0)) / 60).toFixed(0)}`).join(' ') + ` ${G.s.unlockedMax + 1}:(still on it)`);
   const maxed = D.SKILLS.every((sk) => (G.s.skills[sk.id] || 0) >= sk.max || (sk.id === 'c2' || sk.id === 'c1'));
-  console.log(`  skill tree: ${Object.values(G.s.skills).reduce((a, b) => a + b, 0)}/${D.SKILLS.reduce((a, s) => a + s.max, 0)} levels${maxed ? ' (everything buyable is maxed)' : ''}; trip time ${G.st.trip.toFixed(2)} s`);
-  console.log(`  golden rushes: ${rushes}; Legend skill levels: ${['L1', 'L2', 'L3', 'L4'].map((k) => G.s.skills[k] || 0).join('/')}`);
+  console.log(`  skill tree: ${Object.values(G.s.skills).reduce((a, b) => a + b, 0)}/${D.SKILLS.filter((s) => isFinite(s.max)).reduce((a, s) => a + s.max, 0)} capped levels${maxed ? ' (everything buyable is maxed)' : ''}; trip time ${G.st.trip.toFixed(2)} s`);
+  console.log(`  golden rushes: ${rushes}; Legend skill levels: ${['L1', 'L2', 'L3', 'L4'].map((k) => G.s.skills[k] || 0).join('/')}; master skills M1/M2: ${G.s.skills.M1 || 0}/${G.s.skills.M2 || 0}; Market Rushes used: ${boostsUsed}; Pro: ${p.pro ? 'yes' : 'no'}`);
   console.log('  daily challenges done/offered: ' + Object.entries(taskStat).map(([k, [a, b]]) => `${k} ${a}/${b}`).join(', '));
   if (replants.length) console.log(`  replants (${replants.length}): ${replants.join(', ')}; seeds ${fmt(G.s.seeds)}, best farm ever ${Math.max(G.s.bestMap, G.s.unlockedMax) + 1}`);
   console.log(`  Skill Coins: ${coinsDug} from digging, ${coinsDaily} from dailies. Longest wait with nothing to buy: ${(maxStall / 60).toFixed(1)} min (${stallAt}). Offline cash: $${fmt(offlineCash)}`);
