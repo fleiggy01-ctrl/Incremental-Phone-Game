@@ -1160,6 +1160,11 @@ export const LANG_PT = {
   "Watch an ad: {0} hours of earnings now": "Veja um anúncio: {0} horas de ganhos agora",
   "About {0} at your farm's pace.": "Cerca de {0} no ritmo da sua fazenda.",
   "{0} hours of earnings added!": "{0} horas de ganhos adicionadas!",
+  "Time to Replant?": "Hora de Replantar?",
+  "You've spent over an hour on this farm. A Replant now gives <0>{0} Seed Potatoes</0>.": "Você está há mais de uma hora nesta fazenda. Replantar agora dá <0>{0} Batatas-semente</0>.",
+  "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.": "As Batatas-semente deixam cada cavada, ferramenta e cesta mais forte para sempre, então você volta aqui rapidinho e vai mais longe. Você mantém as Moedas de Habilidade, as habilidades, os visuais e as conquistas.",
+  "Show me": "Mostrar",
+  "Not now": "Agora não",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text

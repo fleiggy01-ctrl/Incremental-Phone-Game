@@ -1159,6 +1159,11 @@ export const LANG_RU = {
   "Watch an ad: {0} hours of earnings now": "Смотреть рекламу: заработок за {0} ч сразу",
   "About {0} at your farm's pace.": "Примерно {0} в темпе твоей фермы.",
   "{0} hours of earnings added!": "Заработок за {0} ч добавлен!",
+  "Time to Replant?": "Пора на Пересадку?",
+  "You've spent over an hour on this farm. A Replant now gives <0>{0} Seed Potatoes</0>.": "Ты уже больше часа на этой ферме. Пересадка сейчас даст <0>{0} семенной картошки</0>.",
+  "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.": "Семенная картошка навсегда усиливает каждую копку, орудие и корзину, так что ты быстро вернёшься сюда и зайдёшь дальше. Монеты навыков, навыки, наряды и достижения остаются у тебя.",
+  "Show me": "Покажи",
+  "Not now": "Не сейчас",
   _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {

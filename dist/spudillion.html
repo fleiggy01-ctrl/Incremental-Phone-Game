@@ -621,7 +621,7 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '52';</script>
+  <script>window.SPUD_BUILD = '53';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -1885,6 +1885,11 @@ const LANG_ES = {
   "Watch an ad: {0} hours of earnings now": "Mira un anuncio: {0} horas de ganancias ya",
   "About {0} at your farm's pace.": "Unos {0} al ritmo de tu granja.",
   "{0} hours of earnings added!": "¡{0} horas de ganancias añadidas!",
+  "Time to Replant?": "¿Hora de Replantar?",
+  "You've spent over an hour on this farm. A Replant now gives <0>{0} Seed Potatoes</0>.": "Llevas más de una hora en esta granja. Replantar ahora te da <0>{0} papas semilla</0>.",
+  "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.": "Las papas semilla hacen más fuertes para siempre cada cavada, herramienta y cesta, así que volverás aquí enseguida y llegarás más lejos. Conservas las monedas de talento, los talentos, los looks y los logros.",
+  "Show me": "Muéstrame",
+  "Not now": "Ahora no",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
@@ -3074,6 +3079,11 @@ const LANG_PT = {
   "Watch an ad: {0} hours of earnings now": "Veja um anúncio: {0} horas de ganhos agora",
   "About {0} at your farm's pace.": "Cerca de {0} no ritmo da sua fazenda.",
   "{0} hours of earnings added!": "{0} horas de ganhos adicionadas!",
+  "Time to Replant?": "Hora de Replantar?",
+  "You've spent over an hour on this farm. A Replant now gives <0>{0} Seed Potatoes</0>.": "Você está há mais de uma hora nesta fazenda. Replantar agora dá <0>{0} Batatas-semente</0>.",
+  "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.": "As Batatas-semente deixam cada cavada, ferramenta e cesta mais forte para sempre, então você volta aqui rapidinho e vai mais longe. Você mantém as Moedas de Habilidade, as habilidades, os visuais e as conquistas.",
+  "Show me": "Mostrar",
+  "Not now": "Agora não",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
@@ -4267,6 +4277,11 @@ const LANG_DE = {
   "Watch an ad: {0} hours of earnings now": "Werbung ansehen: {0} Stunden Einnahmen sofort",
   "About {0} at your farm's pace.": "Etwa {0} im Tempo deines Hofs.",
   "{0} hours of earnings added!": "{0} Stunden Einnahmen hinzugefügt!",
+  "Time to Replant?": "Zeit zum Neupflanzen?",
+  "You've spent over an hour on this farm. A Replant now gives <0>{0} Seed Potatoes</0>.": "Du bist schon über eine Stunde auf diesem Hof. Wenn du jetzt neu pflanzt, bekommst du <0>{0} Saatkartoffeln</0>.",
+  "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.": "Saatkartoffeln machen jede Grabung, jedes Gerät und jeden Korb für immer stärker. So bist du schnell wieder hier und kommst weiter. Du behältst Skill-Münzen, Skills, Looks und Erfolge.",
+  "Show me": "Zeig mal",
+  "Not now": "Jetzt nicht",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },
@@ -5438,6 +5453,11 @@ const LANG_ID = {
   "Watch an ad: {0} hours of earnings now": "Tonton iklan: penghasilan {0} jam sekarang",
   "About {0} at your farm's pace.": "Sekitar {0} dengan kecepatan ladangmu.",
   "{0} hours of earnings added!": "Penghasilan {0} jam ditambahkan!",
+  "Time to Replant?": "Saatnya Tanam Ulang?",
+  "You've spent over an hour on this farm. A Replant now gives <0>{0} Seed Potatoes</0>.": "Kamu sudah main lebih dari satu jam di ladang ini. Tanam Ulang sekarang memberi <0>{0} Kentang Bibit</0>.",
+  "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.": "Kentang Bibit membuat setiap gali, alat, dan keranjang jadi lebih kuat selamanya, jadi kamu cepat kembali ke sini dan melangkah lebih jauh. Koin Skill, skill, penampilan, dan pencapaian tetap kamu simpan.",
+  "Show me": "Tunjukkan",
+  "Not now": "Nanti saja",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
@@ -6617,6 +6637,11 @@ const LANG_RU = {
   "Watch an ad: {0} hours of earnings now": "Смотреть рекламу: заработок за {0} ч сразу",
   "About {0} at your farm's pace.": "Примерно {0} в темпе твоей фермы.",
   "{0} hours of earnings added!": "Заработок за {0} ч добавлен!",
+  "Time to Replant?": "Пора на Пересадку?",
+  "You've spent over an hour on this farm. A Replant now gives <0>{0} Seed Potatoes</0>.": "Ты уже больше часа на этой ферме. Пересадка сейчас даст <0>{0} семенной картошки</0>.",
+  "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.": "Семенная картошка навсегда усиливает каждую копку, орудие и корзину, так что ты быстро вернёшься сюда и зайдёшь дальше. Монеты навыков, навыки, наряды и достижения остаются у тебя.",
+  "Show me": "Покажи",
+  "Not now": "Не сейчас",
   _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {
@@ -7814,6 +7839,11 @@ const LANG_HI = {
   "Watch an ad: {0} hours of earnings now": "विज्ञापन देखें: अभी {0} घंटे की कमाई",
   "About {0} at your farm's pace.": "आपके फ़ार्म की रफ़्तार से लगभग {0}।",
   "{0} hours of earnings added!": "{0} घंटे की कमाई जुड़ गई!",
+  "Time to Replant?": "रीप्लांट का समय?",
+  "You've spent over an hour on this farm. A Replant now gives <0>{0} Seed Potatoes</0>.": "आप इस फ़ार्म पर एक घंटे से ज़्यादा बिता चुके हैं। अभी रीप्लांट करने पर <0>{0} बीज आलू</0> मिलेंगे।",
+  "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.": "बीज आलू हर खुदाई, औज़ार और टोकरी को हमेशा के लिए मज़बूत बना देते हैं, इसलिए आप जल्दी यहीं लौटेंगे और और आगे जाएँगे। हुनर सिक्के, हुनर, लुक और उपलब्धियाँ आपके पास रहेंगे।",
+  "Show me": "दिखाइए",
+  "Not now": "अभी नहीं",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },
@@ -9010,6 +9040,11 @@ const LANG_JA = {
   "Watch an ad: {0} hours of earnings now": "広告を見る: {0} 時間ぶんの収入を今すぐ",
   "About {0} at your farm's pace.": "農場のペースで約 {0} です。",
   "{0} hours of earnings added!": "{0} 時間ぶんの収入を追加しました!",
+  "Time to Replant?": "植え替えのタイミング？",
+  "You've spent over an hour on this farm. A Replant now gives <0>{0} Seed Potatoes</0>.": "このファームで1時間以上遊びました。いま植え替えると<0>{0}個の種いも</0>がもらえます。",
+  "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.": "種いもは、掘る力も道具もカゴも、ずっと強くしてくれます。だからすぐここに戻れて、もっと先へ進めます。スキルコイン、スキル、ルック、実績はそのまま残ります。",
+  "Show me": "見てみる",
+  "Not now": "あとで",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",
@@ -10188,6 +10223,11 @@ const LANG_KO = {
   "Watch an ad: {0} hours of earnings now": "광고 보기: 지금 {0}시간 수익",
   "About {0} at your farm's pace.": "농장 속도로 약 {0}이에요.",
   "{0} hours of earnings added!": "{0}시간 수익이 추가됐어요!",
+  "Time to Replant?": "다시 심을 시간이에요?",
+  "You've spent over an hour on this farm. A Replant now gives <0>{0} Seed Potatoes</0>.": "이 농장에서 한 시간 넘게 보냈어요. 지금 다시 심기를 하면 <0>씨감자 {0}개</0>를 받아요.",
+  "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.": "씨감자는 캐기, 도구, 바구니를 영원히 더 강하게 해 줘요. 그래서 금방 여기로 돌아와 더 멀리 갈 수 있어요. 스킬 코인, 스킬, 모습, 업적은 그대로 남아요.",
+  "Show me": "보여 주세요",
+  "Not now": "나중에",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: "이끼 낀", Whispering: "속삭이는", Crimson: "진홍빛", Golden: "황금빛", Misty: "안개 낀", Sleepy: "졸린", Thunder: "천둥", Emerald: "에메랄드", Dusty: "먼지 낀", Lonely: "외로운", Starlit: "별빛", Crooked: "구불구불" },
   _noun: { Hollow: "골짜기", Acres: "에이커", Terrace: "계단밭", Ridge: "산등성이", Basin: "분지", Glen: "계곡", Commons: "공유지", Bottoms: "저지대", Heath: "황야", Orchard: "과수원", Fen: "늪지", Steppe: "초원" },
@@ -11362,6 +11402,11 @@ const LANG_ZH = {
   "Watch an ad: {0} hours of earnings now": "看广告：立刻获得 {0} 小时收益",
   "About {0} at your farm's pace.": "按你农场的速度约为 {0}。",
   "{0} hours of earnings added!": "已增加 {0} 小时收益！",
+  "Time to Replant?": "该重种了吗？",
+  "You've spent over an hour on this farm. A Replant now gives <0>{0} Seed Potatoes</0>.": "你在这座农场已经待了一个多小时。现在重种可获得<0>{0}个种薯</0>。",
+  "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.": "种薯会让每次挖掘、每件工具和篮子永久变强，所以你很快就会回到这里，走得更远。技能币、技能、造型和成就都会保留。",
+  "Show me": "带我去看看",
+  "Not now": "暂时不要",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: '青苔', Whispering: '低语', Crimson: '赤红', Golden: '金色', Misty: '薄雾', Sleepy: '瞌睡', Thunder: '雷鸣', Emerald: '翡翠', Dusty: '尘土', Lonely: '孤独', Starlit: '星光', Crooked: '弯弯' },
   _noun: { Hollow: '山谷', Acres: '田野', Terrace: '梯田', Ridge: '山脊', Basin: '盆地', Glen: '幽谷', Commons: '公地', Bottoms: '洼地', Heath: '荒原', Orchard: '果园', Fen: '沼泽', Steppe: '草原' },
@@ -12814,7 +12859,7 @@ function cleanHouse(h) {
 
 function validate() {
   const s = G.s, base = newState();
-  for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap', 'boostUntil', 'jar', 'jarLevel', 'rushes', 'bestStreak', 'playTime'])
+  for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap', 'boostUntil', 'jar', 'jarLevel', 'rushes', 'bestStreak', 'playTime', 'stuckT'])
     s[k] = Math.max(0, num(s[k]));
   for (const k of ['seed', 'created', 'lastSeen']) s[k] = num(s[k], base[k]);
   s.unlockedMax = Math.max(0, Math.floor(num(s.unlockedMax)));
@@ -18447,12 +18492,26 @@ function update(dt) {
   if (playing) {
     if (stuck.farm !== G.s.unlockedMax) { stuck.farm = G.s.unlockedMax; stuck.t = 0; stuck.told = false; stuck.idle = 0; }
     stuck.t += dt;
+    // play time on the best farm, kept between sessions (short sessions add up)
+    if (G.s.stuckFarm !== G.s.unlockedMax) { G.s.stuckFarm = G.s.unlockedMax; G.s.stuckT = 0; }
+    G.s.stuckT = (G.s.stuckT || 0) + dt;
     // ...or sooner, after 8 minutes with nothing at all to buy (playtests found waits near 20 minutes)
     stuck.check -= dt;
     if (stuck.check <= 0) { stuck.check = 1; stuck.idle = canBuyAnything() ? 0 : stuck.idle + 1; }
     if (!stuck.told && (stuck.t > 1200 || stuck.idle > 480) && replantReady()) {
       const gain = seedsFor(G.s.runTotal) * replantMult();
       if (gain >= Math.max(1, (G.s.seeds || 0) / 2)) { stuck.told = true; toast(`Stuck on this farm? Replant in the Maps tab for +${fmt(gain)} Seed Potatoes and come back stronger.`, 'potato', { tip: true }); }
+    }
+    // an hour on one farm in all (playtests: players who never Replant spend 2-4 hours on farms 22-24):
+    // ask once per farm, with what a Replant would give
+    if (G.s.stuckT > 3600 && G.s.replantAsked !== G.s.unlockedMax && replantReady() && !tutorialActive() && document.getElementById('modal').hidden) {
+      const gain = seedsFor(G.s.runTotal) * replantMult();
+      if (gain >= Math.max(1, (G.s.seeds || 0) / 2)) {
+        G.s.replantAsked = G.s.unlockedMax; save();
+        choice(`<h3>${px('potato')} Time to Replant?</h3><p>You've spent over an hour on this farm. A Replant now gives <b>+${fmt(gain)} Seed Potatoes</b>.</p>`
+          + '<p>Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.</p>',
+        [{ text: 'Show me', onClick: () => openTab('maps') }, { text: 'Not now', alt: true, cancel: true, onClick: () => {} }]);
+      }
     }
   }
   if (playing && !document.hidden) G.s.playTime = (G.s.playTime || 0) + dt;
@@ -18855,7 +18914,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '52';
+const BUILD = '53';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

@@ -1,31 +1,31 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost } from './data.js?v=52';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost } from './data.js?v=53';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
   startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush,
   startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, awayCap,
-} from './state.js?v=52';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } from './sprites.js?v=52';
-import { dayPhase, drawDayNight } from './daynight.js?v=52';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=52';
-import { startTitle, stopTitle } from './title.js?v=52';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=52';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=52';
-import { initAlerts } from './alerts.js?v=52';
-import { celebrate, countUp, setCoinLanding, trophy, soilPuff, stepDigFx, drawDigFx, shakeOffset } from './fx.js?v=52';
+} from './state.js?v=53';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } from './sprites.js?v=53';
+import { dayPhase, drawDayNight } from './daynight.js?v=53';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=53';
+import { startTitle, stopTitle } from './title.js?v=53';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=53';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=53';
+import { initAlerts } from './alerts.js?v=53';
+import { celebrate, countUp, setCoinLanding, trophy, soilPuff, stepDigFx, drawDigFx, shakeOffset } from './fx.js?v=53';
 setCoinLanding(() => sfx.land());
-import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js?v=52';
-import { gameNames } from './names.js?v=52';
-import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=52';
-import { px, hydrateIcons } from './icons.js?v=52';
-import { sfx, unlockAudio, suspendAudio, resumeAudio, setMusicMood, ambient, setRain } from './audio.js?v=52';
-import { isNative, initNative, buzz, askForReview } from './native.js?v=52';
-import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=52';
-import { initCloud, uploadNow } from './cloud.js?v=52';
-import { scheduleReminders, cancelReminders } from './notify.js?v=52';
-import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=52';
-import { submitScore } from './leaderboard.js?v=52';
-import { numberInWords, fmt, fmtTime, clamp, dayKey } from './util.js?v=52';
+import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js?v=53';
+import { gameNames } from './names.js?v=53';
+import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=53';
+import { px, hydrateIcons } from './icons.js?v=53';
+import { sfx, unlockAudio, suspendAudio, resumeAudio, setMusicMood, ambient, setRain } from './audio.js?v=53';
+import { isNative, initNative, buzz, askForReview } from './native.js?v=53';
+import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=53';
+import { initCloud, uploadNow } from './cloud.js?v=53';
+import { scheduleReminders, cancelReminders } from './notify.js?v=53';
+import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=53';
+import { submitScore } from './leaderboard.js?v=53';
+import { numberInWords, fmt, fmtTime, clamp, dayKey } from './util.js?v=53';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -385,12 +385,26 @@ function update(dt) {
   if (playing) {
     if (stuck.farm !== G.s.unlockedMax) { stuck.farm = G.s.unlockedMax; stuck.t = 0; stuck.told = false; stuck.idle = 0; }
     stuck.t += dt;
+    // play time on the best farm, kept between sessions (short sessions add up)
+    if (G.s.stuckFarm !== G.s.unlockedMax) { G.s.stuckFarm = G.s.unlockedMax; G.s.stuckT = 0; }
+    G.s.stuckT = (G.s.stuckT || 0) + dt;
     // ...or sooner, after 8 minutes with nothing at all to buy (playtests found waits near 20 minutes)
     stuck.check -= dt;
     if (stuck.check <= 0) { stuck.check = 1; stuck.idle = canBuyAnything() ? 0 : stuck.idle + 1; }
     if (!stuck.told && (stuck.t > 1200 || stuck.idle > 480) && replantReady()) {
       const gain = seedsFor(G.s.runTotal) * replantMult();
       if (gain >= Math.max(1, (G.s.seeds || 0) / 2)) { stuck.told = true; toast(`Stuck on this farm? Replant in the Maps tab for +${fmt(gain)} Seed Potatoes and come back stronger.`, 'potato', { tip: true }); }
+    }
+    // an hour on one farm in all (playtests: players who never Replant spend 2-4 hours on farms 22-24):
+    // ask once per farm, with what a Replant would give
+    if (G.s.stuckT > 3600 && G.s.replantAsked !== G.s.unlockedMax && replantReady() && !tutorialActive() && document.getElementById('modal').hidden) {
+      const gain = seedsFor(G.s.runTotal) * replantMult();
+      if (gain >= Math.max(1, (G.s.seeds || 0) / 2)) {
+        G.s.replantAsked = G.s.unlockedMax; save();
+        choice(`<h3>${px('potato')} Time to Replant?</h3><p>You've spent over an hour on this farm. A Replant now gives <b>+${fmt(gain)} Seed Potatoes</b>.</p>`
+          + '<p>Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.</p>',
+        [{ text: 'Show me', onClick: () => openTab('maps') }, { text: 'Not now', alt: true, cancel: true, onClick: () => {} }]);
+      }
     }
   }
   if (playing && !document.hidden) G.s.playTime = (G.s.playTime || 0) + dt;
@@ -793,7 +807,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '52';
+const BUILD = '53';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

@@ -1159,6 +1159,11 @@ export const LANG_KO = {
   "Watch an ad: {0} hours of earnings now": "광고 보기: 지금 {0}시간 수익",
   "About {0} at your farm's pace.": "농장 속도로 약 {0}이에요.",
   "{0} hours of earnings added!": "{0}시간 수익이 추가됐어요!",
+  "Time to Replant?": "다시 심을 시간이에요?",
+  "You've spent over an hour on this farm. A Replant now gives <0>{0} Seed Potatoes</0>.": "이 농장에서 한 시간 넘게 보냈어요. 지금 다시 심기를 하면 <0>씨감자 {0}개</0>를 받아요.",
+  "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.": "씨감자는 캐기, 도구, 바구니를 영원히 더 강하게 해 줘요. 그래서 금방 여기로 돌아와 더 멀리 갈 수 있어요. 스킬 코인, 스킬, 모습, 업적은 그대로 남아요.",
+  "Show me": "보여 주세요",
+  "Not now": "나중에",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: "이끼 낀", Whispering: "속삭이는", Crimson: "진홍빛", Golden: "황금빛", Misty: "안개 낀", Sleepy: "졸린", Thunder: "천둥", Emerald: "에메랄드", Dusty: "먼지 낀", Lonely: "외로운", Starlit: "별빛", Crooked: "구불구불" },
   _noun: { Hollow: "골짜기", Acres: "에이커", Terrace: "계단밭", Ridge: "산등성이", Basin: "분지", Glen: "계곡", Commons: "공유지", Bottoms: "저지대", Heath: "황야", Orchard: "과수원", Fen: "늪지", Steppe: "초원" },
