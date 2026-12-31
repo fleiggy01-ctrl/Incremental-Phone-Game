@@ -1,9 +1,9 @@
 // Headless economy check: a simple bot plays and we print when each map unlocks.
 import assert from 'node:assert/strict';
-import * as D from '../js/data.js?v=65';
-import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=65';
-import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=65';
-import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN, cleanHouse, resetSave, buyCoinBoost, useCoinBoost, marketLeft } from '../js/state.js?v=65';
+import * as D from '../js/data.js?v=66';
+import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=66';
+import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=66';
+import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN, cleanHouse, resetSave, buyCoinBoost, useCoinBoost, marketLeft } from '../js/state.js?v=66';
 
 // data sanity
 for (let i = 0; i < 300; i++) {
@@ -34,10 +34,10 @@ console.log('look unlocks:', D.UNLOCKS.length, 'first at', D.UNLOCKS[0].at, 'las
   assert.equal(decide({ total: 100 }, true), 'keep', 'phone further along: keep');
   assert.equal(decide({ total: 900 }, false), 'restore', 'new phone: restore');
   assert.equal(decide({ total: 0 }, false), 'keep', 'empty cloud save is ignored');
-  const m = mergeIap(G.iap, { owned: ['season_easter'], credited: ['GPA.2', 'GPA.1'], firstUsed: ['coins_100'], ads: { day: '2027-01-01', count: 5 } });
+  const m = mergeIap(G.iap, { owned: ['season_easter'], credited: ['GPA.2', 'GPA.1'], firstUsed: ['coins_120'], ads: { day: '2027-01-01', count: 5 } });
   assert.deepEqual(m.owned.sort(), ['item_eyepatch', 'season_easter']);
   assert.deepEqual(m.credited.sort(), ['GPA.1', 'GPA.2'], 'credited orders combine so nothing is credited twice');
-  assert.deepEqual(m.firstUsed, ['coins_100']); assert.equal(m.ads.count, 5);
+  assert.deepEqual(m.firstUsed, ['coins_120']); assert.equal(m.ads.count, 5);
   assert.deepEqual(mergeIap(G.iap, null).owned, ['item_eyepatch']);
   loadIap();
   console.log('cloud save rules: ok');
@@ -266,11 +266,11 @@ globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v
   // shop ledger: coin packs credit once per Google order, first-purchase discount once per pack,
   // cosmetics owned forever (and survive Reset progress), ads capped per day
   store.clear(); G.ready = true; G.s = newState(); recalc(); loadIap();
-  assert.equal(D.SHOP.coinPacks.map((p) => p.coins).join(','), '25,100,250,560,750,1750');
-  assert.equal(creditCoinPurchase('coins_250_first', 'GPA.1'), 250);
-  assert.equal(creditCoinPurchase('coins_250_first', 'GPA.1'), 0, 'same order never credited twice');
-  assert.equal(G.s.coins, 250);
-  assert.equal(firstDiscountAvailable('coins_250'), false); assert.equal(firstDiscountAvailable('coins_100'), true);
+  assert.equal(D.SHOP.coinPacks.map((p) => p.coins).join(','), '55,120,350,760,1650,4500');
+  assert.equal(creditCoinPurchase('coins_350_first', 'GPA.1'), 350);
+  assert.equal(creditCoinPurchase('coins_350_first', 'GPA.1'), 0, 'same order never credited twice');
+  assert.equal(G.s.coins, 350);
+  assert.equal(firstDiscountAvailable('coins_350'), false); assert.equal(firstDiscountAvailable('coins_120'), true);
   assert.equal(creditCoinPurchase('item_hat_pirate', 'GPA.2'), 0, 'cosmetics are not coins');
   assert.equal(isUnlocked('hat', 'pirate'), false);
   grantProducts(['item_hat_pirate', 'season_christmas']);
@@ -279,15 +279,15 @@ globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v
   G.s.total = 1e15; assert.equal(isUnlocked('outfit', 'knight'), false, 'potatoes never unlock shop items');
   // a fresh save keeps the ledger
   G.s = newState(); recalc(); loadIap();
-  assert.ok(ownsProduct('season_christmas')); assert.equal(creditCoinPurchase('coins_250_first', 'GPA.1'), 0);
+  assert.ok(ownsProduct('season_christmas')); assert.equal(creditCoinPurchase('coins_350_first', 'GPA.1'), 0);
   for (let i = 0; i < D.SHOP.adsPerDay; i++) assert.equal(creditAdReward(), D.SHOP.adCoins);
   assert.equal(adsLeftToday(), 0); assert.equal(creditAdReward(), 0, 'daily ad cap');
   assert.equal(G.s.coins, D.SHOP.adsPerDay * D.SHOP.adCoins);
   // reinstall: the first sync remembers old consumable orders instead of crediting them again
   store.clear(); loadIap(); G.s = newState(); recalc();
   syncLedger(['GPA.old1', 'GPA.old2']);
-  assert.equal(creditCoinPurchase('coins_100', 'GPA.old1'), 0, 'no free coins after a reinstall');
-  assert.equal(creditCoinPurchase('coins_100', 'GPA.new'), 100, 'new purchases still credit');
+  assert.equal(creditCoinPurchase('coins_120', 'GPA.old1'), 0, 'no free coins after a reinstall');
+  assert.equal(creditCoinPurchase('coins_120', 'GPA.new'), 120, 'new purchases still credit');
   assert.equal(syncLedger(['GPA.new2']), false, 'only the first sync');
   // starter pack doubles cash per potato; Spud Jar fills from play and pays out once
   const v0 = G.st.valueMult; grantProducts(['starter_pack']); assert.equal(G.st.valueMult, v0 * 2); assert.ok(isUnlocked('hat', 'goldstraw'));
@@ -345,7 +345,7 @@ console.log('map', G.s.map, 'unlockedMax', G.s.unlockedMax, 'total', Math.round(
 
 // Long Nap (away time), the time-skip ad and the "Next goal" bar
 {
-  const S = await import('../js/state.js?v=65');
+  const S = await import('../js/state.js?v=66');
   G.s = newState(); recalc();
   assert.equal(S.awayCap(), 8 * 3600);
   G.s.skills.f5 = 16; assert.equal(S.awayCap(), 24 * 3600, 'Long Nap reaches 24 hours');
@@ -383,10 +383,10 @@ console.log('map', G.s.map, 'unlockedMax', G.s.unlockedMax, 'total', Math.round(
   assert.ok(tr.got >= G.st.toolRate * D.TAP_TOOL_SEC, 'a dig brings up some of the tools');
   G.haul = null; G.s = newState(); recalc(); G.s.carried = G.st.capacity; assert.equal(tap().r, 'full', 'before the Hired Hauler, a full basket still has to be hauled');
   // after Reset all progress, an older cloud save is not brought back
-  { const Cl = await import('../js/cloud.js?v=65'); G.s = newState(); G.s.resetAt = Date.now(); G.s.seenIntro = true;
+  { const Cl = await import('../js/cloud.js?v=66'); G.s = newState(); G.s.resetAt = Date.now(); G.s.seenIntro = true;
     assert.equal(Cl.decide({ at: G.s.resetAt - 1000, total: 1e9 }, true), 'keep'); assert.equal(Cl.decide({ at: G.s.resetAt + 1000, total: 1e9 }, true), 'ask'); }
   // reloading on the Commune farm keeps a home farm past 100
-  { const Co = await import('../js/commune.js?v=65'); G.s = newState(); G.s.unlockedMax = 120; G.s.map = 120; G.s.bestMap = 120; G.s.tut = 99; recalc();
+  { const Co = await import('../js/commune.js?v=66'); G.s = newState(); G.s.unlockedMax = 120; G.s.map = 120; G.s.bestMap = 120; G.s.tut = 99; recalc();
     Co.joinCommune(); Co.coSwap(); save(); load(); Co.coSwap(); assert.equal(G.s.unlockedMax, 120, 'home farm 120 survives a reload on the Commune farm'); }
 
   // ---- coin balance (1 Jan) ----
@@ -395,5 +395,11 @@ console.log('map', G.s.map, 'unlockedMax', G.s.unlockedMax, 'total', Math.round(
     assert.equal(coins, D.TAP_COINS_PER_DAY, 'hidden coins pay at most the daily Skill Coins'); assert.ok(cash > 0, 'after that they pay cash'); }
   G.haul = null;
   assert.equal(S.dailyReward({ base: 99 }), D.DAILY_MAX_COINS, 'a daily challenge pays at most the cap');
+  // coin packs: the bonus badge matches the coins per dollar against the A$2.99 pack, and bigger packs never give less
+  { const c = (t) => Math.round(parseFloat(t.replace('A$', '')) * 100), base = D.SHOP.coinPacks.find((p) => p.price === 'A$2.99'); let last = 0;
+    for (const p of D.SHOP.coinPacks) { const rate = p.coins / c(p.price), b = (rate / (base.coins / c(base.price)) - 1) * 100;
+      assert.ok(p.bonus === 0 ? b < 1 : Math.abs(b - p.bonus) < 1, `${p.id} bonus ${p.bonus}% (really ${b.toFixed(1)}%)`);
+      if (c(p.price) >= 299) { assert.ok(rate >= last, `${p.id} gives at least as much per dollar`); last = rate; }
+      assert.equal(c(p.firstPrice), Math.floor(c(p.price) * 0.9), `${p.id} first purchase is 10% off`); } }
   console.log('extras OK');
 }

@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=65';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=66';
 
 export const GAME = {
   name: 'Spudillion',
@@ -294,14 +294,16 @@ export const isDaily = (id) => DAILY_IDS.has(id);
 // bigger packs. The first purchase of each pack uses its "_first" product at 10% off.
 // Cosmetics bought here can't be unlocked any other way, and outfit/seasonal pieces aren't sold alone.
 export const SHOP = {
-  // 100 Skill Coins per A$4.99, a small starter pack, and bigger bonuses on bigger packs
+  // The ladder follows the usual store price points (US$0.99, 1.99, 4.99, 9.99, 19.99, 49.99) and is sized against
+  // free play: an engaged free player earns about 60 Skill Coins a day (1 Jan), so the A$2.99 pack is two days and the
+  // A$7.99 pack about a week. bonus: how many % more coins per dollar than the A$2.99 pack (shown as a badge).
   coinPacks: [
-    { id: 'coins_25', coins: 25, bonus: 0, price: 'A$1.49', firstPrice: 'A$1.34' },
-    { id: 'coins_100', coins: 100, bonus: 0, price: 'A$4.99', firstPrice: 'A$4.49' },
-    { id: 'coins_250', coins: 250, bonus: 25, price: 'A$9.99', firstPrice: 'A$8.99' },
-    { id: 'coins_560', coins: 560, bonus: 40, price: 'A$19.99', firstPrice: 'A$17.99' },
-    { id: 'coins_750', coins: 750, bonus: 50, price: 'A$24.99', firstPrice: 'A$22.49' },
-    { id: 'coins_1750', coins: 1750, bonus: 75, price: 'A$49.99', firstPrice: 'A$44.99' },
+    { id: 'coins_55', coins: 55, bonus: 0, price: 'A$1.49', firstPrice: 'A$1.34' },
+    { id: 'coins_120', coins: 120, bonus: 0, price: 'A$2.99', firstPrice: 'A$2.69' },
+    { id: 'coins_350', coins: 350, bonus: 9, price: 'A$7.99', firstPrice: 'A$7.19' },
+    { id: 'coins_760', coins: 760, bonus: 18, price: 'A$15.99', firstPrice: 'A$14.39' },
+    { id: 'coins_1650', coins: 1650, bonus: 25, price: 'A$32.99', firstPrice: 'A$29.69' },
+    { id: 'coins_4500', coins: 4500, bonus: 40, price: 'A$79.99', firstPrice: 'A$71.99' },
   ],
   // one-time: doubles cash per potato forever, plus a hat that can't be got any other way
   starter: { id: 'starter_pack', name: 'Starter Pack', desc: 'Double cash for every potato, forever, plus the Golden straw hat.', grants: ['hat:goldstraw'], price: 'A$4.99', fromMap: 1, cashMult: 2 },
