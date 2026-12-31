@@ -36,7 +36,6 @@ Seasonal packs only show in the shop near their holiday (AEST): Easter from 14 d
 | `item_hat_flowercrown` | Non-consumable | A$2.99 | Flower crown |
 | `item_hair_galaxy` | Non-consumable | A$2.99 | Galaxy hair colour |
 | `item_hair_flame` | Non-consumable | A$2.99 | Flame hair colour |
-| `item_bowtie` | Non-consumable | A$2.99 | Bow tie |
 | `item_eyepatch` | Non-consumable | A$2.99 | Eye patch |
 
 The IDs are fixed in `js/data.js` (`SHOP`). Shop cosmetics can never be unlocked by picking potatoes, and
