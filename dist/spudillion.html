@@ -657,7 +657,7 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '61';</script>
+  <script>window.SPUD_BUILD = '62';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -15688,18 +15688,8 @@ function dayPhase(h = clockHour()) {
   return { night, warm: Math.min(1, warm) };
 }
 
-const flies = Array.from({ length: 12 }, () => ({ x: Math.random(), y: Math.random(), p: Math.random() * 6, s: 0.5 + Math.random() }));
-
-// Draws over the farm (game units; ctx already translated). lights: [[x, y, w, h, kind]] from houseLights().
-// bounds: the visible area { x0, x1, y0, y1 }.
-function drawDayNight(c, t, phase, lights, bounds) {
-  const { night, warm } = phase;
-  const w = bounds.x1 - bounds.x0, h = bounds.y1 - bounds.y0;
-  if (warm > 0.01) { c.fillStyle = `rgba(255,150,70,${(0.10 * warm).toFixed(3)})`; c.fillRect(bounds.x0, bounds.y0, w, h); }
-  if (night < 0.01) return;
-  c.fillStyle = `rgba(18,28,78,${(0.3 * night).toFixed(3)})`;
-  c.fillRect(bounds.x0, bounds.y0, w, h);
-  // lit windows and lanterns, with a soft glow around them
+// lit windows and lanterns, with a soft glow around them
+function drawLights(c, t, night, lights) {
   for (const [x, y, lw, lh, kind] of lights) {
     const flick = kind === 'lamp' ? 0.85 + 0.15 * Math.sin(t * 9 + x) : 1;
     c.fillStyle = `rgba(255,210,110,${(0.16 * night * flick).toFixed(3)})`;
@@ -15713,6 +15703,37 @@ function drawDayNight(c, t, phase, lights, bounds) {
       c.fillStyle = `rgba(255,236,150,${(0.95 * night * flick).toFixed(3)})`;
       c.fillRect(x, y, lw, lh);
     }
+  }
+}
+let layer = null;
+function lightLayer(cv) {
+  if (!layer) layer = document.createElement('canvas');
+  if (layer.width !== cv.width || layer.height !== cv.height) { layer.width = cv.width; layer.height = cv.height; }
+  return layer;
+}
+
+const flies = Array.from({ length: 12 }, () => ({ x: Math.random(), y: Math.random(), p: Math.random() * 6, s: 0.5 + Math.random() }));
+
+// Draws over the farm (game units; ctx already translated). lights: [[x, y, w, h, kind]] from houseLights().
+// bounds: the visible area { x0, x1, y0, y1 }.
+// occlude(c): optional; draws whatever stands in front of the farmhouse (the farmer). Its shape is cut out
+// of the window glow, so the lit windows stay behind the farmer instead of shining over them.
+function drawDayNight(c, t, phase, lights, bounds, occlude = null) {
+  const { night, warm } = phase;
+  const w = bounds.x1 - bounds.x0, h = bounds.y1 - bounds.y0;
+  if (warm > 0.01) { c.fillStyle = `rgba(255,150,70,${(0.10 * warm).toFixed(3)})`; c.fillRect(bounds.x0, bounds.y0, w, h); }
+  if (night < 0.01) return;
+  c.fillStyle = `rgba(18,28,78,${(0.3 * night).toFixed(3)})`;
+  c.fillRect(bounds.x0, bounds.y0, w, h);
+  if (lights.length) {
+    if (occlude) {
+      const L = lightLayer(c.canvas), lc = L.getContext('2d');
+      lc.setTransform(1, 0, 0, 1, 0, 0); lc.clearRect(0, 0, L.width, L.height);
+      lc.setTransform(c.getTransform()); lc.imageSmoothingEnabled = false;
+      drawLights(lc, t, night, lights);
+      lc.globalCompositeOperation = 'destination-out'; occlude(lc); lc.globalCompositeOperation = 'source-over';
+      c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(L, 0, 0); c.restore();
+    } else drawLights(c, t, night, lights);
   }
   // fireflies drifting over the grass, blinking slowly
   if (night > 0.5) {
@@ -20540,7 +20561,7 @@ function renderFarm() {
   if (s.settings.daynight !== false) {
     const ph = dayPhase();
     if (lightsKey !== bgKey) { lightsKey = bgKey; lights = houseLights(house[0], house[1]); }
-    drawDayNight(ctx, time, ph, lights, bounds);
+    drawDayNight(ctx, time, ph, lights, bounds, (c) => drawFarmer(c));
   }
 
   // effects
@@ -20629,18 +20650,19 @@ function drawGolden(p, life) {
   for (const [dx, dy] of [[-7, -5], [6, -6], [7, 3], [-6, 4]].filter((_, i) => i !== k)) R('#ffffff', x + dx, y + dy, 1, 1);
 }
 
-function drawFarmer() {
+// c: where to draw (the farm, or the night-light layer, which uses the shape to keep windows behind the farmer)
+function drawFarmer(c = ctx) {
   const s = G.s;
   if (G.visit) {
-    const fx = HOME.x - 8, fy = 36, tx = DOOR.x - 8, ty = 28, TRIP = 5, REST = 3, c = time % (TRIP + REST);
-    if (c < TRIP) {
-      const p = c / TRIP, out = p < 0.5, k = out ? p * 2 : (p - 0.5) * 2, facing = out ? 1 : -1;
+    const fx = HOME.x - 8, fy = 36, tx = DOOR.x - 8, ty = 28, TRIP = 5, REST = 3, cyc = time % (TRIP + REST);
+    if (cyc < TRIP) {
+      const p = cyc / TRIP, out = p < 0.5, k = out ? p * 2 : (p - 0.5) * 2, facing = out ? 1 : -1;
       const x = out ? fx + (tx - fx) * k : tx + (fx - tx) * k, y = out ? fy + (ty - fy) * k : ty + (fy - ty) * k;
-      drawPet(ctx, s.look.pet, x - facing * 11, y + 24, time * 1.6, facing);
-      drawPlayer(ctx, s.look, x, y, { frame: Math.floor(time * 8) % 4, carry: out ? 0.6 : 0, facing });
+      drawPet(c, s.look.pet, x - facing * 11, y + 24, time * 1.6, facing);
+      drawPlayer(c, s.look, x, y, { frame: Math.floor(time * 8) % 4, carry: out ? 0.6 : 0, facing });
     } else {
-      drawPet(ctx, s.look.pet, fx - 11, fy + 24, time * 0.5, 1);
-      drawPlayer(ctx, s.look, fx, fy, { frame: 0, carry: (c - TRIP) / REST * 0.6, facing: 1 });
+      drawPet(c, s.look.pet, fx - 11, fy + 24, time * 0.5, 1);
+      drawPlayer(c, s.look, fx, fy, { frame: 0, carry: (cyc - TRIP) / REST * 0.6, facing: 1 });
     }
     return;
   }
@@ -20651,13 +20673,13 @@ function drawFarmer() {
     const out = p < 0.5, k = out ? p * 2 : (p - 0.5) * 2;
     const x = out ? fx + (tx - fx) * k : tx + (fx - tx) * k, y = out ? fy + (ty - fy) * k : ty + (fy - ty) * k;
     const facing = out ? 1 : -1;
-    drawTrail(ctx, s.look.trail, x + 8, y + 23, time);
-    drawPet(ctx, s.look.pet, x - facing * 11, y + 24, time * 1.6, facing);
-    drawPlayer(ctx, s.look, x, y, { frame: Math.floor(time * 8) % 4, carry: out ? Math.max(0.01, carry || 0.3) : 0, facing });
+    drawTrail(c, s.look.trail, x + 8, y + 23, time);
+    drawPet(c, s.look.pet, x - facing * 11, y + 24, time * 1.6, facing);
+    drawPlayer(c, s.look, x, y, { frame: Math.floor(time * 8) % 4, carry: out ? Math.max(0.01, carry || 0.3) : 0, facing });
   } else {
-    drawTrail(ctx, s.look.trail, fx + 8, fy + 23, time);
-    drawPet(ctx, s.look.pet, fx - 11, fy + 24, time * 0.5, 1);
-    drawPlayer(ctx, s.look, fx, fy, { frame: 0, carry, facing: 1, dig: digT });
+    drawTrail(c, s.look.trail, fx + 8, fy + 23, time);
+    drawPet(c, s.look.pet, fx - 11, fy + 24, time * 0.5, 1);
+    drawPlayer(c, s.look, fx, fy, { frame: 0, carry, facing: 1, dig: digT });
   }
 }
 
@@ -21160,7 +21182,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '61';
+const BUILD = '62';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

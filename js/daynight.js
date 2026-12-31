@@ -12,18 +12,8 @@ export function dayPhase(h = clockHour()) {
   return { night, warm: Math.min(1, warm) };
 }
 
-const flies = Array.from({ length: 12 }, () => ({ x: Math.random(), y: Math.random(), p: Math.random() * 6, s: 0.5 + Math.random() }));
-
-// Draws over the farm (game units; ctx already translated). lights: [[x, y, w, h, kind]] from houseLights().
-// bounds: the visible area { x0, x1, y0, y1 }.
-export function drawDayNight(c, t, phase, lights, bounds) {
-  const { night, warm } = phase;
-  const w = bounds.x1 - bounds.x0, h = bounds.y1 - bounds.y0;
-  if (warm > 0.01) { c.fillStyle = `rgba(255,150,70,${(0.10 * warm).toFixed(3)})`; c.fillRect(bounds.x0, bounds.y0, w, h); }
-  if (night < 0.01) return;
-  c.fillStyle = `rgba(18,28,78,${(0.3 * night).toFixed(3)})`;
-  c.fillRect(bounds.x0, bounds.y0, w, h);
-  // lit windows and lanterns, with a soft glow around them
+// lit windows and lanterns, with a soft glow around them
+function drawLights(c, t, night, lights) {
   for (const [x, y, lw, lh, kind] of lights) {
     const flick = kind === 'lamp' ? 0.85 + 0.15 * Math.sin(t * 9 + x) : 1;
     c.fillStyle = `rgba(255,210,110,${(0.16 * night * flick).toFixed(3)})`;
@@ -37,6 +27,37 @@ export function drawDayNight(c, t, phase, lights, bounds) {
       c.fillStyle = `rgba(255,236,150,${(0.95 * night * flick).toFixed(3)})`;
       c.fillRect(x, y, lw, lh);
     }
+  }
+}
+let layer = null;
+function lightLayer(cv) {
+  if (!layer) layer = document.createElement('canvas');
+  if (layer.width !== cv.width || layer.height !== cv.height) { layer.width = cv.width; layer.height = cv.height; }
+  return layer;
+}
+
+const flies = Array.from({ length: 12 }, () => ({ x: Math.random(), y: Math.random(), p: Math.random() * 6, s: 0.5 + Math.random() }));
+
+// Draws over the farm (game units; ctx already translated). lights: [[x, y, w, h, kind]] from houseLights().
+// bounds: the visible area { x0, x1, y0, y1 }.
+// occlude(c): optional; draws whatever stands in front of the farmhouse (the farmer). Its shape is cut out
+// of the window glow, so the lit windows stay behind the farmer instead of shining over them.
+export function drawDayNight(c, t, phase, lights, bounds, occlude = null) {
+  const { night, warm } = phase;
+  const w = bounds.x1 - bounds.x0, h = bounds.y1 - bounds.y0;
+  if (warm > 0.01) { c.fillStyle = `rgba(255,150,70,${(0.10 * warm).toFixed(3)})`; c.fillRect(bounds.x0, bounds.y0, w, h); }
+  if (night < 0.01) return;
+  c.fillStyle = `rgba(18,28,78,${(0.3 * night).toFixed(3)})`;
+  c.fillRect(bounds.x0, bounds.y0, w, h);
+  if (lights.length) {
+    if (occlude) {
+      const L = lightLayer(c.canvas), lc = L.getContext('2d');
+      lc.setTransform(1, 0, 0, 1, 0, 0); lc.clearRect(0, 0, L.width, L.height);
+      lc.setTransform(c.getTransform()); lc.imageSmoothingEnabled = false;
+      drawLights(lc, t, night, lights);
+      lc.globalCompositeOperation = 'destination-out'; occlude(lc); lc.globalCompositeOperation = 'source-over';
+      c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(L, 0, 0); c.restore();
+    } else drawLights(c, t, night, lights);
   }
   // fireflies drifting over the grass, blinking slowly
   if (night > 0.5) {
