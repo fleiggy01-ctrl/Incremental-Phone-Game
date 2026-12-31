@@ -1153,6 +1153,12 @@ export const LANG_HI = {
   "Your tools have stopped digging. Come back and haul it to the storehouse.": "आपके औज़ारों ने खोदना बंद कर दिया है। वापस आएँ और टोकरी को गोदाम तक ढोएँ।",
   "Your daily gift is ready": "आपका रोज़ का तोहफ़ा तैयार है",
   "A new gift is waiting in the Daily tab.": "रोज़ाना टैब में एक नया तोहफ़ा आपका इंतज़ार कर रहा है।",
+  "Next goal:": "अगला लक्ष्य:",
+  "Long Nap": "लंबी झपकी",
+  "{0} hour of away time ({1} hours to start)": "{0} घंटा दूर रहने का समय (शुरू में {1} घंटे)",
+  "Watch an ad: {0} hours of earnings now": "विज्ञापन देखें: अभी {0} घंटे की कमाई",
+  "About {0} at your farm's pace.": "आपके फ़ार्म की रफ़्तार से लगभग {0}।",
+  "{0} hours of earnings added!": "{0} घंटे की कमाई जुड़ गई!",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },

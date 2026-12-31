@@ -3,28 +3,28 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=50';
+} from './data.js?v=52';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
-  boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult,
-  calReady, calIndex, claimCal, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
-} from './state.js?v=50';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=50';
-import { signCanvas } from './pixelfont.js?v=50';
-import { drawThemeSample } from './themes.js?v=50';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=50';
-import { LANGS, t, currentLang } from './i18n.js?v=50';
-import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=50';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=50';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=50';
-import { loadBoard } from './leaderboard.js?v=50';
-import { px, portraitURL } from './icons.js?v=50';
-import { isNative, buzz, applySystemBars } from './native.js?v=50';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=50';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=50';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=50';
+  boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, nextGoal, claimAch, replantMult,
+  calReady, calIndex, claimCal, incomePerSec, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
+} from './state.js?v=52';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=52';
+import { signCanvas } from './pixelfont.js?v=52';
+import { drawThemeSample } from './themes.js?v=52';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=52';
+import { LANGS, t, currentLang } from './i18n.js?v=52';
+import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=52';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=52';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=52';
+import { loadBoard } from './leaderboard.js?v=52';
+import { px, portraitURL } from './icons.js?v=52';
+import { isNative, buzz, applySystemBars } from './native.js?v=52';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=52';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=52';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=52';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -192,6 +192,7 @@ function statText(e, txt) {
   e.classList.toggle('xlong', txt.length >= 7);
 }
 setCoinRefresh(() => statText($('coins'), fmt(coinDisplay(G.s.coins))));
+let goalAt = -1e9;
 export function updateHud() {
   const s = G.s, st = G.st;
   const def = mapDef(s.map), pct = Math.min(100, mapProgress(s.map) * 100);
@@ -203,6 +204,19 @@ export function updateHud() {
   if ($('mapfill')._w !== pctTxt) { $('mapfill')._w = pctTxt; $('mapfill').style.width = pctTxt + '%'; }
   const clears = mapState(s.map).clears;
   setText($('mappct'), `${pctTxt}%${clears ? ` · cleared ${clears}x` : ''}`);
+  // "Next goal": the nearest achievement, refreshed every 2 seconds (after the guided start)
+  const now = performance.now();
+  if (now - goalAt > 2000) {
+    goalAt = now;
+    const g = s.tut >= 99 ? nextGoal() : null, gb = $('goalbar');
+    gb.hidden = !g;
+    if (g) {
+      // separate pieces, so the achievement's own (already translated) text is reused
+      const gt = $('goaltext'), k = `${g.a.id}|${Math.floor(g.v)}`;
+      if (gt._k !== k) { gt._k = k; gt.innerHTML = `Next goal: <span>${g.a.desc}</span> (${fmt(Math.floor(g.v))}/${fmt(g.goal)})`; }
+      $('goalfill').style.width = (g.f * 100).toFixed(1) + '%';
+    }
+  }
   const h = $('haul'), carried = Math.floor(s.carried);
   h.classList.toggle('busy', !!G.haul);
   h.classList.toggle('ready', !G.haul && s.carried >= st.capacity - 1e-6);
@@ -341,6 +355,7 @@ export function updateMeIcon() {
 const TITLES = { book: 'Collection Book', shop: 'Shop', upgrades: 'Upgrades', items: 'Tools', maps: 'Maps', skills: 'Skill Tree', daily: 'Daily Challenges', ranks: 'Top 100 Pickers', me: 'My Farmer' };
 
 export function initTabs() {
+  $('goalbar').onclick = () => openTab('daily', { tab: 'ach' });
   document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
   $('sheetclose').onclick = closeSheet;
 }
@@ -1541,6 +1556,20 @@ function panelShop({ focus, tab } = {}) {
       setText(row.querySelector('.bst'), left > 0 ? `Boost running: ${fmtTime(left)} left. Stacks up to ${SHOP.boost.maxHours} hours.` : `Stacks up to ${SHOP.boost.maxHours} hours.`);
       setHTML(btn, shop.adBusy ? '…' : `Watch<small>x${SHOP.boost.mult} ${px('cash')}</small>`);
       btn.classList.toggle('no', !adsAvailable() || !canBoost() || shop.adBusy);
+    });
+  }
+  // time skip for an ad: hours of earnings straight away
+  {
+    const row = el('div', 'row');
+    row.innerHTML = `<div class="ic">${px('daily', 'lg')}</div><div class="info"><b>Watch an ad: ${SHOP.skipHours} hours of earnings now</b><small class="skp"></small></div>`;
+    const btn = el('button', 'buy coin', '');
+    btn.onclick = () => act(watchSkipAd, btn);
+    row.appendChild(btn);
+    panes.coins.appendChild(row);
+    rows.push(() => {
+      setText(row.querySelector('.skp'), `About $${fmt(incomePerSec() * 3600 * SHOP.skipHours)} at your farm's pace.`);
+      setHTML(btn, shop.adBusy ? '…' : `Watch<small>${SHOP.skipHours}h ${px('cash')}</small>`);
+      btn.classList.toggle('no', !adsAvailable() || shop.adBusy);
     });
   }
   // starter pack: from farm 2 until bought

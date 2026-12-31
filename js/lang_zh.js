@@ -1157,6 +1157,12 @@ export const LANG_ZH = {
   "Your tools have stopped digging. Come back and haul it to the storehouse.": "你的工具不再挖了。快回来把篮子搬去仓库。",
   "Your daily gift is ready": "你的每日礼物准备好了",
   "A new gift is waiting in the Daily tab.": "每日标签里有一份新礼物在等你。",
+  "Next goal:": "下一个目标：",
+  "Long Nap": "长午睡",
+  "{0} hour of away time ({1} hours to start)": "{0} 小时离线时间（初始 {1} 小时）",
+  "Watch an ad: {0} hours of earnings now": "看广告：立刻获得 {0} 小时收益",
+  "About {0} at your farm's pace.": "按你农场的速度约为 {0}。",
+  "{0} hours of earnings added!": "已增加 {0} 小时收益！",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: '青苔', Whispering: '低语', Crimson: '赤红', Golden: '金色', Misty: '薄雾', Sleepy: '瞌睡', Thunder: '雷鸣', Emerald: '翡翠', Dusty: '尘土', Lonely: '孤独', Starlit: '星光', Crooked: '弯弯' },
   _noun: { Hollow: '山谷', Acres: '田野', Terrace: '梯田', Ridge: '山脊', Basin: '盆地', Glen: '幽谷', Commons: '公地', Bottoms: '洼地', Heath: '荒原', Orchard: '果园', Fen: '沼泽', Steppe: '草原' },

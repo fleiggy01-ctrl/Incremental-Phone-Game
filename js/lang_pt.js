@@ -1154,6 +1154,12 @@ export const LANG_PT = {
   "Your tools have stopped digging. Come back and haul it to the storehouse.": "Suas ferramentas pararam de cavar. Volte e leve a cesta até o celeiro.",
   "Your daily gift is ready": "Seu presente diário está pronto",
   "A new gift is waiting in the Daily tab.": "Um presente novo espera na aba Diárias.",
+  "Next goal:": "Próxima meta:",
+  "Long Nap": "Soneca longa",
+  "{0} hour of away time ({1} hours to start)": "{0} hora de tempo fora ({1} horas no início)",
+  "Watch an ad: {0} hours of earnings now": "Veja um anúncio: {0} horas de ganhos agora",
+  "About {0} at your farm's pace.": "Cerca de {0} no ritmo da sua fazenda.",
+  "{0} hours of earnings added!": "{0} horas de ganhos adicionadas!",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
