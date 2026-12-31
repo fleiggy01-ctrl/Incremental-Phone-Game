@@ -6,9 +6,9 @@
 // group is the same every time the game opens. Everything they do is worked out from the clock.
 // Stage 2 (launch): `service` below is swapped for Firebase (see FIREBASE.md). The calls stay the same:
 // join, members, send, vote, leave, deleteAccount. Only made-up member code lives in this file.
-import { CO, CO_BOOSTS, CO_PROFILES, CO_CURVE, HYBRID, HYBRID_MAX, CO_OUTFITS, CO_ADJ, CO_NAMES, CO_GROUP, weekOf, weekStart, LOOK_OPTS, TOOLS, UPGRADES, mapDef } from './data.js?v=60';
-import { G, recalc, newState, CO_FIELDS, onCoFarm, mainFarms, freshCoFarm, applyOffline, incomePerSec } from './state.js?v=60';
-import { rng, hashStr, aestDay } from './util.js?v=60';
+import { CO, CO_BOOSTS, CO_PROFILES, CO_CURVE, HYBRID, HYBRID_MAX, CO_OUTFITS, CO_ADJ, CO_NAMES, CO_GROUP, weekOf, weekStart, LOOK_OPTS, TOOLS, UPGRADES, mapDef } from './data.js?v=61';
+import { G, recalc, newState, CO_FIELDS, onCoFarm, mainFarms, freshCoFarm, applyOffline, incomePerSec } from './state.js?v=61';
+import { rng, hashStr, aestDay } from './util.js?v=61';
 
 const DAY = 86400e3;
 const dayStart = (d) => Date.UTC(2026, 0, 1) + d * DAY - 10 * 3600e3;   // AEST midnight of day d (util.js aestDay)
@@ -226,5 +226,6 @@ export function visitState(m) {
   recalc();
   const st = G.st;
   G.s = keepS; G.st = keepSt;
+  recalc();   // the visit's numbers must not leak into the player's (prices are shared in data.js)
   return { s, st, member: m };
 }

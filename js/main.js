@@ -1,33 +1,33 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost } from './data.js?v=60';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost } from './data.js?v=61';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
   startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, marketLeft,
   startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, awayCap,
-} from './state.js?v=60';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } from './sprites.js?v=60';
-import { dayPhase, drawDayNight } from './daynight.js?v=60';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=60';
-import { startTitle, stopTitle } from './title.js?v=60';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=60';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=60';
-import { initAlerts } from './alerts.js?v=60';
-import { celebrate, countUp, setCoinLanding, trophy, soilPuff, stepDigFx, drawDigFx, shakeOffset } from './fx.js?v=60';
+} from './state.js?v=61';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } from './sprites.js?v=61';
+import { dayPhase, drawDayNight } from './daynight.js?v=61';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=61';
+import { startTitle, stopTitle } from './title.js?v=61';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=61';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=61';
+import { initAlerts } from './alerts.js?v=61';
+import { celebrate, countUp, setCoinLanding, trophy, soilPuff, stepDigFx, drawDigFx, shakeOffset } from './fx.js?v=61';
 setCoinLanding(() => sfx.land());
-import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js?v=60';
-import { gameNames } from './names.js?v=60';
-import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=60';
-import { px, hydrateIcons } from './icons.js?v=60';
-import { sfx, unlockAudio, suspendAudio, resumeAudio, setMusicMood, ambient, setRain } from './audio.js?v=60';
-import { isNative, initNative, buzz, askForReview } from './native.js?v=60';
-import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=60';
-import { initCloud, uploadNow } from './cloud.js?v=60';
-import { scheduleReminders, cancelReminders } from './notify.js?v=60';
-import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=60';
-import { submitScore } from './leaderboard.js?v=60';
-import { numberInWords, fmt, fmtTime, clamp, dayKey } from './util.js?v=60';
-import { initCommune, coTick, endVisit, coPanelOpen, toggle as toggleCo } from './coui.js?v=60';
-import { frenzyLeft } from './commune.js?v=60';
+import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js?v=61';
+import { gameNames } from './names.js?v=61';
+import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=61';
+import { px, hydrateIcons } from './icons.js?v=61';
+import { sfx, unlockAudio, suspendAudio, resumeAudio, setMusicMood, ambient, setRain } from './audio.js?v=61';
+import { isNative, initNative, buzz, askForReview } from './native.js?v=61';
+import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=61';
+import { initCloud, uploadNow } from './cloud.js?v=61';
+import { scheduleReminders, cancelReminders } from './notify.js?v=61';
+import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=61';
+import { submitScore } from './leaderboard.js?v=61';
+import { numberInWords, fmt, fmtTime, clamp, dayKey } from './util.js?v=61';
+import { initCommune, coTick, endVisit, coPanelOpen, toggle as toggleCo } from './coui.js?v=61';
+import { frenzyLeft } from './commune.js?v=61';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -105,7 +105,9 @@ const HOP = 0.16; // a hand-dug plot hops for this long (seconds)
 const plotCenter = (i) => ({ x: GRID.x + (i % GRID.cols) * GRID.tile + GRID.tile / 2, y: GRID.y + Math.floor(i / GRID.cols) * GRID.tile + 8 });
 
 // numbers on the farm use the language's punctuation too (t() turns 3.20K into 3,20K in German)
-function floater(x, y, text, color = '#fff', life = 0.9, coin = false) { floaters.push({ x, y, text: /\d/.test(text) ? t(text) : text, color, life, max: life, coin }); }
+// vis: belongs to the member's farm being visited (animal pats). Each farm only shows its own floating text,
+// so your own farm's "+$" stays off the farm you are visiting.
+function floater(x, y, text, color = '#fff', life = 0.9, coin = false, vis = false) { floaters.push({ x, y, text: /\d/.test(text) ? t(text) : text, color, life, max: life, coin, vis }); }
 function popPotatoes(x, y, n) {
   for (let i = 0; i < n; i++) pops.push({ x, y, vx: (Math.random() - 0.5) * 50, vy: -40 - Math.random() * 40, life: 0.6 });
 }
@@ -130,6 +132,7 @@ function digPlot(i, hand = false) {
 // ---------- events from the rules layer ----------
 on((type, d) => {
   if (type === 'deliver') {
+    if (G.visit) return;   // visiting: your own farmer hauls quietly back home
     // starts at the roof line and rises over the roof, so the front of the farmhouse stays visible
     floater(DOOR.x, 20, `+$${fmt(d.cash)}`, '#8fe070', 1.4);
     sfx.deliver();
@@ -198,7 +201,7 @@ function renderFarm() {
     const p = plotCenter(i), h = plots[i].hop > 0 ? Math.round(Math.sin((1 - plots[i].hop / HOP) * Math.PI) * 2) : 0;
     drawPlot(ctx, p.x, p.y - h, plots[i].g, def.pal, time);
   }
-  if (golden) drawGolden(plotCenter(golden.i), golden.life);
+  if (golden && !G.visit) drawGolden(plotCenter(golden.i), golden.life);
 
   // item actors
   TOOLS.forEach((t, idx) => {
@@ -224,7 +227,7 @@ function renderFarm() {
   } else if (wk === 'sun') {
     ctx.fillStyle = `rgba(255,220,120,${(0.08 + 0.03 * Math.sin(time * 2)).toFixed(3)})`; ctx.fillRect(-view.ox, -view.oy, view.cw, view.ch);
   }
-  if (merchant) drawMerchant();
+  if (merchant && !G.visit) drawMerchant();
   // time of day (Settings > Day and night)
   if (s.settings.daynight !== false) {
     const ph = dayPhase();
@@ -233,9 +236,10 @@ function renderFarm() {
   }
 
   // effects
-  drawDigFx(ctx);
-  for (const p of pops) p.coin ? drawCoin(ctx, p.x, p.y) : drawPotato(ctx, Math.round(p.x), Math.round(p.y));
+  if (!G.visit) drawDigFx(ctx);
+  for (const p of pops) if (!G.visit) p.coin ? drawCoin(ctx, p.x, p.y) : drawPotato(ctx, Math.round(p.x), Math.round(p.y));
   for (const f of floaters) {
+    if (!!f.vis !== !!G.visit) continue;
     ctx.globalAlpha = clamp(f.life / (f.max * 0.5), 0, 1);
     const w = drawPixelText(ctx, f.text, f.x, f.y, f.color);
     if (f.coin) drawCoin(ctx, f.x + w / 2 + 4, f.y - 4);
@@ -243,7 +247,7 @@ function renderFarm() {
   ctx.globalAlpha = 1;
   // cash boosts (ad boost x2, Market Rush x3): the total multiplier and the time until the first one ends
   const bl = boostLeft(), ml = marketLeft();
-  if ((bl > 0 || ml > 0) && rushLeft() <= 0) {
+  if ((bl > 0 || ml > 0) && rushLeft() <= 0 && !G.visit) {
     const left = Math.min(...[bl, ml].filter((x) => x > 0)), mult = (bl > 0 ? SHOP.boost.mult : 1) * (ml > 0 ? SHOP.coinBoosts[0].mult : 1);
     const h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60), sec = Math.floor(left % 60);
     drawPixelText(ctx, `${t('CASH')} X${mult}  ${h ? h + ':' + String(m).padStart(2, '0') : m}:${String(sec).padStart(2, '0')}`, W / 2, GRID.y - 3, '#9aff7a', '#103a10');
@@ -254,7 +258,7 @@ function renderFarm() {
     const m = Math.floor(fl / 60), sec = Math.floor(fl % 60);
     drawPixelText(ctx, `${t('TOOLS')} X2  ${m}:${String(sec).padStart(2, '0')}`, W / 2, GRID.y - ((bl > 0 || ml > 0) ? 11 : 3), '#ffd84a', '#3a2000');
   }
-  const rl = rushLeft();
+  const rl = G.visit ? 0 : rushLeft();
   if (rl > 0) {
     drawPixelText(ctx, `${t('GOLDEN RUSH')} X${GOLDEN.mult}  ${Math.ceil(rl)}S`, W / 2, GRID.y - 3, Math.floor(time * 4) % 2 ? '#ffe060' : '#ffffff', '#3a2000');
   }
@@ -319,6 +323,19 @@ function drawGolden(p, life) {
 
 function drawFarmer() {
   const s = G.s;
+  if (G.visit) {
+    const fx = HOME.x - 8, fy = 36, tx = DOOR.x - 8, ty = 28, TRIP = 5, REST = 3, c = time % (TRIP + REST);
+    if (c < TRIP) {
+      const p = c / TRIP, out = p < 0.5, k = out ? p * 2 : (p - 0.5) * 2, facing = out ? 1 : -1;
+      const x = out ? fx + (tx - fx) * k : tx + (fx - tx) * k, y = out ? fy + (ty - fy) * k : ty + (fy - ty) * k;
+      drawPet(ctx, s.look.pet, x - facing * 11, y + 24, time * 1.6, facing);
+      drawPlayer(ctx, s.look, x, y, { frame: Math.floor(time * 8) % 4, carry: out ? 0.6 : 0, facing });
+    } else {
+      drawPet(ctx, s.look.pet, fx - 11, fy + 24, time * 0.5, 1);
+      drawPlayer(ctx, s.look, fx, fy, { frame: 0, carry: (c - TRIP) / REST * 0.6, facing: 1 });
+    }
+    return;
+  }
   const carry = s.carried > 0 ? s.carried / G.st.capacity : 0;
   const fx = HOME.x - 8, fy = 36, tx = DOOR.x - 8, ty = 28;
   if (G.haul) {
@@ -480,8 +497,12 @@ function toGame(e) {
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   unlockAudio();
-  if (G.visit) return;   // someone else's farm: look, don't touch
   const p = toGame(e);
+  if (G.visit) {   // someone else's farm: pat the animals, nothing else
+    const a = !inField(p) && patAt(p.x, p.y);
+    if (a) { floater(a.x, a.y - 14, '♥', '#ff6a9a', 1.1, false, true); sfx.buy(); buzz('light'); }
+    return;
+  }
   if (merchant && p.x >= MERCH_X - 4 && p.x <= MERCH_X + 22 && p.y >= MERCH_Y - 30 && p.y <= MERCH_Y + 3) { tapMerchant(); return; }
   if (!inField(p)) {
     const a = patAt(p.x, p.y);
@@ -831,7 +852,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '60';
+const BUILD = '61';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

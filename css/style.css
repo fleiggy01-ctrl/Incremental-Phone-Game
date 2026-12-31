@@ -587,10 +587,10 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
 /* the Commune farm: the farm bar turns blue so it is clear which farm this is */
 #app.cofarm #mapbar { background: rgba(40, 90, 160, .55); }
 /* visiting another member's farm */
-#visitbar { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 3; display: flex; align-items: center; gap: 8px; background: rgba(42, 26, 16, .88); color: var(--cream); clip-path: var(--notch); padding: 6px 8px; font-weight: 800; }
+#visitbar { margin: 6px 8px; min-height: 46px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; background: rgba(42, 26, 16, .88); color: var(--cream); clip-path: var(--notch); padding: 6px 8px; font-weight: 800; }
 #visitbar span { flex: 1; }
 #visitbar button { background: var(--green); color: var(--cream); clip-path: var(--notch); padding: 6px 14px; font-weight: 800; text-shadow: 1px 1px 0 var(--outline); }
-#app.visiting #haul, #app.visiting #goalbar { visibility: hidden; }
+#app.visiting #haul, #app.visiting #goalbar { display: none; }
 #cobtn { position: relative; }
 #cobtn .alert { top: -7px; right: -7px; }
 #cobtn { clip-path: none; }
