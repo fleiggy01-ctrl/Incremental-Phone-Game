@@ -1153,6 +1153,12 @@ export const LANG_KO = {
   "Your tools have stopped digging. Come back and haul it to the storehouse.": "도구가 캐기를 멈췄어요. 돌아와서 바구니를 창고로 운반하세요.",
   "Your daily gift is ready": "오늘의 선물이 준비됐어요",
   "A new gift is waiting in the Daily tab.": "새 선물이 매일 탭에서 기다리고 있어요.",
+  "Next goal:": "다음 목표:",
+  "Long Nap": "긴 낮잠",
+  "{0} hour of away time ({1} hours to start)": "{0}시간 자리 비움 ({1}시간에서 시작)",
+  "Watch an ad: {0} hours of earnings now": "광고 보기: 지금 {0}시간 수익",
+  "About {0} at your farm's pace.": "농장 속도로 약 {0}이에요.",
+  "{0} hours of earnings added!": "{0}시간 수익이 추가됐어요!",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: "이끼 낀", Whispering: "속삭이는", Crimson: "진홍빛", Golden: "황금빛", Misty: "안개 낀", Sleepy: "졸린", Thunder: "천둥", Emerald: "에메랄드", Dusty: "먼지 낀", Lonely: "외로운", Starlit: "별빛", Crooked: "구불구불" },
   _noun: { Hollow: "골짜기", Acres: "에이커", Terrace: "계단밭", Ridge: "산등성이", Basin: "분지", Glen: "계곡", Commons: "공유지", Bottoms: "저지대", Heath: "황야", Orchard: "과수원", Fen: "늪지", Steppe: "초원" },

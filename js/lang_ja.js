@@ -1153,6 +1153,12 @@ export const LANG_JA = {
   "Your tools have stopped digging. Come back and haul it to the storehouse.": "道具が掘るのをやめました。もどって、かごを倉庫へ運びましょう。",
   "Your daily gift is ready": "毎日のプレゼントが届きました",
   "A new gift is waiting in the Daily tab.": "新しいプレゼントが「毎日」タブで待っています。",
+  "Next goal:": "次の目標:",
+  "Long Nap": "ながいおひるね",
+  "{0} hour of away time ({1} hours to start)": "{0} 時間ぶんの留守時間(はじめは {1} 時間)",
+  "Watch an ad: {0} hours of earnings now": "広告を見る: {0} 時間ぶんの収入を今すぐ",
+  "About {0} at your farm's pace.": "農場のペースで約 {0} です。",
+  "{0} hours of earnings added!": "{0} 時間ぶんの収入を追加しました!",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",

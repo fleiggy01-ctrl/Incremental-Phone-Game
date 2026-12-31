@@ -566,6 +566,13 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
 /* the "something went wrong" screen */
 #crash { position: absolute; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: rgba(20, 12, 6, .82); }
 #crash .card { max-width: 340px; }
+
+/* ---------- "Next goal" bar (under the map bar): the nearest achievement, tap for the list ---------- */
+#goalbar { position: relative; display: block; margin: 0 8px 2px; padding: 2px 8px; border: 0; background: rgba(42, 26, 16, .35); color: var(--cream);
+  font-size: 11px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; clip-path: var(--notch); text-shadow: 1px 1px 0 var(--outline); }
+#goalbar[hidden] { display: none; }
+#goalbar #goaltext { position: relative; z-index: 1; }
+#goalbar #goalfill { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--gold); }
 </style>
 </head>
 <body>
@@ -583,6 +590,7 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
         <span id="mapname">Home Garden</span>
         <div class="bar"><i id="mapfill"></i><em id="mappct">0%</em></div>
       </div>
+      <button id="goalbar" type="button" hidden><span id="goaltext"></span><i id="goalfill"></i></button>
       <div id="canvaswrap"><canvas id="game" width="192" height="300" role="button" aria-label="Potato field. Tap to dig."></canvas><button id="rushad" type="button" hidden>Watch an ad: +60s Golden Rush</button></div>
       <button id="haul" type="button"><i id="haulfill"></i><span id="haulicon" data-icon="basket"></span><span id="haultext">Basket empty</span></button>
       <div id="toasts" aria-live="polite"></div>
@@ -613,7 +621,7 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '50';</script>
+  <script>window.SPUD_BUILD = '52';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -1871,6 +1879,12 @@ const LANG_ES = {
   "Your tools have stopped digging. Come back and haul it to the storehouse.": "Tus herramientas dejaron de cavar. Vuelve y llévala al almacén.",
   "Your daily gift is ready": "Tu regalo diario está listo",
   "A new gift is waiting in the Daily tab.": "Un regalo nuevo te espera en la pestaña Diario.",
+  "Next goal:": "Próxima meta:",
+  "Long Nap": "Siesta larga",
+  "{0} hour of away time ({1} hours to start)": "{0} hora de tiempo fuera ({1} horas al inicio)",
+  "Watch an ad: {0} hours of earnings now": "Mira un anuncio: {0} horas de ganancias ya",
+  "About {0} at your farm's pace.": "Unos {0} al ritmo de tu granja.",
+  "{0} hours of earnings added!": "¡{0} horas de ganancias añadidas!",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
@@ -3054,6 +3068,12 @@ const LANG_PT = {
   "Your tools have stopped digging. Come back and haul it to the storehouse.": "Suas ferramentas pararam de cavar. Volte e leve a cesta até o celeiro.",
   "Your daily gift is ready": "Seu presente diário está pronto",
   "A new gift is waiting in the Daily tab.": "Um presente novo espera na aba Diárias.",
+  "Next goal:": "Próxima meta:",
+  "Long Nap": "Soneca longa",
+  "{0} hour of away time ({1} hours to start)": "{0} hora de tempo fora ({1} horas no início)",
+  "Watch an ad: {0} hours of earnings now": "Veja um anúncio: {0} horas de ganhos agora",
+  "About {0} at your farm's pace.": "Cerca de {0} no ritmo da sua fazenda.",
+  "{0} hours of earnings added!": "{0} horas de ganhos adicionadas!",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
@@ -4241,6 +4261,12 @@ const LANG_DE = {
   "Your tools have stopped digging. Come back and haul it to the storehouse.": "Deine Geräte graben nicht mehr. Komm zurück und bring den Korb zum Lager.",
   "Your daily gift is ready": "Dein Tagesgeschenk ist bereit",
   "A new gift is waiting in the Daily tab.": "Ein neues Geschenk wartet im Tab Täglich.",
+  "Next goal:": "Nächstes Ziel:",
+  "Long Nap": "Langer Schlaf",
+  "{0} hour of away time ({1} hours to start)": "{0} Stunde Abwesenheit ({1} Stunden am Anfang)",
+  "Watch an ad: {0} hours of earnings now": "Werbung ansehen: {0} Stunden Einnahmen sofort",
+  "About {0} at your farm's pace.": "Etwa {0} im Tempo deines Hofs.",
+  "{0} hours of earnings added!": "{0} Stunden Einnahmen hinzugefügt!",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },
@@ -5406,6 +5432,12 @@ const LANG_ID = {
   "Your tools have stopped digging. Come back and haul it to the storehouse.": "Alatmu berhenti menggali. Kembalilah dan angkut ke gudang.",
   "Your daily gift is ready": "Hadiah harianmu sudah siap",
   "A new gift is waiting in the Daily tab.": "Hadiah baru menunggu di tab Harian.",
+  "Next goal:": "Target berikut:",
+  "Long Nap": "Tidur Panjang",
+  "{0} hour of away time ({1} hours to start)": "{0} jam waktu pergi ({1} jam di awal)",
+  "Watch an ad: {0} hours of earnings now": "Tonton iklan: penghasilan {0} jam sekarang",
+  "About {0} at your farm's pace.": "Sekitar {0} dengan kecepatan ladangmu.",
+  "{0} hours of earnings added!": "Penghasilan {0} jam ditambahkan!",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
@@ -6579,6 +6611,12 @@ const LANG_RU = {
   "Your tools have stopped digging. Come back and haul it to the storehouse.": "Орудия перестали копать. Возвращайся и отвези корзину на склад.",
   "Your daily gift is ready": "Ежедневный подарок готов",
   "A new gift is waiting in the Daily tab.": "Новый подарок ждёт на вкладке «Сегодня».",
+  "Next goal:": "Следующая цель:",
+  "Long Nap": "Долгий сон",
+  "{0} hour of away time ({1} hours to start)": "{0} ч времени отсутствия (сначала {1} ч)",
+  "Watch an ad: {0} hours of earnings now": "Смотреть рекламу: заработок за {0} ч сразу",
+  "About {0} at your farm's pace.": "Примерно {0} в темпе твоей фермы.",
+  "{0} hours of earnings added!": "Заработок за {0} ч добавлен!",
   _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {
@@ -7770,6 +7808,12 @@ const LANG_HI = {
   "Your tools have stopped digging. Come back and haul it to the storehouse.": "आपके औज़ारों ने खोदना बंद कर दिया है। वापस आएँ और टोकरी को गोदाम तक ढोएँ।",
   "Your daily gift is ready": "आपका रोज़ का तोहफ़ा तैयार है",
   "A new gift is waiting in the Daily tab.": "रोज़ाना टैब में एक नया तोहफ़ा आपका इंतज़ार कर रहा है।",
+  "Next goal:": "अगला लक्ष्य:",
+  "Long Nap": "लंबी झपकी",
+  "{0} hour of away time ({1} hours to start)": "{0} घंटा दूर रहने का समय (शुरू में {1} घंटे)",
+  "Watch an ad: {0} hours of earnings now": "विज्ञापन देखें: अभी {0} घंटे की कमाई",
+  "About {0} at your farm's pace.": "आपके फ़ार्म की रफ़्तार से लगभग {0}।",
+  "{0} hours of earnings added!": "{0} घंटे की कमाई जुड़ गई!",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },
@@ -8960,6 +9004,12 @@ const LANG_JA = {
   "Your tools have stopped digging. Come back and haul it to the storehouse.": "道具が掘るのをやめました。もどって、かごを倉庫へ運びましょう。",
   "Your daily gift is ready": "毎日のプレゼントが届きました",
   "A new gift is waiting in the Daily tab.": "新しいプレゼントが「毎日」タブで待っています。",
+  "Next goal:": "次の目標:",
+  "Long Nap": "ながいおひるね",
+  "{0} hour of away time ({1} hours to start)": "{0} 時間ぶんの留守時間(はじめは {1} 時間)",
+  "Watch an ad: {0} hours of earnings now": "広告を見る: {0} 時間ぶんの収入を今すぐ",
+  "About {0} at your farm's pace.": "農場のペースで約 {0} です。",
+  "{0} hours of earnings added!": "{0} 時間ぶんの収入を追加しました!",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",
@@ -10132,6 +10182,12 @@ const LANG_KO = {
   "Your tools have stopped digging. Come back and haul it to the storehouse.": "도구가 캐기를 멈췄어요. 돌아와서 바구니를 창고로 운반하세요.",
   "Your daily gift is ready": "오늘의 선물이 준비됐어요",
   "A new gift is waiting in the Daily tab.": "새 선물이 매일 탭에서 기다리고 있어요.",
+  "Next goal:": "다음 목표:",
+  "Long Nap": "긴 낮잠",
+  "{0} hour of away time ({1} hours to start)": "{0}시간 자리 비움 ({1}시간에서 시작)",
+  "Watch an ad: {0} hours of earnings now": "광고 보기: 지금 {0}시간 수익",
+  "About {0} at your farm's pace.": "농장 속도로 약 {0}이에요.",
+  "{0} hours of earnings added!": "{0}시간 수익이 추가됐어요!",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: "이끼 낀", Whispering: "속삭이는", Crimson: "진홍빛", Golden: "황금빛", Misty: "안개 낀", Sleepy: "졸린", Thunder: "천둥", Emerald: "에메랄드", Dusty: "먼지 낀", Lonely: "외로운", Starlit: "별빛", Crooked: "구불구불" },
   _noun: { Hollow: "골짜기", Acres: "에이커", Terrace: "계단밭", Ridge: "산등성이", Basin: "분지", Glen: "계곡", Commons: "공유지", Bottoms: "저지대", Heath: "황야", Orchard: "과수원", Fen: "늪지", Steppe: "초원" },
@@ -11300,6 +11356,12 @@ const LANG_ZH = {
   "Your tools have stopped digging. Come back and haul it to the storehouse.": "你的工具不再挖了。快回来把篮子搬去仓库。",
   "Your daily gift is ready": "你的每日礼物准备好了",
   "A new gift is waiting in the Daily tab.": "每日标签里有一份新礼物在等你。",
+  "Next goal:": "下一个目标：",
+  "Long Nap": "长午睡",
+  "{0} hour of away time ({1} hours to start)": "{0} 小时离线时间（初始 {1} 小时）",
+  "Watch an ad: {0} hours of earnings now": "看广告：立刻获得 {0} 小时收益",
+  "About {0} at your farm's pace.": "按你农场的速度约为 {0}。",
+  "{0} hours of earnings added!": "已增加 {0} 小时收益！",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: '青苔', Whispering: '低语', Crimson: '赤红', Golden: '金色', Misty: '薄雾', Sleepy: '瞌睡', Thunder: '雷鸣', Emerald: '翡翠', Dusty: '尘土', Lonely: '孤独', Starlit: '星光', Crooked: '弯弯' },
   _noun: { Hollow: '山谷', Acres: '田野', Terrace: '梯田', Ridge: '山脊', Basin: '盆地', Glen: '幽谷', Commons: '公地', Bottoms: '洼地', Heath: '荒原', Orchard: '果园', Fen: '沼泽', Steppe: '草原' },
@@ -11682,6 +11744,7 @@ const SKILLS = [
   { id: 'L4', b: 'legend', name: 'Legendary Market', desc: 'Cash per potato x1.05 per level',    max: Infinity, base: 15, growth: 1.05, replant: true },
   { id: 'L5', b: 'legend', name: 'Farm Manager', desc: 'Buys upgrades and tools for you (switch it on or off in Upgrades)', max: 1, base: 100, growth: 1, replant: true },
   { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% Skill Coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
+  { id: 'f5', b: 'luck',  name: 'Long Nap',        desc: '+1 hour of away time (8 hours to start)', max: 16, base: 3, growth: 1.3, req: 'f3' },
 ];
 const skillCost = (s, lvl) => Math.min(1e300, Math.ceil(s.base * Math.pow(s.growth, lvl)));
 
@@ -11902,6 +11965,7 @@ const SHOP = {
   ],
   adCoins: 2,       // coins per rewarded ad
   adsPerDay: 10,    // daily cap on all rewarded ads together
+  skipHours: 2,     // time-skip ad: this many hours of earnings straight away
   boost: { mult: 2, hours: 4, maxHours: 8 }, // ad: double cash for 4 hours (stacks to 8)
   rushAdSec: 60,    // ad: add 60 s to a Golden Rush, once per rush
 };
@@ -12065,18 +12129,19 @@ function eventNow(now = Date.now()) {
 // ---- Achievements: one-time Skill Coin rewards ----
 // test(s, st, x): s = save, st = derived stats, x = { looks, allLooks, toolsOwned } computed by the game
 const big = (n) => (n < 1e6 ? n.toLocaleString('en') : fmt(n).replace('.00', ''));
-const A = (id, name, desc, coins, test) => ({ id, name, desc, coins, test });
+// prog(s, st, x) -> [value, goal]: how far along it is, for the "Next goal" bar (optional)
+const A = (id, name, desc, coins, test, prog) => ({ id, name, desc, coins, test, prog });
 const ACHIEVEMENTS = [
   ...[[1e3, 5], [1e6, 10], [1e9, 20], [1e12, 30], [1e18, 50], [1e24, 75], [1e30, 100]].map(([n, c], i) =>
-    A(`pick${i}`, ['First Harvest', 'Spud Millionaire', 'Billion-Spud Farmer', 'Trillion Tater', 'Potato Magnate', 'Tuber Tycoon', 'Potato Empire'][i], `Pick ${big(n)} potatoes in total`, c, (s) => s.total >= n)),
-  ...[[5, 10], [10, 20], [20, 30], [30, 50], [40, 75]].map(([n, c]) => A(`farm${n}`, `Farm ${n}`, `Reach farm ${n}`, c, (s) => Math.max(s.unlockedMax, s.bestMap || 0) + 1 >= n)),
-  ...[[1, 15], [10, 30], [25, 50], [50, 75], [100, 150]].map(([n, c]) => A(`replant${n}`, n === 1 ? 'Fresh Start' : `Replanted x${n}`, n === 1 ? 'Replant for the first time' : `Replant ${n} times`, c, (s) => (s.replants || 0) >= n)),
-  ...[[1e3, 5], [1e4, 15], [1e5, 40]].map(([n, c]) => A(`taps${n}`, ['Green Thumbs', 'Dirt Under the Nails', 'Iron Grip'][Math.log10(n) - 3], `Dig ${big(n)} times by hand`, c, (s) => s.taps >= n)),
-  ...[[10, 10], [100, 40]].map(([n, c]) => A(`coins${n}`, n === 10 ? 'Coin Finder' : 'Treasure Hunter', `Find ${n} hidden Skill Coins`, c, (s) => s.coinsFound >= n)),
-  ...[[7, 20], [30, 60]].map(([n, c]) => A(`streak${n}`, n === 7 ? 'Week of Work' : 'Month of Harvests', `Reach a ${n}-day daily challenge streak`, c, (s) => (s.bestStreak || 0) >= n)),
-  ...[[1, 10], [50, 40]].map(([n, c]) => A(`rush${n}`, n === 1 ? 'Gold Rush' : 'Golden Touch', n === 1 ? 'Start a Golden Rush' : `Start ${n} Golden Rushes`, c, (s) => (s.rushes || 0) >= n)),
+    A(`pick${i}`, ['First Harvest', 'Spud Millionaire', 'Billion-Spud Farmer', 'Trillion Tater', 'Potato Magnate', 'Tuber Tycoon', 'Potato Empire'][i], `Pick ${big(n)} potatoes in total`, c, (s) => s.total >= n, (s) => [s.total, n])),
+  ...[[5, 10], [10, 20], [20, 30], [30, 50], [40, 75]].map(([n, c]) => A(`farm${n}`, `Farm ${n}`, `Reach farm ${n}`, c, (s) => Math.max(s.unlockedMax, s.bestMap || 0) + 1 >= n, (s) => [Math.max(s.unlockedMax, s.bestMap || 0) + 1, n])),
+  ...[[1, 15], [10, 30], [25, 50], [50, 75], [100, 150]].map(([n, c]) => A(`replant${n}`, n === 1 ? 'Fresh Start' : `Replanted x${n}`, n === 1 ? 'Replant for the first time' : `Replant ${n} times`, c, (s) => (s.replants || 0) >= n, (s) => [s.replants || 0, n])),
+  ...[[1e3, 5], [1e4, 15], [1e5, 40]].map(([n, c]) => A(`taps${n}`, ['Green Thumbs', 'Dirt Under the Nails', 'Iron Grip'][Math.log10(n) - 3], `Dig ${big(n)} times by hand`, c, (s) => s.taps >= n, (s) => [s.taps, n])),
+  ...[[10, 10], [100, 40]].map(([n, c]) => A(`coins${n}`, n === 10 ? 'Coin Finder' : 'Treasure Hunter', `Find ${n} hidden Skill Coins`, c, (s) => s.coinsFound >= n, (s) => [s.coinsFound, n])),
+  ...[[7, 20], [30, 60]].map(([n, c]) => A(`streak${n}`, n === 7 ? 'Week of Work' : 'Month of Harvests', `Reach a ${n}-day daily challenge streak`, c, (s) => (s.bestStreak || 0) >= n, (s) => [Math.max(s.bestStreak || 0, (s.daily && s.daily.streak) || 0), n])),
+  ...[[1, 10], [50, 40]].map(([n, c]) => A(`rush${n}`, n === 1 ? 'Gold Rush' : 'Golden Touch', n === 1 ? 'Start a Golden Rush' : `Start ${n} Golden Rushes`, c, (s) => (s.rushes || 0) >= n, (s) => [s.rushes || 0, n])),
   A('tools', 'Full Toolshed', 'Own at least one of every tool', 75, (s, st, x) => x.toolsOwned),
-  A('looks', 'Dressed for Success', 'Unlock every look you can get by picking', 50, (s, st, x) => x.looks >= x.allLooks),
+  A('looks', 'Dressed for Success', 'Unlock every look you can get by picking', 50, (s, st, x) => x.looks >= x.allLooks, (s, st, x) => [x.looks, x.allLooks]),
   A('hauler', 'Hired Help', 'Hire the Hired Hauler', 5, (s) => (s.upg.hauler || 0) > 0),
 ];
 
@@ -12495,6 +12560,10 @@ function creditOfflineDouble(off) {
 
 // ---------- income (for gifts and trades) ----------
 // cash per second from tools plus about 3 hand digs a second, at least $1
+// how much time away counts: 8 hours, plus 1 hour per level of the Long Nap skill
+const awayCap = () => OFFLINE_CAP_SEC + 3600 * lvl(G.s.skills, 'f5');
+// time-skip ad: SHOP.skipHours hours of earnings now
+function creditSkip() { const cash = incomePerSec() * 3600 * SHOP.skipHours; G.s.cash += cash; return cash; }
 const incomePerSec = () => Math.max(1, (G.st.toolRate + G.st.handPower * 3) * valuePerPotato());
 
 // ---------- daily gift calendar ----------
@@ -12571,6 +12640,17 @@ function achState() {
   const x = achExtra();
   return ACHIEVEMENTS.map((a) => ({ a, done: !!a.test(G.s, G.st, x), claimed: !!(G.s.ach && G.s.ach[a.id]) }));
 }
+// The achievement closest to done (share of its goal) that isn't done yet, for the "Next goal" bar.
+function nextGoal() {
+  const x = achExtra();
+  let best = null;
+  for (const a of ACHIEVEMENTS) {
+    if (!a.prog || (G.s.ach && G.s.ach[a.id]) || a.test(G.s, G.st, x)) continue;
+    const [v, goal] = a.prog(G.s, G.st, x), f = Math.min(1, Math.max(0, v / goal));
+    if (!best || f > best.f) best = { a, v: Math.min(v, goal), goal, f };
+  }
+  return best;
+}
 const achClaimable = () => achState().filter((r) => r.done && !r.claimed).length;
 function claimAch(id) {
   const r = achState().find((x) => x.a.id === id);
@@ -12626,7 +12706,7 @@ function applyOffline(now = Date.now()) {
   const last = Number(s.lastSeen);
   s.lastSeen = now;
   if (!Number.isFinite(last)) return null;
-  const elapsed = Math.min(Math.max(0, (now - last) / 1000), OFFLINE_CAP_SEC);
+  const elapsed = Math.min(Math.max(0, (now - last) / 1000), awayCap());
   const rate = G.st.toolRate;
   if (elapsed < 60 || !(rate > 0)) return null;
   const eff = 0.5 + 0.15 * lvl(s.skills, 'f3');
@@ -12907,7 +12987,7 @@ function resetSave() {
   G.haul = null; sanitizeLook(); recalc(); mapState(0); G.ready = true;
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,prestigeTier,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,pauseTimers,resumeTimers,goldenUnlocked,suggestedUpgrade,seedsFor,replantReady,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,incomePerSec,calReady,calIndex,claimCal,startWeather,weatherNow,merchantDeal,managerOn,managerBuy,patAnimal,petDig,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,autosaves,saveSummary,exportCode,readCode,replaceSave,stopSaving,cleanHouse,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,RESET_KEEPS,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,prestigeTier,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,pauseTimers,resumeTimers,goldenUnlocked,suggestedUpgrade,seedsFor,replantReady,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,awayCap,creditSkip,incomePerSec,calReady,calIndex,claimCal,startWeather,weatherNow,merchantDeal,managerOn,managerBuy,patAnimal,petDig,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,nextGoal,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,autosaves,saveSummary,exportCode,readCode,replaceSave,stopSaving,cleanHouse,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,RESET_KEEPS,resetSave};
 })();
 const M_native = (() => {
 // Android app integration (Capacitor). Everything here is a no-op in a normal browser.
@@ -15276,7 +15356,7 @@ const M_shop = (() => {
 //   ad only ever plays after the player taps "Watch an ad".
 const { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId, productAvailable, isDaily, seasonWindow } = M_data;
 
-const { G, grantProducts, ownsProduct, creditCoinPurchase, firstDiscountAvailable, markFirstUsed, adsLeftToday, creditAdReward, useAd, creditJar, syncLedger, jarReady, addBoost, extendRush, creditOfflineDouble, } = M_state;
+const { G, grantProducts, ownsProduct, creditCoinPurchase, firstDiscountAvailable, markFirstUsed, adsLeftToday, creditAdReward, useAd, creditJar, syncLedger, jarReady, addBoost, extendRush, creditOfflineDouble, creditSkip, } = M_state;
 
 const { isNative } = M_native;
 
@@ -15517,6 +15597,7 @@ async function rewardedAd(reward, notFinished = 'Watch the whole ad to get the r
 const watchAd = () => rewardedAd(() => ({ coins: creditAdReward() }), 'Watch the whole ad to earn Skill Coins.');
 const watchBoostAd = () => rewardedAd(() => (useAd() ? (addBoost(), { message: `Cash x${SHOP.boost.mult}! Your boost is running.` }) : {}));
 const watchRushAd = () => rewardedAd(() => (useAd() && extendRush() ? { message: `Golden Rush +${SHOP.rushAdSec} seconds!` } : {}));
+const watchSkipAd = () => rewardedAd(() => (useAd() ? { cash: creditSkip(), message: `${SHOP.skipHours} hours of earnings added!` } : {}));
 const watchOfflineAd = (off) => rewardedAd(() => (useAd() ? { cash: creditOfflineDouble(off) } : {}));
 const adsAvailable = () => isNative && shop.consentOk && adsLeftToday() > 0;
 
@@ -15534,7 +15615,7 @@ async function adPrivacyOptions() {
   try { await AdMob.showPrivacyOptionsForm(); return true; } catch (e) { return false; }
 }
 
-return {REVENUECAT_API_KEY,ADMOB_REWARDED_UNIT,ADS_TESTING,onShopChange,shop,shopNow,purchaseErrorMessage,initShop,setShopToast,priceOf,buy,coinPackProduct,restorePurchases,initAds,watchAd,watchBoostAd,watchRushAd,watchOfflineAd,adsAvailable,supportId,adPrivacyOptions};
+return {REVENUECAT_API_KEY,ADMOB_REWARDED_UNIT,ADS_TESTING,onShopChange,shop,shopNow,purchaseErrorMessage,initShop,setShopToast,priceOf,buy,coinPackProduct,restorePurchases,initAds,watchAd,watchBoostAd,watchRushAd,watchSkipAd,watchOfflineAd,adsAvailable,supportId,adPrivacyOptions};
 })();
 const M_cloud = (() => {
 // Cloud saves through Google Play Games (Android app only).
@@ -16227,7 +16308,7 @@ const M_ui = (() => {
 // DOM side: HUD, tabs, panels, character creator, modals.
 const { GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS: O, TUNE_MAX, COIN_CHANCE, MILESTONES, mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS, seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily, } = M_data;
 
-const { G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress, claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday, replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade, boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult, calReady, calIndex, claimCal, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary, } = M_state;
+const { G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress, claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday, replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade, boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, nextGoal, claimAch, replantMult, calReady, calIndex, claimCal, incomePerSec, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary, } = M_state;
 
 const { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } = M_util;
 
@@ -16251,7 +16332,7 @@ const { px, portraitURL } = M_icons;
 
 const { isNative, buzz, applySystemBars } = M_native;
 
-const { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } = M_shop;
+const { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } = M_shop;
 
 const { sfx, applyVolumes, unlockAudio } = M_audio;
 
@@ -16424,6 +16505,7 @@ function statText(e, txt) {
   e.classList.toggle('xlong', txt.length >= 7);
 }
 setCoinRefresh(() => statText($('coins'), fmt(coinDisplay(G.s.coins))));
+let goalAt = -1e9;
 function updateHud() {
   const s = G.s, st = G.st;
   const def = mapDef(s.map), pct = Math.min(100, mapProgress(s.map) * 100);
@@ -16435,6 +16517,19 @@ function updateHud() {
   if ($('mapfill')._w !== pctTxt) { $('mapfill')._w = pctTxt; $('mapfill').style.width = pctTxt + '%'; }
   const clears = mapState(s.map).clears;
   setText($('mappct'), `${pctTxt}%${clears ? ` · cleared ${clears}x` : ''}`);
+  // "Next goal": the nearest achievement, refreshed every 2 seconds (after the guided start)
+  const now = performance.now();
+  if (now - goalAt > 2000) {
+    goalAt = now;
+    const g = s.tut >= 99 ? nextGoal() : null, gb = $('goalbar');
+    gb.hidden = !g;
+    if (g) {
+      // separate pieces, so the achievement's own (already translated) text is reused
+      const gt = $('goaltext'), k = `${g.a.id}|${Math.floor(g.v)}`;
+      if (gt._k !== k) { gt._k = k; gt.innerHTML = `Next goal: <span>${g.a.desc}</span> (${fmt(Math.floor(g.v))}/${fmt(g.goal)})`; }
+      $('goalfill').style.width = (g.f * 100).toFixed(1) + '%';
+    }
+  }
   const h = $('haul'), carried = Math.floor(s.carried);
   h.classList.toggle('busy', !!G.haul);
   h.classList.toggle('ready', !G.haul && s.carried >= st.capacity - 1e-6);
@@ -16573,6 +16668,7 @@ function updateMeIcon() {
 const TITLES = { book: 'Collection Book', shop: 'Shop', upgrades: 'Upgrades', items: 'Tools', maps: 'Maps', skills: 'Skill Tree', daily: 'Daily Challenges', ranks: 'Top 100 Pickers', me: 'My Farmer' };
 
 function initTabs() {
+  $('goalbar').onclick = () => openTab('daily', { tab: 'ach' });
   document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
   $('sheetclose').onclick = closeSheet;
 }
@@ -17775,6 +17871,20 @@ function panelShop({ focus, tab } = {}) {
       btn.classList.toggle('no', !adsAvailable() || !canBoost() || shop.adBusy);
     });
   }
+  // time skip for an ad: hours of earnings straight away
+  {
+    const row = el('div', 'row');
+    row.innerHTML = `<div class="ic">${px('daily', 'lg')}</div><div class="info"><b>Watch an ad: ${SHOP.skipHours} hours of earnings now</b><small class="skp"></small></div>`;
+    const btn = el('button', 'buy coin', '');
+    btn.onclick = () => act(watchSkipAd, btn);
+    row.appendChild(btn);
+    panes.coins.appendChild(row);
+    rows.push(() => {
+      setText(row.querySelector('.skp'), `About $${fmt(incomePerSec() * 3600 * SHOP.skipHours)} at your farm's pace.`);
+      setHTML(btn, shop.adBusy ? '…' : `Watch<small>${SHOP.skipHours}h ${px('cash')}</small>`);
+      btn.classList.toggle('no', !adsAvailable() || shop.adBusy);
+    });
+  }
   // starter pack: from farm 2 until bought
   {
     const sp = SHOP.starter;
@@ -17935,7 +18045,7 @@ const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
 const { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost } = M_data;
 
-const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, OFFLINE_CAP_SEC, } = M_state;
+const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, awayCap, } = M_state;
 
 const { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } = M_sprites;
 
@@ -18667,10 +18777,11 @@ function remind() {
   const s = G.s, st = G.st, now = Date.now();
   if (!s.settings.notify) return;
   const list = [];
-  if (st.hauler) list.push({ at: now + OFFLINE_CAP_SEC * 1000, title: 'Your farm has been busy!', body: 'Your tools have been digging for 8 hours. Come back and spend it.' });
+  const cap = awayCap();
+  if (st.hauler) list.push({ at: now + cap * 1000, title: 'Your farm has been busy!', body: `Your tools have been digging for ${Math.round(cap / 3600)} hours. Come back and spend it.` });
   else if (st.toolRate > 0) {
     const eff = 0.5 + 0.15 * ((s.skills && s.skills.f3) || 0), left = Math.max(0, st.capacity - s.carried);
-    list.push({ at: now + Math.min(left / (st.toolRate * eff), OFFLINE_CAP_SEC) * 1000, title: 'Your basket is full', body: 'Your tools have stopped digging. Come back and haul it to the storehouse.' });
+    list.push({ at: now + Math.min(left / (st.toolRate * eff), cap) * 1000, title: 'Your basket is full', body: 'Your tools have stopped digging. Come back and haul it to the storehouse.' });
   }
   const d = new Date(); d.setHours(10, 0, 0, 0);
   if (!calReady() || d.getTime() < now) d.setDate(d.getDate() + 1);
@@ -18744,7 +18855,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '50';
+const BUILD = '52';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

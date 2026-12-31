@@ -1153,6 +1153,12 @@ export const LANG_RU = {
   "Your tools have stopped digging. Come back and haul it to the storehouse.": "Орудия перестали копать. Возвращайся и отвези корзину на склад.",
   "Your daily gift is ready": "Ежедневный подарок готов",
   "A new gift is waiting in the Daily tab.": "Новый подарок ждёт на вкладке «Сегодня».",
+  "Next goal:": "Следующая цель:",
+  "Long Nap": "Долгий сон",
+  "{0} hour of away time ({1} hours to start)": "{0} ч времени отсутствия (сначала {1} ч)",
+  "Watch an ad: {0} hours of earnings now": "Смотреть рекламу: заработок за {0} ч сразу",
+  "About {0} at your farm's pace.": "Примерно {0} в темпе твоей фермы.",
+  "{0} hours of earnings added!": "Заработок за {0} ч добавлен!",
   _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {

@@ -1153,6 +1153,12 @@ export const LANG_ID = {
   "Your tools have stopped digging. Come back and haul it to the storehouse.": "Alatmu berhenti menggali. Kembalilah dan angkut ke gudang.",
   "Your daily gift is ready": "Hadiah harianmu sudah siap",
   "A new gift is waiting in the Daily tab.": "Hadiah baru menunggu di tab Harian.",
+  "Next goal:": "Target berikut:",
+  "Long Nap": "Tidur Panjang",
+  "{0} hour of away time ({1} hours to start)": "{0} jam waktu pergi ({1} jam di awal)",
+  "Watch an ad: {0} hours of earnings now": "Tonton iklan: penghasilan {0} jam sekarang",
+  "About {0} at your farm's pace.": "Sekitar {0} dengan kecepatan ladangmu.",
+  "{0} hours of earnings added!": "Penghasilan {0} jam ditambahkan!",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {

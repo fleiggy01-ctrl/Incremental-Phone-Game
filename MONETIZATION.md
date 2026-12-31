@@ -46,7 +46,7 @@ outfit/seasonal pieces are not sold separately.
 pack has been bought once (any price), then offers the normal product. This is remembered on the device
 and in RevenueCat's records for that install.
 
-**Rewarded ads:** 2 Skill Coins per ad, up to 10 per day (`SHOP.adCoins`, `SHOP.adsPerDay` in `js/data.js`).
+**Rewarded ads** (all share a limit of 10 a day, `SHOP.adsPerDay` in `js/data.js`): 2 Skill Coins (`SHOP.adCoins`), cash x2 for 4 hours, 2 hours of earnings straight away (`SHOP.skipHours`), doubled welcome-back earnings, and +60 seconds of Golden Rush.
 
 ## 1. Google Play Console
 

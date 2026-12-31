@@ -553,3 +553,10 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
 /* the "something went wrong" screen */
 #crash { position: absolute; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: rgba(20, 12, 6, .82); }
 #crash .card { max-width: 340px; }
+
+/* ---------- "Next goal" bar (under the map bar): the nearest achievement, tap for the list ---------- */
+#goalbar { position: relative; display: block; margin: 0 8px 2px; padding: 2px 8px; border: 0; background: rgba(42, 26, 16, .35); color: var(--cream);
+  font-size: 11px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; clip-path: var(--notch); text-shadow: 1px 1px 0 var(--outline); }
+#goalbar[hidden] { display: none; }
+#goalbar #goaltext { position: relative; z-index: 1; }
+#goalbar #goalfill { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--gold); }

@@ -2,8 +2,8 @@
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
-} from './data.js?v=50';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=50';
+} from './data.js?v=52';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=52';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -398,6 +398,10 @@ export function creditOfflineDouble(off) {
 
 // ---------- income (for gifts and trades) ----------
 // cash per second from tools plus about 3 hand digs a second, at least $1
+// how much time away counts: 8 hours, plus 1 hour per level of the Long Nap skill
+export const awayCap = () => OFFLINE_CAP_SEC + 3600 * lvl(G.s.skills, 'f5');
+// time-skip ad: SHOP.skipHours hours of earnings now
+export function creditSkip() { const cash = incomePerSec() * 3600 * SHOP.skipHours; G.s.cash += cash; return cash; }
 export const incomePerSec = () => Math.max(1, (G.st.toolRate + G.st.handPower * 3) * valuePerPotato());
 
 // ---------- daily gift calendar ----------
@@ -474,6 +478,17 @@ export function achState() {
   const x = achExtra();
   return ACHIEVEMENTS.map((a) => ({ a, done: !!a.test(G.s, G.st, x), claimed: !!(G.s.ach && G.s.ach[a.id]) }));
 }
+// The achievement closest to done (share of its goal) that isn't done yet, for the "Next goal" bar.
+export function nextGoal() {
+  const x = achExtra();
+  let best = null;
+  for (const a of ACHIEVEMENTS) {
+    if (!a.prog || (G.s.ach && G.s.ach[a.id]) || a.test(G.s, G.st, x)) continue;
+    const [v, goal] = a.prog(G.s, G.st, x), f = Math.min(1, Math.max(0, v / goal));
+    if (!best || f > best.f) best = { a, v: Math.min(v, goal), goal, f };
+  }
+  return best;
+}
 export const achClaimable = () => achState().filter((r) => r.done && !r.claimed).length;
 export function claimAch(id) {
   const r = achState().find((x) => x.a.id === id);
@@ -529,7 +544,7 @@ export function applyOffline(now = Date.now()) {
   const last = Number(s.lastSeen);
   s.lastSeen = now;
   if (!Number.isFinite(last)) return null;
-  const elapsed = Math.min(Math.max(0, (now - last) / 1000), OFFLINE_CAP_SEC);
+  const elapsed = Math.min(Math.max(0, (now - last) / 1000), awayCap());
   const rate = G.st.toolRate;
   if (elapsed < 60 || !(rate > 0)) return null;
   const eff = 0.5 + 0.15 * lvl(s.skills, 'f3');

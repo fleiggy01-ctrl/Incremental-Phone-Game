@@ -1157,6 +1157,12 @@ export const LANG_DE = {
   "Your tools have stopped digging. Come back and haul it to the storehouse.": "Deine Geräte graben nicht mehr. Komm zurück und bring den Korb zum Lager.",
   "Your daily gift is ready": "Dein Tagesgeschenk ist bereit",
   "A new gift is waiting in the Daily tab.": "Ein neues Geschenk wartet im Tab Täglich.",
+  "Next goal:": "Nächstes Ziel:",
+  "Long Nap": "Langer Schlaf",
+  "{0} hour of away time ({1} hours to start)": "{0} Stunde Abwesenheit ({1} Stunden am Anfang)",
+  "Watch an ad: {0} hours of earnings now": "Werbung ansehen: {0} Stunden Einnahmen sofort",
+  "About {0} at your farm's pace.": "Etwa {0} im Tempo deines Hofs.",
+  "{0} hours of earnings added!": "{0} Stunden Einnahmen hinzugefügt!",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },
