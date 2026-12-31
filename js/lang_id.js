@@ -1164,6 +1164,9 @@ export const LANG_ID = {
   "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.": "Kentang Bibit membuat setiap gali, alat, dan keranjang jadi lebih kuat selamanya, jadi kamu cepat kembali ke sini dan melangkah lebih jauh. Koin Skill, skill, penampilan, dan pencapaian tetap kamu simpan.",
   "Show me": "Tunjukkan",
   "Not now": "Nanti saja",
+  "Open for {0} Skill Coins. A bigger jar each time.": "Buka dengan {0} Koin Skill. Toples makin besar tiap kali.",
+  "MAX": "MAKS",
+  "Unlocks by picking potatoes": "Terbuka dengan memanen kentang",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {

@@ -1164,6 +1164,9 @@ export const LANG_HI = {
   "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.": "बीज आलू हर खुदाई, औज़ार और टोकरी को हमेशा के लिए मज़बूत बना देते हैं, इसलिए आप जल्दी यहीं लौटेंगे और और आगे जाएँगे। हुनर सिक्के, हुनर, लुक और उपलब्धियाँ आपके पास रहेंगे।",
   "Show me": "दिखाइए",
   "Not now": "अभी नहीं",
+  "Open for {0} Skill Coins. A bigger jar each time.": "{0} हुनर सिक्कों में खोलें। हर बार बड़ी गुल्लक।",
+  "MAX": "मैक्स",
+  "Unlocks by picking potatoes": "आलू तोड़ने से खुलता है",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },

@@ -1164,6 +1164,9 @@ export const LANG_KO = {
   "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.": "씨감자는 캐기, 도구, 바구니를 영원히 더 강하게 해 줘요. 그래서 금방 여기로 돌아와 더 멀리 갈 수 있어요. 스킬 코인, 스킬, 모습, 업적은 그대로 남아요.",
   "Show me": "보여 주세요",
   "Not now": "나중에",
+  "Open for {0} Skill Coins. A bigger jar each time.": "스킬 코인 {0}개로 열기. 열 때마다 더 큰 저금통이 돼요.",
+  "MAX": "최대",
+  "Unlocks by picking potatoes": "감자를 캐면 열려요",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: "이끼 낀", Whispering: "속삭이는", Crimson: "진홍빛", Golden: "황금빛", Misty: "안개 낀", Sleepy: "졸린", Thunder: "천둥", Emerald: "에메랄드", Dusty: "먼지 낀", Lonely: "외로운", Starlit: "별빛", Crooked: "구불구불" },
   _noun: { Hollow: "골짜기", Acres: "에이커", Terrace: "계단밭", Ridge: "산등성이", Basin: "분지", Glen: "계곡", Commons: "공유지", Bottoms: "저지대", Heath: "황야", Orchard: "과수원", Fen: "늪지", Steppe: "초원" },

@@ -1164,6 +1164,9 @@ export const LANG_JA = {
   "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.": "種いもは、掘る力も道具もカゴも、ずっと強くしてくれます。だからすぐここに戻れて、もっと先へ進めます。スキルコイン、スキル、ルック、実績はそのまま残ります。",
   "Show me": "見てみる",
   "Not now": "あとで",
+  "Open for {0} Skill Coins. A bigger jar each time.": "スキルコイン {0} 枚で開ける。開けるたびにジャーが大きくなります。",
+  "MAX": "最大",
+  "Unlocks by picking potatoes": "じゃがいもを収穫すると解放",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",
