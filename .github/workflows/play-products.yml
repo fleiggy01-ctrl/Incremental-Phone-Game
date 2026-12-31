@@ -1,0 +1,39 @@
+# Creates or updates the in-app products in Google Play (tools/play-products.mjs). Run it by hand:
+# Actions > Play products > Run workflow. Leave "apply" off first to see what it would do.
+# Needs the repository secret PLAY_SERVICE_ACCOUNT_JSON (Settings > Secrets and variables > Actions):
+# the JSON key of a Google Cloud service account that has been invited to the app in Play Console. See MONETIZATION.md.
+name: Play products
+
+on:
+  workflow_dispatch:
+    inputs:
+      products:
+        description: 'Product IDs, comma separated, e.g. starter_pack,spud_jar (empty = all of them)'
+        required: false
+        default: ''
+      apply:
+        description: 'Really create them in Google Play (off = only show what would happen)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  products:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Create or update the products
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          ONLY: ${{ inputs.products }}
+          APPLY: ${{ inputs.apply }}
+        run: |
+          set -- 
+          if [ -n "$ONLY" ]; then set -- --only "$ONLY"; fi
+          if [ "$APPLY" = "true" ]; then set -- "$@" --apply; fi
+          node tools/play-products.mjs "$@"
