@@ -5,16 +5,16 @@ setup you do in the Google Play Console, RevenueCat and AdMob, and what to switc
 
 ## What is sold
 
-Product titles in the Play Console should say **Skill Coins** (e.g. "100 Skill Coins"), matching the game.
+Product titles in the Play Console should say **Skill Coins** (e.g. "120 Skill Coins"), matching the game.
 
 | Product ID | Type in Play Console | Price (AUD) | Gives |
 |---|---|---|---|
-| `coins_25` | Consumable | A$1.49 | 25 Skill Coins |
-| `coins_100` | Consumable | A$4.99 | 100 Skill Coins |
-| `coins_250` | Consumable | A$9.99 | 250 Skill Coins (+25%) |
-| `coins_560` | Consumable | A$19.99 | 560 Skill Coins (+40%) |
-| `coins_750` | Consumable | A$24.99 | 750 Skill Coins (+50%) |
-| `coins_1750` | Consumable | A$49.99 | 1750 Skill Coins (+75%) |
+| `coins_55` | Consumable | A$1.49 | 55 Skill Coins |
+| `coins_120` | Consumable | A$2.99 | 120 Skill Coins |
+| `coins_350` | Consumable | A$7.99 | 350 Skill Coins (+9% per dollar) |
+| `coins_760` | Consumable | A$15.99 | 760 Skill Coins (+18% per dollar) |
+| `coins_1650` | Consumable | A$32.99 | 1650 Skill Coins (+25% per dollar) |
+| `coins_4500` | Consumable | A$79.99 | 4500 Skill Coins (+40% per dollar) |
 | `coins_*_first` | Consumable | 10% off | First purchase of each pack |
 | `spud_jar` | Consumable | A$2.99 | Opens the Spud Jar: the Skill Coins it has collected (60 to open; 300 max, +50 and +10% bonus per opening) |
 | `starter_pack` | Non-consumable | A$4.99 | Cash per potato x2 forever + Golden straw hat; shown from farm 2 |
@@ -137,6 +137,6 @@ Every day at 00:00 AEST (UTC+10, all year) the shop swaps in one farm theme (A$4
 
 ## Value of Skill Coins (reviewed against AdVenture Capitalist, Idle Miner Tycoon, Egg, Inc.)
 
-- Early on, A$4.99 (100 coins) gives about x4 idle income, close to AdVenture Capitalist's value per dollar.
+- Coin packs (1 Jan): the ladder follows the usual store price points (US$0.99 to US$49.99 converted to AUD) and is sized against free play. An engaged free player earns about 60 Skill Coins a day, so A$2.99 (120) is about two days and A$7.99 (350) about a week; bigger packs give up to 40% more coins per dollar. After launch, Play Console price experiments can test these against a control price.
 - Free coins are deliberately generous (daily challenges, achievements, hidden coins): a casual player earns about a pack's worth a day. Coin packs are a helpful extra; most income is meant to come from cosmetics, themes, the Starter Pack and the Spud Jar. (Owner's choice: keep the game friendly.)
 - Legend skills cost 5% more per level and multiply by 1.05 per level, so a pack always buys a real boost late in the game.

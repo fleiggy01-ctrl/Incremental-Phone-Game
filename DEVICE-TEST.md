@@ -76,3 +76,4 @@ Send Kiro anything that looks wrong, with the phone model.
 ## Coin balance (1 Jan)
 - [ ] Dig until a hidden Skill Coin pays cash instead (after 20 hidden coins in a day). One message explains it, later finds just show "+$". The next day they pay coins again.
 - [ ] A daily challenge never pays more than 12 Skill Coins, even on a high farm with a long streak and Daily Grind.
+- [ ] Shop → Coins: six Skill Coin packs, 55 / 120 / 350 / 760 / 1650 / 4500, at A$1.49 / 2.99 / 7.99 / 15.99 / 32.99 / 79.99 (each 10% off the first time), with the Play prices shown on the buttons.
