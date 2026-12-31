@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=53';
-import { rng } from './util.js?v=53';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=54';
+import { rng } from './util.js?v=54';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -211,7 +211,6 @@ function buildPlayer(look, frame, carry) {
   }
   if (look.extra === 'shades') { R('#111', 4, 7, 3, 2); R('#111', 9, 7, 3, 2); R('#111', 7, 7, 2, 1); R('#5a6a8a', 4, 7, 1, 1); R('#5a6a8a', 9, 7, 1, 1); }
   if (look.extra === 'scarf') { R(acc, 4, 11, 8, 2); R(accD, 4, 12, 8, 1); R(acc, 10, 13, 2, 3); }
-  if (look.extra === 'bowtie') { R(acc, 5, 12, 2, 2); R(acc, 9, 12, 2, 2); R(accD, 7, 12, 2, 2); R(shade(acc, 0.35), 5, 12, 1, 1); R(shade(acc, 0.35), 9, 12, 1, 1); }
   if (look.extra === 'eyepatch') { R('#111', 3, 5, 10, 1); R('#111', 9, 6, 3, 3); R('#3a3a3a', 10, 7, 1, 1); }
   // daily shop extras
   switch (look.extra) {

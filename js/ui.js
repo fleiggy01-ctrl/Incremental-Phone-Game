@@ -3,28 +3,28 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=53';
+} from './data.js?v=54';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, nextGoal, claimAch, replantMult,
   calReady, calIndex, claimCal, incomePerSec, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
-} from './state.js?v=53';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=53';
-import { signCanvas } from './pixelfont.js?v=53';
-import { drawThemeSample } from './themes.js?v=53';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=53';
-import { LANGS, t, currentLang } from './i18n.js?v=53';
-import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=53';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=53';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=53';
-import { loadBoard } from './leaderboard.js?v=53';
-import { px, portraitURL } from './icons.js?v=53';
-import { isNative, buzz, applySystemBars } from './native.js?v=53';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=53';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=53';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=53';
+} from './state.js?v=54';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=54';
+import { signCanvas } from './pixelfont.js?v=54';
+import { drawThemeSample } from './themes.js?v=54';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=54';
+import { LANGS, t, currentLang } from './i18n.js?v=54';
+import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=54';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=54';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=54';
+import { loadBoard } from './leaderboard.js?v=54';
+import { px, portraitURL } from './icons.js?v=54';
+import { isNative, buzz, applySystemBars } from './native.js?v=54';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=54';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=54';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=54';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -888,7 +888,7 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
 
   const groups = [
     ['Farmer', 'body', O.body, 'chip'], ['Skin tone', 'skin', O.skin, 'sw'], ['Hair style', 'hair', O.hair, 'chip'],
-    ['Hair colour', 'hairColor', O.hairColor, 'sw'], ['Hat', 'hat', O.hat, 'chip'], ['Accent colour: hat band, scarf, bow tie & braid ties', 'hatColor', O.hatColor, 'sw'],
+    ['Hair colour', 'hairColor', O.hairColor, 'sw'], ['Hat', 'hat', O.hat, 'chip'], ['Accent colour: hat band, scarf & braid ties', 'hatColor', O.hatColor, 'sw'],
     ['Shirt', 'shirt', O.shirt, 'sw'], ['Shirt pattern', 'pattern', O.pattern, 'chip'], ['Overalls', 'overalls', O.overalls, 'sw'],
     ['Overalls length', 'length', O.length, 'chip'], ['Extras', 'extra', O.extra, 'chip'],
     ['Full outfit (replaces hat, shirt and overalls)', 'outfit', O.outfit, 'chip'], ['Farm theme', 'theme', O.theme, 'chip'],
@@ -900,7 +900,7 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
     const nm = unlockName(lookKey(key, o));
     return nm && nm !== lookKey(key, o) && !OLD_CHIPS.has(o) ? nm.replace(/ Farm$/, '').toLowerCase() : short;
   };
-  const chipText = (o) => ({ flowercrown: 'flower crown', tophat: 'top hat', none: 'none', bowtie: 'bow tie', eyepatch: 'eye patch', beach: 'beach', space: 'space farm', castle: 'castle farm', bees: 'bee farm' }[o] || o);
+  const chipText = (o) => ({ flowercrown: 'flower crown', tophat: 'top hat', none: 'none', eyepatch: 'eye patch', beach: 'beach', space: 'space farm', castle: 'castle farm', bees: 'bee farm' }[o] || o);
   const refreshers = [];
   for (const [label, key, opts, kind] of groups) {
     if (first && key !== 'body' && key !== 'skin') continue;
@@ -937,8 +937,8 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
     const refresh = () => {
       if (hint) {
         const lk = G.s.look;
-        const used = lk.outfit === 'none' && (DYED_HATS.has(lk.hat) || ['scarf', 'bowtie'].includes(lk.extra) || lk.hair === 'braids');
-        setText(hint, used ? '' : 'Nothing you are wearing uses this colour. Try a cap, beanie, bandana, scarf, bow tie or braids.');
+        const used = lk.outfit === 'none' && (DYED_HATS.has(lk.hat) || lk.extra === 'scarf' || lk.hair === 'braids');
+        setText(hint, used ? '' : 'Nothing you are wearing uses this colour. Try a cap, beanie, bandana, scarf or braids.');
         hint.hidden = used;
       }
       btns.forEach(({ b, val, o }) => {

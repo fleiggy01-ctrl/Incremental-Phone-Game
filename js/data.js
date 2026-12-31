@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=53';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=54';
 
 export const GAME = {
   name: 'Spudillion',
@@ -126,7 +126,7 @@ export const LOOK_OPTS = {
   pattern: ['plain', 'plaid', 'stripes'],
   overalls: CLOTH,
   length: ['long', 'short'],
-  extra: ['none', 'scarf', 'glasses', 'freckles', 'shades', 'bowtie', 'eyepatch', 'hearts', 'stars', 'monocle', 'moustache', 'facepaint', 'snorkel', 'headphones'],
+  extra: ['none', 'scarf', 'glasses', 'freckles', 'shades', 'eyepatch', 'hearts', 'stars', 'monocle', 'moustache', 'facepaint', 'snorkel', 'headphones'],
   // shop-only: a full outfit replaces hat, shirt and overalls; a theme decorates the farm
   outfit: ['none', 'astronaut', 'knight', 'beekeeper', 'santa', 'bunny', 'witch', 'beach'],
   theme: ['none', 'christmas', 'easter', 'halloween', 'summer', 'space', 'castle', 'bees',
@@ -214,7 +214,7 @@ export function unlockName(key) {
       pirate: 'Pirate hat', chef: "Chef's hat", wizard: 'Wizard hat', flowercrown: 'Flower crown', goldstraw: 'Golden straw hat', ...DAILY_HAT_NAMES }[v];
     case 'pattern': return `${cap(v)} shirt`;
     case 'length': return 'Short overalls';
-    case 'extra': return { scarf: 'Scarf', glasses: 'Glasses', freckles: 'Freckles', shades: 'Sunglasses', bowtie: 'Bow tie', eyepatch: 'Eye patch', ...DAILY_EXTRA_NAMES }[v];
+    case 'extra': return { scarf: 'Scarf', glasses: 'Glasses', freckles: 'Freckles', shades: 'Sunglasses', eyepatch: 'Eye patch', ...DAILY_EXTRA_NAMES }[v];
     case 'outfit': return { astronaut: 'Astronaut outfit', knight: 'Knight armour', beekeeper: 'Beekeeper suit', santa: 'Santa suit', bunny: 'Easter bunny suit', witch: 'Witch costume', beach: 'Beach outfit' }[v];
     case 'theme': return { christmas: 'Snowy Christmas farm', easter: 'Easter egg farm', halloween: 'Halloween farm', summer: 'Summer sunflower farm', space: 'Space Farm', castle: 'Castle Farm', bees: 'Bee Farm', ...Object.fromEntries(DAILY_THEMES.map((t) => [t.theme, t.name])) }[v];
     default: return key;
@@ -316,7 +316,6 @@ export const SHOP = {
     { id: 'item_hat_flowercrown', name: 'Flower crown', grants: ['hat:flowercrown'], price: 'A$2.99' },
     { id: 'item_hair_galaxy', name: 'Galaxy hair colour', grants: ['hairColor:11'], price: 'A$2.99' },
     { id: 'item_hair_flame', name: 'Flame hair colour', grants: ['hairColor:12'], price: 'A$2.99' },
-    { id: 'item_bowtie', name: 'Bow tie', grants: ['extra:bowtie'], price: 'A$2.99' },
     { id: 'item_eyepatch', name: 'Eye patch', grants: ['extra:eyepatch'], price: 'A$2.99' },
   ],
   adCoins: 2,       // coins per rewarded ad

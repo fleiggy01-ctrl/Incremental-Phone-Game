@@ -1,9 +1,9 @@
 // Headless economy check: a simple bot plays and we print when each map unlocks.
 import assert from 'node:assert/strict';
-import * as D from '../js/data.js?v=53';
-import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=53';
-import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=53';
-import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN, cleanHouse, resetSave } from '../js/state.js?v=53';
+import * as D from '../js/data.js?v=54';
+import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=54';
+import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=54';
+import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN, cleanHouse, resetSave } from '../js/state.js?v=54';
 
 // data sanity
 for (let i = 0; i < 300; i++) {
@@ -24,10 +24,10 @@ console.log('look unlocks:', D.UNLOCKS.length, 'first at', D.UNLOCKS[0].at, 'las
 
 // cloud saves: decision rules, purchase merge and payload round trip
 {
-  G.s = newState(); G.iap = { owned: ['item_bowtie'], credited: ['GPA.1'], firstUsed: [], ads: { day: '2027-01-01', count: 3 } };
+  G.s = newState(); G.iap = { owned: ['item_eyepatch'], credited: ['GPA.1'], firstUsed: [], ads: { day: '2027-01-01', count: 3 } };
   G.s.total = 500; G.s.seenIntro = true;
   const round = parseCloud(cloudPayload());
-  assert.equal(round.total, 500); assert.deepEqual(round.iap.owned, ['item_bowtie']);
+  assert.equal(round.total, 500); assert.deepEqual(round.iap.owned, ['item_eyepatch']);
   assert.equal(parseCloud('not json'), null); assert.equal(parseCloud('{"save":5}'), null);
   assert.equal(decide(null, true), 'keep');
   assert.equal(decide({ total: 900 }, true), 'ask', 'cloud further along: ask');
@@ -35,10 +35,10 @@ console.log('look unlocks:', D.UNLOCKS.length, 'first at', D.UNLOCKS[0].at, 'las
   assert.equal(decide({ total: 900 }, false), 'restore', 'new phone: restore');
   assert.equal(decide({ total: 0 }, false), 'keep', 'empty cloud save is ignored');
   const m = mergeIap(G.iap, { owned: ['season_easter'], credited: ['GPA.2', 'GPA.1'], firstUsed: ['coins_100'], ads: { day: '2027-01-01', count: 5 } });
-  assert.deepEqual(m.owned.sort(), ['item_bowtie', 'season_easter']);
+  assert.deepEqual(m.owned.sort(), ['item_eyepatch', 'season_easter']);
   assert.deepEqual(m.credited.sort(), ['GPA.1', 'GPA.2'], 'credited orders combine so nothing is credited twice');
   assert.deepEqual(m.firstUsed, ['coins_100']); assert.equal(m.ads.count, 5);
-  assert.deepEqual(mergeIap(G.iap, null).owned, ['item_bowtie']);
+  assert.deepEqual(mergeIap(G.iap, null).owned, ['item_eyepatch']);
   loadIap();
   console.log('cloud save rules: ok');
 }
@@ -306,7 +306,7 @@ console.log('map', G.s.map, 'unlockedMax', G.s.unlockedMax, 'total', Math.round(
 
 // Long Nap (away time), the time-skip ad and the "Next goal" bar
 {
-  const S = await import('../js/state.js?v=53');
+  const S = await import('../js/state.js?v=54');
   G.s = newState(); recalc();
   assert.equal(S.awayCap(), 8 * 3600);
   G.s.skills.f5 = 16; assert.equal(S.awayCap(), 24 * 3600, 'Long Nap reaches 24 hours');
