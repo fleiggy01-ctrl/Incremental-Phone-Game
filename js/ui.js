@@ -3,28 +3,28 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=54';
+} from './data.js?v=55';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, nextGoal, claimAch, replantMult,
   calReady, calIndex, claimCal, incomePerSec, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
-} from './state.js?v=54';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=54';
-import { signCanvas } from './pixelfont.js?v=54';
-import { drawThemeSample } from './themes.js?v=54';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=54';
-import { LANGS, t, currentLang } from './i18n.js?v=54';
-import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=54';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=54';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=54';
-import { loadBoard } from './leaderboard.js?v=54';
-import { px, portraitURL } from './icons.js?v=54';
-import { isNative, buzz, applySystemBars } from './native.js?v=54';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=54';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=54';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=54';
+} from './state.js?v=55';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=55';
+import { signCanvas } from './pixelfont.js?v=55';
+import { drawThemeSample } from './themes.js?v=55';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=55';
+import { LANGS, t, currentLang } from './i18n.js?v=55';
+import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=55';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=55';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=55';
+import { loadBoard } from './leaderboard.js?v=55';
+import { px, portraitURL } from './icons.js?v=55';
+import { isNative, buzz, applySystemBars } from './native.js?v=55';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=55';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=55';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=55';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -948,7 +948,7 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
       b.classList.toggle('locked', locked);
       const premium = PREMIUM.has(lookKey(key, val));
       b.classList.toggle('premium', premium);
-      b.hidden = locked && premium && !productAvailable(PREMIUM.get(lookKey(key, val)), shopNow());
+      b.hidden = locked && premium && !productAvailable(PREMIUM.get(lookKey(key, val)), shopNow(), ownsProduct);
       // shop items: purple with a gold star and "Shop Exclusive"; picking unlocks: lock and potato count
       if (kind === 'chip') b.innerHTML = premium
         ? `${px('star')}${chipLabel(key, o)}${locked ? '<small>Shop Exclusive</small>' : ''}`
@@ -1500,7 +1500,7 @@ function panelShop({ focus, tab } = {}) {
         act(() => buy(item.id), btn);
       };
       rows.push(() => {
-        const owned = ownsProduct(item.id), now = shopNow(), onSale = productAvailable(item.id, now);
+        const owned = ownsProduct(item.id), now = shopNow(), onSale = productAvailable(item.id, now, ownsProduct);
         // daily offers only show on their day (owned ones live in the Me tab)
         row.hidden = isDaily(item.id) ? !onSale : !owned && !onSale;
         const ends = isDaily(item.id) ? dailyEnds(now) : timed && seasonWindow(item.id, now) && seasonWindow(item.id, now).end;
@@ -1513,14 +1513,14 @@ function panelShop({ focus, tab } = {}) {
     }
     if (empty) rows.push(() => { empty.hidden = shown.some((r) => !r.hidden); });
   };
-  const dailyTimer = (what) => {
+  const dailyTimer = (what, many = false) => {
     const t = el('div', 'note daily-timer');
-    rows.push(() => setText(t, `A new ${what} arrives in ${fmtCountdown(dailyEnds(shopNow()) - shopNow())} (midnight AEST).`));
+    rows.push(() => setText(t, many ? `New farmer items arrive in ${fmtCountdown(dailyEnds(shopNow()) - shopNow())} (midnight AEST). Items you own are never offered again.` : `A new ${what} arrives in ${fmtCountdown(dailyEnds(shopNow()) - shopNow())} (midnight AEST).`));
     return t;
   };
 
   // ---- Themes ----
-  section(panes.themes, "Today's theme", 'star', ROTATING_THEMES, 'Farm theme', null, dailyTimer('farm theme'));
+  section(panes.themes, "Today's theme", 'star', ROTATING_THEMES, 'Farm theme', 'You own every daily theme. Well done!', dailyTimer('farm theme'));
   section(panes.themes, 'Seasonal packs and holiday themes', 'star', [...SHOP.seasons, ...DATED_THEMES], 'Farm theme + outfit', 'These come to the Shop two weeks before their day: Lunar New Year, Easter, the Winter Solstice (21 June), Halloween, Summer (from 17 November) and Christmas.');
   section(panes.themes, 'Farm themes', 'star', SHOP.themes, 'Farm theme');
   // ---- Costumes ----
@@ -1629,7 +1629,7 @@ function panelShop({ focus, tab } = {}) {
     });
   }
   // ---- Farmer items ----
-  section(panes.items, "Today's item", 'star', DAILY_ITEMS, 'Farmer item', null, dailyTimer('farmer item'));
+  section(panes.items, "Today's items", 'star', DAILY_ITEMS, 'Farmer item', 'You own every daily item. Well done!', dailyTimer('farmer items', true));
   section(panes.items, 'Farmer items', 'star', SHOP.items, 'Wear it with any outfit');
 
   // restore + small print (every tab)

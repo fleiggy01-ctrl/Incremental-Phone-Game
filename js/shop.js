@@ -6,12 +6,12 @@
 //   collection MANUAL_ONLY, diagnostics off, ad tracking off.
 // - AdMob: non-personalised ads only (npa), Google's consent form where the law requires it, and an
 //   ad only ever plays after the player taps "Watch an ad".
-import { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId, productAvailable, isDaily, seasonWindow } from './data.js?v=54';
+import { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId, productAvailable, isDaily, seasonWindow } from './data.js?v=55';
 import {
   G, grantProducts, ownsProduct, creditCoinPurchase, firstDiscountAvailable, markFirstUsed,
   adsLeftToday, creditAdReward, useAd, creditJar, syncLedger, jarReady, addBoost, extendRush, creditOfflineDouble, creditSkip,
-} from './state.js?v=54';
-import { isNative } from './native.js?v=54';
+} from './state.js?v=55';
+import { isNative } from './native.js?v=55';
 
 // RevenueCat public SDK key. "test_" keys use RevenueCat's Test Store (no real money).
 // Before release, replace with the Google Play key from RevenueCat (starts with "goog_").
@@ -146,7 +146,7 @@ export async function buy(productId) {
     if (timed(productId)) {
       // check the offer against the server's clock right before paying
       try { const { customerInfo } = await Purchases.getCustomerInfo(); syncClock(customerInfo); } catch (e) { /* use the last known time */ }
-      if (!productAvailable(productId, shopNow())) return { ok: false, message: 'That offer has ended. Have a look at what is in the Shop today.' };
+      if (!productAvailable(productId, shopNow(), ownsProduct)) return { ok: false, message: 'That offer has ended. Have a look at what is in the Shop today.' };
     }
     const res = await Purchases.purchaseStoreProduct({ product });
     let coins = 0;

@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=54';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=55';
 
 export const GAME = {
   name: 'Spudillion',
@@ -265,10 +265,19 @@ const DAILY_HAIR = [13, 14, 15, 16, 17, 18, 19].map((i) => ({ id: `ditem_hair_${
 // Alternate hats with an extra or a hair colour so two days in a row never sell the same kind of thing.
 const EXTRA_OR_HAIR = DAILY_EXTRAS.flatMap((e, i) => [e, DAILY_HAIR[i]]);
 export const DAILY_ITEMS = DAILY_HATS.flatMap((h, i) => [h, EXTRA_OR_HAIR[i]]).map((it) => ({ ...it, price: 'A$2.99' }));
-// What's on sale on a given AEST day, and when today's offer ends.
-export const dailyTheme = (now = Date.now()) => ROTATION[((aestDay(now) % ROTATION.length) + ROTATION.length) % ROTATION.length];
+// What's on sale on a given AEST day, and when today's offers end.
+// `owns(id)` says whether the player already has a product: owned offers are skipped and the next one in the
+// rotation takes their place, so nobody is offered something they already bought.
+export const DAILY_ITEM_SLOTS = 3;   // farmer items on sale each day
+const mod = (a, n) => ((a % n) + n) % n;
+function pickDaily(list, start, n, owns) {
+  const out = [];
+  for (let k = 0; k < list.length && out.length < n; k++) { const p = list[mod(start + k, list.length)]; if (!owns(p.id)) out.push(p); }
+  return out;
+}
+export const dailyTheme = (now = Date.now(), owns = () => false) => pickDaily(ROTATION, aestDay(now), 1, owns)[0] || null;
 export const ROTATING_THEMES = ROTATION;
-export const dailyItem = (now = Date.now()) => DAILY_ITEMS[((aestDay(now) % DAILY_ITEMS.length) + DAILY_ITEMS.length) % DAILY_ITEMS.length];
+export const dailyItems = (now = Date.now(), owns = () => false) => pickDaily(DAILY_ITEMS, aestDay(now) * DAILY_ITEM_SLOTS, DAILY_ITEM_SLOTS, owns);
 export function dailyEnds(now = Date.now()) { const t = aest(now); return aestMidnight(t.y, t.m, t.d + 1); }
 const DAILY_IDS = new Set([...ROTATION, ...DAILY_ITEMS].map((p) => p.id));
 export const isDaily = (id) => DAILY_IDS.has(id);
@@ -346,8 +355,8 @@ export function seasonWindow(id, now = Date.now()) {
   return null;
 }
 // Can this product be bought right now? (Owned items always stay wearable.)
-export function productAvailable(id, now = Date.now()) {
-  if (DAILY_IDS.has(id)) return dailyTheme(now).id === id || dailyItem(now).id === id;
+export function productAvailable(id, now = Date.now(), owns = () => false) {
+  if (DAILY_IDS.has(id)) return (dailyTheme(now, owns) || {}).id === id || dailyItems(now, owns).some((p) => p.id === id);
   const w = seasonWindow(id, now);
   if (w) return now >= w.start && now < w.end;
   return true;

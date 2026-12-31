@@ -9,7 +9,7 @@
  "A gift is waiting! Come back every day you play for the next one. Missing a day never resets your calendar.",
  "A golden potato sprouted! Tap it before it sinks back down.",
  "A new farm theme arrives in {0} {1} (midnight AEST).",
- "A new farmer item arrives in {0} {1} (midnight AEST).",
+ "New farmer items arrive in {0} {1} (midnight AEST). Items you own are never offered again.",
  "A new {0} arrives in {1} (midnight AEST).",
  "A one-time offer for new farmers. It stays in the Shop's Coins tab.",
  "A snowy farm with twinkling lights, plus a Santa suit.",
@@ -797,7 +797,7 @@
  "Tier {0}: Replant",
  "Time played",
  "Tip: hold a Buy button to keep buying. Hold a name to see what the next one changes.",
- "Today's item",
+ "Today's items",
  "Today's theme",
  "Tools",
  "Tools dig on their own. Every {0}, {1}, {2}, {3}… owned doubles that tool. Tune-ups double it too.",
@@ -948,7 +948,7 @@
  "[i0] Text size: larger",
  "[i0] Text size: normal",
  "[i0] Text size: {0}",
- "[i0] Today's item",
+ "[i0] Today's items",
  "[i0] Today's theme",
  "[i0] Tools",
  "[i0] Travelling merchant",
@@ -1151,5 +1151,7 @@
  "You've spent over an hour on this farm. A Replant now gives <0>{0} Seed Potatoes</0>.",
  "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.",
  "Show me",
- "Not now"
+ "Not now",
+ "You own every daily item. Well done!",
+ "You own every daily theme. Well done!"
 ]
