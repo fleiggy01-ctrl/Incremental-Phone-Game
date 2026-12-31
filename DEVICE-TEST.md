@@ -54,3 +54,11 @@ speed. This list takes about 15 minutes.
 - [ ] At night (or set the phone's clock to 22:00), the fireflies and lit windows don't make it stutter.
 
 Send Kiro anything that looks wrong, with the phone model.
+
+## Communes (about 3 minutes, needs farm 5)
+- [ ] Tap the button at the left of the bar above the farm. The panel slides down and the farm moves down, so nothing covers it. Tap it again and the panel closes.
+- [ ] Join a Commune. Four players show, and the week's goal bar fills as the members' potatoes come in.
+- [ ] **Go there**. The bar above the farm turns blue and the farm starts at 1. Collect some potatoes: "your potatoes this week" goes up. **Back to my farm** brings your own farm back exactly as you left it.
+- [ ] **Boost** a member: the free boost works once, then it asks for skill coins.
+- [ ] **Visit** a member: their farmer and farm show, tapping the farm does nothing, and **Back** (or the phone's back button) returns.
+- [ ] Settings → Danger zone → **Delete online account**: after you confirm, you are out of the Commune and your farms are unchanged.

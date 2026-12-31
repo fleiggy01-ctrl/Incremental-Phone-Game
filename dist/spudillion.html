@@ -575,6 +575,36 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
 #goalbar #goalfill { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--gold); }
 .row .btns { display: flex; gap: 6px; flex: none; }
 .row .btns .buy { min-width: 64px; }
+
+/* ---------- Commune: the button at the left of the farm bar and the panel that slides down under it ---------- */
+#cobtn { flex: none; width: 34px; height: 26px; display: grid; place-items: center; background: var(--wood-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); padding: 0; }
+#cobtn .px { width: 22px; height: 22px; }
+#cobtn.on { background: var(--parch-l); }
+#copanel { flex: none; max-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--parch); padding: 0 8px; transition: max-height .25s ease, padding .25s ease; box-shadow: inset 0 -3px 0 var(--outline); color: var(--ink); }
+#copanel.open { max-height: 44vh; padding: 6px 8px 8px; }
+#copanel .cohead { display: flex; align-items: baseline; gap: 8px; position: sticky; top: -6px; background: var(--parch); padding: 4px 0; z-index: 1; }
+#copanel .cohead b { font-size: 17px; }
+#copanel .cohead small { color: var(--ink-dim); flex: 1; }
+#copanel .cox { margin-left: auto; width: 30px; height: 30px; background: var(--wood-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); display: grid; place-items: center; }
+#copanel .big { width: 100%; margin: 6px 0; font-size: 17px; padding: 10px; }
+#copanel .cogoal .bar { height: 22px; margin: 4px 0; }
+#copanel .cogoal .bar em { font-size: 13px; line-height: 21px; }
+#copanel .row { padding: 4px 6px; margin-bottom: 4px; }
+#copanel .row canvas.pv { width: 34px; height: 51px; image-rendering: pixelated; flex: none; }
+#copanel .row.mine { background: var(--parch-l); box-shadow: inset 0 0 0 3px var(--gold, #ffd84a); }
+#copanel .who { font-weight: 800; }
+#copanel .btns { display: flex; flex-direction: row; gap: 4px; flex: none; flex-wrap: nowrap; align-items: center; margin: 0; }
+#copanel .btns .buy, #copanel .row > .buy { flex: none; min-width: 0; margin: 0; padding: 6px 8px 7px; font-size: 12px; line-height: 1.1; }
+#copanel .chip { margin: 6px 0; }
+#copanel .dnalist { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+/* the Commune farm: the farm bar turns blue so it is clear which farm this is */
+#app.cofarm #mapbar { background: rgba(40, 90, 160, .55); }
+/* visiting another member's farm */
+#visitbar { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 3; display: flex; align-items: center; gap: 8px; background: rgba(42, 26, 16, .88); color: var(--cream); clip-path: var(--notch); padding: 6px 8px; font-weight: 800; }
+#visitbar span { flex: 1; }
+#visitbar button { background: var(--green); color: var(--cream); clip-path: var(--notch); padding: 6px 14px; font-weight: 800; text-shadow: 1px 1px 0 var(--outline); }
+#app.visiting #haul, #app.visiting #goalbar { visibility: hidden; }
+@media (orientation: landscape) and (max-height: 560px) { #copanel.open { max-height: 50vh; } }
 </style>
 </head>
 <body>
@@ -589,11 +619,13 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
 
     <main id="stage">
       <div id="mapbar">
+        <button id="cobtn" type="button" aria-label="Commune" title="Commune"></button>
         <span id="mapname">Home Garden</span>
         <div class="bar"><i id="mapfill"></i><em id="mappct">0%</em></div>
       </div>
       <button id="goalbar" type="button" hidden><span id="goaltext"></span><i id="goalfill"></i></button>
-      <div id="canvaswrap"><canvas id="game" width="192" height="300" role="button" aria-label="Potato field. Tap to dig."></canvas><button id="rushad" type="button" hidden>Watch an ad: +60s Golden Rush</button></div>
+      <section id="copanel" aria-label="Commune" aria-hidden="true"></section>
+      <div id="canvaswrap"><div id="visitbar" hidden></div><canvas id="game" width="192" height="300" role="button" aria-label="Potato field. Tap to dig."></canvas><button id="rushad" type="button" hidden>Watch an ad: +60s Golden Rush</button></div>
       <button id="haul" type="button"><i id="haulfill"></i><span id="haulicon" data-icon="basket"></span><span id="haultext">Basket empty</span></button>
       <div id="toasts" aria-live="polite"></div>
     </main>
@@ -623,7 +655,7 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '57';</script>
+  <script>window.SPUD_BUILD = '58';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -1915,6 +1947,131 @@ const LANG_ES = {
   "Opens after {0} Replants": "Se abre tras {0} Replantes",
   "Get": "Obtener",
   "That is all the ad rewards for today. Come back tomorrow!": "Esos son todos los premios por anuncios de hoy. ¡Vuelve mañana!",
+  "Commune": "Comuna",
+  "Communes": "Comunas",
+  "Communes open on farm {0}. Your best farm is farm {1}.": "Las comunas se abren en la granja {0}. Tu mejor granja es la {1}.",
+  "In a Commune, {0} to {1} farmers share a weekly potato goal. Everyone farms a fresh Commune farm, sends each other boosts, and the whole group wins a Hybridisation for their own farms.": "En una comuna, de {0} a {1} granjeros comparten una meta semanal de papas. Cada uno cuida una granja comunal nueva, se envían mejoras y todo el grupo gana una Hibridación para sus propias granjas.",
+  "Join a Commune": "Unirse a una comuna",
+  "Team up with {0} to {1} other farmers for a weekly potato goal. Each of you gets a fresh Commune farm that starts at farm {2} and can grow to farm {3}. Your skills and Hybridisations work there too. Seed Potatoes stay on your own farm.": "Únete a {0} a {1} granjeros más para una meta semanal de papas. Cada uno recibe una granja comunal nueva que empieza en la granja {2} y puede crecer hasta la {3}. Tus talentos e Hibridaciones también funcionan allí. Las papas semilla se quedan en tu propia granja.",
+  "When the group's potatoes reach the goal by Sunday night, everyone wins a Hybridisation: a lasting bonus for their own farms. Send each other one free boost a day, or more with Skill Coins. You also win a full outfit for your farmer at {0} and {1} wins.": "Si las papas del grupo llegan a la meta antes del domingo por la noche, todos ganan una Hibridación: un bono permanente para sus propias granjas. Envíense una mejora gratis al día, o más con monedas de talento. Además ganas un atuendo completo para tu granjero con {0} y {1} victorias.",
+  "Other players will see you as": "Los demás jugadores te verán como",
+  "Welcome to {0}!": "¡Bienvenido a {0}!",
+  "Week ends in {0} {1}": "La semana termina en {0} {1}",
+  "Week ends in {0}": "La semana termina en {0}",
+  "Each farmer's potatoes count up to {0}, so it takes the whole group.": "Las papas de cada granjero cuentan hasta {0}, así que hace falta todo el grupo.",
+  "Your Commune farm": "Tu granja comunal",
+  "Farm {0} of {1} · your potatoes this week {2}": "Granja {0} de {1} · tus papas esta semana {2}",
+  "Go there": "Ir allí",
+  "Members ({0} of {1})": "Miembros ({0} de {1})",
+  "You ·": "Tú ·",
+  "Farm {0} · [i0] {1} this week": "Granja {0} · [i0] {1} esta semana",
+  "{0} · [i0] {1} this week": "{0} · [i0] {1} esta semana",
+  "Visit": "Visitar",
+  "Boost": "Mejora",
+  "Vote": "Votar",
+  "Your Hybridisations": "Tus Hibridaciones",
+  "None yet. Win a Commune week to pick your first.": "Aún ninguna. Gana una semana con tu comuna para elegir la primera.",
+  "Weeks won: {0}. {1} at {2} wins.": "Semanas ganadas: {0}. {1} con {2} victorias.",
+  "For now the other members are practice farmers on your phone. Online Communes with real players arrive with the full launch.": "Por ahora, los demás miembros son granjeros de práctica en tu teléfono. Las comunas en línea con jugadores reales llegarán con el lanzamiento completo.",
+  "Leave this Commune": "Salir de esta comuna",
+  "TOOLS": "HERRAMIENTAS",
+  "Boosts from your group": "Mejoras de tu grupo",
+  "Dig Frenzy on: tools dig twice as fast for {0} {1}.": "Frenesí de excavación activo: las herramientas cavan el doble de rápido durante {0} {1}.",
+  "Dig Frenzy {0}": "Frenesí de excavación {0}",
+  "Tools dig {0} for {1} minutes on the Commune farm": "Las herramientas cavan {0} durante {1} minutos en la granja comunal",
+  "Potato Sack {0}": "Saco de papas {0}",
+  "{0} hour of the Commune farm's potatoes and cash, now": "{0} hora de papas y dinero de la granja comunal, ya",
+  "Pick your Hybridisation ({0})": "Elige tu Hibridación ({0})",
+  "Commune farm ({0}/{1})": "Granja comunal ({0}/{1})",
+  "Welcome to the Commune farm! Potatoes here count for the group.": "¡Bienvenido a la granja comunal! Las papas de aquí cuentan para el grupo.",
+  "You are on the Commune farm": "Estás en la granja comunal",
+  "Back to my farm": "Volver a mi granja",
+  "Dig Frenzy for {0} {1}!": "¡Frenesí de excavación durante {0} {1}!",
+  "{0} potatoes for the group!": "¡{0} papas para el grupo!",
+  "Send a boost": "Enviar una mejora",
+  "<0>Dig Frenzy:</0> their tools dig {0} for {1} minutes on the Commune farm.[i1]<2>Potato Sack:</2> {2} hour of their Commune farm's potatoes and cash, at once.": "<0>Frenesí de excavación:</0> sus herramientas cavan {0} durante {1} minutos en la granja comunal.[i1]<2>Saco de papas:</2> {2} hora de papas y dinero de su granja comunal, al instante.",
+  "Free boosts left today: {0}. Bought boosts left today: {1}.": "Mejoras gratis que quedan hoy: {0}. Mejoras compradas que quedan hoy: {1}.",
+  "Free Dig Frenzy": "Frenesí de excavación gratis",
+  "Dig Frenzy · [i0] {0}": "Frenesí de excavación · [i0] {0}",
+  "Potato Sack · [i0] {0}": "Saco de papas · [i0] {0}",
+  "Cancel": "Cancelar",
+  "You sent {0} a Dig Frenzy!": "¡Le enviaste a {0} un Frenesí de excavación!",
+  "You sent {0} a Potato Sack!": "¡Le enviaste a {0} un Saco de papas!",
+  "If most of the group agrees, someone new takes their place for the rest of the week. Their potatoes this week: {0}.": "Si la mayoría del grupo está de acuerdo, alguien nuevo ocupa su lugar el resto de la semana. Sus papas esta semana: {0}.",
+  "Vote to replace": "Votar para reemplazar",
+  "Vote to replace this member?": "¿Votar para reemplazar a este miembro?",
+  "{0} of {1} voted yes. {2} stays in the group.": "{0} de {1} votaron que sí. {2} sigue en el grupo.",
+  "{0} of {1} voted yes. {2} was replaced, and a new farmer joined.": "{0} de {1} votaron que sí. {2} fue reemplazado y se unió un granjero nuevo.",
+  "It lasts for good and works on all your farms, the Commune farm too. Each can be picked up to {0} times.": "Es permanente y funciona en todas tus granjas, también en la comunal. Cada una se puede elegir hasta {0} veces.",
+  "Potato value": "Valor de la papa",
+  "Strong roots": "Raíces fuertes",
+  "Hardy tools": "Herramientas duras",
+  "Deep baskets": "Cestas hondas",
+  "Thrifty farmer": "Granjero ahorrador",
+  "Night shift": "Turno de noche",
+  "Potatoes sell for {0} more · now {1}": "Las papas se venden un {0} más caras · ahora {1}",
+  "Hand digging finds {0} more · now {1}": "Cavar a mano encuentra un {0} más · ahora {1}",
+  "Tools dig {0} more · now {1}": "Las herramientas cavan un {0} más · ahora {1}",
+  "Baskets hold {0} more · now {1}": "Las cestas caben un {0} más · ahora {1}",
+  "Upgrades and tools cost {0} less · now {1}": "Las mejoras y herramientas cuestan un {0} menos · ahora {1}",
+  "Time away earns {0} more · now {1}": "El tiempo fuera rinde un {0} más · ahora {1}",
+  "Pick a Hybridisation": "Elige una Hibridación",
+  "Your Commune farm and this week's potatoes are lost. You keep your Hybridisations, wins and outfits, and can join a new Commune any time.": "Pierdes tu granja comunal y las papas de esta semana. Conservas tus Hibridaciones, victorias y atuendos, y puedes unirte a otra comuna cuando quieras.",
+  "Stay": "Quedarme",
+  "Leave": "Salir",
+  "Leave this Commune?": "¿Salir de esta comuna?",
+  "Visiting": "Visitando a",
+  "· Farm {0}": "· Granja {0}",
+  "Back": "Volver",
+  "Back on your own farm.": "De vuelta en tu granja.",
+  "Delete online account": "Eliminar cuenta en línea",
+  "This removes you from your Commune and deletes everything stored online for Communes: your public name, your farmer's look and your potatoes this week. It can't be undone.": "Esto te saca de tu comuna y elimina todo lo guardado en línea para las comunas: tu nombre público, el aspecto de tu granjero y tus papas de esta semana. No se puede deshacer.",
+  "<0>You keep:</0> your farms, Hybridisations, Commune wins and outfits on this phone. You can join a new Commune later with a new account.": "<0>Conservas:</0> tus granjas, Hibridaciones, victorias de comuna y atuendos en este teléfono. Más adelante puedes unirte a otra comuna con una cuenta nueva.",
+  "Keep my account": "Conservar mi cuenta",
+  "Delete my account": "Eliminar mi cuenta",
+  "Delete your online account?": "¿Eliminar tu cuenta en línea?",
+  "champion": "campeón",
+  "legend": "leyenda",
+  "{0} Commune wins": "{0} victorias de comuna",
+  "Win {0} weeks with your Commune to unlock the {1}.": "Gana {0} semanas con tu comuna para desbloquear el {1}.",
+  "A new Commune week": "Una nueva semana de comuna",
+  "Last week the Commune picked [i0] <1>{0}</1> of {1} potatoes, not quite enough.": "La semana pasada la comuna recogió [i0] <1>{0}</1> de {1} papas, no fue suficiente.",
+  "Your Commune farm starts over at farm {0}. Good luck this week!": "Tu granja comunal vuelve a empezar en la granja {0}. ¡Suerte esta semana!",
+  "Your online account was deleted.": "Tu cuenta en línea se eliminó.",
+  "Champion outfit": "Atuendo de campeón",
+  "Legend outfit": "Atuendo de leyenda",
+  "You earned the {0}!": "¡Ganaste el {0}!",
+  "{0} joined your Commune.": "{0} se unió a tu comuna.",
+  "{0} sent you a Dig Frenzy! Use it on the Commune farm.": "¡{0} te envió un Frenesí de excavación! Úsalo en la granja comunal.",
+  "Dig Frenzy": "Frenesí de excavación",
+  "Potato Sack": "Saco de papas",
+  "Go to the Commune farm to use it.": "Ve a la granja comunal para usarlo.",
+  "Every Hybridisation is full": "Todas las Hibridaciones están al máximo",
+  "You have all of them at the top level. Your wins still count toward the outfits.": "Las tienes todas al máximo. Tus victorias siguen contando para los atuendos.",
+  "Your Commune did it!": "¡Tu comuna lo logró!",
+  "Together you picked [i0] <1>{0}</1> of {1} potatoes last week.": "Juntos recogieron [i0] <1>{0}</1> de {1} papas la semana pasada.",
+  "You won a Hybridisation: pick a lasting bonus for your own farms. You have won {0} weeks.": "Ganaste una Hibridación: elige un bono permanente para tus propias granjas. Llevas {0} semanas ganadas.",
+  "Pick my Hybridisation": "Elegir mi Hibridación",
+  "Not enough Skill Coins.": "No tienes suficientes monedas de talento.",
+  "You can send {0} bought boosts a day. More tomorrow!": "Puedes enviar {0} mejoras compradas al día. ¡Más mañana!",
+  "Your free boost for today is used.": "Ya usaste tu mejora gratis de hoy.",
+  "While you were away: {0} potatoes, {1}.": "Mientras no estabas: {0} papas, {1}.",
+  "While you were away: {0} potatoes in your basket.": "Mientras no estabas: {0} papas en tu cesta.",
+  "From Wednesday you can vote to replace a member who is far behind.": "Desde el miércoles puedes votar para reemplazar a un miembro que va muy atrás.",
+  "Weeks won: {0}. You have both Commune outfits!": "Semanas ganadas: {0}. ¡Tienes los dos atuendos de comuna!",
+  "Goal reached! Everyone wins a Hybridisation when the week ends.": "¡Meta alcanzada! Todos ganan una Hibridación al terminar la semana.",
+  "Potato value is now {0}!": "¡Valor de la papa: ahora {0}!",
+  "Potato value {0}": "Valor de la papa {0}",
+  "Strong roots is now {0}!": "¡Raíces fuertes: ahora {0}!",
+  "Strong roots {0}": "Raíces fuertes {0}",
+  "Hardy tools is now {0}!": "¡Herramientas duras: ahora {0}!",
+  "Hardy tools {0}": "Herramientas duras {0}",
+  "Deep baskets is now {0}!": "¡Cestas hondas: ahora {0}!",
+  "Deep baskets {0}": "Cestas hondas {0}",
+  "Thrifty farmer is now {0}!": "¡Granjero ahorrador: ahora {0}!",
+  "Thrifty farmer {0}": "Granjero ahorrador {0}",
+  "Night shift is now {0}!": "¡Turno de noche: ahora {0}!",
+  "Night shift {0}": "Turno de noche {0}",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
@@ -3132,6 +3289,131 @@ const LANG_PT = {
   "Opens after {0} Replants": "Abre após {0} Replantios",
   "Get": "Obter",
   "That is all the ad rewards for today. Come back tomorrow!": "Esses são todos os prêmios de anúncios de hoje. Volte amanhã!",
+  "Commune": "Comuna",
+  "Communes": "Comunas",
+  "Communes open on farm {0}. Your best farm is farm {1}.": "As comunas abrem na fazenda {0}. Sua melhor fazenda é a {1}.",
+  "In a Commune, {0} to {1} farmers share a weekly potato goal. Everyone farms a fresh Commune farm, sends each other boosts, and the whole group wins a Hybridisation for their own farms.": "Em uma comuna, de {0} a {1} fazendeiros dividem uma meta semanal de batatas. Cada um cuida de uma fazenda comunal nova, vocês trocam bônus e o grupo todo ganha uma Hibridização para as próprias fazendas.",
+  "Join a Commune": "Entrar em uma comuna",
+  "Team up with {0} to {1} other farmers for a weekly potato goal. Each of you gets a fresh Commune farm that starts at farm {2} and can grow to farm {3}. Your skills and Hybridisations work there too. Seed Potatoes stay on your own farm.": "Junte-se a {0} a {1} outros fazendeiros para uma meta semanal de batatas. Cada um recebe uma fazenda comunal nova que começa na fazenda {2} e pode crescer até a {3}. Suas habilidades e Hibridizações também valem lá. As Batatas-semente ficam na sua própria fazenda.",
+  "When the group's potatoes reach the goal by Sunday night, everyone wins a Hybridisation: a lasting bonus for their own farms. Send each other one free boost a day, or more with Skill Coins. You also win a full outfit for your farmer at {0} and {1} wins.": "Se as batatas do grupo chegarem à meta até domingo à noite, todos ganham uma Hibridização: um bônus permanente para as próprias fazendas. Mandem um bônus grátis por dia, ou mais com Moedas de Habilidade. Você também ganha uma roupa completa para o seu fazendeiro com {0} e {1} vitórias.",
+  "Other players will see you as": "Os outros jogadores verão você como",
+  "Welcome to {0}!": "Bem-vindo a {0}!",
+  "Week ends in {0} {1}": "A semana termina em {0} {1}",
+  "Week ends in {0}": "A semana termina em {0}",
+  "Each farmer's potatoes count up to {0}, so it takes the whole group.": "As batatas de cada fazendeiro contam até {0}, então é preciso o grupo todo.",
+  "Your Commune farm": "Sua fazenda comunal",
+  "Farm {0} of {1} · your potatoes this week {2}": "Fazenda {0} de {1} · suas batatas nesta semana {2}",
+  "Go there": "Ir para lá",
+  "Members ({0} of {1})": "Membros ({0} de {1})",
+  "You ·": "Você ·",
+  "Farm {0} · [i0] {1} this week": "Fazenda {0} · [i0] {1} nesta semana",
+  "{0} · [i0] {1} this week": "{0} · [i0] {1} nesta semana",
+  "Visit": "Visitar",
+  "Boost": "Bônus",
+  "Vote": "Votar",
+  "Your Hybridisations": "Suas Hibridizações",
+  "None yet. Win a Commune week to pick your first.": "Nenhuma ainda. Vença uma semana da comuna para escolher a primeira.",
+  "Weeks won: {0}. {1} at {2} wins.": "Semanas vencidas: {0}. {1} com {2} vitórias.",
+  "For now the other members are practice farmers on your phone. Online Communes with real players arrive with the full launch.": "Por enquanto, os outros membros são fazendeiros de treino no seu celular. Comunas online com jogadores reais chegam no lançamento completo.",
+  "Leave this Commune": "Sair desta comuna",
+  "TOOLS": "FERRAMENTAS",
+  "Boosts from your group": "Bônus do seu grupo",
+  "Dig Frenzy on: tools dig twice as fast for {0} {1}.": "Frenesi de escavação ativo: as ferramentas cavam duas vezes mais rápido por {0} {1}.",
+  "Dig Frenzy {0}": "Frenesi de escavação {0}",
+  "Tools dig {0} for {1} minutes on the Commune farm": "As ferramentas cavam {0} por {1} minutos na fazenda comunal",
+  "Potato Sack {0}": "Saco de batatas {0}",
+  "{0} hour of the Commune farm's potatoes and cash, now": "{0} hora de batatas e dinheiro da fazenda comunal, agora",
+  "Pick your Hybridisation ({0})": "Escolha sua Hibridização ({0})",
+  "Commune farm ({0}/{1})": "Fazenda comunal ({0}/{1})",
+  "Welcome to the Commune farm! Potatoes here count for the group.": "Bem-vindo à fazenda comunal! As batatas daqui contam para o grupo.",
+  "You are on the Commune farm": "Você está na fazenda comunal",
+  "Back to my farm": "Voltar para minha fazenda",
+  "Dig Frenzy for {0} {1}!": "Frenesi de escavação por {0} {1}!",
+  "{0} potatoes for the group!": "{0} batatas para o grupo!",
+  "Send a boost": "Enviar um bônus",
+  "<0>Dig Frenzy:</0> their tools dig {0} for {1} minutes on the Commune farm.[i1]<2>Potato Sack:</2> {2} hour of their Commune farm's potatoes and cash, at once.": "<0>Frenesi de escavação:</0> as ferramentas da pessoa cavam {0} por {1} minutos na fazenda comunal.[i1]<2>Saco de batatas:</2> {2} hora de batatas e dinheiro da fazenda comunal dela, na hora.",
+  "Free boosts left today: {0}. Bought boosts left today: {1}.": "Bônus grátis restantes hoje: {0}. Bônus comprados restantes hoje: {1}.",
+  "Free Dig Frenzy": "Frenesi de escavação grátis",
+  "Dig Frenzy · [i0] {0}": "Frenesi de escavação · [i0] {0}",
+  "Potato Sack · [i0] {0}": "Saco de batatas · [i0] {0}",
+  "Cancel": "Cancelar",
+  "You sent {0} a Dig Frenzy!": "Você enviou um Frenesi de escavação para {0}!",
+  "You sent {0} a Potato Sack!": "Você enviou um Saco de batatas para {0}!",
+  "If most of the group agrees, someone new takes their place for the rest of the week. Their potatoes this week: {0}.": "Se a maioria do grupo concordar, alguém novo assume o lugar pelo resto da semana. Batatas desta pessoa na semana: {0}.",
+  "Vote to replace": "Votar para substituir",
+  "Vote to replace this member?": "Votar para substituir este membro?",
+  "{0} of {1} voted yes. {2} stays in the group.": "{0} de {1} votaram sim. {2} continua no grupo.",
+  "{0} of {1} voted yes. {2} was replaced, and a new farmer joined.": "{0} de {1} votaram sim. {2} foi substituído e um novo fazendeiro entrou.",
+  "It lasts for good and works on all your farms, the Commune farm too. Each can be picked up to {0} times.": "É permanente e vale em todas as suas fazendas, inclusive na comunal. Cada uma pode ser escolhida até {0} vezes.",
+  "Potato value": "Valor da batata",
+  "Strong roots": "Raízes fortes",
+  "Hardy tools": "Ferramentas firmes",
+  "Deep baskets": "Cestas fundas",
+  "Thrifty farmer": "Fazendeiro econômico",
+  "Night shift": "Turno da noite",
+  "Potatoes sell for {0} more · now {1}": "As batatas valem {0} a mais · agora {1}",
+  "Hand digging finds {0} more · now {1}": "Cavar com a mão encontra {0} a mais · agora {1}",
+  "Tools dig {0} more · now {1}": "As ferramentas cavam {0} a mais · agora {1}",
+  "Baskets hold {0} more · now {1}": "As cestas cabem {0} a mais · agora {1}",
+  "Upgrades and tools cost {0} less · now {1}": "Upgrades e ferramentas custam {0} menos · agora {1}",
+  "Time away earns {0} more · now {1}": "O tempo fora rende {0} a mais · agora {1}",
+  "Pick a Hybridisation": "Escolha uma Hibridização",
+  "Your Commune farm and this week's potatoes are lost. You keep your Hybridisations, wins and outfits, and can join a new Commune any time.": "Você perde a fazenda comunal e as batatas desta semana. Mantém suas Hibridizações, vitórias e roupas, e pode entrar em outra comuna quando quiser.",
+  "Stay": "Ficar",
+  "Leave": "Sair",
+  "Leave this Commune?": "Sair desta comuna?",
+  "Visiting": "Visitando",
+  "· Farm {0}": "· Fazenda {0}",
+  "Back": "Voltar",
+  "Back on your own farm.": "De volta à sua fazenda.",
+  "Delete online account": "Excluir conta online",
+  "This removes you from your Commune and deletes everything stored online for Communes: your public name, your farmer's look and your potatoes this week. It can't be undone.": "Isso tira você da sua comuna e apaga tudo o que fica salvo online para as comunas: seu nome público, a aparência do seu fazendeiro e suas batatas desta semana. Não dá para desfazer.",
+  "<0>You keep:</0> your farms, Hybridisations, Commune wins and outfits on this phone. You can join a new Commune later with a new account.": "<0>Você mantém:</0> suas fazendas, Hibridizações, vitórias de comuna e roupas neste celular. Depois você pode entrar em outra comuna com uma conta nova.",
+  "Keep my account": "Manter minha conta",
+  "Delete my account": "Excluir minha conta",
+  "Delete your online account?": "Excluir sua conta online?",
+  "champion": "campeão",
+  "legend": "lenda",
+  "{0} Commune wins": "{0} vitórias de comuna",
+  "Win {0} weeks with your Commune to unlock the {1}.": "Vença {0} semanas com sua comuna para desbloquear a {1}.",
+  "A new Commune week": "Uma nova semana da comuna",
+  "Last week the Commune picked [i0] <1>{0}</1> of {1} potatoes, not quite enough.": "Na semana passada a comuna colheu [i0] <1>{0}</1> de {1} batatas, não foi o bastante.",
+  "Your Commune farm starts over at farm {0}. Good luck this week!": "Sua fazenda comunal recomeça na fazenda {0}. Boa sorte nesta semana!",
+  "Your online account was deleted.": "Sua conta online foi excluída.",
+  "Champion outfit": "Roupa de Campeão",
+  "Legend outfit": "Roupa de Lenda",
+  "You earned the {0}!": "Você ganhou a {0}!",
+  "{0} joined your Commune.": "{0} entrou na sua comuna.",
+  "{0} sent you a Dig Frenzy! Use it on the Commune farm.": "{0} enviou um Frenesi de escavação para você! Use na fazenda comunal.",
+  "Dig Frenzy": "Frenesi de escavação",
+  "Potato Sack": "Saco de batatas",
+  "Go to the Commune farm to use it.": "Vá para a fazenda comunal para usar.",
+  "Every Hybridisation is full": "Todas as Hibridizações estão no máximo",
+  "You have all of them at the top level. Your wins still count toward the outfits.": "Você tem todas no nível máximo. Suas vitórias continuam contando para as roupas.",
+  "Your Commune did it!": "Sua comuna conseguiu!",
+  "Together you picked [i0] <1>{0}</1> of {1} potatoes last week.": "Juntos vocês colheram [i0] <1>{0}</1> de {1} batatas na semana passada.",
+  "You won a Hybridisation: pick a lasting bonus for your own farms. You have won {0} weeks.": "Você ganhou uma Hibridização: escolha um bônus permanente para suas próprias fazendas. Você já venceu {0} semanas.",
+  "Pick my Hybridisation": "Escolher minha Hibridização",
+  "Not enough Skill Coins.": "Moedas de Habilidade insuficientes.",
+  "You can send {0} bought boosts a day. More tomorrow!": "Você pode enviar {0} bônus comprados por dia. Mais amanhã!",
+  "Your free boost for today is used.": "Você já usou seu bônus grátis de hoje.",
+  "While you were away: {0} potatoes, {1}.": "Enquanto você esteve fora: {0} batatas, {1}.",
+  "While you were away: {0} potatoes in your basket.": "Enquanto você esteve fora: {0} batatas na sua cesta.",
+  "From Wednesday you can vote to replace a member who is far behind.": "A partir de quarta você pode votar para substituir um membro que está muito atrás.",
+  "Weeks won: {0}. You have both Commune outfits!": "Semanas vencidas: {0}. Você tem as duas roupas da comuna!",
+  "Goal reached! Everyone wins a Hybridisation when the week ends.": "Meta alcançada! Todos ganham uma Hibridização quando a semana acabar.",
+  "Potato value is now {0}!": "Valor da batata: agora {0}!",
+  "Potato value {0}": "Valor da batata {0}",
+  "Strong roots is now {0}!": "Raízes fortes: agora {0}!",
+  "Strong roots {0}": "Raízes fortes {0}",
+  "Hardy tools is now {0}!": "Ferramentas firmes: agora {0}!",
+  "Hardy tools {0}": "Ferramentas firmes {0}",
+  "Deep baskets is now {0}!": "Cestas fundas: agora {0}!",
+  "Deep baskets {0}": "Cestas fundas {0}",
+  "Thrifty farmer is now {0}!": "Fazendeiro econômico: agora {0}!",
+  "Thrifty farmer {0}": "Fazendeiro econômico {0}",
+  "Night shift is now {0}!": "Turno da noite: agora {0}!",
+  "Night shift {0}": "Turno da noite {0}",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
@@ -4353,6 +4635,131 @@ const LANG_DE = {
   "Opens after {0} Replants": "Öffnet sich nach {0} Neupflanzungen",
   "Get": "Holen",
   "That is all the ad rewards for today. Come back tomorrow!": "Das waren alle Werbe-Belohnungen für heute. Komm morgen wieder!",
+  "Commune": "Kommune",
+  "Communes": "Kommunen",
+  "Communes open on farm {0}. Your best farm is farm {1}.": "Kommunen öffnen auf Hof {0}. Dein bester Hof ist Hof {1}.",
+  "In a Commune, {0} to {1} farmers share a weekly potato goal. Everyone farms a fresh Commune farm, sends each other boosts, and the whole group wins a Hybridisation for their own farms.": "In einer Kommune teilen sich {0} bis {1} Bauern ein Kartoffelziel pro Woche. Jeder bewirtschaftet einen frischen Kommune-Hof, ihr schickt euch Boosts, und die ganze Gruppe gewinnt eine Kreuzung für die eigenen Höfe.",
+  "Join a Commune": "Einer Kommune beitreten",
+  "Team up with {0} to {1} other farmers for a weekly potato goal. Each of you gets a fresh Commune farm that starts at farm {2} and can grow to farm {3}. Your skills and Hybridisations work there too. Seed Potatoes stay on your own farm.": "Tu dich mit {0} bis {1} anderen Bauern für ein Kartoffelziel pro Woche zusammen. Jeder bekommt einen frischen Kommune-Hof, der bei Hof {2} beginnt und bis Hof {3} wachsen kann. Deine Skills und Kreuzungen wirken dort auch. Saatkartoffeln bleiben auf deinem eigenen Hof.",
+  "When the group's potatoes reach the goal by Sunday night, everyone wins a Hybridisation: a lasting bonus for their own farms. Send each other one free boost a day, or more with Skill Coins. You also win a full outfit for your farmer at {0} and {1} wins.": "Erreichen die Kartoffeln der Gruppe bis Sonntagnacht das Ziel, gewinnt jeder eine Kreuzung: einen dauerhaften Bonus für die eigenen Höfe. Schickt euch täglich einen kostenlosen Boost oder mehr mit Skill-Münzen. Bei {0} und {1} Siegen gewinnst du außerdem ein komplettes Outfit für deinen Bauern.",
+  "Other players will see you as": "Andere Spieler sehen dich als",
+  "Welcome to {0}!": "Willkommen bei {0}!",
+  "Week ends in {0} {1}": "Woche endet in {0} {1}",
+  "Week ends in {0}": "Woche endet in {0}",
+  "Each farmer's potatoes count up to {0}, so it takes the whole group.": "Die Kartoffeln jedes Bauern zählen bis {0}, also braucht es die ganze Gruppe.",
+  "Your Commune farm": "Dein Kommune-Hof",
+  "Farm {0} of {1} · your potatoes this week {2}": "Hof {0} von {1} · deine Kartoffeln diese Woche {2}",
+  "Go there": "Hingehen",
+  "Members ({0} of {1})": "Mitglieder ({0} von {1})",
+  "You ·": "Du ·",
+  "Farm {0} · [i0] {1} this week": "Hof {0} · [i0] {1} diese Woche",
+  "{0} · [i0] {1} this week": "{0} · [i0] {1} diese Woche",
+  "Visit": "Besuchen",
+  "Boost": "Boost",
+  "Vote": "Abstimmen",
+  "Your Hybridisations": "Deine Kreuzungen",
+  "None yet. Win a Commune week to pick your first.": "Noch keine. Gewinne eine Kommune-Woche, um deine erste zu wählen.",
+  "Weeks won: {0}. {1} at {2} wins.": "Gewonnene Wochen: {0}. {1} bei {2} Siegen.",
+  "For now the other members are practice farmers on your phone. Online Communes with real players arrive with the full launch.": "Vorerst sind die anderen Mitglieder Übungs-Bauern auf deinem Handy. Online-Kommunen mit echten Spielern kommen mit dem vollen Start.",
+  "Leave this Commune": "Diese Kommune verlassen",
+  "TOOLS": "GERÄTE",
+  "Boosts from your group": "Boosts aus deiner Gruppe",
+  "Dig Frenzy on: tools dig twice as fast for {0} {1}.": "Grabrausch aktiv: Geräte graben {0} {1} lang doppelt so schnell.",
+  "Dig Frenzy {0}": "Grabrausch {0}",
+  "Tools dig {0} for {1} minutes on the Commune farm": "Geräte graben {0} für {1} Minuten auf dem Kommune-Hof",
+  "Potato Sack {0}": "Kartoffelsack {0}",
+  "{0} hour of the Commune farm's potatoes and cash, now": "{0} Stunde Kartoffeln und Geld des Kommune-Hofs, sofort",
+  "Pick your Hybridisation ({0})": "Wähle deine Kreuzung ({0})",
+  "Commune farm ({0}/{1})": "Kommune-Hof ({0}/{1})",
+  "Welcome to the Commune farm! Potatoes here count for the group.": "Willkommen auf dem Kommune-Hof! Kartoffeln hier zählen für die Gruppe.",
+  "You are on the Commune farm": "Du bist auf dem Kommune-Hof",
+  "Back to my farm": "Zurück zu meinem Hof",
+  "Dig Frenzy for {0} {1}!": "Grabrausch für {0} {1}!",
+  "{0} potatoes for the group!": "{0} Kartoffeln für die Gruppe!",
+  "Send a boost": "Einen Boost schicken",
+  "<0>Dig Frenzy:</0> their tools dig {0} for {1} minutes on the Commune farm.[i1]<2>Potato Sack:</2> {2} hour of their Commune farm's potatoes and cash, at once.": "<0>Grabrausch:</0> ihre Geräte graben {0} für {1} Minuten auf dem Kommune-Hof.[i1]<2>Kartoffelsack:</2> {2} Stunde Kartoffeln und Geld ihres Kommune-Hofs, sofort.",
+  "Free boosts left today: {0}. Bought boosts left today: {1}.": "Kostenlose Boosts heute übrig: {0}. Gekaufte Boosts heute übrig: {1}.",
+  "Free Dig Frenzy": "Kostenloser Grabrausch",
+  "Dig Frenzy · [i0] {0}": "Grabrausch · [i0] {0}",
+  "Potato Sack · [i0] {0}": "Kartoffelsack · [i0] {0}",
+  "Cancel": "Abbrechen",
+  "You sent {0} a Dig Frenzy!": "Du hast {0} einen Grabrausch geschickt!",
+  "You sent {0} a Potato Sack!": "Du hast {0} einen Kartoffelsack geschickt!",
+  "If most of the group agrees, someone new takes their place for the rest of the week. Their potatoes this week: {0}.": "Wenn die Mehrheit der Gruppe zustimmt, übernimmt jemand Neues den Platz für den Rest der Woche. Kartoffeln diese Woche: {0}.",
+  "Vote to replace": "Für Ersatz stimmen",
+  "Vote to replace this member?": "Für den Ersatz dieses Mitglieds stimmen?",
+  "{0} of {1} voted yes. {2} stays in the group.": "{0} von {1} stimmten dafür. {2} bleibt in der Gruppe.",
+  "{0} of {1} voted yes. {2} was replaced, and a new farmer joined.": "{0} von {1} stimmten dafür. {2} wurde ersetzt, und ein neuer Bauer ist beigetreten.",
+  "It lasts for good and works on all your farms, the Commune farm too. Each can be picked up to {0} times.": "Sie bleibt für immer und wirkt auf all deinen Höfen, auch auf dem Kommune-Hof. Jede kann bis zu {0}-mal gewählt werden.",
+  "Potato value": "Kartoffelwert",
+  "Strong roots": "Starke Wurzeln",
+  "Hardy tools": "Robuste Geräte",
+  "Deep baskets": "Tiefe Körbe",
+  "Thrifty farmer": "Sparsamer Bauer",
+  "Night shift": "Nachtschicht",
+  "Potatoes sell for {0} more · now {1}": "Kartoffeln bringen {0} mehr · jetzt {1}",
+  "Hand digging finds {0} more · now {1}": "Graben von Hand findet {0} mehr · jetzt {1}",
+  "Tools dig {0} more · now {1}": "Geräte graben {0} mehr · jetzt {1}",
+  "Baskets hold {0} more · now {1}": "Körbe fassen {0} mehr · jetzt {1}",
+  "Upgrades and tools cost {0} less · now {1}": "Upgrades und Geräte kosten {0} weniger · jetzt {1}",
+  "Time away earns {0} more · now {1}": "Abwesenheit bringt {0} mehr · jetzt {1}",
+  "Pick a Hybridisation": "Wähle eine Kreuzung",
+  "Your Commune farm and this week's potatoes are lost. You keep your Hybridisations, wins and outfits, and can join a new Commune any time.": "Dein Kommune-Hof und die Kartoffeln dieser Woche gehen verloren. Kreuzungen, Siege und Outfits bleiben, und du kannst jederzeit einer neuen Kommune beitreten.",
+  "Stay": "Bleiben",
+  "Leave": "Verlassen",
+  "Leave this Commune?": "Diese Kommune verlassen?",
+  "Visiting": "Zu Besuch bei",
+  "· Farm {0}": "· Hof {0}",
+  "Back": "Zurück",
+  "Back on your own farm.": "Wieder auf deinem eigenen Hof.",
+  "Delete online account": "Online-Konto löschen",
+  "This removes you from your Commune and deletes everything stored online for Communes: your public name, your farmer's look and your potatoes this week. It can't be undone.": "Damit verlässt du deine Kommune, und alles, was online für Kommunen gespeichert ist, wird gelöscht: dein öffentlicher Name, das Aussehen deines Bauern und deine Kartoffeln dieser Woche. Das kann nicht rückgängig gemacht werden.",
+  "<0>You keep:</0> your farms, Hybridisations, Commune wins and outfits on this phone. You can join a new Commune later with a new account.": "<0>Du behältst:</0> deine Höfe, Kreuzungen, Kommune-Siege und Outfits auf diesem Handy. Später kannst du mit einem neuen Konto einer neuen Kommune beitreten.",
+  "Keep my account": "Konto behalten",
+  "Delete my account": "Mein Konto löschen",
+  "Delete your online account?": "Dein Online-Konto löschen?",
+  "champion": "Champion",
+  "legend": "Legende",
+  "{0} Commune wins": "{0} Kommune-Siege",
+  "Win {0} weeks with your Commune to unlock the {1}.": "Gewinne {0} Wochen mit deiner Kommune, um das {1} freizuschalten.",
+  "A new Commune week": "Eine neue Kommune-Woche",
+  "Last week the Commune picked [i0] <1>{0}</1> of {1} potatoes, not quite enough.": "Letzte Woche hat die Kommune [i0] <1>{0}</1> von {1} Kartoffeln geerntet, nicht ganz genug.",
+  "Your Commune farm starts over at farm {0}. Good luck this week!": "Dein Kommune-Hof beginnt wieder bei Hof {0}. Viel Glück diese Woche!",
+  "Your online account was deleted.": "Dein Online-Konto wurde gelöscht.",
+  "Champion outfit": "Champion-Outfit",
+  "Legend outfit": "Legenden-Outfit",
+  "You earned the {0}!": "Du hast das {0} verdient!",
+  "{0} joined your Commune.": "{0} ist deiner Kommune beigetreten.",
+  "{0} sent you a Dig Frenzy! Use it on the Commune farm.": "{0} hat dir einen Grabrausch geschickt! Nutze ihn auf dem Kommune-Hof.",
+  "Dig Frenzy": "Grabrausch",
+  "Potato Sack": "Kartoffelsack",
+  "Go to the Commune farm to use it.": "Geh auf den Kommune-Hof, um ihn zu nutzen.",
+  "Every Hybridisation is full": "Jede Kreuzung ist voll",
+  "You have all of them at the top level. Your wins still count toward the outfits.": "Du hast alle auf der höchsten Stufe. Deine Siege zählen weiter für die Outfits.",
+  "Your Commune did it!": "Deine Kommune hat es geschafft!",
+  "Together you picked [i0] <1>{0}</1> of {1} potatoes last week.": "Zusammen habt ihr letzte Woche [i0] <1>{0}</1> von {1} Kartoffeln geerntet.",
+  "You won a Hybridisation: pick a lasting bonus for your own farms. You have won {0} weeks.": "Du hast eine Kreuzung gewonnen: Wähle einen dauerhaften Bonus für deine eigenen Höfe. Du hast {0} Wochen gewonnen.",
+  "Pick my Hybridisation": "Meine Kreuzung wählen",
+  "Not enough Skill Coins.": "Nicht genug Skill-Münzen.",
+  "You can send {0} bought boosts a day. More tomorrow!": "Du kannst {0} gekaufte Boosts pro Tag schicken. Morgen mehr!",
+  "Your free boost for today is used.": "Dein kostenloser Boost für heute ist verbraucht.",
+  "While you were away: {0} potatoes, {1}.": "Während du weg warst: {0} Kartoffeln, {1}.",
+  "While you were away: {0} potatoes in your basket.": "Während du weg warst: {0} Kartoffeln in deinem Korb.",
+  "From Wednesday you can vote to replace a member who is far behind.": "Ab Mittwoch kannst du dafür stimmen, ein Mitglied zu ersetzen, das weit zurückliegt.",
+  "Weeks won: {0}. You have both Commune outfits!": "Gewonnene Wochen: {0}. Du hast beide Kommune-Outfits!",
+  "Goal reached! Everyone wins a Hybridisation when the week ends.": "Ziel erreicht! Am Ende der Woche gewinnt jeder eine Kreuzung.",
+  "Potato value is now {0}!": "Kartoffelwert ist jetzt {0}!",
+  "Potato value {0}": "Kartoffelwert {0}",
+  "Strong roots is now {0}!": "Starke Wurzeln ist jetzt {0}!",
+  "Strong roots {0}": "Starke Wurzeln {0}",
+  "Hardy tools is now {0}!": "Robuste Geräte ist jetzt {0}!",
+  "Hardy tools {0}": "Robuste Geräte {0}",
+  "Deep baskets is now {0}!": "Tiefe Körbe ist jetzt {0}!",
+  "Deep baskets {0}": "Tiefe Körbe {0}",
+  "Thrifty farmer is now {0}!": "Sparsamer Bauer ist jetzt {0}!",
+  "Thrifty farmer {0}": "Sparsamer Bauer {0}",
+  "Night shift is now {0}!": "Nachtschicht ist jetzt {0}!",
+  "Night shift {0}": "Nachtschicht {0}",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },
@@ -5552,6 +5959,131 @@ const LANG_ID = {
   "Opens after {0} Replants": "Terbuka setelah {0} kali Tanam Ulang",
   "Get": "Ambil",
   "That is all the ad rewards for today. Come back tomorrow!": "Itu semua hadiah iklan untuk hari ini. Kembali lagi besok!",
+  "Commune": "Komune",
+  "Communes": "Komune",
+  "Communes open on farm {0}. Your best farm is farm {1}.": "Komune terbuka di ladang {0}. Ladang terbaikmu ladang {1}.",
+  "In a Commune, {0} to {1} farmers share a weekly potato goal. Everyone farms a fresh Commune farm, sends each other boosts, and the whole group wins a Hybridisation for their own farms.": "Dalam Komune, {0} sampai {1} petani berbagi target kentang mingguan. Semua mengurus ladang Komune baru, saling kirim boost, dan seluruh grup memenangkan Hibridisasi untuk ladang masing-masing.",
+  "Join a Commune": "Gabung Komune",
+  "Team up with {0} to {1} other farmers for a weekly potato goal. Each of you gets a fresh Commune farm that starts at farm {2} and can grow to farm {3}. Your skills and Hybridisations work there too. Seed Potatoes stay on your own farm.": "Bekerja sama dengan {0} sampai {1} petani lain untuk target kentang mingguan. Masing-masing mendapat ladang Komune baru yang mulai dari ladang {2} dan bisa tumbuh sampai ladang {3}. Skill dan Hibridisasimu juga berlaku di sana. Kentang Bibit tetap di ladangmu sendiri.",
+  "When the group's potatoes reach the goal by Sunday night, everyone wins a Hybridisation: a lasting bonus for their own farms. Send each other one free boost a day, or more with Skill Coins. You also win a full outfit for your farmer at {0} and {1} wins.": "Jika kentang grup mencapai target sebelum Minggu malam, semua mendapat Hibridisasi: bonus permanen untuk ladang masing-masing. Saling kirim satu boost gratis per hari, atau lebih dengan Koin Skill. Kamu juga mendapat setelan lengkap untuk petanimu di {0} dan {1} kemenangan.",
+  "Other players will see you as": "Pemain lain akan melihatmu sebagai",
+  "Welcome to {0}!": "Selamat datang di {0}!",
+  "Week ends in {0} {1}": "Minggu berakhir dalam {0} {1}",
+  "Week ends in {0}": "Minggu berakhir dalam {0}",
+  "Each farmer's potatoes count up to {0}, so it takes the whole group.": "Kentang tiap petani dihitung sampai {0}, jadi butuh seluruh grup.",
+  "Your Commune farm": "Ladang Komunemu",
+  "Farm {0} of {1} · your potatoes this week {2}": "Ladang {0} dari {1} · kentangmu minggu ini {2}",
+  "Go there": "Ke sana",
+  "Members ({0} of {1})": "Anggota ({0} dari {1})",
+  "You ·": "Kamu ·",
+  "Farm {0} · [i0] {1} this week": "Ladang {0} · [i0] {1} minggu ini",
+  "{0} · [i0] {1} this week": "{0} · [i0] {1} minggu ini",
+  "Visit": "Kunjungi",
+  "Boost": "Boost",
+  "Vote": "Pilih",
+  "Your Hybridisations": "Hibridisasimu",
+  "None yet. Win a Commune week to pick your first.": "Belum ada. Menangkan satu minggu Komune untuk memilih yang pertama.",
+  "Weeks won: {0}. {1} at {2} wins.": "Minggu menang: {0}. {1} di {2} kemenangan.",
+  "For now the other members are practice farmers on your phone. Online Communes with real players arrive with the full launch.": "Untuk sekarang, anggota lain adalah petani latihan di ponselmu. Komune online dengan pemain sungguhan hadir saat peluncuran penuh.",
+  "Leave this Commune": "Keluar dari Komune ini",
+  "TOOLS": "ALAT",
+  "Boosts from your group": "Boost dari grupmu",
+  "Dig Frenzy on: tools dig twice as fast for {0} {1}.": "Gali Gila aktif: alat menggali dua kali lebih cepat selama {0} {1}.",
+  "Dig Frenzy {0}": "Gali Gila {0}",
+  "Tools dig {0} for {1} minutes on the Commune farm": "Alat menggali {0} selama {1} menit di ladang Komune",
+  "Potato Sack {0}": "Karung Kentang {0}",
+  "{0} hour of the Commune farm's potatoes and cash, now": "{0} jam kentang dan uang ladang Komune, sekarang",
+  "Pick your Hybridisation ({0})": "Pilih Hibridisasimu ({0})",
+  "Commune farm ({0}/{1})": "Ladang Komune ({0}/{1})",
+  "Welcome to the Commune farm! Potatoes here count for the group.": "Selamat datang di ladang Komune! Kentang di sini dihitung untuk grup.",
+  "You are on the Commune farm": "Kamu di ladang Komune",
+  "Back to my farm": "Kembali ke ladangku",
+  "Dig Frenzy for {0} {1}!": "Gali Gila selama {0} {1}!",
+  "{0} potatoes for the group!": "{0} kentang untuk grup!",
+  "Send a boost": "Kirim boost",
+  "<0>Dig Frenzy:</0> their tools dig {0} for {1} minutes on the Commune farm.[i1]<2>Potato Sack:</2> {2} hour of their Commune farm's potatoes and cash, at once.": "<0>Gali Gila:</0> alat mereka menggali {0} selama {1} menit di ladang Komune.[i1]<2>Karung Kentang:</2> {2} jam kentang dan uang ladang Komune mereka, langsung.",
+  "Free boosts left today: {0}. Bought boosts left today: {1}.": "Boost gratis tersisa hari ini: {0}. Boost beli tersisa hari ini: {1}.",
+  "Free Dig Frenzy": "Gali Gila gratis",
+  "Dig Frenzy · [i0] {0}": "Gali Gila · [i0] {0}",
+  "Potato Sack · [i0] {0}": "Karung Kentang · [i0] {0}",
+  "Cancel": "Batal",
+  "You sent {0} a Dig Frenzy!": "Kamu mengirim Gali Gila ke {0}!",
+  "You sent {0} a Potato Sack!": "Kamu mengirim Karung Kentang ke {0}!",
+  "If most of the group agrees, someone new takes their place for the rest of the week. Their potatoes this week: {0}.": "Jika sebagian besar grup setuju, orang baru menggantikannya sampai akhir minggu. Kentangnya minggu ini: {0}.",
+  "Vote to replace": "Pilih untuk ganti",
+  "Vote to replace this member?": "Pilih untuk mengganti anggota ini?",
+  "{0} of {1} voted yes. {2} stays in the group.": "{0} dari {1} setuju. {2} tetap di grup.",
+  "{0} of {1} voted yes. {2} was replaced, and a new farmer joined.": "{0} dari {1} setuju. {2} diganti, dan petani baru bergabung.",
+  "It lasts for good and works on all your farms, the Commune farm too. Each can be picked up to {0} times.": "Berlaku selamanya di semua ladangmu, termasuk ladang Komune. Masing-masing bisa dipilih sampai {0} kali.",
+  "Potato value": "Nilai kentang",
+  "Strong roots": "Akar kuat",
+  "Hardy tools": "Alat tangguh",
+  "Deep baskets": "Keranjang dalam",
+  "Thrifty farmer": "Petani hemat",
+  "Night shift": "Sif malam",
+  "Potatoes sell for {0} more · now {1}": "Kentang terjual {0} lebih mahal · sekarang {1}",
+  "Hand digging finds {0} more · now {1}": "Menggali dengan tangan dapat {0} lebih banyak · sekarang {1}",
+  "Tools dig {0} more · now {1}": "Alat menggali {0} lebih banyak · sekarang {1}",
+  "Baskets hold {0} more · now {1}": "Keranjang muat {0} lebih banyak · sekarang {1}",
+  "Upgrades and tools cost {0} less · now {1}": "Upgrade dan alat {0} lebih murah · sekarang {1}",
+  "Time away earns {0} more · now {1}": "Waktu pergi menghasilkan {0} lebih banyak · sekarang {1}",
+  "Pick a Hybridisation": "Pilih Hibridisasi",
+  "Your Commune farm and this week's potatoes are lost. You keep your Hybridisations, wins and outfits, and can join a new Commune any time.": "Ladang Komune dan kentang minggu ini hilang. Hibridisasi, kemenangan, dan setelanmu tetap ada, dan kamu bisa gabung Komune baru kapan saja.",
+  "Stay": "Tetap",
+  "Leave": "Keluar",
+  "Leave this Commune?": "Keluar dari Komune ini?",
+  "Visiting": "Mengunjungi",
+  "· Farm {0}": "· Ladang {0}",
+  "Back": "Kembali",
+  "Back on your own farm.": "Kembali ke ladangmu sendiri.",
+  "Delete online account": "Hapus akun online",
+  "This removes you from your Commune and deletes everything stored online for Communes: your public name, your farmer's look and your potatoes this week. It can't be undone.": "Ini mengeluarkanmu dari Komune dan menghapus semua yang disimpan online untuk Komune: nama publikmu, tampilan petanimu, dan kentangmu minggu ini. Tidak bisa dibatalkan.",
+  "<0>You keep:</0> your farms, Hybridisations, Commune wins and outfits on this phone. You can join a new Commune later with a new account.": "<0>Tetap tersimpan:</0> ladang, Hibridisasi, kemenangan Komune, dan setelanmu di ponsel ini. Nanti kamu bisa gabung Komune baru dengan akun baru.",
+  "Keep my account": "Simpan akunku",
+  "Delete my account": "Hapus akunku",
+  "Delete your online account?": "Hapus akun online-mu?",
+  "champion": "juara",
+  "legend": "legenda",
+  "{0} Commune wins": "{0} kemenangan Komune",
+  "Win {0} weeks with your Commune to unlock the {1}.": "Menangkan {0} minggu bersama Komunemu untuk membuka {1}.",
+  "A new Commune week": "Minggu Komune baru",
+  "Last week the Commune picked [i0] <1>{0}</1> of {1} potatoes, not quite enough.": "Minggu lalu Komune memetik [i0] <1>{0}</1> dari {1} kentang, belum cukup.",
+  "Your Commune farm starts over at farm {0}. Good luck this week!": "Ladang Komunemu mulai lagi dari ladang {0}. Semoga sukses minggu ini!",
+  "Your online account was deleted.": "Akun online-mu sudah dihapus.",
+  "Champion outfit": "Setelan Juara",
+  "Legend outfit": "Setelan Legenda",
+  "You earned the {0}!": "Kamu mendapat {0}!",
+  "{0} joined your Commune.": "{0} bergabung dengan Komunemu.",
+  "{0} sent you a Dig Frenzy! Use it on the Commune farm.": "{0} mengirimimu Gali Gila! Gunakan di ladang Komune.",
+  "Dig Frenzy": "Gali Gila",
+  "Potato Sack": "Karung Kentang",
+  "Go to the Commune farm to use it.": "Pergi ke ladang Komune untuk memakainya.",
+  "Every Hybridisation is full": "Semua Hibridisasi sudah penuh",
+  "You have all of them at the top level. Your wins still count toward the outfits.": "Semuanya sudah di level tertinggi. Kemenanganmu tetap dihitung untuk setelan.",
+  "Your Commune did it!": "Komunemu berhasil!",
+  "Together you picked [i0] <1>{0}</1> of {1} potatoes last week.": "Bersama kalian memetik [i0] <1>{0}</1> dari {1} kentang minggu lalu.",
+  "You won a Hybridisation: pick a lasting bonus for your own farms. You have won {0} weeks.": "Kamu memenangkan Hibridisasi: pilih bonus permanen untuk ladangmu sendiri. Kamu sudah menang {0} minggu.",
+  "Pick my Hybridisation": "Pilih Hibridisasiku",
+  "Not enough Skill Coins.": "Koin Skill tidak cukup.",
+  "You can send {0} bought boosts a day. More tomorrow!": "Kamu bisa kirim {0} boost beli per hari. Besok lagi!",
+  "Your free boost for today is used.": "Boost gratismu hari ini sudah dipakai.",
+  "While you were away: {0} potatoes, {1}.": "Saat kamu pergi: {0} kentang, {1}.",
+  "While you were away: {0} potatoes in your basket.": "Saat kamu pergi: {0} kentang di keranjangmu.",
+  "From Wednesday you can vote to replace a member who is far behind.": "Mulai Rabu kamu bisa memilih untuk mengganti anggota yang jauh tertinggal.",
+  "Weeks won: {0}. You have both Commune outfits!": "Minggu menang: {0}. Kamu punya kedua setelan Komune!",
+  "Goal reached! Everyone wins a Hybridisation when the week ends.": "Target tercapai! Semua mendapat Hibridisasi saat minggu berakhir.",
+  "Potato value is now {0}!": "Nilai kentang sekarang {0}!",
+  "Potato value {0}": "Nilai kentang {0}",
+  "Strong roots is now {0}!": "Akar kuat sekarang {0}!",
+  "Strong roots {0}": "Akar kuat {0}",
+  "Hardy tools is now {0}!": "Alat tangguh sekarang {0}!",
+  "Hardy tools {0}": "Alat tangguh {0}",
+  "Deep baskets is now {0}!": "Keranjang dalam sekarang {0}!",
+  "Deep baskets {0}": "Keranjang dalam {0}",
+  "Thrifty farmer is now {0}!": "Petani hemat sekarang {0}!",
+  "Thrifty farmer {0}": "Petani hemat {0}",
+  "Night shift is now {0}!": "Sif malam sekarang {0}!",
+  "Night shift {0}": "Sif malam {0}",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
@@ -6759,6 +7291,131 @@ const LANG_RU = {
   "Opens after {0} Replants": "Откроется после Пересадок: {0}",
   "Get": "Получить",
   "That is all the ad rewards for today. Come back tomorrow!": "На сегодня награды за рекламу закончились. Приходи завтра!",
+  "Commune": "Коммуна",
+  "Communes": "Коммуны",
+  "Communes open on farm {0}. Your best farm is farm {1}.": "Коммуны откроются на ферме {0}. Твоя лучшая ферма — {1}.",
+  "In a Commune, {0} to {1} farmers share a weekly potato goal. Everyone farms a fresh Commune farm, sends each other boosts, and the whole group wins a Hybridisation for their own farms.": "В Коммуне от {0} до {1} фермеров вместе идут к недельной цели по картошке. У каждого новая ферма Коммуны, все шлют друг другу бонусы, а вся группа получает Гибридизацию для своих ферм.",
+  "Join a Commune": "Вступить в Коммуну",
+  "Team up with {0} to {1} other farmers for a weekly potato goal. Each of you gets a fresh Commune farm that starts at farm {2} and can grow to farm {3}. Your skills and Hybridisations work there too. Seed Potatoes stay on your own farm.": "Объединись с {0}–{1} другими фермерами ради недельной цели по картошке. Каждый получает новую ферму Коммуны, которая начинается с фермы {2} и может дорасти до фермы {3}. Твои навыки и Гибридизации работают и там. Семенная картошка остаётся на твоей ферме.",
+  "When the group's potatoes reach the goal by Sunday night, everyone wins a Hybridisation: a lasting bonus for their own farms. Send each other one free boost a day, or more with Skill Coins. You also win a full outfit for your farmer at {0} and {1} wins.": "Если к вечеру воскресенья картошка группы достигнет цели, каждый получит Гибридизацию — постоянную прибавку для своих ферм. Шлите друг другу один бесплатный бонус в день или больше за монеты навыков. За {0} и {1} побед фермер получит полный наряд.",
+  "Other players will see you as": "Другие игроки увидят тебя как",
+  "Welcome to {0}!": "Добро пожаловать в {0}!",
+  "Week ends in {0} {1}": "Неделя закончится через {0} {1}",
+  "Week ends in {0}": "Неделя закончится через {0}",
+  "Each farmer's potatoes count up to {0}, so it takes the whole group.": "Картошка каждого фермера засчитывается до {0}, так что нужна вся группа.",
+  "Your Commune farm": "Твоя ферма Коммуны",
+  "Farm {0} of {1} · your potatoes this week {2}": "Ферма {0} из {1} · твоя картошка за неделю {2}",
+  "Go there": "Перейти",
+  "Members ({0} of {1})": "Участники ({0} из {1})",
+  "You ·": "Ты ·",
+  "Farm {0} · [i0] {1} this week": "Ферма {0} · [i0] {1} за неделю",
+  "{0} · [i0] {1} this week": "{0} · [i0] {1} за неделю",
+  "Visit": "В гости",
+  "Boost": "Бонус",
+  "Vote": "Голос",
+  "Your Hybridisations": "Твои Гибридизации",
+  "None yet. Win a Commune week to pick your first.": "Пока нет. Выиграй неделю в Коммуне, чтобы выбрать первую.",
+  "Weeks won: {0}. {1} at {2} wins.": "Выиграно недель: {0}. {1} — за {2} побед.",
+  "For now the other members are practice farmers on your phone. Online Communes with real players arrive with the full launch.": "Пока что другие участники — тренировочные фермеры на твоём телефоне. Онлайн-Коммуны с живыми игроками появятся с полным запуском.",
+  "Leave this Commune": "Покинуть Коммуну",
+  "TOOLS": "ОРУДИЯ",
+  "Boosts from your group": "Бонусы от группы",
+  "Dig Frenzy on: tools dig twice as fast for {0} {1}.": "Копательная лихорадка: орудия копают вдвое быстрее ещё {0} {1}.",
+  "Dig Frenzy {0}": "Копательная лихорадка {0}",
+  "Tools dig {0} for {1} minutes on the Commune farm": "Орудия копают {0} в течение {1} мин на ферме Коммуны",
+  "Potato Sack {0}": "Мешок картошки {0}",
+  "{0} hour of the Commune farm's potatoes and cash, now": "{0} ч картошки и денег фермы Коммуны сразу",
+  "Pick your Hybridisation ({0})": "Выбери Гибридизацию ({0})",
+  "Commune farm ({0}/{1})": "Ферма Коммуны ({0}/{1})",
+  "Welcome to the Commune farm! Potatoes here count for the group.": "Добро пожаловать на ферму Коммуны! Картошка здесь идёт в зачёт группы.",
+  "You are on the Commune farm": "Ты на ферме Коммуны",
+  "Back to my farm": "Назад на мою ферму",
+  "Dig Frenzy for {0} {1}!": "Копательная лихорадка на {0} {1}!",
+  "{0} potatoes for the group!": "{0} картошки для группы!",
+  "Send a boost": "Отправить бонус",
+  "<0>Dig Frenzy:</0> their tools dig {0} for {1} minutes on the Commune farm.[i1]<2>Potato Sack:</2> {2} hour of their Commune farm's potatoes and cash, at once.": "<0>Копательная лихорадка:</0> их орудия копают {0} в течение {1} мин на ферме Коммуны.[i1]<2>Мешок картошки:</2> {2} ч картошки и денег их фермы Коммуны сразу.",
+  "Free boosts left today: {0}. Bought boosts left today: {1}.": "Бесплатных бонусов сегодня: {0}. Покупных бонусов сегодня: {1}.",
+  "Free Dig Frenzy": "Бесплатная копательная лихорадка",
+  "Dig Frenzy · [i0] {0}": "Копательная лихорадка · [i0] {0}",
+  "Potato Sack · [i0] {0}": "Мешок картошки · [i0] {0}",
+  "Cancel": "Отмена",
+  "You sent {0} a Dig Frenzy!": "Ты отправил {0} копательную лихорадку!",
+  "You sent {0} a Potato Sack!": "Ты отправил {0} мешок картошки!",
+  "If most of the group agrees, someone new takes their place for the rest of the week. Their potatoes this week: {0}.": "Если большинство группы согласится, место до конца недели займёт новичок. Картошки за неделю: {0}.",
+  "Vote to replace": "Голосовать за замену",
+  "Vote to replace this member?": "Голосовать за замену участника?",
+  "{0} of {1} voted yes. {2} stays in the group.": "«За» — {0} из {1}. {2} остаётся в группе.",
+  "{0} of {1} voted yes. {2} was replaced, and a new farmer joined.": "«За» — {0} из {1}. {2} заменён, пришёл новый фермер.",
+  "It lasts for good and works on all your farms, the Commune farm too. Each can be picked up to {0} times.": "Действует навсегда на всех твоих фермах, и на ферме Коммуны тоже. Каждую можно выбрать до {0} раз.",
+  "Potato value": "Цена картошки",
+  "Strong roots": "Крепкие корни",
+  "Hardy tools": "Крепкие орудия",
+  "Deep baskets": "Глубокие корзины",
+  "Thrifty farmer": "Бережливый фермер",
+  "Night shift": "Ночная смена",
+  "Potatoes sell for {0} more · now {1}": "Картошка дороже на {0} · сейчас {1}",
+  "Hand digging finds {0} more · now {1}": "Копка руками находит на {0} больше · сейчас {1}",
+  "Tools dig {0} more · now {1}": "Орудия копают на {0} больше · сейчас {1}",
+  "Baskets hold {0} more · now {1}": "Корзины вмещают на {0} больше · сейчас {1}",
+  "Upgrades and tools cost {0} less · now {1}": "Прокачка и орудия дешевле на {0} · сейчас {1}",
+  "Time away earns {0} more · now {1}": "Время вдали приносит на {0} больше · сейчас {1}",
+  "Pick a Hybridisation": "Выбери Гибридизацию",
+  "Your Commune farm and this week's potatoes are lost. You keep your Hybridisations, wins and outfits, and can join a new Commune any time.": "Ферма Коммуны и картошка этой недели пропадут. Гибридизации, победы и наряды останутся, а в новую Коммуну можно вступить в любой момент.",
+  "Stay": "Остаться",
+  "Leave": "Покинуть",
+  "Leave this Commune?": "Покинуть Коммуну?",
+  "Visiting": "В гостях у",
+  "· Farm {0}": "· Ферма {0}",
+  "Back": "Назад",
+  "Back on your own farm.": "Ты снова на своей ферме.",
+  "Delete online account": "Удалить онлайн-аккаунт",
+  "This removes you from your Commune and deletes everything stored online for Communes: your public name, your farmer's look and your potatoes this week. It can't be undone.": "Ты выйдешь из Коммуны, и всё, что хранится онлайн для Коммун, будет удалено: публичное имя, вид фермера и картошка этой недели. Отменить нельзя.",
+  "<0>You keep:</0> your farms, Hybridisations, Commune wins and outfits on this phone. You can join a new Commune later with a new account.": "<0>Останется:</0> твои фермы, Гибридизации, победы в Коммунах и наряды на этом телефоне. Позже можно вступить в новую Коммуну с новым аккаунтом.",
+  "Keep my account": "Оставить аккаунт",
+  "Delete my account": "Удалить мой аккаунт",
+  "Delete your online account?": "Удалить онлайн-аккаунт?",
+  "champion": "чемпион",
+  "legend": "легенда",
+  "{0} Commune wins": "Победы в Коммуне: {0}",
+  "Win {0} weeks with your Commune to unlock the {1}.": "Выиграй {0} недель с Коммуной, чтобы открыть: {1}.",
+  "A new Commune week": "Новая неделя Коммуны",
+  "Last week the Commune picked [i0] <1>{0}</1> of {1} potatoes, not quite enough.": "На прошлой неделе Коммуна собрала [i0] <1>{0}</1> из {1} картошки — чуть-чуть не хватило.",
+  "Your Commune farm starts over at farm {0}. Good luck this week!": "Ферма Коммуны снова начинается с фермы {0}. Удачи на этой неделе!",
+  "Your online account was deleted.": "Онлайн-аккаунт удалён.",
+  "Champion outfit": "Наряд чемпиона",
+  "Legend outfit": "Наряд легенды",
+  "You earned the {0}!": "Ты получил: {0}!",
+  "{0} joined your Commune.": "{0} вступил(а) в твою Коммуну.",
+  "{0} sent you a Dig Frenzy! Use it on the Commune farm.": "{0} прислал(а) тебе копательную лихорадку! Используй её на ферме Коммуны.",
+  "Dig Frenzy": "Копательная лихорадка",
+  "Potato Sack": "Мешок картошки",
+  "Go to the Commune farm to use it.": "Перейди на ферму Коммуны, чтобы использовать.",
+  "Every Hybridisation is full": "Все Гибридизации на максимуме",
+  "You have all of them at the top level. Your wins still count toward the outfits.": "Все уже на высшем уровне. Победы по-прежнему идут в зачёт нарядов.",
+  "Your Commune did it!": "Твоя Коммуна справилась!",
+  "Together you picked [i0] <1>{0}</1> of {1} potatoes last week.": "Вместе вы собрали [i0] <1>{0}</1> из {1} картошки за прошлую неделю.",
+  "You won a Hybridisation: pick a lasting bonus for your own farms. You have won {0} weeks.": "Ты выиграл Гибридизацию: выбери постоянную прибавку для своих ферм. Выиграно недель: {0}.",
+  "Pick my Hybridisation": "Выбрать Гибридизацию",
+  "Not enough Skill Coins.": "Не хватает монет навыков.",
+  "You can send {0} bought boosts a day. More tomorrow!": "В день можно отправить {0} покупных бонусов. Завтра ещё!",
+  "Your free boost for today is used.": "Бесплатный бонус на сегодня уже отправлен.",
+  "While you were away: {0} potatoes, {1}.": "Пока тебя не было: {0} картошки, {1}.",
+  "While you were away: {0} potatoes in your basket.": "Пока тебя не было: {0} картошки в корзине.",
+  "From Wednesday you can vote to replace a member who is far behind.": "Со среды можно голосовать за замену сильно отстающего участника.",
+  "Weeks won: {0}. You have both Commune outfits!": "Выиграно недель: {0}. У тебя оба наряда Коммуны!",
+  "Goal reached! Everyone wins a Hybridisation when the week ends.": "Цель достигнута! В конце недели каждый получит Гибридизацию.",
+  "Potato value is now {0}!": "Цена картошки: теперь {0}!",
+  "Potato value {0}": "Цена картошки {0}",
+  "Strong roots is now {0}!": "Крепкие корни: теперь {0}!",
+  "Strong roots {0}": "Крепкие корни {0}",
+  "Hardy tools is now {0}!": "Крепкие орудия: теперь {0}!",
+  "Hardy tools {0}": "Крепкие орудия {0}",
+  "Deep baskets is now {0}!": "Глубокие корзины: теперь {0}!",
+  "Deep baskets {0}": "Глубокие корзины {0}",
+  "Thrifty farmer is now {0}!": "Бережливый фермер: теперь {0}!",
+  "Thrifty farmer {0}": "Бережливый фермер {0}",
+  "Night shift is now {0}!": "Ночная смена: теперь {0}!",
+  "Night shift {0}": "Ночная смена {0}",
   _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {
@@ -7984,6 +8641,131 @@ const LANG_HI = {
   "Opens after {0} Replants": "{0} रीप्लांट के बाद खुलता है",
   "Get": "पाएँ",
   "That is all the ad rewards for today. Come back tomorrow!": "आज के विज्ञापन इनाम बस इतने ही हैं। कल फिर आएँ!",
+  "Commune": "कम्यून",
+  "Communes": "कम्यून",
+  "Communes open on farm {0}. Your best farm is farm {1}.": "कम्यून फ़ार्म {0} पर खुलते हैं। आपका सबसे अच्छा फ़ार्म {1} है।",
+  "In a Commune, {0} to {1} farmers share a weekly potato goal. Everyone farms a fresh Commune farm, sends each other boosts, and the whole group wins a Hybridisation for their own farms.": "कम्यून में {0} से {1} किसान मिलकर हफ़्ते का आलू लक्ष्य पूरा करते हैं। सब एक नया कम्यून फ़ार्म चलाते हैं, एक-दूसरे को बूस्ट भेजते हैं, और पूरा समूह अपने फ़ार्म के लिए संकरण जीतता है।",
+  "Join a Commune": "कम्यून से जुड़ें",
+  "Team up with {0} to {1} other farmers for a weekly potato goal. Each of you gets a fresh Commune farm that starts at farm {2} and can grow to farm {3}. Your skills and Hybridisations work there too. Seed Potatoes stay on your own farm.": "हफ़्ते के आलू लक्ष्य के लिए {0} से {1} दूसरे किसानों के साथ टीम बनाएँ। हर किसी को नया कम्यून फ़ार्म मिलता है जो फ़ार्म {2} से शुरू होकर फ़ार्म {3} तक बढ़ सकता है। आपके हुनर और संकरण वहाँ भी काम करते हैं। बीज आलू आपके अपने फ़ार्म पर रहते हैं।",
+  "When the group's potatoes reach the goal by Sunday night, everyone wins a Hybridisation: a lasting bonus for their own farms. Send each other one free boost a day, or more with Skill Coins. You also win a full outfit for your farmer at {0} and {1} wins.": "अगर रविवार रात तक समूह के आलू लक्ष्य तक पहुँच जाएँ, तो हर किसी को संकरण मिलता है: अपने फ़ार्म के लिए स्थायी बोनस। रोज़ एक मुफ़्त बूस्ट भेजें, या हुनर सिक्कों से और। {0} और {1} जीत पर आपके किसान को पूरी पोशाक भी मिलती है।",
+  "Other players will see you as": "दूसरे खिलाड़ी आपको इस नाम से देखेंगे:",
+  "Welcome to {0}!": "{0} में स्वागत है!",
+  "Week ends in {0} {1}": "हफ़्ता {0} {1} में ख़त्म",
+  "Week ends in {0}": "हफ़्ता {0} में ख़त्म",
+  "Each farmer's potatoes count up to {0}, so it takes the whole group.": "हर किसान के आलू {0} तक गिने जाते हैं, इसलिए पूरे समूह की ज़रूरत है।",
+  "Your Commune farm": "आपका कम्यून फ़ार्म",
+  "Farm {0} of {1} · your potatoes this week {2}": "फ़ार्म {0}/{1} · इस हफ़्ते आपके आलू {2}",
+  "Go there": "वहाँ जाएँ",
+  "Members ({0} of {1})": "सदस्य ({0}/{1})",
+  "You ·": "आप ·",
+  "Farm {0} · [i0] {1} this week": "फ़ार्म {0} · इस हफ़्ते [i0] {1}",
+  "{0} · [i0] {1} this week": "{0} · इस हफ़्ते [i0] {1}",
+  "Visit": "घूमें",
+  "Boost": "बूस्ट",
+  "Vote": "वोट",
+  "Your Hybridisations": "आपके संकरण",
+  "None yet. Win a Commune week to pick your first.": "अभी कोई नहीं। पहला चुनने के लिए एक कम्यून हफ़्ता जीतें।",
+  "Weeks won: {0}. {1} at {2} wins.": "जीते हफ़्ते: {0}। {2} जीत पर {1}।",
+  "For now the other members are practice farmers on your phone. Online Communes with real players arrive with the full launch.": "अभी दूसरे सदस्य आपके फ़ोन पर अभ्यास वाले किसान हैं। असली खिलाड़ियों वाले ऑनलाइन कम्यून पूरे लॉन्च के साथ आएँगे।",
+  "Leave this Commune": "यह कम्यून छोड़ें",
+  "TOOLS": "औज़ार",
+  "Boosts from your group": "आपके समूह से बूस्ट",
+  "Dig Frenzy on: tools dig twice as fast for {0} {1}.": "खुदाई बौछार चालू: {0} {1} तक औज़ार दोगुनी तेज़ी से खोदेंगे।",
+  "Dig Frenzy {0}": "खुदाई बौछार {0}",
+  "Tools dig {0} for {1} minutes on the Commune farm": "कम्यून फ़ार्म पर {1} मिनट तक औज़ार {0} खोदते हैं",
+  "Potato Sack {0}": "आलू की बोरी {0}",
+  "{0} hour of the Commune farm's potatoes and cash, now": "कम्यून फ़ार्म के {0} घंटे के आलू और कैश, अभी",
+  "Pick your Hybridisation ({0})": "अपना संकरण चुनें ({0})",
+  "Commune farm ({0}/{1})": "कम्यून फ़ार्म ({0}/{1})",
+  "Welcome to the Commune farm! Potatoes here count for the group.": "कम्यून फ़ार्म पर स्वागत है! यहाँ के आलू समूह के लिए गिने जाते हैं।",
+  "You are on the Commune farm": "आप कम्यून फ़ार्म पर हैं",
+  "Back to my farm": "अपने फ़ार्म पर वापस",
+  "Dig Frenzy for {0} {1}!": "{0} {1} के लिए खुदाई बौछार!",
+  "{0} potatoes for the group!": "समूह के लिए {0} आलू!",
+  "Send a boost": "बूस्ट भेजें",
+  "<0>Dig Frenzy:</0> their tools dig {0} for {1} minutes on the Commune farm.[i1]<2>Potato Sack:</2> {2} hour of their Commune farm's potatoes and cash, at once.": "<0>खुदाई बौछार:</0> कम्यून फ़ार्म पर {1} मिनट तक उनके औज़ार {0} खोदते हैं।[i1]<2>आलू की बोरी:</2> उनके कम्यून फ़ार्म के {2} घंटे के आलू और कैश, एक साथ।",
+  "Free boosts left today: {0}. Bought boosts left today: {1}.": "आज बचे मुफ़्त बूस्ट: {0}। आज बचे ख़रीदे बूस्ट: {1}।",
+  "Free Dig Frenzy": "मुफ़्त खुदाई बौछार",
+  "Dig Frenzy · [i0] {0}": "खुदाई बौछार · [i0] {0}",
+  "Potato Sack · [i0] {0}": "आलू की बोरी · [i0] {0}",
+  "Cancel": "रद्द करें",
+  "You sent {0} a Dig Frenzy!": "आपने {0} को खुदाई बौछार भेजी!",
+  "You sent {0} a Potato Sack!": "आपने {0} को आलू की बोरी भेजी!",
+  "If most of the group agrees, someone new takes their place for the rest of the week. Their potatoes this week: {0}.": "अगर ज़्यादातर समूह सहमत हो, तो हफ़्ते के बाकी दिनों के लिए कोई नया उनकी जगह लेगा। इस हफ़्ते उनके आलू: {0}।",
+  "Vote to replace": "बदलने के लिए वोट",
+  "Vote to replace this member?": "इस सदस्य को बदलने के लिए वोट करें?",
+  "{0} of {1} voted yes. {2} stays in the group.": "{1} में से {0} ने हाँ कहा। {2} समूह में रहेंगे।",
+  "{0} of {1} voted yes. {2} was replaced, and a new farmer joined.": "{1} में से {0} ने हाँ कहा। {2} को बदल दिया गया, और एक नया किसान जुड़ा।",
+  "It lasts for good and works on all your farms, the Commune farm too. Each can be picked up to {0} times.": "यह हमेशा रहता है और आपके सभी फ़ार्म पर काम करता है, कम्यून फ़ार्म पर भी। हर एक को {0} बार तक चुना जा सकता है।",
+  "Potato value": "आलू का मूल्य",
+  "Strong roots": "मज़बूत जड़ें",
+  "Hardy tools": "मज़बूत औज़ार",
+  "Deep baskets": "गहरी टोकरियाँ",
+  "Thrifty farmer": "किफ़ायती किसान",
+  "Night shift": "रात की पाली",
+  "Potatoes sell for {0} more · now {1}": "आलू {0} ज़्यादा में बिकते हैं · अभी {1}",
+  "Hand digging finds {0} more · now {1}": "हाथ से खुदाई में {0} ज़्यादा मिलता है · अभी {1}",
+  "Tools dig {0} more · now {1}": "औज़ार {0} ज़्यादा खोदते हैं · अभी {1}",
+  "Baskets hold {0} more · now {1}": "टोकरियों में {0} ज़्यादा आता है · अभी {1}",
+  "Upgrades and tools cost {0} less · now {1}": "अपग्रेड और औज़ार {0} सस्ते · अभी {1}",
+  "Time away earns {0} more · now {1}": "दूर रहने पर {0} ज़्यादा कमाई · अभी {1}",
+  "Pick a Hybridisation": "एक संकरण चुनें",
+  "Your Commune farm and this week's potatoes are lost. You keep your Hybridisations, wins and outfits, and can join a new Commune any time.": "आपका कम्यून फ़ार्म और इस हफ़्ते के आलू चले जाएँगे। संकरण, जीत और पोशाकें आपके पास रहेंगी, और आप कभी भी नए कम्यून से जुड़ सकते हैं।",
+  "Stay": "रहें",
+  "Leave": "छोड़ें",
+  "Leave this Commune?": "यह कम्यून छोड़ें?",
+  "Visiting": "घूम रहे हैं:",
+  "· Farm {0}": "· फ़ार्म {0}",
+  "Back": "वापस",
+  "Back on your own farm.": "अपने फ़ार्म पर वापस।",
+  "Delete online account": "ऑनलाइन खाता मिटाएँ",
+  "This removes you from your Commune and deletes everything stored online for Communes: your public name, your farmer's look and your potatoes this week. It can't be undone.": "इससे आप अपने कम्यून से हट जाएँगे और कम्यून के लिए ऑनलाइन रखी हर चीज़ मिट जाएगी: आपका सार्वजनिक नाम, आपके किसान का रूप और इस हफ़्ते के आलू। इसे वापस नहीं किया जा सकता।",
+  "<0>You keep:</0> your farms, Hybridisations, Commune wins and outfits on this phone. You can join a new Commune later with a new account.": "<0>आपके पास रहेगा:</0> इस फ़ोन पर आपके फ़ार्म, संकरण, कम्यून जीत और पोशाकें। बाद में आप नए खाते से नए कम्यून से जुड़ सकते हैं।",
+  "Keep my account": "मेरा खाता रखें",
+  "Delete my account": "मेरा खाता मिटाएँ",
+  "Delete your online account?": "अपना ऑनलाइन खाता मिटाएँ?",
+  "champion": "चैंपियन",
+  "legend": "लेजेंड",
+  "{0} Commune wins": "{0} कम्यून जीत",
+  "Win {0} weeks with your Commune to unlock the {1}.": "{1} पाने के लिए अपने कम्यून के साथ {0} हफ़्ते जीतें।",
+  "A new Commune week": "नया कम्यून हफ़्ता",
+  "Last week the Commune picked [i0] <1>{0}</1> of {1} potatoes, not quite enough.": "पिछले हफ़्ते कम्यून ने {1} में से [i0] <1>{0}</1> आलू निकाले, पूरे नहीं हुए।",
+  "Your Commune farm starts over at farm {0}. Good luck this week!": "आपका कम्यून फ़ार्म फ़ार्म {0} से फिर शुरू होता है। इस हफ़्ते शुभकामनाएँ!",
+  "Your online account was deleted.": "आपका ऑनलाइन खाता मिटा दिया गया।",
+  "Champion outfit": "चैंपियन पोशाक",
+  "Legend outfit": "लेजेंड पोशाक",
+  "You earned the {0}!": "आपको {0} मिली!",
+  "{0} joined your Commune.": "{0} आपके कम्यून से जुड़े।",
+  "{0} sent you a Dig Frenzy! Use it on the Commune farm.": "{0} ने आपको खुदाई बौछार भेजी! इसे कम्यून फ़ार्म पर इस्तेमाल करें।",
+  "Dig Frenzy": "खुदाई बौछार",
+  "Potato Sack": "आलू की बोरी",
+  "Go to the Commune farm to use it.": "इस्तेमाल करने के लिए कम्यून फ़ार्म पर जाएँ।",
+  "Every Hybridisation is full": "हर संकरण पूरा है",
+  "You have all of them at the top level. Your wins still count toward the outfits.": "आपके पास सब सबसे ऊँचे लेवल पर हैं। आपकी जीत अब भी पोशाकों के लिए गिनी जाती है।",
+  "Your Commune did it!": "आपके कम्यून ने कर दिखाया!",
+  "Together you picked [i0] <1>{0}</1> of {1} potatoes last week.": "पिछले हफ़्ते आप सबने मिलकर {1} में से [i0] <1>{0}</1> आलू निकाले।",
+  "You won a Hybridisation: pick a lasting bonus for your own farms. You have won {0} weeks.": "आपने संकरण जीता: अपने फ़ार्म के लिए एक स्थायी बोनस चुनें। आप {0} हफ़्ते जीत चुके हैं।",
+  "Pick my Hybridisation": "मेरा संकरण चुनें",
+  "Not enough Skill Coins.": "हुनर सिक्के कम हैं।",
+  "You can send {0} bought boosts a day. More tomorrow!": "आप रोज़ {0} ख़रीदे बूस्ट भेज सकते हैं। कल और!",
+  "Your free boost for today is used.": "आज का आपका मुफ़्त बूस्ट इस्तेमाल हो चुका है।",
+  "While you were away: {0} potatoes, {1}.": "आपके दूर रहने पर: {0} आलू, {1}।",
+  "While you were away: {0} potatoes in your basket.": "आपके दूर रहने पर: आपकी टोकरी में {0} आलू।",
+  "From Wednesday you can vote to replace a member who is far behind.": "बुधवार से आप बहुत पीछे चल रहे सदस्य को बदलने के लिए वोट कर सकते हैं।",
+  "Weeks won: {0}. You have both Commune outfits!": "जीते हफ़्ते: {0}। आपके पास दोनों कम्यून पोशाकें हैं!",
+  "Goal reached! Everyone wins a Hybridisation when the week ends.": "लक्ष्य पूरा! हफ़्ता ख़त्म होने पर सबको संकरण मिलेगा।",
+  "Potato value is now {0}!": "आलू का मूल्य अब {0}!",
+  "Potato value {0}": "आलू का मूल्य {0}",
+  "Strong roots is now {0}!": "मज़बूत जड़ें अब {0}!",
+  "Strong roots {0}": "मज़बूत जड़ें {0}",
+  "Hardy tools is now {0}!": "मज़बूत औज़ार अब {0}!",
+  "Hardy tools {0}": "मज़बूत औज़ार {0}",
+  "Deep baskets is now {0}!": "गहरी टोकरियाँ अब {0}!",
+  "Deep baskets {0}": "गहरी टोकरियाँ {0}",
+  "Thrifty farmer is now {0}!": "किफ़ायती किसान अब {0}!",
+  "Thrifty farmer {0}": "किफ़ायती किसान {0}",
+  "Night shift is now {0}!": "रात की पाली अब {0}!",
+  "Night shift {0}": "रात की पाली {0}",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },
@@ -9208,6 +9990,131 @@ const LANG_JA = {
   "Opens after {0} Replants": "{0} 回植え替えると開きます",
   "Get": "もらう",
   "That is all the ad rewards for today. Come back tomorrow!": "きょうの広告ごほうびはここまで。また明日来てね!",
+  "Commune": "コミューン",
+  "Communes": "コミューン",
+  "Communes open on farm {0}. Your best farm is farm {1}.": "コミューンは農場 {0} で開放されます。あなたの最高は農場 {1} です。",
+  "In a Commune, {0} to {1} farmers share a weekly potato goal. Everyone farms a fresh Commune farm, sends each other boosts, and the whole group wins a Hybridisation for their own farms.": "コミューンでは {0}〜{1} 人の農夫が毎週のじゃがいも目標を分け合います。みんな新しいコミューン農場を育て、ブーストを送り合い、グループ全員が自分の農場用のハイブリッドを手に入れます。",
+  "Join a Commune": "コミューンに参加",
+  "Team up with {0} to {1} other farmers for a weekly potato goal. Each of you gets a fresh Commune farm that starts at farm {2} and can grow to farm {3}. Your skills and Hybridisations work there too. Seed Potatoes stay on your own farm.": "ほかの農夫 {0}〜{1} 人と組んで毎週のじゃがいも目標に挑もう。全員に農場 {2} から始まり農場 {3} まで育てられる新しいコミューン農場が用意されます。スキルとハイブリッドはそこでも効きます。種いもは自分の農場に残ります。",
+  "When the group's potatoes reach the goal by Sunday night, everyone wins a Hybridisation: a lasting bonus for their own farms. Send each other one free boost a day, or more with Skill Coins. You also win a full outfit for your farmer at {0} and {1} wins.": "日曜の夜までにグループのじゃがいもが目標に届けば、全員がハイブリッド(自分の農場にずっと効くボーナス)を獲得。1日1回無料のブーストを送り合え、スキルコインでさらに送れます。{0} 勝と {1} 勝で農夫の衣装一式ももらえます。",
+  "Other players will see you as": "ほかのプレイヤーにはこの名前で表示されます:",
+  "Welcome to {0}!": "{0} へようこそ!",
+  "Week ends in {0} {1}": "週の終わりまで {0} {1}",
+  "Week ends in {0}": "週の終わりまで {0}",
+  "Each farmer's potatoes count up to {0}, so it takes the whole group.": "1人のじゃがいもは {0} までカウントされるので、グループ全員の力が必要です。",
+  "Your Commune farm": "あなたのコミューン農場",
+  "Farm {0} of {1} · your potatoes this week {2}": "農場 {0}/{1} · 今週のじゃがいも {2}",
+  "Go there": "行く",
+  "Members ({0} of {1})": "メンバー ({0}/{1})",
+  "You ·": "あなた ·",
+  "Farm {0} · [i0] {1} this week": "農場 {0} · 今週 [i0] {1}",
+  "{0} · [i0] {1} this week": "{0} · 今週 [i0] {1}",
+  "Visit": "訪問",
+  "Boost": "ブースト",
+  "Vote": "投票",
+  "Your Hybridisations": "あなたのハイブリッド",
+  "None yet. Win a Commune week to pick your first.": "まだありません。コミューンで1週勝って最初のひとつを選ぼう。",
+  "Weeks won: {0}. {1} at {2} wins.": "勝った週: {0}。{2} 勝で{1}。",
+  "For now the other members are practice farmers on your phone. Online Communes with real players arrive with the full launch.": "いまはほかのメンバーはスマホの中の練習用の農夫です。本物のプレイヤーとのオンラインのコミューンは正式リリースで始まります。",
+  "Leave this Commune": "このコミューンを抜ける",
+  "TOOLS": "道具",
+  "Boosts from your group": "グループからのブースト",
+  "Dig Frenzy on: tools dig twice as fast for {0} {1}.": "掘りフィーバー中: あと {0} {1} 道具が2倍の速さで掘ります。",
+  "Dig Frenzy {0}": "掘りフィーバー {0}",
+  "Tools dig {0} for {1} minutes on the Commune farm": "コミューン農場で道具の掘る力が {1} 分間 {0}",
+  "Potato Sack {0}": "じゃがいも袋 {0}",
+  "{0} hour of the Commune farm's potatoes and cash, now": "コミューン農場の {0} 時間ぶんのじゃがいもと現金を今すぐ",
+  "Pick your Hybridisation ({0})": "ハイブリッドを選ぶ ({0})",
+  "Commune farm ({0}/{1})": "コミューン農場 ({0}/{1})",
+  "Welcome to the Commune farm! Potatoes here count for the group.": "コミューン農場へようこそ!ここのじゃがいもはグループのぶんになります。",
+  "You are on the Commune farm": "いまはコミューン農場です",
+  "Back to my farm": "自分の農場に戻る",
+  "Dig Frenzy for {0} {1}!": "掘りフィーバー {0} {1}!",
+  "{0} potatoes for the group!": "グループに {0} 個のじゃがいも!",
+  "Send a boost": "ブーストを送る",
+  "<0>Dig Frenzy:</0> their tools dig {0} for {1} minutes on the Commune farm.[i1]<2>Potato Sack:</2> {2} hour of their Commune farm's potatoes and cash, at once.": "<0>掘りフィーバー:</0> 相手のコミューン農場で道具の掘る力が {1} 分間 {0}。[i1]<2>じゃがいも袋:</2> 相手のコミューン農場の {2} 時間ぶんのじゃがいもと現金をすぐに。",
+  "Free boosts left today: {0}. Bought boosts left today: {1}.": "今日の無料ブースト残り: {0}。今日の購入ブースト残り: {1}。",
+  "Free Dig Frenzy": "無料の掘りフィーバー",
+  "Dig Frenzy · [i0] {0}": "掘りフィーバー · [i0] {0}",
+  "Potato Sack · [i0] {0}": "じゃがいも袋 · [i0] {0}",
+  "Cancel": "キャンセル",
+  "You sent {0} a Dig Frenzy!": "{0} に掘りフィーバーを送りました!",
+  "You sent {0} a Potato Sack!": "{0} にじゃがいも袋を送りました!",
+  "If most of the group agrees, someone new takes their place for the rest of the week. Their potatoes this week: {0}.": "グループの多くが賛成すると、週の残りは新しい人が入れ替わります。今週のじゃがいも: {0}。",
+  "Vote to replace": "入れ替えに投票",
+  "Vote to replace this member?": "このメンバーの入れ替えに投票する?",
+  "{0} of {1} voted yes. {2} stays in the group.": "{1} 人中 {0} 人が賛成。{2} はグループに残ります。",
+  "{0} of {1} voted yes. {2} was replaced, and a new farmer joined.": "{1} 人中 {0} 人が賛成。{2} が入れ替わり、新しい農夫が加わりました。",
+  "It lasts for good and works on all your farms, the Commune farm too. Each can be picked up to {0} times.": "ずっと有効で、コミューン農場も含むすべての農場に効きます。それぞれ最大 {0} 回まで選べます。",
+  "Potato value": "じゃがいもの価値",
+  "Strong roots": "たくましい根",
+  "Hardy tools": "がんじょうな道具",
+  "Deep baskets": "深いかご",
+  "Thrifty farmer": "倹約家の農夫",
+  "Night shift": "夜勤",
+  "Potatoes sell for {0} more · now {1}": "じゃがいもが {0} 高く売れる · いま {1}",
+  "Hand digging finds {0} more · now {1}": "手で掘ると {0} 多く見つかる · いま {1}",
+  "Tools dig {0} more · now {1}": "道具が {0} 多く掘る · いま {1}",
+  "Baskets hold {0} more · now {1}": "かごに {0} 多く入る · いま {1}",
+  "Upgrades and tools cost {0} less · now {1}": "強化と道具が {0} 安い · いま {1}",
+  "Time away earns {0} more · now {1}": "離れている間の稼ぎが {0} 多い · いま {1}",
+  "Pick a Hybridisation": "ハイブリッドを選ぼう",
+  "Your Commune farm and this week's potatoes are lost. You keep your Hybridisations, wins and outfits, and can join a new Commune any time.": "コミューン農場と今週のじゃがいもはなくなります。ハイブリッド・勝利数・衣装は残り、いつでも新しいコミューンに参加できます。",
+  "Stay": "残る",
+  "Leave": "抜ける",
+  "Leave this Commune?": "このコミューンを抜ける?",
+  "Visiting": "訪問中:",
+  "· Farm {0}": "· 農場 {0}",
+  "Back": "戻る",
+  "Back on your own farm.": "自分の農場に戻りました。",
+  "Delete online account": "オンラインアカウントを削除",
+  "This removes you from your Commune and deletes everything stored online for Communes: your public name, your farmer's look and your potatoes this week. It can't be undone.": "コミューンから抜け、コミューン用にオンラインで保存されているもの(公開名・農夫の見た目・今週のじゃがいも)がすべて削除されます。元に戻せません。",
+  "<0>You keep:</0> your farms, Hybridisations, Commune wins and outfits on this phone. You can join a new Commune later with a new account.": "<0>残るもの:</0> このスマホの農場、ハイブリッド、コミューンの勝利数と衣装。あとで新しいアカウントで新しいコミューンに参加できます。",
+  "Keep my account": "アカウントを残す",
+  "Delete my account": "アカウントを削除",
+  "Delete your online account?": "オンラインアカウントを削除する?",
+  "champion": "チャンピオン",
+  "legend": "レジェンド",
+  "{0} Commune wins": "コミューン {0} 勝",
+  "Win {0} weeks with your Commune to unlock the {1}.": "コミューンで {0} 週勝つと{1}が手に入ります。",
+  "A new Commune week": "新しいコミューンの週",
+  "Last week the Commune picked [i0] <1>{0}</1> of {1} potatoes, not quite enough.": "先週コミューンが掘ったじゃがいもは {1} 個中 [i0] <1>{0}</1> 個。あと少しでした。",
+  "Your Commune farm starts over at farm {0}. Good luck this week!": "コミューン農場は農場 {0} からやり直し。今週もがんばろう!",
+  "Your online account was deleted.": "オンラインアカウントを削除しました。",
+  "Champion outfit": "チャンピオンの衣装",
+  "Legend outfit": "レジェンドの衣装",
+  "You earned the {0}!": "{0}を手に入れた!",
+  "{0} joined your Commune.": "{0} がコミューンに参加しました。",
+  "{0} sent you a Dig Frenzy! Use it on the Commune farm.": "{0} から掘りフィーバーが届きました!コミューン農場で使おう。",
+  "Dig Frenzy": "掘りフィーバー",
+  "Potato Sack": "じゃがいも袋",
+  "Go to the Commune farm to use it.": "使うにはコミューン農場へ行こう。",
+  "Every Hybridisation is full": "ハイブリッドはすべて最大です",
+  "You have all of them at the top level. Your wins still count toward the outfits.": "すべて最高レベルです。勝利数は衣装のぶんとして数え続けます。",
+  "Your Commune did it!": "コミューンが目標を達成!",
+  "Together you picked [i0] <1>{0}</1> of {1} potatoes last week.": "先週みんなで {1} 個中 [i0] <1>{0}</1> 個のじゃがいもを掘りました。",
+  "You won a Hybridisation: pick a lasting bonus for your own farms. You have won {0} weeks.": "ハイブリッドを獲得!自分の農場にずっと効くボーナスを選ぼう。これまでに {0} 週勝ちました。",
+  "Pick my Hybridisation": "ハイブリッドを選ぶ",
+  "Not enough Skill Coins.": "スキルコインが足りません。",
+  "You can send {0} bought boosts a day. More tomorrow!": "購入したブーストは1日 {0} 回まで送れます。また明日!",
+  "Your free boost for today is used.": "今日の無料ブーストは使いました。",
+  "While you were away: {0} potatoes, {1}.": "留守中: じゃがいも {0} 個、{1}。",
+  "While you were away: {0} potatoes in your basket.": "留守中: かごにじゃがいも {0} 個。",
+  "From Wednesday you can vote to replace a member who is far behind.": "水曜日から、大きく遅れているメンバーの入れ替えに投票できます。",
+  "Weeks won: {0}. You have both Commune outfits!": "勝った週: {0}。コミューンの衣装を両方持っています!",
+  "Goal reached! Everyone wins a Hybridisation when the week ends.": "目標達成!週の終わりに全員がハイブリッドを獲得します。",
+  "Potato value is now {0}!": "じゃがいもの価値 が {0} に!",
+  "Potato value {0}": "じゃがいもの価値 {0}",
+  "Strong roots is now {0}!": "たくましい根 が {0} に!",
+  "Strong roots {0}": "たくましい根 {0}",
+  "Hardy tools is now {0}!": "がんじょうな道具 が {0} に!",
+  "Hardy tools {0}": "がんじょうな道具 {0}",
+  "Deep baskets is now {0}!": "深いかご が {0} に!",
+  "Deep baskets {0}": "深いかご {0}",
+  "Thrifty farmer is now {0}!": "倹約家の農夫 が {0} に!",
+  "Thrifty farmer {0}": "倹約家の農夫 {0}",
+  "Night shift is now {0}!": "夜勤 が {0} に!",
+  "Night shift {0}": "夜勤 {0}",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",
@@ -10414,6 +11321,131 @@ const LANG_KO = {
   "Opens after {0} Replants": "{0}번 다시 심으면 열려요",
   "Get": "받기",
   "That is all the ad rewards for today. Come back tomorrow!": "오늘 광고 보상은 여기까지예요. 내일 또 만나요!",
+  "Commune": "코뮌",
+  "Communes": "코뮌",
+  "Communes open on farm {0}. Your best farm is farm {1}.": "코뮌은 농장 {0}에서 열려요. 내 최고 농장은 농장 {1}이에요.",
+  "In a Commune, {0} to {1} farmers share a weekly potato goal. Everyone farms a fresh Commune farm, sends each other boosts, and the whole group wins a Hybridisation for their own farms.": "코뮌에서는 농부 {0}~{1}명이 주간 감자 목표를 함께해요. 모두 새 코뮌 농장을 키우고 서로 부스트를 보내며, 그룹 전체가 자기 농장용 교배를 얻어요.",
+  "Join a Commune": "코뮌 참가",
+  "Team up with {0} to {1} other farmers for a weekly potato goal. Each of you gets a fresh Commune farm that starts at farm {2} and can grow to farm {3}. Your skills and Hybridisations work there too. Seed Potatoes stay on your own farm.": "다른 농부 {0}~{1}명과 팀을 이뤄 주간 감자 목표에 도전해요. 모두 농장 {2}에서 시작해 농장 {3}까지 키울 수 있는 새 코뮌 농장을 받아요. 스킬과 교배도 거기서 효과가 있어요. 씨감자는 내 농장에 남아요.",
+  "When the group's potatoes reach the goal by Sunday night, everyone wins a Hybridisation: a lasting bonus for their own farms. Send each other one free boost a day, or more with Skill Coins. You also win a full outfit for your farmer at {0} and {1} wins.": "일요일 밤까지 그룹의 감자가 목표에 닿으면 모두 교배를 받아요. 자기 농장에 계속 적용되는 보너스예요. 하루에 한 번 무료 부스트를 보내고, 스킬 코인으로 더 보낼 수 있어요. {0}승과 {1}승에는 농부 의상 세트도 받아요.",
+  "Other players will see you as": "다른 플레이어에게는 이 이름으로 보여요:",
+  "Welcome to {0}!": "{0}에 오신 걸 환영해요!",
+  "Week ends in {0} {1}": "주간 종료까지 {0} {1}",
+  "Week ends in {0}": "주간 종료까지 {0}",
+  "Each farmer's potatoes count up to {0}, so it takes the whole group.": "농부 한 명의 감자는 {0}까지만 집계돼서 그룹 모두가 필요해요.",
+  "Your Commune farm": "내 코뮌 농장",
+  "Farm {0} of {1} · your potatoes this week {2}": "농장 {0}/{1} · 이번 주 내 감자 {2}",
+  "Go there": "가기",
+  "Members ({0} of {1})": "멤버 ({0}/{1})",
+  "You ·": "나 ·",
+  "Farm {0} · [i0] {1} this week": "농장 {0} · 이번 주 [i0] {1}",
+  "{0} · [i0] {1} this week": "{0} · 이번 주 [i0] {1}",
+  "Visit": "방문",
+  "Boost": "부스트",
+  "Vote": "투표",
+  "Your Hybridisations": "내 교배",
+  "None yet. Win a Commune week to pick your first.": "아직 없어요. 코뮌 한 주를 이기면 첫 번째를 고를 수 있어요.",
+  "Weeks won: {0}. {1} at {2} wins.": "이긴 주: {0}. {2}승에 {1}.",
+  "For now the other members are practice farmers on your phone. Online Communes with real players arrive with the full launch.": "지금은 다른 멤버가 휴대폰 안의 연습용 농부예요. 실제 플레이어와 함께하는 온라인 코뮌은 정식 출시 때 열려요.",
+  "Leave this Commune": "이 코뮌 나가기",
+  "TOOLS": "도구",
+  "Boosts from your group": "그룹에서 온 부스트",
+  "Dig Frenzy on: tools dig twice as fast for {0} {1}.": "캐기 열풍 중: {0} {1} 동안 도구가 두 배 빨리 캐요.",
+  "Dig Frenzy {0}": "캐기 열풍 {0}",
+  "Tools dig {0} for {1} minutes on the Commune farm": "코뮌 농장에서 {1}분 동안 도구 캐기 {0}",
+  "Potato Sack {0}": "감자 자루 {0}",
+  "{0} hour of the Commune farm's potatoes and cash, now": "코뮌 농장의 {0}시간치 감자와 현금을 지금",
+  "Pick your Hybridisation ({0})": "교배 고르기 ({0})",
+  "Commune farm ({0}/{1})": "코뮌 농장 ({0}/{1})",
+  "Welcome to the Commune farm! Potatoes here count for the group.": "코뮌 농장에 오신 걸 환영해요! 여기 감자는 그룹 몫으로 집계돼요.",
+  "You are on the Commune farm": "지금 코뮌 농장에 있어요",
+  "Back to my farm": "내 농장으로",
+  "Dig Frenzy for {0} {1}!": "캐기 열풍 {0} {1}!",
+  "{0} potatoes for the group!": "그룹에 감자 {0}!",
+  "Send a boost": "부스트 보내기",
+  "<0>Dig Frenzy:</0> their tools dig {0} for {1} minutes on the Commune farm.[i1]<2>Potato Sack:</2> {2} hour of their Commune farm's potatoes and cash, at once.": "<0>캐기 열풍:</0> 상대의 코뮌 농장에서 {1}분 동안 도구 캐기 {0}.[i1]<2>감자 자루:</2> 상대 코뮌 농장의 {2}시간치 감자와 현금을 바로.",
+  "Free boosts left today: {0}. Bought boosts left today: {1}.": "오늘 남은 무료 부스트: {0}. 오늘 남은 구매 부스트: {1}.",
+  "Free Dig Frenzy": "무료 캐기 열풍",
+  "Dig Frenzy · [i0] {0}": "캐기 열풍 · [i0] {0}",
+  "Potato Sack · [i0] {0}": "감자 자루 · [i0] {0}",
+  "Cancel": "취소",
+  "You sent {0} a Dig Frenzy!": "{0}에게 캐기 열풍을 보냈어요!",
+  "You sent {0} a Potato Sack!": "{0}에게 감자 자루를 보냈어요!",
+  "If most of the group agrees, someone new takes their place for the rest of the week. Their potatoes this week: {0}.": "그룹 대부분이 동의하면 남은 한 주 동안 새로운 사람이 자리를 이어받아요. 이번 주 감자: {0}.",
+  "Vote to replace": "교체 투표",
+  "Vote to replace this member?": "이 멤버 교체에 투표할까요?",
+  "{0} of {1} voted yes. {2} stays in the group.": "{1}명 중 {0}명이 찬성했어요. {2}은(는) 그룹에 남아요.",
+  "{0} of {1} voted yes. {2} was replaced, and a new farmer joined.": "{1}명 중 {0}명이 찬성했어요. {2}이(가) 교체되고 새 농부가 들어왔어요.",
+  "It lasts for good and works on all your farms, the Commune farm too. Each can be picked up to {0} times.": "영구적이고 코뮌 농장을 포함한 모든 농장에 적용돼요. 각각 최대 {0}번까지 고를 수 있어요.",
+  "Potato value": "감자 가치",
+  "Strong roots": "튼튼한 뿌리",
+  "Hardy tools": "튼튼한 도구",
+  "Deep baskets": "깊은 바구니",
+  "Thrifty farmer": "알뜰한 농부",
+  "Night shift": "야간 근무",
+  "Potatoes sell for {0} more · now {1}": "감자가 {0} 더 비싸게 팔려요 · 지금 {1}",
+  "Hand digging finds {0} more · now {1}": "손으로 캐면 {0} 더 나와요 · 지금 {1}",
+  "Tools dig {0} more · now {1}": "도구가 {0} 더 캐요 · 지금 {1}",
+  "Baskets hold {0} more · now {1}": "바구니에 {0} 더 들어가요 · 지금 {1}",
+  "Upgrades and tools cost {0} less · now {1}": "강화와 도구가 {0} 저렴해요 · 지금 {1}",
+  "Time away earns {0} more · now {1}": "자리를 비운 동안 {0} 더 벌어요 · 지금 {1}",
+  "Pick a Hybridisation": "교배를 고르세요",
+  "Your Commune farm and this week's potatoes are lost. You keep your Hybridisations, wins and outfits, and can join a new Commune any time.": "코뮌 농장과 이번 주 감자는 사라져요. 교배, 승리, 의상은 남고, 언제든 새 코뮌에 들어갈 수 있어요.",
+  "Stay": "남기",
+  "Leave": "나가기",
+  "Leave this Commune?": "이 코뮌을 나갈까요?",
+  "Visiting": "방문 중:",
+  "· Farm {0}": "· 농장 {0}",
+  "Back": "돌아가기",
+  "Back on your own farm.": "내 농장으로 돌아왔어요.",
+  "Delete online account": "온라인 계정 삭제",
+  "This removes you from your Commune and deletes everything stored online for Communes: your public name, your farmer's look and your potatoes this week. It can't be undone.": "코뮌에서 나가고, 코뮌용으로 온라인에 저장된 모든 것(공개 이름, 농부 모습, 이번 주 감자)이 삭제돼요. 되돌릴 수 없어요.",
+  "<0>You keep:</0> your farms, Hybridisations, Commune wins and outfits on this phone. You can join a new Commune later with a new account.": "<0>남는 것:</0> 이 휴대폰의 농장, 교배, 코뮌 승리와 의상. 나중에 새 계정으로 새 코뮌에 들어갈 수 있어요.",
+  "Keep my account": "계정 유지",
+  "Delete my account": "계정 삭제",
+  "Delete your online account?": "온라인 계정을 삭제할까요?",
+  "champion": "챔피언",
+  "legend": "전설",
+  "{0} Commune wins": "코뮌 {0}승",
+  "Win {0} weeks with your Commune to unlock the {1}.": "코뮌과 {0}주를 이기면 {1}을(를) 얻어요.",
+  "A new Commune week": "새로운 코뮌 주간",
+  "Last week the Commune picked [i0] <1>{0}</1> of {1} potatoes, not quite enough.": "지난주 코뮌은 감자 {1}개 중 [i0] <1>{0}</1>개를 캤어요. 조금 모자랐어요.",
+  "Your Commune farm starts over at farm {0}. Good luck this week!": "코뮌 농장은 농장 {0}부터 다시 시작해요. 이번 주도 행운을 빌어요!",
+  "Your online account was deleted.": "온라인 계정을 삭제했어요.",
+  "Champion outfit": "챔피언 의상",
+  "Legend outfit": "전설 의상",
+  "You earned the {0}!": "{0}을(를) 얻었어요!",
+  "{0} joined your Commune.": "{0}이(가) 코뮌에 들어왔어요.",
+  "{0} sent you a Dig Frenzy! Use it on the Commune farm.": "{0}이(가) 캐기 열풍을 보냈어요! 코뮌 농장에서 쓰세요.",
+  "Dig Frenzy": "캐기 열풍",
+  "Potato Sack": "감자 자루",
+  "Go to the Commune farm to use it.": "사용하려면 코뮌 농장으로 가세요.",
+  "Every Hybridisation is full": "교배가 모두 최대예요",
+  "You have all of them at the top level. Your wins still count toward the outfits.": "모두 최고 레벨이에요. 승리는 계속 의상을 위해 집계돼요.",
+  "Your Commune did it!": "코뮌이 해냈어요!",
+  "Together you picked [i0] <1>{0}</1> of {1} potatoes last week.": "지난주 함께 감자 {1}개 중 [i0] <1>{0}</1>개를 캤어요.",
+  "You won a Hybridisation: pick a lasting bonus for your own farms. You have won {0} weeks.": "교배를 얻었어요! 내 농장에 계속 적용되는 보너스를 고르세요. 지금까지 {0}주 이겼어요.",
+  "Pick my Hybridisation": "교배 고르기",
+  "Not enough Skill Coins.": "스킬 코인이 부족해요.",
+  "You can send {0} bought boosts a day. More tomorrow!": "구매 부스트는 하루 {0}번까지 보낼 수 있어요. 내일 또!",
+  "Your free boost for today is used.": "오늘의 무료 부스트는 이미 썼어요.",
+  "While you were away: {0} potatoes, {1}.": "자리를 비운 동안: 감자 {0}개, {1}.",
+  "While you were away: {0} potatoes in your basket.": "자리를 비운 동안: 바구니에 감자 {0}개.",
+  "From Wednesday you can vote to replace a member who is far behind.": "수요일부터 많이 뒤처진 멤버의 교체에 투표할 수 있어요.",
+  "Weeks won: {0}. You have both Commune outfits!": "이긴 주: {0}. 코뮌 의상을 둘 다 가졌어요!",
+  "Goal reached! Everyone wins a Hybridisation when the week ends.": "목표 달성! 주가 끝나면 모두 교배를 받아요.",
+  "Potato value is now {0}!": "감자 가치 이제 {0}!",
+  "Potato value {0}": "감자 가치 {0}",
+  "Strong roots is now {0}!": "튼튼한 뿌리 이제 {0}!",
+  "Strong roots {0}": "튼튼한 뿌리 {0}",
+  "Hardy tools is now {0}!": "튼튼한 도구 이제 {0}!",
+  "Hardy tools {0}": "튼튼한 도구 {0}",
+  "Deep baskets is now {0}!": "깊은 바구니 이제 {0}!",
+  "Deep baskets {0}": "깊은 바구니 {0}",
+  "Thrifty farmer is now {0}!": "알뜰한 농부 이제 {0}!",
+  "Thrifty farmer {0}": "알뜰한 농부 {0}",
+  "Night shift is now {0}!": "야간 근무 이제 {0}!",
+  "Night shift {0}": "야간 근무 {0}",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: "이끼 낀", Whispering: "속삭이는", Crimson: "진홍빛", Golden: "황금빛", Misty: "안개 낀", Sleepy: "졸린", Thunder: "천둥", Emerald: "에메랄드", Dusty: "먼지 낀", Lonely: "외로운", Starlit: "별빛", Crooked: "구불구불" },
   _noun: { Hollow: "골짜기", Acres: "에이커", Terrace: "계단밭", Ridge: "산등성이", Basin: "분지", Glen: "계곡", Commons: "공유지", Bottoms: "저지대", Heath: "황야", Orchard: "과수원", Fen: "늪지", Steppe: "초원" },
@@ -11616,6 +12648,131 @@ const LANG_ZH = {
   "Opens after {0} Replants": "重种 {0} 次后开启",
   "Get": "领取",
   "That is all the ad rewards for today. Come back tomorrow!": "今天的广告奖励都领完啦。明天再来吧！",
+  "Commune": "公社",
+  "Communes": "公社",
+  "Communes open on farm {0}. Your best farm is farm {1}.": "公社在第 {0} 个农场开放。你最远到过第 {1} 个农场。",
+  "In a Commune, {0} to {1} farmers share a weekly potato goal. Everyone farms a fresh Commune farm, sends each other boosts, and the whole group wins a Hybridisation for their own farms.": "在公社里，{0} 到 {1} 位农夫共享每周的土豆目标。每人经营一个全新的公社农场，互送加成，全组都能为自己的农场赢得杂交加成。",
+  "Join a Commune": "加入公社",
+  "Team up with {0} to {1} other farmers for a weekly potato goal. Each of you gets a fresh Commune farm that starts at farm {2} and can grow to farm {3}. Your skills and Hybridisations work there too. Seed Potatoes stay on your own farm.": "与另外 {0} 到 {1} 位农夫组队，完成每周土豆目标。每人获得一个从第 {2} 个农场开始、最多可发展到第 {3} 个农场的新公社农场。你的技能和杂交加成在那里同样有效。种薯留在你自己的农场。",
+  "When the group's potatoes reach the goal by Sunday night, everyone wins a Hybridisation: a lasting bonus for their own farms. Send each other one free boost a day, or more with Skill Coins. You also win a full outfit for your farmer at {0} and {1} wins.": "如果全组的土豆在周日晚上前达成目标，每人都能获得杂交加成：对自己农场永久有效的加成。每天可以免费互送一次加成，用技能币还能送更多。达到 {0} 胜和 {1} 胜时，你的农夫还会获得一整套服装。",
+  "Other players will see you as": "其他玩家看到的你的名字是",
+  "Welcome to {0}!": "欢迎加入{0}！",
+  "Week ends in {0} {1}": "本周还剩 {0} {1}",
+  "Week ends in {0}": "本周还剩 {0}",
+  "Each farmer's potatoes count up to {0}, so it takes the whole group.": "每位农夫的土豆最多计入 {0}，所以需要全组一起努力。",
+  "Your Commune farm": "你的公社农场",
+  "Farm {0} of {1} · your potatoes this week {2}": "农场 {0}/{1} · 你本周的土豆 {2}",
+  "Go there": "前往",
+  "Members ({0} of {1})": "成员 ({0}/{1})",
+  "You ·": "你 ·",
+  "Farm {0} · [i0] {1} this week": "农场 {0} · 本周 [i0] {1}",
+  "{0} · [i0] {1} this week": "{0} · 本周 [i0] {1}",
+  "Visit": "拜访",
+  "Boost": "加成",
+  "Vote": "投票",
+  "Your Hybridisations": "你的杂交加成",
+  "None yet. Win a Commune week to pick your first.": "还没有。赢下一周公社挑战就能选择第一个。",
+  "Weeks won: {0}. {1} at {2} wins.": "获胜周数：{0}。{2} 胜时获得{1}。",
+  "For now the other members are practice farmers on your phone. Online Communes with real players arrive with the full launch.": "目前其他成员是你手机上的练习农夫。与真实玩家一起的在线公社将在正式上线时推出。",
+  "Leave this Commune": "退出这个公社",
+  "TOOLS": "工具",
+  "Boosts from your group": "来自小组的加成",
+  "Dig Frenzy on: tools dig twice as fast for {0} {1}.": "挖掘狂潮进行中：工具挖掘速度翻倍，还剩 {0} {1}。",
+  "Dig Frenzy {0}": "挖掘狂潮 {0}",
+  "Tools dig {0} for {1} minutes on the Commune farm": "公社农场上工具挖掘 {0}，持续 {1} 分钟",
+  "Potato Sack {0}": "土豆袋 {0}",
+  "{0} hour of the Commune farm's potatoes and cash, now": "立即获得公社农场 {0} 小时的土豆和现金",
+  "Pick your Hybridisation ({0})": "选择你的杂交加成 ({0})",
+  "Commune farm ({0}/{1})": "公社农场 ({0}/{1})",
+  "Welcome to the Commune farm! Potatoes here count for the group.": "欢迎来到公社农场！这里的土豆都计入小组。",
+  "You are on the Commune farm": "你在公社农场",
+  "Back to my farm": "回到我的农场",
+  "Dig Frenzy for {0} {1}!": "挖掘狂潮 {0} {1}！",
+  "{0} potatoes for the group!": "为小组增加 {0} 个土豆！",
+  "Send a boost": "赠送加成",
+  "<0>Dig Frenzy:</0> their tools dig {0} for {1} minutes on the Commune farm.[i1]<2>Potato Sack:</2> {2} hour of their Commune farm's potatoes and cash, at once.": "<0>挖掘狂潮：</0>对方公社农场的工具挖掘 {0}，持续 {1} 分钟。[i1]<2>土豆袋：</2>立即获得对方公社农场 {2} 小时的土豆和现金。",
+  "Free boosts left today: {0}. Bought boosts left today: {1}.": "今天剩余免费加成：{0}。今天剩余购买加成：{1}。",
+  "Free Dig Frenzy": "免费挖掘狂潮",
+  "Dig Frenzy · [i0] {0}": "挖掘狂潮 · [i0] {0}",
+  "Potato Sack · [i0] {0}": "土豆袋 · [i0] {0}",
+  "Cancel": "取消",
+  "You sent {0} a Dig Frenzy!": "你给 {0} 送了挖掘狂潮！",
+  "You sent {0} a Potato Sack!": "你给 {0} 送了土豆袋！",
+  "If most of the group agrees, someone new takes their place for the rest of the week. Their potatoes this week: {0}.": "如果小组多数人同意，本周剩下的时间将由新人接替。对方本周的土豆：{0}。",
+  "Vote to replace": "投票替换",
+  "Vote to replace this member?": "投票替换这位成员？",
+  "{0} of {1} voted yes. {2} stays in the group.": "{1} 人中 {0} 人赞成。{2} 留在小组中。",
+  "{0} of {1} voted yes. {2} was replaced, and a new farmer joined.": "{1} 人中 {0} 人赞成。{2} 被替换，一位新农夫加入了。",
+  "It lasts for good and works on all your farms, the Commune farm too. Each can be picked up to {0} times.": "永久有效，对你所有的农场都生效，包括公社农场。每种最多可选 {0} 次。",
+  "Potato value": "土豆价值",
+  "Strong roots": "强壮根系",
+  "Hardy tools": "耐用工具",
+  "Deep baskets": "深篮子",
+  "Thrifty farmer": "精打细算的农夫",
+  "Night shift": "夜班",
+  "Potatoes sell for {0} more · now {1}": "土豆售价提高 {0} · 当前 {1}",
+  "Hand digging finds {0} more · now {1}": "徒手挖掘多挖 {0} · 当前 {1}",
+  "Tools dig {0} more · now {1}": "工具多挖 {0} · 当前 {1}",
+  "Baskets hold {0} more · now {1}": "篮子多装 {0} · 当前 {1}",
+  "Upgrades and tools cost {0} less · now {1}": "升级和工具便宜 {0} · 当前 {1}",
+  "Time away earns {0} more · now {1}": "离开期间多赚 {0} · 当前 {1}",
+  "Pick a Hybridisation": "选择一个杂交加成",
+  "Your Commune farm and this week's potatoes are lost. You keep your Hybridisations, wins and outfits, and can join a new Commune any time.": "你的公社农场和本周的土豆会丢失。杂交加成、胜场和服装会保留，你随时可以加入新的公社。",
+  "Stay": "留下",
+  "Leave": "退出",
+  "Leave this Commune?": "退出这个公社？",
+  "Visiting": "正在拜访",
+  "· Farm {0}": "· 农场 {0}",
+  "Back": "返回",
+  "Back on your own farm.": "回到了你自己的农场。",
+  "Delete online account": "删除在线账号",
+  "This removes you from your Commune and deletes everything stored online for Communes: your public name, your farmer's look and your potatoes this week. It can't be undone.": "这会让你退出公社，并删除为公社在线保存的所有内容：你的公开名字、农夫外观和本周的土豆。此操作无法撤销。",
+  "<0>You keep:</0> your farms, Hybridisations, Commune wins and outfits on this phone. You can join a new Commune later with a new account.": "<0>会保留：</0>这台手机上的农场、杂交加成、公社胜场和服装。之后你可以用新账号加入新的公社。",
+  "Keep my account": "保留我的账号",
+  "Delete my account": "删除我的账号",
+  "Delete your online account?": "删除你的在线账号？",
+  "champion": "冠军",
+  "legend": "传奇",
+  "{0} Commune wins": "公社 {0} 胜",
+  "Win {0} weeks with your Commune to unlock the {1}.": "和公社赢下 {0} 周即可解锁{1}。",
+  "A new Commune week": "新的公社周",
+  "Last week the Commune picked [i0] <1>{0}</1> of {1} potatoes, not quite enough.": "上周公社收获了 [i0] <1>{0}</1>/{1} 个土豆，差一点点。",
+  "Your Commune farm starts over at farm {0}. Good luck this week!": "你的公社农场从第 {0} 个农场重新开始。本周好运！",
+  "Your online account was deleted.": "你的在线账号已删除。",
+  "Champion outfit": "冠军服装",
+  "Legend outfit": "传奇服装",
+  "You earned the {0}!": "你获得了{0}！",
+  "{0} joined your Commune.": "{0} 加入了你的公社。",
+  "{0} sent you a Dig Frenzy! Use it on the Commune farm.": "{0} 送了你挖掘狂潮！去公社农场使用吧。",
+  "Dig Frenzy": "挖掘狂潮",
+  "Potato Sack": "土豆袋",
+  "Go to the Commune farm to use it.": "前往公社农场使用。",
+  "Every Hybridisation is full": "所有杂交加成都已满级",
+  "You have all of them at the top level. Your wins still count toward the outfits.": "你已全部满级。胜场仍会计入服装进度。",
+  "Your Commune did it!": "你的公社成功了！",
+  "Together you picked [i0] <1>{0}</1> of {1} potatoes last week.": "上周大家一起收获了 [i0] <1>{0}</1>/{1} 个土豆。",
+  "You won a Hybridisation: pick a lasting bonus for your own farms. You have won {0} weeks.": "你赢得了杂交加成：为自己的农场选择一个永久加成。你已赢得 {0} 周。",
+  "Pick my Hybridisation": "选择我的杂交加成",
+  "Not enough Skill Coins.": "技能币不足。",
+  "You can send {0} bought boosts a day. More tomorrow!": "每天最多可送 {0} 个购买的加成。明天再来！",
+  "Your free boost for today is used.": "今天的免费加成已用完。",
+  "While you were away: {0} potatoes, {1}.": "你离开期间：{0} 个土豆，{1}。",
+  "While you were away: {0} potatoes in your basket.": "你离开期间：篮子里有 {0} 个土豆。",
+  "From Wednesday you can vote to replace a member who is far behind.": "从周三起，你可以投票替换远远落后的成员。",
+  "Weeks won: {0}. You have both Commune outfits!": "获胜周数：{0}。你已拥有两套公社服装！",
+  "Goal reached! Everyone wins a Hybridisation when the week ends.": "目标达成！本周结束时每人都能获得杂交加成。",
+  "Potato value is now {0}!": "土豆价值现在是 {0}！",
+  "Potato value {0}": "土豆价值 {0}",
+  "Strong roots is now {0}!": "强壮根系现在是 {0}！",
+  "Strong roots {0}": "强壮根系 {0}",
+  "Hardy tools is now {0}!": "耐用工具现在是 {0}！",
+  "Hardy tools {0}": "耐用工具 {0}",
+  "Deep baskets is now {0}!": "深篮子现在是 {0}！",
+  "Deep baskets {0}": "深篮子 {0}",
+  "Thrifty farmer is now {0}!": "精打细算的农夫现在是 {0}！",
+  "Thrifty farmer {0}": "精打细算的农夫 {0}",
+  "Night shift is now {0}!": "夜班现在是 {0}！",
+  "Night shift {0}": "夜班 {0}",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: '青苔', Whispering: '低语', Crimson: '赤红', Golden: '金色', Misty: '薄雾', Sleepy: '瞌睡', Thunder: '雷鸣', Emerald: '翡翠', Dusty: '尘土', Lonely: '孤独', Starlit: '星光', Crooked: '弯弯' },
   _noun: { Hollow: '山谷', Acres: '田野', Terrace: '梯田', Ridge: '山脊', Basin: '盆地', Glen: '幽谷', Commons: '公地', Bottoms: '洼地', Heath: '荒原', Orchard: '果园', Fen: '沼泽', Steppe: '草原' },
@@ -11964,9 +13121,12 @@ const UPGRADES = [
   { id: 'conveyor', kind: 'haul', name: 'Storehouse Chute', desc: '-15% trip time',             base: 500,  growth: 2.5,  max: 10 },
   { id: 'hauler',   kind: 'haul', name: 'Hired Hauler',     desc: 'Hauls automatically when the basket is full', base: 1500, growth: 1, max: 1 },
 ];
-const upgCost = (u, lvl) => Math.ceil(u.base * Math.pow(u.growth, lvl));
-const toolCost = (t, n) => Math.ceil(t.base * Math.pow(t.growth, n));
-const tuneCost = (t, lvl) => Math.ceil(t.base * 40 * Math.pow(6, lvl));
+// Hybridisation "Thrifty farmer" lowers every cash price a little (state.js sets it in recalc)
+let priceMult = 1;
+function setPriceMult(m) { priceMult = m > 0 && m <= 1 ? m : 1; }
+const upgCost = (u, lvl) => Math.ceil(u.base * Math.pow(u.growth, lvl) * priceMult);
+const toolCost = (t, n) => Math.ceil(t.base * Math.pow(t.growth, n) * priceMult);
+const tuneCost = (t, lvl) => Math.ceil(t.base * 40 * Math.pow(6, lvl) * priceMult);
 
 // ---- Skill tree (coins from hidden coins and daily challenges) ----
 const BRANCHES = [
@@ -12116,7 +13276,7 @@ function unlockName(key) {
     case 'pattern': return `${cap(v)} shirt`;
     case 'length': return 'Short overalls';
     case 'extra': return { scarf: 'Scarf', glasses: 'Glasses', freckles: 'Freckles', shades: 'Sunglasses', eyepatch: 'Eye patch', ...DAILY_EXTRA_NAMES }[v];
-    case 'outfit': return { astronaut: 'Astronaut outfit', knight: 'Knight armour', beekeeper: 'Beekeeper suit', santa: 'Santa suit', bunny: 'Easter bunny suit', witch: 'Witch costume', beach: 'Beach outfit' }[v];
+    case 'outfit': return { astronaut: 'Astronaut outfit', knight: 'Knight armour', beekeeper: 'Beekeeper suit', santa: 'Santa suit', bunny: 'Easter bunny suit', witch: 'Witch costume', beach: 'Beach outfit', champion: 'Champion outfit', legend: 'Legend outfit' }[v];
     case 'theme': return { christmas: 'Snowy Christmas farm', easter: 'Easter egg farm', halloween: 'Halloween farm', summer: 'Summer sunflower farm', space: 'Space Farm', castle: 'Castle Farm', bees: 'Bee Farm', ...Object.fromEntries(DAILY_THEMES.map((t) => [t.theme, t.name])) }[v];
     default: return key;
   }
@@ -12431,11 +13591,58 @@ const WEATHER_TIMING = { every: [480, 900], lasts: 120 };
 const MERCHANT = { every: [600, 1200], stays: 60, boostMult: 3, boostSec: 180, cashShare: 0.1, coinPrice: 5, coinCashMin: 60 };
 
 
-return {GAME,W,H,GRID,DOOR,HOME,TOOLS,WHATS_NEW,MILESTONES,TUNE_MAX,UPGRADES,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,PRESTIGE_MAX,PRESTIGE_FAMILIES,PRESTIGE_MATERIALS,PRESTIGE_PETS,prestigeItem,PRESTIGE_ITEMS,PRESTIGE_SLOTS,prestigeFor,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,DAILY_THEMES,THEME_DATES,DATED_THEMES,DAILY_ITEMS,DAILY_ITEM_SLOTS,dailyTheme,ROTATING_THEMES,dailyItems,dailyEnds,isDaily,SHOP,firstId,COSMETIC_PRODUCTS,seasonWindow,productAvailable,PREMIUM,ALL_PRODUCT_IDS,COIN_CHANCE,coinValue,GOLDEN,basketBonus,ADJ,NOUN,DECOR_SIZE,mapTarget,mapValue,farmLook,mapDef,DAILY_TEMPLATES,EVENTS,eventNow,ACHIEVEMENTS,CALENDAR,WEATHER,WEATHER_TIMING,MERCHANT};
+// ---- Communes: 4 to 6 players pick a shared weekly potato goal on a fresh Commune farm ----
+// Opens on farm 5. Each player's Commune farm starts at farm 1 every week and can go to farm 100, with
+// the player's skills and Hybridisations working on it (Seed Potatoes from Replant do not: they stay on
+// the home farm). The group wins when all its potatoes together reach the target.
+const CO = {
+  unlockMap: 4,            // map index reached before the Commune opens (farm 5)
+  minMembers: 4, maxMembers: 6,
+  maxLevel: 99,            // farms 1..100 (map index 0..99)
+  target: 1.1e25,          // potatoes the whole group needs in a week: 5 casual players' week (12 min a day, test/commune-sim.mjs)
+  shareCap: 0.4,           // one player's potatoes count up to 40% of the target, so it takes at least three players
+  voteAfterDays: 2,        // votes open on day 3 of the week
+  freePerDay: 1, paidPerDay: 5,
+};
+// Boosts players send each other (bought with Skill Coins; one free Dig Frenzy a day)
+const CO_BOOSTS = [
+  { id: 'frenzy', name: 'Dig Frenzy', coins: 10, mult: 2, mins: 30 },
+  { id: 'sack', name: 'Potato Sack', coins: 20, hours: 1 },
+];
+// Hybridisation: one pick per weekly win, each up to 10 picks. None of them touch Skill Coins.
+const HYBRID = [
+  { id: 'value', name: 'Potato value', per: 0.025, desc: 'Potatoes sell for 2.5% more' },
+  { id: 'hand', name: 'Strong roots', per: 0.025, desc: 'Hand digging finds 2.5% more' },
+  { id: 'tools', name: 'Hardy tools', per: 0.025, desc: 'Tools dig 2.5% more' },
+  { id: 'basket', name: 'Deep baskets', per: 0.025, desc: 'Baskets hold 2.5% more' },
+  { id: 'price', name: 'Thrifty farmer', per: 0.025, desc: 'Upgrades and tools cost 2.5% less' },
+  { id: 'away', name: 'Night shift', per: 0.05, desc: 'Time away earns 5% more' },
+];
+const HYBRID_MAX = 10;
+// Full outfits for 25 and 50 weekly wins
+const CO_OUTFITS = [
+  { wins: 25, id: 'champion', name: 'Champion outfit' },
+  { wins: 50, id: 'legend', name: 'Legend outfit' },
+];
+LOOK_OPTS.outfit.push('champion', 'legend');
+// Names other players see. Never typed in, so nothing unkind can show up in someone else's game.
+const CO_ADJ = ['Sunny', 'Plucky', 'Brave', 'Jolly', 'Muddy', 'Golden', 'Rosy', 'Clever', 'Happy', 'Lucky', 'Merry', 'Swift', 'Quiet', 'Bold', 'Cozy', 'Dusty'];
+const CO_NAMES = ['Tater', 'Spud', 'Pip', 'Russet', 'Nugget', 'Biscuit', 'Maple', 'Sprout', 'Clover', 'Pickles', 'Barley', 'Turnip', 'Hazel', 'Rusty', 'Olive', 'Parsley', 'Fennel', 'Pebble', 'Willow', 'Bramble'];
+const CO_GROUP = ['Patch', 'Field', 'Furrow', 'Plot', 'Acre', 'Harvest'];
+// Weeks run Monday to Sunday, Australian Eastern time (like the daily challenges)
+const weekOf = (now = Date.now()) => Math.floor((aestDay(now) + 3) / 7);
+// (aestDay counts from 1 Jan 2026, a Thursday, so day + 3 lines weeks up with Mondays)
+const weekStart = (w) => Date.UTC(2026, 0, 1) + (w * 7 - 3) * 86400e3 - 10 * 3600e3;
+// Stage 1 members: potatoes a week on the Commune farm for each play style, and how a week's potatoes
+// build up day by day (share of the week by the end of day 0..7). From test/commune-sim.mjs.
+const CO_PROFILES = { idle: 7e17, casual: 2.2e24, regular: 9.4e24, hardcore: 9.6e25 };
+const CO_CURVE = [0, 0.01, 0.06, 0.18, 0.33, 0.55, 0.78, 1];
+
+return {GAME,W,H,GRID,DOOR,HOME,TOOLS,WHATS_NEW,MILESTONES,TUNE_MAX,UPGRADES,setPriceMult,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,PRESTIGE_MAX,PRESTIGE_FAMILIES,PRESTIGE_MATERIALS,PRESTIGE_PETS,prestigeItem,PRESTIGE_ITEMS,PRESTIGE_SLOTS,prestigeFor,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,DAILY_THEMES,THEME_DATES,DATED_THEMES,DAILY_ITEMS,DAILY_ITEM_SLOTS,dailyTheme,ROTATING_THEMES,dailyItems,dailyEnds,isDaily,SHOP,firstId,COSMETIC_PRODUCTS,seasonWindow,productAvailable,PREMIUM,ALL_PRODUCT_IDS,COIN_CHANCE,coinValue,GOLDEN,basketBonus,ADJ,NOUN,DECOR_SIZE,mapTarget,mapValue,farmLook,mapDef,DAILY_TEMPLATES,EVENTS,eventNow,ACHIEVEMENTS,CALENDAR,WEATHER,WEATHER_TIMING,MERCHANT,CO,CO_BOOSTS,HYBRID,HYBRID_MAX,CO_OUTFITS,CO_ADJ,CO_NAMES,CO_GROUP,weekOf,weekStart,CO_PROFILES,CO_CURVE};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
-const { TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS, GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX, } = M_data;
+const { TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS, GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX, CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, } = M_data;
 
 const { rng, dayKey, fmt, setNumberStyle } = M_util;
 
@@ -12478,6 +13685,9 @@ function newState() {
     tut: 0,                 // guided start step (99 = done)
     reviewAsked: 0,
     house: null,            // Me > House: farmhouse upgrades picked by the player (null = automatic)
+    co: null,               // Commune membership and the Commune farm (see commune.js), null until joined
+    hybrid: {},             // Hybridisations won in Communes: { value: 2 } = picked twice
+    coWins: 0,              // Commune weeks won
   };
 }
 
@@ -12493,17 +13703,30 @@ const emit = (type, data = {}) => { for (const fn of G.listeners) fn(type, data)
 
 // ---------- derived stats ----------
 const lvl = (o, id) => o[id] || 0;
+// ---------- Commune farm ----------
+// While the player is on the Commune farm (G.s.co.active), the farm fields of the save hold the Commune
+// farm and G.s.co.other holds their own farm, so every rule below works on either farm.
+const CO_FIELDS = ['cash', 'carried', 'carriedCash', 'map', 'unlockedMax', 'maps', 'upg', 'tools', 'tune'];
+const onCoFarm = () => !!(G.s.co && G.s.co.active);
+// the furthest farm reached at home (what opens the Commune)
+const mainFarms = () => Math.max(G.s.bestMap || 0, onCoFarm() ? G.s.co.other.unlockedMax : G.s.unlockedMax);
+const hybridLevel = (id) => Math.min(HYBRID_MAX, lvl(G.s.hybrid || {}, id));
+const hybridBonus = (id) => hybridLevel(id) * HYBRID.find((d) => d.id === id).per;
+const freshCoFarm = () => ({ cash: 0, carried: 0, carriedCash: 0, map: 0, unlockedMax: 0, maps: {}, upg: {}, tools: {}, tune: {} });
 function toolMilestoneMult(n) { let m = 1; for (const t of MILESTONES) if (n >= t) m *= 2; return m; }
 
 function recalc() {
   const s = G.s, st = G.st;
   const sk = (id) => lvl(s.skills, id), up = (id) => lvl(s.upg, id);
-  st.seedMult = 1 + SEED_BONUS * (s.seeds || 0);
+  const onCo = onCoFarm();
+  st.seedMult = onCo ? 1 : 1 + SEED_BONUS * (s.seeds || 0);   // Seed Potatoes stay on the home farm
+  st.frenzy = onCo && (s.co.frenzyUntil || 0) > Date.now() ? CO_BOOSTS[0].mult : 1;   // Dig Frenzy sent by a Commune member
+  setPriceMult(1 - hybridBonus('price'));
   st.rush = G.rushUntil > Date.now() ? GOLDEN.mult : 1; // Golden Rush: tools and basket x5
   const w = G.weather && G.weather.until > Date.now() ? WEATHER[G.weather.kind] : null;
   st.weatherHand = (w && w.hand) || 1; st.weatherTools = (w && w.tools) || 1;
   st.merchant = G.merchantUntil > Date.now() ? MERCHANT.boostMult : 1;
-  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult * Math.pow(1.05, sk('L1')) * st.weatherHand;
+  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult * Math.pow(1.05, sk('L1')) * st.weatherHand * (1 + hybridBonus('hand'));
   st.critChance = Math.min(0.75, 0.03 + 0.02 * up('lucky') + 0.03 * sk('h2'));
   st.critMult = 5 + sk('h3');
   const rawTrip = 5 * Math.pow(0.9, up('boots')) * Math.pow(0.85, up('conveyor')) * Math.pow(0.94, sk('c2'));
@@ -12512,15 +13735,15 @@ function recalc() {
   // past the fastest trip, extra speed becomes basket size: carrying per second keeps growing
   // exactly as if the trip had got faster, so Sturdy Boots, the Chute and Swift Feet can all be maxed
   st.tripBonus = TRIP_MIN / Math.min(TRIP_MIN, rawTrip);
-  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult * Math.pow(1.05, sk('L3')) * st.rush * st.tripBonus * (1 + basketBonus(s.map)));
+  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult * Math.pow(1.05, sk('L3')) * st.rush * st.tripBonus * (1 + basketBonus(s.map)) * (1 + hybridBonus('basket')));
   st.dual = sk('c3') > 0;
   // most potatoes per second the basket and trips can carry to the storehouse
   st.hauler = up('hauler') > 0;
   st.boost = (s.boostUntil || 0) > Date.now() ? SHOP.boost.mult : 1;
   st.starter = ownsProduct(SHOP.starter.id) ? SHOP.starter.cashMult : 1;
   st.market = (s.marketUntil || 0) > Date.now() ? SHOP.coinBoosts[0].mult : 1;
-  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2')) * Math.pow(1.05, sk('L4')) * Math.pow(1.1, sk('M1')) * st.boost * st.starter * st.market;
-  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * Math.pow(1.05, sk('L2')) * Math.pow(1.1, sk('M2')) * st.rush * st.weatherTools * st.merchant;
+  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2')) * Math.pow(1.05, sk('L4')) * Math.pow(1.1, sk('M1')) * st.boost * st.starter * st.market * (1 + hybridBonus('value'));
+  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * Math.pow(1.05, sk('L2')) * Math.pow(1.1, sk('M2')) * st.rush * st.weatherTools * st.merchant * (1 + hybridBonus('tools')) * st.frenzy;
   st.toolRates = {};
   st.toolRate = 0;
   TOOLS.forEach((t, idx) => {
@@ -12562,7 +13785,7 @@ function pick(n) {
     s.carried += amt;
     s.carriedCash += amt * valuePerPotato();
     s.total += amt;
-    s.runTotal += amt;
+    if (onCoFarm()) s.co.pots += amt; else s.runTotal += amt;   // Commune potatoes count for the group, not for Replant
     m.picked += amt;
     got += amt;
     checkMap();
@@ -12579,7 +13802,7 @@ function checkMap() {
     emit('mapclear', { map: s.map, clears: m.clears });
   }
   const done = m.clears > 0 || m.picked / def.target >= 0.98;
-  if (done && s.unlockedMax === s.map) {
+  if (done && s.unlockedMax === s.map && !(onCoFarm() && s.map >= CO.maxLevel)) {
     s.unlockedMax = s.map + 1;
     emit('mapunlock', { map: s.map + 1 });
   }
@@ -12633,6 +13856,7 @@ function tick(dt) {
   if ((G.st.boost > 1 && (s.boostUntil || 0) <= Date.now()) || (G.st.market > 1 && (s.marketUntil || 0) <= Date.now())) recalc(); // a cash boost ended
   if ((G.st.weatherHand > 1 || G.st.weatherTools > 1) && !(G.weather && G.weather.until > Date.now())) recalc(); // weather passed
   if (G.st.merchant > 1 && G.merchantUntil <= Date.now()) recalc(); // merchant boost ended
+  if (G.st.frenzy > 1 && !((s.co && s.co.frenzyUntil) > Date.now())) recalc(); // Dig Frenzy ended
   if (G.haul) {
     G.haul.t += dt;
     if (!G.haul.delivered && G.haul.t >= G.haul.dur / 2) { G.haul.delivered = true; deliver(); }
@@ -12647,6 +13871,8 @@ function tick(dt) {
 // Prestige tier = number of Replants, up to 100. Each tier unlocks one reward.
 const prestigeTier = () => Math.min(PRESTIGE_MAX, G.s.replants || 0);
 function isUnlocked(slot, val) {
+  const co = slot === 'outfit' && CO_OUTFITS.find((o) => o.id === val);
+  if (co) return (G.s.coWins || 0) >= co.wins;
   const pr = prestigeFor(slot, val);
   if (pr) return prestigeTier() >= pr.tier;
   const product = PREMIUM.get(lookKey(slot, val));
@@ -12803,7 +14029,7 @@ function suggestedUpgrade() {
 // basket SEED_BONUS stronger, forever. Skill Coins, skills, looks, purchases, daily streak and
 // lifetime potatoes are kept; cash, upgrades, tools, tune-ups and farms are not.
 const seedsFor = (runTotal) => Math.floor(Math.sqrt(Math.max(0, runTotal) / 1e12));
-const replantReady = () => G.s.unlockedMax >= REPLANT_AT && seedsFor(G.s.runTotal) >= 1;
+const replantReady = () => !onCoFarm() && G.s.unlockedMax >= REPLANT_AT && seedsFor(G.s.runTotal) >= 1;
 const replantMult = (now = Date.now()) => (eventNow(now) && eventNow(now).id === 'seeds' ? 2 : 1);
 function replant() {
   if (!replantReady()) return 0;
@@ -12937,17 +14163,19 @@ function achExtra() {
   const allLooks = UNLOCKS.length;
   return { looks: unlockedCount(), allLooks, toolsOwned: TOOLS.every((t) => (G.s.tools[t.id] || 0) > 0) };
 }
+// achievements look at the home farm, also while the player is on the Commune farm
+const achSrc = () => (onCoFarm() ? { ...G.s, ...G.s.co.other } : G.s);
 function achState() {
-  const x = achExtra();
-  return ACHIEVEMENTS.map((a) => ({ a, done: !!a.test(G.s, G.st, x), claimed: !!(G.s.ach && G.s.ach[a.id]) }));
+  const x = achExtra(), s = achSrc();
+  return ACHIEVEMENTS.map((a) => ({ a, done: !!a.test(s, G.st, x), claimed: !!(G.s.ach && G.s.ach[a.id]) }));
 }
 // The achievement closest to done (share of its goal) that isn't done yet, for the "Next goal" bar.
 function nextGoal() {
-  const x = achExtra();
+  const x = achExtra(), s = achSrc();
   let best = null;
   for (const a of ACHIEVEMENTS) {
-    if (!a.prog || (G.s.ach && G.s.ach[a.id]) || a.test(G.s, G.st, x)) continue;
-    const [v, goal] = a.prog(G.s, G.st, x), f = Math.min(1, Math.max(0, v / goal));
+    if (!a.prog || (G.s.ach && G.s.ach[a.id]) || a.test(s, G.st, x)) continue;
+    const [v, goal] = a.prog(s, G.st, x), f = Math.min(1, Math.max(0, v / goal));
     if (!best || f > best.f) best = { a, v: Math.min(v, goal), goal, f };
   }
   return best;
@@ -13010,7 +14238,7 @@ function applyOffline(now = Date.now()) {
   const elapsed = Math.min(Math.max(0, (now - last) / 1000), awayCap());
   const rate = G.st.toolRate;
   if (elapsed < 60 || !(rate > 0)) return null;
-  const eff = (0.5 + 0.15 * lvl(s.skills, 'f3')) * (ownsProduct(SHOP.pro.id) ? SHOP.pro.awayMult : 1);   // Pro Farmer: time away earns double
+  const eff = (0.5 + 0.15 * lvl(s.skills, 'f3')) * (ownsProduct(SHOP.pro.id) ? SHOP.pro.awayMult : 1) * (1 + hybridBonus('away'));   // Pro Farmer: time away earns double
   if (!G.st.hauler) {
     const got = pick(rate * elapsed * eff);
     return got > 0 ? { elapsed, amt: got, cash: 0, hauled: false } : null;
@@ -13027,7 +14255,7 @@ function applyOffline(now = Date.now()) {
     checkMap();
   }
   if (!(amt > 0)) return null;
-  s.cash += cash; s.total += amt; s.runTotal += amt; s.delivered += amt; s.trips += Math.floor(amt / cap);
+  s.cash += cash; s.total += amt; if (onCoFarm()) s.co.pots += amt; else s.runTotal += amt; s.delivered += amt; s.trips += Math.floor(amt / cap);
   dailyAdd('pick', amt); // offline picking counts toward today's challenge
   return { elapsed, amt, cash, hauled: true };
 }
@@ -13125,7 +14353,8 @@ function validate() {
   s.cal.n = Math.max(0, Math.floor(num(s.cal.n)));
   s.tut = Math.floor(num(s.tut));
   s.seeds = Math.floor(s.seeds); s.replants = Math.floor(s.replants);
-  s.bestMap = Math.max(Math.floor(s.bestMap), s.unlockedMax);
+  s.bestMap = Math.max(Math.floor(s.bestMap), s.co && s.co.active ? 0 : s.unlockedMax);
+  validateCo();
   s.runTotal = Math.min(s.runTotal, s.total);
   s.map = Math.min(s.unlockedMax, Math.max(0, Math.floor(num(s.map))));
   s.upg = levels(s.upg); s.tools = levels(s.tools); s.tune = levels(s.tune); s.skills = levels(s.skills);
@@ -13157,6 +14386,31 @@ function validate() {
   if (typeof d.day !== 'string') d.day = '';
 }
 
+// Commune data from a save: anything odd is dropped rather than trusted.
+function validateCo() {
+  const s = G.s;
+  const h = s.hybrid && typeof s.hybrid === 'object' ? s.hybrid : {};
+  s.hybrid = {};
+  for (const k of HYBRID) if (h[k.id]) s.hybrid[k.id] = Math.min(HYBRID_MAX, Math.max(0, Math.floor(num(h[k.id]))));
+  s.coWins = Math.max(0, Math.floor(num(s.coWins)));
+  const c = s.co;
+  if (!c || typeof c !== 'object' || !c.group || !Array.isArray(c.group.members) || !c.other || typeof c.other !== 'object') { s.co = null; return; }
+  const o = c.other, f = freshCoFarm();
+  for (const k of ['cash', 'carried', 'carriedCash']) o[k] = Math.max(0, num(o[k]));
+  o.unlockedMax = Math.min(CO.maxLevel, Math.max(0, Math.floor(num(o.unlockedMax))));
+  o.map = Math.min(o.unlockedMax, Math.max(0, Math.floor(num(o.map))));
+  for (const k of ['upg', 'tools', 'tune']) o[k] = levels(o[k]);
+  if (!o.maps || typeof o.maps !== 'object') o.maps = {};
+  for (const k of Object.keys(f)) if (o[k] === undefined) o[k] = f[k];
+  c.active = !!c.active;
+  if (c.active) { s.unlockedMax = Math.min(s.unlockedMax, CO.maxLevel); s.map = Math.min(s.map, s.unlockedMax); }
+  for (const k of ['pots', 'week', 'frenzyUntil', 'otherSeen', 'picks', 'joined']) c[k] = Math.max(0, num(c[k]));
+  c.picks = Math.floor(Math.min(c.picks, 52));
+  if (!Array.isArray(c.inbox)) c.inbox = [];
+  if (!Array.isArray(c.voted)) c.voted = [];
+  if (!c.gifts || typeof c.gifts !== 'object') c.gifts = { frenzy: 0, sack: 0 };
+  if (!c.sent || typeof c.sent !== 'object') c.sent = { day: 0, free: 0, paid: 0 };
+}
 function load() {
   let raw = null;
   try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { /* ignore */ }
@@ -13280,8 +14534,9 @@ function migrate(p) {
 // settings, achievements already claimed and Replant tier rewards. Shop purchases live in their own
 // ledger, so bought outfits, items and themes stay too. Looks unlocked by picking potatoes go back
 // to locked (sanitizeLook takes off anything no longer unlocked).
-const RESET_KEEPS = ['name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip'];
+const RESET_KEEPS = ['co', 'hybrid', 'coWins', 'name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip'];
 function resetSave() {
+  if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;
   try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(AUTO_KEY); } catch (e) { /* ignore */ }
   G.s = newState();
@@ -13289,7 +14544,244 @@ function resetSave() {
   G.haul = null; sanitizeLook(); recalc(); mapState(0); G.ready = true;
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,prestigeTier,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,pauseTimers,resumeTimers,goldenUnlocked,suggestedUpgrade,seedsFor,replantReady,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,awayCap,creditSkip,coinBoost,buyCoinBoost,marketLeft,canUseCoinBoost,useCoinBoost,incomePerSec,calReady,calIndex,claimCal,startWeather,weatherNow,merchantDeal,managerOn,managerBuy,patAnimal,petDig,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,nextGoal,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,autosaves,saveSummary,exportCode,readCode,replaceSave,stopSaving,cleanHouse,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,RESET_KEEPS,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,CO_FIELDS,onCoFarm,mainFarms,hybridLevel,hybridBonus,freshCoFarm,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tap,startHaul,tick,prestigeTier,isUnlocked,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,pauseTimers,resumeTimers,goldenUnlocked,suggestedUpgrade,seedsFor,replantReady,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,awayCap,creditSkip,coinBoost,buyCoinBoost,marketLeft,canUseCoinBoost,useCoinBoost,incomePerSec,calReady,calIndex,claimCal,startWeather,weatherNow,merchantDeal,managerOn,managerBuy,patAnimal,petDig,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,nextGoal,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,applyOffline,save,autosaves,saveSummary,exportCode,readCode,replaceSave,stopSaving,cleanHouse,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,RESET_KEEPS,resetSave};
+})();
+const M_commune = (() => {
+// Communes: 4 to 6 players share a weekly potato goal. Each plays a Commune farm that starts at farm 1
+// every week; their skills and Hybridisations work on it. No DOM here, so it can be tested in Node.
+//
+// Stage 1 (now): the other members are made-up players run on this phone. Each has a play style
+// (how many potatoes a week it picks), a look and a home farm, all made from the group's seed, so the
+// group is the same every time the game opens. Everything they do is worked out from the clock.
+// Stage 2 (launch): `service` below is swapped for Firebase (see FIREBASE.md). The calls stay the same:
+// join, members, send, vote, leave, deleteAccount. Only made-up member code lives in this file.
+const { CO, CO_BOOSTS, CO_PROFILES, CO_CURVE, HYBRID, HYBRID_MAX, CO_OUTFITS, CO_ADJ, CO_NAMES, CO_GROUP, weekOf, weekStart, LOOK_OPTS, TOOLS, UPGRADES, mapDef } = M_data;
+
+const { G, recalc, newState, CO_FIELDS, onCoFarm, mainFarms, freshCoFarm, applyOffline, incomePerSec } = M_state;
+
+const { rng, hashStr, aestDay } = M_util;
+
+
+const DAY = 86400e3;
+const dayStart = (d) => Date.UTC(2026, 0, 1) + d * DAY - 10 * 3600e3;   // AEST midnight of day d (util.js aestDay)
+const pick = (r, list) => list[Math.floor(r() * list.length)];
+const coUnlocked = () => mainFarms() >= CO.unlockMap;
+const inCommune = () => !!G.s.co;
+// The name other players see. Made from word lists, never typed in.
+const publicName = (seed = G.s.seed) => { const h = hashStr('name' + seed); return `${CO_ADJ[h % CO_ADJ.length]} ${CO_NAMES[(h >>> 5) % CO_NAMES.length]}`; };
+
+// ---------- made-up members (Stage 1) ----------
+function makeLook(r) {
+  const o = LOOK_OPTS, idx = (list) => Math.floor(r() * list.length), pk = (list) => list[idx(list)];
+  const shopOutfits = o.outfit.filter((x) => x !== 'none' && !CO_OUTFITS.some((c) => c.id === x));
+  return { body: pk(o.body), skin: idx(o.skin), hair: pk(o.hair), hairColor: idx(o.hairColor), hat: pk(o.hat.slice(0, 13)), hatColor: idx(o.hatColor), shirt: idx(o.shirt), pattern: pk(o.pattern),
+    overalls: idx(o.overalls), length: pk(o.length), extra: r() < 0.5 ? 'none' : pk(o.extra), outfit: r() < 0.12 ? pk(shopOutfits) : 'none', theme: r() < 0.6 ? 'none' : pk(o.theme) };
+}
+// A member: home farm level, play style and how strongly they play it. Levels are spread around the
+// player's so the group mixes new and long-time farmers.
+function makeMember(seed, slotIdx, joined, myLevel) {
+  const r = rng(seed);
+  const spread = [-0.6, 0.5, 1.5, -0.3, 2.5, 0.9][slotIdx % 6];
+  const level = Math.max(CO.unlockMap + 1, Math.min(100, Math.round(myLevel * (1 + spread * (0.6 + 0.8 * r())) + (r() - 0.5) * 6)));
+  const prof = level > 60 ? pick(r, ['casual', 'regular', 'hardcore']) : level > 25 ? pick(r, ['idle', 'casual', 'casual', 'regular']) : pick(r, ['idle', 'idle', 'casual', 'casual', 'casual', 'casual', 'regular']);
+  const h = hashStr('m' + seed);
+  return { id: 'm' + (h % 1e8), name: `${CO_ADJ[h % CO_ADJ.length]} ${CO_NAMES[(h >>> 5) % CO_NAMES.length]}`, level, prof, form: 0.7 + 0.6 * r(), joined, bonus: 0, look: makeLook(r), bot: true };
+}
+// Potatoes a made-up member has picked this week by `now`: their play style's week, shaped by how a fresh
+// Commune farm grows (slow at first, faster later), from the time they joined.
+function memberPots(m, now = Date.now(), week = G.s.co.week) {
+  if (!m.bot) return G.s.co.pots;
+  const from = Math.max(m.joined, weekStart(week)), t = Math.max(0, Math.min(now, weekStart(week + 1)) - from) / DAY;
+  if (t <= 0) return m.bonus || 0;
+  const d = Math.floor(Math.min(t, 6.999)), f = CO_CURVE[d] + (CO_CURVE[d + 1] - CO_CURVE[d]) * (t - d);
+  return Math.floor(CO_PROFILES[m.prof] * m.form * f + (m.bonus || 0));
+}
+
+// ---------- service: Stage 1 runs on the phone ----------
+function newGroup(now) {
+  const seed = Math.floor(Math.random() * 1e9), r = rng(seed), w = weekOf(now), ws = weekStart(w), lvl = mainFarms() + 1;
+  const members = [];
+  for (let i = 0; i < 3; i++) members.push(makeMember(seed + i * 7919, i, ws, lvl));
+  // two more arrive during the week, until the group has six
+  for (let i = 3; i < 5; i++) members.push(makeMember(seed + i * 7919, i, Math.max(ws + (i === 3 ? 1 : 3) * DAY + r() * DAY * 0.8, now + (i - 2) * 3600e3), lvl));
+  return { id: 'g' + seed, seed, name: `The ${pick(r, CO_ADJ)} ${pick(r, CO_GROUP)}`, members, gifted: aestDay(now) - 1, next: 5 };
+}
+const service = {
+  join(now) { return newGroup(now); },
+  // someone new for a free place (after a vote, or when the week starts with a gap)
+  newcomer(g, now) { const m = makeMember(g.seed + g.next * 7919, g.next, now, mainFarms() + 1); g.next++; return m; },
+  // made-up members send the player a free Laying Frenzy some days, at a random hour
+  gifts(g, now, since) {
+    const out = [], today = aestDay(now);
+    if (!Array.isArray(g.giftSeen)) g.giftSeen = [];
+    for (let d = Math.max(g.gifted + 1, today - 7); d <= today; d++) {
+      for (const m of g.members) {
+        const key = `${d}:${m.id}`, r = rng(`${g.seed}:${key}`), at = dayStart(d) + r() * DAY;
+        const p = { idle: 0.05, casual: 0.35, regular: 0.6, hardcore: 0.8 }[m.prof] || 0.3;
+        if (at > now || g.giftSeen.includes(key)) continue;
+        g.giftSeen.push(key);
+        if (r() < p && m.joined <= at && at >= since) out.push({ from: m.name, kind: 'frenzy', at });
+      }
+      if (d < today) { g.gifted = d; g.giftSeen = g.giftSeen.filter((k) => +k.split(':')[0] > d); }
+    }
+    return out;
+  },
+  // the other members' votes: they agree when the member really is far behind them
+  votes(g, target, now) {
+    const others = shown(g, now).filter((m) => m.id !== target.id), them = memberPots(target, now);
+    const yes = others.filter((m) => m.bot && memberPots(m, now) > Math.max(1, them) * 2.5).length + 1;   // + the player
+    return { yes, of: others.length + 1 };
+  },
+};
+const shown = (g, now) => g.members.filter((m) => m.joined <= now);
+
+// ---------- joining, the Commune farm and leaving ----------
+function joinCommune(now = Date.now()) {
+  if (G.s.co || !coUnlocked()) return false;
+  const g = service.join(now);
+  G.s.co = { group: g, active: false, other: freshCoFarm(), otherSeen: now, pots: 0, week: weekOf(now), joined: now, frenzyUntil: 0, picks: 0, inbox: [], gifts: { frenzy: 0, sack: 0 }, sent: { day: 0, free: 0, paid: 0 }, voted: [] };
+  return true;
+}
+// Switch between the player's own farm and the Commune farm. The farm being left keeps its time:
+// coming back pays its time away like opening the game does.
+function coSwap(now = Date.now()) {
+  const s = G.s, c = s.co;
+  if (!c) return null;
+  const seen = c.otherSeen || now;
+  for (const k of CO_FIELDS) { const v = s[k]; s[k] = c.other[k]; c.other[k] = v; }
+  c.active = !c.active;
+  c.otherSeen = now;
+  G.haul = null;
+  recalc();
+  const last = s.lastSeen; s.lastSeen = seen;
+  const off = applyOffline(now);
+  s.lastSeen = last > now ? last : now;
+  return off;
+}
+function leaveCommune() {
+  if (!G.s.co) return;
+  if (onCoFarm()) coSwap();
+  G.s.co = null;
+  recalc();
+}
+// Settings > Danger zone. Stage 1 has nothing online, so this leaves the group and forgets it; Stage 2
+// also deletes the account and everything stored with it. Hybridisations and wins are this phone's progress.
+function deleteAccount() { leaveCommune(); return true; }
+
+// ---------- the week ----------
+const members = (now = Date.now()) => (G.s.co ? shown(G.s.co.group, now) : []);
+// What counts toward the goal: each player's potatoes up to their share cap
+const counted = (n) => Math.min(n, CO.target * CO.shareCap);
+const groupTotal = (now = Date.now()) => (G.s.co ? counted(G.s.co.pots) + members(now).reduce((a, m) => a + counted(memberPots(m, now)), 0) : 0);
+const weekLeft = (now = Date.now()) => Math.max(0, (weekStart(weekOf(now) + 1) - now) / 1000);
+const votesOpen = (now = Date.now()) => now >= weekStart(weekOf(now)) + CO.voteAfterDays * DAY;
+// Checked every few seconds and when the game opens: a new week settles the last one; gifts arrive.
+function coCheck(now = Date.now()) {
+  const c = G.s.co;
+  if (!c) return null;
+  const out = { gifts: [], settled: null, joinedNew: [], outfits: [] };
+  const w = weekOf(now);
+  if (w !== c.week) {
+    const end = weekStart(c.week + 1) - 1, total = counted(c.pots) + shown(c.group, end).reduce((a, m) => a + counted(memberPots(m, end, c.week)), 0);
+    const won = total >= CO.target;
+    out.settled = { won, total, week: c.week, pots: c.pots };
+    const before = G.s.coWins || 0;
+    if (won) { G.s.coWins = before + 1; c.picks += 1; }
+    out.outfits = grantOutfits(before);
+    if (c.active) coSwap(now);
+    c.other = freshCoFarm(); c.pots = 0; c.week = w; c.voted = []; c.frenzyUntil = 0;
+    for (const m of c.group.members) { m.joined = Math.min(m.joined, weekStart(w)); m.bonus = 0; }
+    c.group.members = c.group.members.filter((m) => m.joined <= now);
+    while (c.group.members.length < CO.maxMembers - 1) { const m = service.newcomer(c.group, weekStart(w)); c.group.members.push(m); }
+  }
+  for (const m of shown(c.group, now)) if (c.seenAt && m.joined > c.seenAt) out.joinedNew.push(m);
+  c.seenAt = now;
+  for (const gft of service.gifts(c.group, now, c.joined)) { c.gifts[gft.kind] = (c.gifts[gft.kind] || 0) + 1; c.inbox.push(gft); out.gifts.push(gft); }
+  if (c.inbox.length > 20) c.inbox = c.inbox.slice(-20);
+  return out;
+}
+
+// ---------- boosts between members ----------
+const sentToday = (now) => { const c = G.s.co, d = aestDay(now); if (c.sent.day !== d) c.sent = { day: d, free: 0, paid: 0 }; return c.sent; };
+const freeLeft = (now = Date.now()) => (G.s.co ? CO.freePerDay - sentToday(now).free : 0);
+const paidLeft = (now = Date.now()) => (G.s.co ? CO.paidPerDay - sentToday(now).paid : 0);
+// Send a boost to a member: the free Laying Frenzy, or one bought with skill coins.
+function sendBoost(memberId, kind, free = false, now = Date.now()) {
+  const c = G.s.co, b = CO_BOOSTS.find((x) => x.id === kind), m = c && members(now).find((x) => x.id === memberId);
+  if (!m || !b) return { r: 'none' };
+  const sent = sentToday(now);
+  if (free) { if (kind !== 'frenzy' || sent.free >= CO.freePerDay) return { r: 'nofree' }; sent.free++; }
+  else { if (sent.paid >= CO.paidPerDay) return { r: 'limit' }; if (G.s.coins < b.coins) return { r: 'coins' }; G.s.coins -= b.coins; sent.paid++; }
+  // a made-up member gets what the boost is worth to their farm right now
+  const rate = CO_PROFILES[m.prof] * m.form / 7 / 24;   // their potatoes an hour, on average
+  m.bonus = (m.bonus || 0) + (kind === 'frenzy' ? rate * 0.5 : rate * b.hours);
+  return { r: 'ok', to: m.name };
+}
+// Use a boost someone sent the player. Only on the Commune farm, where it counts.
+function useGift(kind, now = Date.now()) {
+  const c = G.s.co;
+  if (!c || !onCoFarm() || !(c.gifts[kind] > 0)) return 0;
+  c.gifts[kind]--;
+  if (kind === 'frenzy') {
+    const b = CO_BOOSTS[0];
+    c.frenzyUntil = Math.min(now + 120 * 60e3, Math.max(now, c.frenzyUntil || 0) + b.mins * 60e3);
+    recalc();
+    return c.frenzyUntil - now;
+  }
+  // Potato Sack: an hour of this farm's potatoes and cash, now
+  const hours = CO_BOOSTS[1].hours, pots = (G.st.toolRate + G.st.handPower * 3) * 3600 * hours;
+  G.s.cash += incomePerSec() * 3600 * hours; G.s.total += pots; c.pots += pots;
+  return pots;
+}
+const frenzyLeft = (now = Date.now()) => (G.s.co ? Math.max(0, ((G.s.co.frenzyUntil || 0) - now) / 1000) : 0);
+
+// ---------- voting ----------
+// From day 3 of the week the player can ask the group to replace a member who is far behind. Most of the
+// other members have to agree. Someone new takes the place for the rest of the week.
+function vote(memberId, now = Date.now()) {
+  const c = G.s.co, m = c && members(now).find((x) => x.id === memberId);
+  if (!m || !votesOpen(now)) return { r: 'closed' };
+  if (c.voted.includes(memberId)) return { r: 'already' };
+  c.voted.push(memberId);
+  const v = service.votes(c.group, m, now), passed = v.yes * 2 > v.of;
+  if (passed) {
+    c.group.members = c.group.members.filter((x) => x.id !== memberId);
+    c.group.members.push(service.newcomer(c.group, now));
+  }
+  return { r: passed ? 'out' : 'stays', ...v, name: m.name };
+}
+
+// ---------- Hybridisations and outfits ----------
+const hybridChoices = () => HYBRID.filter((d) => (G.s.hybrid[d.id] || 0) < HYBRID_MAX);
+function pickHybrid(id) {
+  const c = G.s.co, d = HYBRID.find((x) => x.id === id);
+  if (!d || !c || c.picks < 1 || (G.s.hybrid[id] || 0) >= HYBRID_MAX) return false;
+  G.s.hybrid[id] = (G.s.hybrid[id] || 0) + 1;
+  c.picks--;
+  recalc();
+  return true;
+}
+// The outfits unlock by wins (state.js isUnlocked); this lists the ones just won.
+function grantOutfits(before = 0) { return CO_OUTFITS.filter((o) => before < o.wins && (G.s.coWins || 0) >= o.wins); }
+
+// ---------- visiting ----------
+// A member's home farm to look at: their rooster, theme and farmhouse. Read-only: nothing here is saved.
+function visitState(m) {
+  const s = newState(), r = rng('visit' + m.id), lv = Math.max(0, m.level - 1);
+  s.look = { ...m.look }; s.name = m.name; s.map = lv; s.unlockedMax = lv; s.bestMap = lv; s.settings = G.s.settings; s.house = null;
+  s.maps = { [lv]: { picked: mapDef(lv).target * (0.2 + 0.6 * r()), clears: 0 } };
+  for (const u of UPGRADES) s.upg[u.id] = Math.min(u.max, Math.floor(lv * 4 * (0.5 + r())));
+  TOOLS.forEach((t, i) => { if (i <= Math.min(TOOLS.length - 1, Math.floor(lv / 3))) s.tools[t.id] = 10 + Math.floor(r() * 40 + lv * 3); });
+  s.total = Math.pow(10, 3 + lv * 0.6); s.co = null; s.hybrid = {};
+  const keepS = G.s, keepSt = G.st;
+  G.s = s; G.st = {};
+  recalc();
+  const st = G.st;
+  G.s = keepS; G.st = keepSt;
+  return { s, st, member: m };
+}
+
+return {coUnlocked,inCommune,publicName,memberPots,joinCommune,coSwap,leaveCommune,deleteAccount,members,counted,groupTotal,weekLeft,votesOpen,coCheck,freeLeft,paidLeft,sendBoost,useGift,frenzyLeft,vote,hybridChoices,pickHybrid,grantOutfits,visitState};
 })();
 const M_native = (() => {
 // Android app integration (Capacitor). Everything here is a no-op in a normal browser.
@@ -13715,6 +15207,9 @@ const OUTFITS = {
   bunny:     { main: '#f8f4f6', dark: '#d8c8d0', legs: '#f8f4f6', shoes: '#f8f4f6', hands: '#f8f4f6' },
   witch:     { main: '#3a2858', dark: '#24183a', legs: '#3a2858', shoes: '#1a1a24', hands: null, robe: true },
   beach:     { main: '#20b0b0', dark: '#168888', legs: null, shoes: '#ff6a3a', hands: null, shorts: '#e0c080' },
+  // won in Communes (25 and 50 weekly wins)
+  champion:  { main: '#2e7a3a', dark: '#1e5a2a', legs: '#e8d8a8', shoes: '#6a4020', hands: null },
+  legend:    { main: '#5a2a8a', dark: '#3e1a62', legs: '#5a2a8a', shoes: '#ffd84a', hands: null, robe: true },
 };
 function drawOutfitBody(R, id, { tx, tw, ax, legs, skin }) {
   const o = OUTFITS[id];
@@ -13748,6 +15243,12 @@ function drawOutfitBody(R, id, { tx, tw, ax, legs, skin }) {
       R('#ffd0dc', 6, 13, 4, 4); R('#d8c8d0', 4, 19, 8, 1); break;
     case 'witch':
       R('#8a4ad0', tx, 15, tw, 1); R('#ffd84a', 7, 15, 2, 1); R('#24183a', tx, 12, tw, 1); break;
+    case 'champion':
+      for (let i = 0; i < 6; i++) R('#ffd84a', tx + i, 12 + i, 1, 1);
+      R('#e8d8a8', tx, 17, tw, 1); R('#ffd84a', 9, 13, 2, 2); R('#c8962a', 10, 14, 1, 1); break;
+    case 'legend':
+      R('#f4f0e6', tx, 12, tw, 1); R('#f4f0e6', tx, 17, tw, 1); R('#222222', tx + 1, 12, 1, 1); R('#222222', tx + tw - 2, 17, 1, 1);
+      R('#ffd84a', 7, 13, 2, 1); R('#ffd84a', 7, 15, 2, 1); R('#f4f0e6', 3, 21, 10, 1); break;
     case 'beach':
       for (const [x, y, col] of [[tx, 13, '#ff6a9a'], [tx + 3, 15, '#ffd84a'], [tx + tw - 2, 13, '#ff6a9a'], [ax[0], 14, '#ffd84a'], [ax[1] + 1, 13, '#ff6a9a'], [tx + 2, 13, '#ffffff']]) R(col, x, y, 1, 1);
       R('#168888', 7, 12, 2, 1); R('#c8a060', 7, 18, 2, 2); break;
@@ -13785,6 +15286,12 @@ function drawOutfitHead(R, id, { skin }) {
       R(h, 4, 1, 8, 2); R(h, 5, -1, 6, 2); R(h, 6, -3, 4, 2); R(h, 7, -4, 3, 1); R(h, 8, -5, 3, 1); R(h, 10, -6, 2, 1);
       R('#8a4ad0', 4, 2, 8, 1); R('#ffd84a', 7, 2, 2, 1); break;
     }
+    case 'champion':
+      R('#3a8a2a', 3, 1, 2, 2); R('#6ac04a', 4, 0, 3, 1); R('#3a8a2a', 7, -1, 2, 1); R('#6ac04a', 9, 0, 3, 1); R('#3a8a2a', 11, 1, 2, 2);
+      R('#ffd84a', 8, -1, 1, 1); R('#ffd84a', 4, 1, 1, 1); R('#ffd84a', 11, 1, 1, 1); break;
+    case 'legend':
+      R('#ffd84a', 4, 0, 8, 2); R('#ffd84a', 4, -2, 1, 2); R('#ffd84a', 7, -3, 2, 3); R('#ffd84a', 11, -2, 1, 2); R('#c8962a', 4, 1, 8, 1);
+      R('#d03030', 7, 0, 2, 1); R('#3a70b0', 5, 0, 1, 1); R('#3a70b0', 10, 0, 1, 1); break;
     case 'beach':
       R('#f0e070', 4, -1, 8, 4); R('#d8c858', 2, 3, 12, 1); R('#ff6a3a', 4, 2, 8, 1);
       R('#111111', 4, 7, 3, 2); R('#111111', 9, 7, 3, 2); R('#111111', 7, 7, 2, 1); R('#5a6a8a', 4, 7, 1, 1); R('#5a6a8a', 9, 7, 1, 1); break;
@@ -14221,6 +15728,7 @@ const MAPS = {
   house: ['.....rr.....', '...rrrrrr...', '.rrrrrrrrrr.', 'rrrrrrrrrrrr', '.bbbbbbbbbb.', '.bllbbbBBbb.', '.bllbbbBBbb.', '.bbbbbbBBbb.'],
   star: ['....y....', '....y....', '...yyy...', 'yyyyyyyyy', '.yyyyyyy.', '..yyyyy..', '.yyy.yyy.', '.yy...yy.'],
   check: ['.......g', '......gg', '.....gg.', 'g...gg..', 'gg.gg...', '.ggg....', '..g.....'],
+  commune: ['..g.....g...', '.ggg...ggg..', '.pPpp.pPpp..', 'ppppppppppp.', 'pPpppppPppp.', 'ppppppppppp.', '.ppppppppp..'],
   walk: ['....ff....', '....ff....', '...rrrr...', '..r.rr.r..', '....LL....', '...L..L...', '..L....L..'],
 };
 
@@ -16593,7 +18101,7 @@ return {unlockAudio,applyVolumes,suspendAudio,resumeAudio,sfx,setMusicMood,ambie
 })();
 const M_names = (() => {
 // Game names that can appear inside sentences, so translations can swap them in as one piece.
-const { TOOLS, UPGRADES, SKILLS, COSMETIC_PRODUCTS, PRESTIGE_ITEMS, UNLOCKS, unlockName, mapDef, ACHIEVEMENTS, HAIR_NAMES, DYE_NAMES, WEATHER, EVENTS } = M_data;
+const { TOOLS, UPGRADES, SKILLS, COSMETIC_PRODUCTS, PRESTIGE_ITEMS, UNLOCKS, unlockName, mapDef, ACHIEVEMENTS, HAIR_NAMES, DYE_NAMES, WEATHER, EVENTS, CO_ADJ, CO_NAMES, CO_GROUP, CO_OUTFITS } = M_data;
 
 const { HOUSE_STEPS } = M_sprites;
 
@@ -16605,6 +18113,9 @@ function gameNames() {
   for (const u of UNLOCKS) out.push(unlockName(u.key));
   for (let i = 0; i < 60; i++) out.push(mapDef(i).name);
   out.push(...NUMBER_NAMES.slice(1), ...HOUSE_STEPS, ...HAIR_NAMES, ...DYE_NAMES, ...Object.values(WEATHER).map((w) => w.name), ...Object.values(EVENTS).map((e) => e.name));
+  // Commune players and groups (made from word lists, so every possible one is known)
+  for (const a of CO_ADJ) { for (const n of CO_NAMES) out.push(`${a} ${n}`); for (const g of CO_GROUP) out.push(`The ${a} ${g}`); }
+  for (const o of CO_OUTFITS) out.push(o.name);
   return out;
 }
 
@@ -16644,6 +18155,12 @@ const { sfx, applyVolumes, unlockAudio } = M_audio;
 
 const { cloud, signInCloud, uploadNow, onCloudChange } = M_cloud;
 
+
+const { deleteAccount, frenzyLeft } = M_commune;
+
+const { onCoFarm } = M_state;
+
+const { CO, CO_OUTFITS } = M_data;
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -16786,6 +18303,10 @@ function modal(html, buttonText = 'OK', onClose) {
 // buttons: [{ text, onClick, alt, danger, cancel }] (alt = secondary styling; cancel = what the X does.
 // Without a cancel button the X only closes the popup, and nothing is chosen.)
 // opts.noX: no X at all, the answer buttons are the only way out (the travelling merchant).
+// A popup built by code: build(card, close) fills it in.
+function customModal(build) { modalQueue.push(build); showNextModal(); }
+// The Commune menu (coui.js) loads after this file and fills these in
+const coHooks = { close: () => {}, isOpen: () => false };
 function choice(html, buttons, opts = {}) {
   modalQueue.push((card, close) => {
     card.innerHTML = html;
@@ -16818,7 +18339,8 @@ function updateHud() {
   statText($('cash'), fmt(s.cash));
   statText($('coins'), fmt(coinDisplay(s.coins)));
   statText($('total'), fmt(Math.floor(s.total)));
-  setText($('mapname'), def.name);
+  $('app').classList.toggle('cofarm', onCoFarm());
+  setText($('mapname'), onCoFarm() ? `Commune farm (${s.map + 1}/${CO.maxLevel + 1})` : def.name);
   const pctTxt = pct.toFixed(1);
   if ($('mapfill')._w !== pctTxt) { $('mapfill')._w = pctTxt; $('mapfill').style.width = pctTxt + '%'; }
   const clears = mapState(s.map).clears;
@@ -17008,6 +18530,7 @@ function sizeSheet() {
 window.addEventListener('resize', () => requestAnimationFrame(sizeSheet));
 const openTabName = () => (current ? current.tab : null);
 function openTab(tab, opts = {}) {
+  coHooks.close();
   if (current && current.tab === tab && !opts.focus && !opts.tab && !opts.group) { closeSheet(); return; }
   sfx.open(); buzz('tick');
   rememberScroll();
@@ -17519,7 +19042,7 @@ function buildCreator({ onDone, doneText, first = false, startGroup = null } = {
     const nm = unlockName(lookKey(key, o));
     return nm && nm !== lookKey(key, o) && !OLD_CHIPS.has(o) ? nm.replace(/ Farm$/, '').toLowerCase() : short;
   };
-  const chipText = (o) => ({ flowercrown: 'flower crown', tophat: 'top hat', none: 'none', eyepatch: 'eye patch', beach: 'beach', space: 'space farm', castle: 'castle farm', bees: 'bee farm' }[o] || o);
+  const chipText = (o) => ({ champion: 'champion', legend: 'legend', flowercrown: 'flower crown', tophat: 'top hat', none: 'none', eyepatch: 'eye patch', beach: 'beach', space: 'space farm', castle: 'castle farm', bees: 'bee farm' }[o] || o);
   const refreshers = [];
   for (const [label, key, opts, kind] of groups) {
     if (first && key !== 'body' && key !== 'skin') continue;
@@ -17545,6 +19068,8 @@ function buildCreator({ onDone, doneText, first = false, startGroup = null } = {
         if (!isUnlocked(key, val)) {
           const product = PREMIUM.get(lookKey(key, val));
           if (product) { openShop(product); return; } // shop-only look: show it in the shop
+          const coO = CO_OUTFITS.find((x) => x.id === val);
+          if (coO) { toast(`Win ${coO.wins} weeks with your Commune to unlock the ${coO.name}.`, 'lock'); return; }
           toast(`Unlocks at ${fmt(unlockAt(key, val))} potatoes picked`, 'lock'); return;
         }
         if (key === 'body') setBody(val); else G.s.look[key] = val;
@@ -17571,6 +19096,7 @@ function buildCreator({ onDone, doneText, first = false, startGroup = null } = {
       // shop items: purple with a gold star and "Shop Exclusive"; picking unlocks: lock and potato count
       if (kind === 'chip') b.innerHTML = premium
         ? `${px('star')}${chipLabel(key, o)}${locked ? '<small>Shop Exclusive</small>' : ''}`
+        : CO_OUTFITS.some((x) => x.id === val) ? `${locked ? px('lock') : ''}${chipLabel(key, o)}${locked ? `<small>${CO_OUTFITS.find((x) => x.id === val).wins} Commune wins</small>` : ''}`
         : `${locked ? px('lock') : ''}${chipLabel(key, o)}${locked ? `<small>${px('potato')}${fmt(unlockAt(key, val))}</small>` : ''}`;
       else if (premium && !b.querySelector('.star')) b.appendChild(el('span', 'star', px('star')));
       });
@@ -17875,7 +19401,16 @@ function buildSettings(card, done) {
       + `<p><b>You keep:</b> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.<br><b>You lose:</b> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.</p>`,
       [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => { resetSave(); save(); location.reload(); } }]);
   };
-  danger.append(el('div', 'note', 'Danger zone'), rb);
+  // Commune account: leaves the group and deletes what is stored online about this player
+  const da = el('button', 'chip', 'Delete online account');
+  da.id = 'deleteaccount';
+  da.onclick = () => {
+    done();
+    choice('<h3>Delete your online account?</h3><p>This removes you from your Commune and deletes everything stored online for Communes: your public name, your farmer\'s look and your potatoes this week. It can\'t be undone.</p>'
+      + '<p><b>You keep:</b> your farms, Hybridisations, Commune wins and outfits on this phone. You can join a new Commune later with a new account.</p>',
+    [{ text: 'Keep my account', cancel: true, onClick: () => {} }, { text: 'Delete my account', danger: true, onClick: () => { deleteAccount(); save(); updateHud(); toast('Your online account was deleted.'); } }]);
+  };
+  danger.append(el('div', 'note', 'Danger zone'), rb, da);
   card.appendChild(danger);
   const close = el('button', 'big', 'Close');
   close.onclick = done;
@@ -18389,7 +19924,303 @@ function panelMe({ group } = {}) {
 }
 
 
-return {readTime,toast,backPressed,releaseModals,modal,choice,updateHud,updateMeIcon,initTabs,closeSheet,openTabName,openTab,openShop,updateAlerts,buildCreator,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,applyTextSize,openSettings};
+return {readTime,toast,backPressed,releaseModals,modal,customModal,coHooks,choice,updateHud,updateMeIcon,initTabs,closeSheet,openTabName,openTab,openShop,updateAlerts,buildCreator,fullscreenSupported,toggleFullscreen,updateMuteButton,toggleMute,applyTextSize,openSettings};
+})();
+const M_coui = (() => {
+// The Commune menu: a button at the left of the farm bar slides a panel down between the bar and the
+// farm (the farm moves down instead of being covered). Join, the week's goal, members (visit, send a
+// boost, vote), boosts the group sent you, Hybridisations and the outfits for 25 and 50 wins.
+const { CO, CO_BOOSTS, HYBRID, HYBRID_MAX, CO_OUTFITS } = M_data;
+
+const { G, save, onCoFarm, mainFarms } = M_state;
+
+const { coUnlocked, inCommune, joinCommune, coSwap, leaveCommune, members, memberPots, groupTotal, counted, weekLeft, votesOpen, freeLeft, paidLeft, sendBoost, useGift, frenzyLeft, vote, hybridChoices, pickHybrid, visitState, publicName, coCheck, } = M_commune;
+
+const { toast, choice, customModal, modal, closeSheet, updateHud, coHooks } = M_ui;
+
+const { fmt, fmtTime } = M_util;
+
+// "3d 4h" for the time left in the week
+const daysLeft = (sec) => { const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600); return d ? `${d}d ${h}h` : fmtTime(sec); };
+const { drawPlayer } = M_sprites;
+
+const { px } = M_icons;
+
+const { sfx, unlockAudio } = M_audio;
+
+const ico = (n) => px(n);
+// the farmer in a small box, for the member list
+function farmerCanvas(look) { const cv = document.createElement('canvas'); cv.width = 22; cv.height = 33; drawPlayer(cv.getContext('2d'), look, 3, 6, {}); cv.className = 'pv'; return cv; }
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const name = (txt) => { const s = el('span', 'who', ''); s.textContent = txt; s.setAttribute('data-noi18n', ''); return s; };
+let open = false, built = '', touching = false, sig = '';
+
+function initCommune() {
+  coHooks.close = () => { if (open) toggle(false); };
+  coHooks.isOpen = () => open;
+  const b = $('cobtn');
+  b.innerHTML = ico('commune');
+  b.onclick = () => { unlockAudio(); toggle(); };
+  const p = $('copanel');
+  // never rebuild under a finger: a tap that starts on a button must land on the same button
+  p.addEventListener('pointerdown', () => { touching = true; }, true);
+  window.addEventListener('pointerup', () => { setTimeout(() => { touching = false; }, 60); }, true);
+  window.addEventListener('pointercancel', () => { touching = false; }, true);
+  setInterval(() => { if (open && !touching) render(false); }, 1000);
+}
+function toggle(force) {
+  open = force === undefined ? !open : force;
+  const p = $('copanel');
+  p.classList.toggle('open', open);
+  $('cobtn').classList.toggle('on', open);
+  p.setAttribute('aria-hidden', open ? 'false' : 'true');
+  if (open) { closeSheet(); sfx.open(); render(true); } else sfx.close();
+}
+const coPanelOpen = () => open;
+
+// ---------- the weekly check (called from the game loop) ----------
+function coTick(now = Date.now()) {
+  if (!G.s.co) return;
+  const r = coCheck(now);
+  if (!r) return;
+  if (r.settled) {
+    save();
+    const s = r.settled;
+    modal(s.won
+      ? `<h3>Your Commune did it!</h3><p>Together you picked ${ico('potato')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} potatoes last week.</p><p>You won a Hybridisation: pick a lasting bonus for your own farms. You have won ${G.s.coWins} weeks.</p>`
+      : `<h3>A new Commune week</h3><p>Last week the Commune picked ${ico('potato')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} potatoes, not quite enough.</p><p>Your Commune farm starts over at farm 1. Good luck this week!</p>`,
+    s.won ? 'Pick my Hybridisation' : 'OK', () => { if (G.s.co && G.s.co.picks > 0) pickModal(); });
+    for (const o of r.outfits || []) toast(`You earned the ${o.name}!`, 'star');
+  }
+  for (const g of r.gifts) toast(`${g.from} sent you a Dig Frenzy! Use it on the Commune farm.`, 'commune');
+  for (const m of r.joinedNew) toast(`${m.name} joined your Commune.`, 'commune');
+  if (r.gifts.length || r.joinedNew.length) { save(); if (open) render(true); }
+}
+
+// ---------- the panel ----------
+function render(force) {
+  const p = $('copanel'), now = Date.now();
+  const key = !coUnlocked() ? 'locked' : !inCommune() ? 'join' : 'in';
+  // what's on screen, rounded the way it is shown: only rebuild when it would look different
+  const c = G.s.co, look = key !== 'in' ? '' : [fmt(groupTotal(now)), fmt(c.pots), daysLeft(weekLeft(now)), onCoFarm(), c.gifts.frenzy, c.gifts.sack, Math.ceil(frenzyLeft(now) / 60), c.picks, G.s.coWins,
+    members(now).map((m) => m.id + fmt(counted(memberPots(m, now)))).join(','), votesOpen(now), c.voted.length, onCoFarm() ? G.s.unlockedMax : c.other.unlockedMax].join('|');
+  if (force || key !== built || look !== sig) {
+    sig = look;
+    // rebuild in place, keeping the scroll position
+    const top = p.scrollTop;
+    p.innerHTML = '';
+    built = key;
+    if (key === 'locked') lockedView(p);
+    else if (key === 'join') joinView(p);
+    else memberView(p, now);
+    p.scrollTop = top;
+  }
+}
+function head(p, title, sub) {
+  const h = el('div', 'cohead');
+  const tb = el('b', '');
+  tb.textContent = title;
+  if (title.startsWith('The ')) tb.setAttribute('data-noi18n', '');   // a group's name stays as it is
+  h.append(tb);
+  if (sub) h.append(el('small', '', sub));
+  const x = el('button', 'cox', ico('close'));
+  x.setAttribute('aria-label', 'Close');
+  x.onclick = () => toggle(false);
+  h.append(x);
+  p.append(h);
+}
+function lockedView(p) {
+  head(p, 'Communes');
+  p.append(el('p', 'note', `Communes open on farm ${CO.unlockMap + 1}. Your best farm is farm ${mainFarms() + 1}.`),
+    el('p', 'note', 'In a Commune, 4 to 6 farmers share a weekly potato goal. Everyone farms a fresh Commune farm, sends each other boosts, and the whole group wins a Hybridisation for their own farms.'));
+}
+function joinView(p) {
+  head(p, 'Join a Commune');
+  p.append(el('p', 'note', 'Team up with 3 to 5 other farmers for a weekly potato goal. Each of you gets a fresh Commune farm that starts at farm 1 and can grow to farm 100. Your skills and Hybridisations work there too. Seed Potatoes stay on your own farm.'),
+    el('p', 'note', `When the group's potatoes reach the goal by Sunday night, everyone wins a Hybridisation: a lasting bonus for their own farms. Send each other one free boost a day, or more with Skill Coins. You also win a full outfit for your farmer at ${CO_OUTFITS[0].wins} and ${CO_OUTFITS[1].wins} wins.`));
+  const who = el('p', 'note', 'Other players will see you as ');
+  who.append(name(publicName()));
+  who.append('.');
+  p.append(who);
+  const b = el('button', 'big', 'Join a Commune');
+  b.onclick = () => {
+    if (!joinCommune()) return;
+    sfx.unlock(); save();
+    toast(`Welcome to ${G.s.co.group.name}!`, 'commune');
+    render(true);
+  };
+  p.append(b);
+}
+function memberView(p, now) {
+  const c = G.s.co, g = c.group;
+  head(p, g.name, `Week ends in ${daysLeft(weekLeft(now))}`);
+  // the goal
+  const got = groupTotal(now), pct = Math.min(100, (got / CO.target) * 100);
+  const goal = el('div', 'cogoal');
+  goal.append(el('div', 'bar', `<i style="width:${pct.toFixed(1)}%"></i><em>${ico('potato')} ${fmt(got)} / ${fmt(CO.target)}</em>`));
+  goal.append(el('small', 'note', got >= CO.target ? 'Goal reached! Everyone wins a Hybridisation when the week ends.' : `Each farmer's potatoes count up to ${fmt(CO.target * CO.shareCap)}, so it takes the whole group.`));
+  p.append(goal);
+  // the Commune farm
+  const farm = el('div', 'row corow mine');
+  const lvl = onCoFarm() ? G.s.unlockedMax : c.other.unlockedMax;
+  farm.append(el('div', 'info', `<b>${onCoFarm() ? 'You are on the Commune farm' : 'Your Commune farm'}</b><small>Farm ${lvl + 1} of ${CO.maxLevel + 1} · your potatoes this week ${fmt(c.pots)}</small>`));
+  const go = el('button', 'buy', onCoFarm() ? 'Back to my farm' : 'Go there');
+  go.onclick = () => {
+    const off = coSwap();
+    sfx.tab(); save(); updateHud();
+    toast(onCoFarm() ? 'Welcome to the Commune farm! Potatoes here count for the group.' : 'Back on your own farm.', 'commune');
+    if (off && off.amt >= 1) toast(off.hauled ? `While you were away: ${fmt(off.amt)} potatoes, $${fmt(off.cash)}.` : `While you were away: ${fmt(off.amt)} potatoes in your basket.`, 'potato');
+    render(true);
+  };
+  farm.append(go);
+  p.append(farm);
+  // boosts sent to the player
+  const fl = frenzyLeft(now);
+  if (c.gifts.frenzy > 0 || c.gifts.sack > 0 || fl > 0) {
+    p.append(el('div', 'branch', 'Boosts from your group'));
+    if (fl > 0) p.append(el('div', 'note', `Dig Frenzy on: tools dig twice as fast for ${fmtTime(fl)}.`));
+    for (const b of CO_BOOSTS) {
+      if (!(c.gifts[b.id] > 0)) continue;
+      const row = el('div', 'row corow');
+      row.append(el('div', 'info', `<b>${b.name} x${c.gifts[b.id]}</b><small>${b.id === 'frenzy' ? `Tools dig x${b.mult} for ${b.mins} minutes on the Commune farm` : `${b.hours} hour of the Commune farm's potatoes and cash, now`}</small>`));
+      const u = el('button', 'buy', 'Use');
+      u.onclick = () => {
+        if (!onCoFarm()) { toast('Go to the Commune farm to use it.'); return; }
+        const r = useGift(b.id);
+        if (r) { sfx.coin(); save(); toast(b.id === 'frenzy' ? `Dig Frenzy for ${fmtTime(r / 1000)}!` : `+${fmt(r)} potatoes for the group!`, 'potato'); render(true); }
+      };
+      row.append(u);
+      p.append(row);
+    }
+  }
+  // Hybridisation to pick
+  if (c.picks > 0) {
+    const b = el('button', 'big', `Pick your Hybridisation (${c.picks})`);
+    b.onclick = pickModal;
+    p.append(b);
+  }
+  // members
+  p.append(el('div', 'branch', `Members (${members(now).length + 1} of ${CO.maxMembers})`));
+  const me = el('div', 'row corow');
+  me.append(farmerCanvas(G.s.look));
+  const mi = el('div', 'info');
+  const mb = el('b', '', 'You · ');
+  mb.append(name(publicName()));
+  mi.append(mb, el('small', '', `Farm ${mainFarms() + 1} · ${ico('potato')} ${fmt(counted(c.pots))} this week`));
+  me.append(mi);
+  p.append(me);
+  const open3 = votesOpen(now);
+  for (const m of members(now)) {
+    const row = el('div', 'row corow');
+    row.append(farmerCanvas(m.look));
+    const info = el('div', 'info');
+    const nb = el('b', '');
+    nb.append(name(m.name));
+    info.append(nb, el('small', '', `Farm ${m.level} · ${ico('potato')} ${fmt(counted(memberPots(m, now)))} this week`));
+    row.append(info);
+    const btns = el('div', 'btns');
+    const v = el('button', 'buy alt', 'Visit');
+    v.onclick = () => startVisit(m);
+    const s = el('button', 'buy', 'Boost');
+    s.onclick = () => boostMenu(m);
+    btns.append(v, s);
+    if (open3 && !c.voted.includes(m.id)) {
+      const vo = el('button', 'buy alt', 'Vote');
+      vo.onclick = () => voteMenu(m);
+      btns.append(vo);
+    }
+    row.append(btns);
+    p.append(row);
+  }
+  if (!open3) p.append(el('div', 'note', 'From Wednesday you can vote to replace a member who is far behind.'));
+  // Hybridisations and outfits
+  p.append(el('div', 'branch', 'Your Hybridisations'));
+  const have = HYBRID.filter((d) => G.s.hybrid[d.id]);
+  const dn = el('div', 'note dnalist');
+  if (have.length) for (const d of have) dn.append(el('span', '', `${d.name} +${+(d.per * 100 * G.s.hybrid[d.id]).toFixed(1)}%`));
+  else dn.textContent = 'None yet. Win a Commune week to pick your first.';
+  p.append(dn);
+  const nextO = CO_OUTFITS.find((o) => (G.s.coWins || 0) < o.wins);
+  p.append(el('div', 'note', `Weeks won: ${G.s.coWins || 0}. ${nextO ? `${nextO.name} at ${nextO.wins} wins.` : 'You have both Commune outfits!'}`));
+  const lv = el('button', 'chip', 'Leave this Commune');
+  lv.onclick = () => choice('<h3>Leave this Commune?</h3><p>Your Commune farm and this week\'s potatoes are lost. You keep your Hybridisations, wins and outfits, and can join a new Commune any time.</p>',
+    [{ text: 'Stay', cancel: true, alt: true, onClick: () => {} }, { text: 'Leave', danger: true, onClick: () => { leaveCommune(); save(); updateHud(); render(true); } }]);
+  p.append(el('div', 'note', 'For now the other members are practice farmers on your phone. Online Communes with real players arrive with the full launch.'), lv);
+}
+
+// ---------- members: boosts, votes, visits ----------
+function boostMenu(m) {
+  const fr = CO_BOOSTS[0], cr = CO_BOOSTS[1], left = paidLeft();
+  const send = (kind, free) => {
+    const r = sendBoost(m.id, kind, free);
+    if (r.r === 'ok') { sfx.coin(); save(); updateHud(); toast(kind === 'frenzy' ? `You sent ${m.name} a Dig Frenzy!` : `You sent ${m.name} a Potato Sack!`, 'commune'); render(true); }
+    else toast(r.r === 'coins' ? 'Not enough Skill Coins.' : r.r === 'limit' ? `You can send ${CO.paidPerDay} bought boosts a day. More tomorrow!` : 'Your free boost for today is used.');
+  };
+  const buttons = [];
+  if (freeLeft() > 0) buttons.push({ text: `Free ${fr.name}`, onClick: () => send('frenzy', true) });
+  buttons.push({ text: `${fr.name} · ${ico('coin')} ${fr.coins}`, onClick: () => send('frenzy', false) });
+  buttons.push({ text: `${cr.name} · ${ico('coin')} ${cr.coins}`, onClick: () => send('crate', false) });
+  buttons.push({ text: 'Cancel', alt: true, cancel: true, onClick: () => {} });
+  const h = `<h3>Send a boost</h3><p><b>${fr.name}:</b> their tools dig x${fr.mult} for ${fr.mins} minutes on the Commune farm.<br><b>${cr.name}:</b> ${cr.hours} hour of their Commune farm's potatoes and cash, at once.</p><p>Free boosts left today: ${Math.max(0, freeLeft())}. Bought boosts left today: ${Math.max(0, left)}.</p>`;
+  choice(h, buttons);
+  nameInModal(m.name);
+}
+function voteMenu(m) {
+  choice(`<h3>Vote to replace this member?</h3><p>If most of the group agrees, someone new takes their place for the rest of the week. Their potatoes this week: ${fmt(counted(memberPots(m)))}.</p>`,
+    [{ text: 'Cancel', alt: true, cancel: true, onClick: () => {} }, { text: 'Vote to replace', danger: true, onClick: () => {
+      const r = vote(m.id);
+      save();
+      if (r.r === 'out') toast(`${r.yes} of ${r.of} voted yes. ${r.name} was replaced, and a new farmer joined.`, 'commune');
+      else if (r.r === 'stays') toast(`${r.yes} of ${r.of} voted yes. ${r.name} stays in the group.`, 'commune');
+      render(true);
+    } }]);
+  nameInModal(m.name);
+}
+// the member's name in a popup, kept as it is (it is not translated)
+function nameInModal(n) { const h = $('modalcard') && $('modalcard').querySelector('h3'); if (h) { h.append(' '); h.append(name(n)); } }
+function pickModal() {
+  const c = G.s.co;
+  if (!c || c.picks < 1) return;
+  const opts = hybridChoices();
+  if (!opts.length) { c.picks = 0; save(); modal('<h3>Every Hybridisation is full</h3><p>You have all of them at the top level. Your wins still count toward the outfits.</p>'); return; }
+  customModal((card, close) => {
+    card.innerHTML = `<h3>Pick a Hybridisation</h3><p>It lasts for good and works on all your farms, the Commune farm too. Each can be picked up to ${HYBRID_MAX} times.</p>`;
+    for (const d of opts) {
+      const b = el('button', 'big wide alt', `${d.name} <small>${d.desc} · now +${+(d.per * 100 * (G.s.hybrid[d.id] || 0)).toFixed(1)}%</small>`);
+      b.onclick = () => { if (pickHybrid(d.id)) { close(); sfx.unlock(); save(); updateHud(); toast(`${d.name} is now +${+(d.per * 100 * G.s.hybrid[d.id]).toFixed(1)}%!`, 'star'); if (G.s.co.picks > 0) pickModal(); render(true); } };
+      card.appendChild(b);
+    }
+  });
+}
+// Visiting: the member's farm takes over the screen until Back
+function startVisit(m) {
+  G.visit = visitState(m);
+  toggle(false);
+  document.getElementById('app').classList.add('visiting');
+  const bar = $('visitbar');
+  bar.innerHTML = '';
+  const t = el('span', '', 'Visiting ');
+  t.append(name(m.name));
+  t.append(` · Farm ${m.level}`);
+  const back = el('button', '', 'Back');
+  back.onclick = endVisit;
+  bar.append(t, back);
+  bar.hidden = false;
+  sfx.tab();
+}
+function endVisit() {
+  if (!G.visit) return false;
+  G.visit = null;
+  document.getElementById('app').classList.remove('visiting');
+  $('visitbar').hidden = true;
+  sfx.tab();
+  return true;
+}
+
+
+return {initCommune,toggle,coPanelOpen,coTick,pickModal,endVisit};
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
@@ -18437,6 +20268,10 @@ const { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } = M_themes;
 const { submitScore } = M_leaderboard;
 
 const { numberInWords, fmt, fmtTime, clamp, dayKey } = M_util;
+
+const { initCommune, coTick, endVisit, coPanelOpen, toggle: toggleCo } = M_coui;
+
+const { frenzyLeft } = M_commune;
 
 
 const $ = (id) => document.getElementById(id);
@@ -18578,7 +20413,14 @@ function checkLookUnlocks() {
 }
 
 // ---------- rendering ----------
+// Visiting a Commune member: their farm is drawn instead (read-only), then the player's own comes back.
 function render() {
+  if (!G.visit) { renderFarm(); return; }
+  const s0 = G.s, st0 = G.st;
+  G.s = G.visit.s; G.st = G.visit.st;
+  try { renderFarm(); } finally { G.s = s0; G.st = st0; }
+}
+function renderFarm() {
   const s = G.s, def = mapDef(s.map);
   // redrawn when the farm or the farmhouse choice (Me > House) changes
   const house = houseFor(s, s.map), bgKey = `${s.map}|${house[0]}|${house[1] ? house[1].join(',') : 'auto'}`;
@@ -18650,6 +20492,12 @@ function render() {
     const left = Math.min(...[bl, ml].filter((x) => x > 0)), mult = (bl > 0 ? SHOP.boost.mult : 1) * (ml > 0 ? SHOP.coinBoosts[0].mult : 1);
     const h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60), sec = Math.floor(left % 60);
     drawPixelText(ctx, `${t('CASH')} X${mult}  ${h ? h + ':' + String(m).padStart(2, '0') : m}:${String(sec).padStart(2, '0')}`, W / 2, GRID.y - 3, '#9aff7a', '#103a10');
+  }
+  // Dig Frenzy (sent by a Commune member): tools x2
+  const fl = G.visit ? 0 : frenzyLeft();
+  if (fl > 0) {
+    const m = Math.floor(fl / 60), sec = Math.floor(fl % 60);
+    drawPixelText(ctx, `${t('TOOLS')} X2  ${m}:${String(sec).padStart(2, '0')}`, W / 2, GRID.y - ((bl > 0 || ml > 0) ? 11 : 3), '#ffd84a', '#3a2000');
   }
   const rl = rushLeft();
   if (rl > 0) {
@@ -18877,6 +20725,7 @@ function toGame(e) {
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   unlockAudio();
+  if (G.visit) return;   // someone else's farm: look, don't touch
   const p = toGame(e);
   if (merchant && p.x >= MERCH_X - 4 && p.x <= MERCH_X + 22 && p.y >= MERCH_Y - 30 && p.y <= MERCH_Y + 3) { tapMerchant(); return; }
   if (!inField(p)) {
@@ -18989,6 +20838,9 @@ function boot() {
   hydrateIcons();
   updateMeIcon();
   initTabs();
+  initCommune();
+  coTick();
+  setInterval(() => { if ($('title').classList.contains('hide')) coTick(); }, 5000);
   save();
   requestAnimationFrame(frame);
 
@@ -19081,6 +20933,9 @@ function boot() {
   initNative({
     onBack: () => {
       if (document.querySelector('.fullscreen')) return true; // first-run creator: stay put
+      if (!$('modal').hidden) return backPressed();
+      if (endVisit()) return true;
+      if (coPanelOpen()) { toggleCo(false); return true; }
       return backPressed();
     },
     onPause: () => { save(); uploadNow(); suspendAudio(); pauseTimers(); remind(); },
@@ -19221,7 +21076,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '57';
+const BUILD = '58';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

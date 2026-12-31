@@ -3,7 +3,7 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=57';
+} from './data.js?v=58';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
@@ -11,22 +11,25 @@ import {
   buyCoinBoost, useCoinBoost, canUseCoinBoost, marketLeft,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, nextGoal, claimAch, replantMult,
   calReady, calIndex, claimCal, incomePerSec, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
-} from './state.js?v=57';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=57';
-import { signCanvas } from './pixelfont.js?v=57';
-import { drawThemeSample } from './themes.js?v=57';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=57';
-import { LANGS, t, currentLang } from './i18n.js?v=57';
-import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=57';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=57';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=57';
-import { loadBoard } from './leaderboard.js?v=57';
-import { px, portraitURL } from './icons.js?v=57';
-import { isNative, buzz, applySystemBars } from './native.js?v=57';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=57';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=57';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=57';
+} from './state.js?v=58';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=58';
+import { signCanvas } from './pixelfont.js?v=58';
+import { drawThemeSample } from './themes.js?v=58';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=58';
+import { LANGS, t, currentLang } from './i18n.js?v=58';
+import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=58';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=58';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=58';
+import { loadBoard } from './leaderboard.js?v=58';
+import { px, portraitURL } from './icons.js?v=58';
+import { isNative, buzz, applySystemBars } from './native.js?v=58';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=58';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=58';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=58';
 
+import { deleteAccount, frenzyLeft } from './commune.js?v=58';
+import { onCoFarm } from './state.js?v=58';
+import { CO, CO_OUTFITS } from './data.js?v=58';
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -168,6 +171,10 @@ export function modal(html, buttonText = 'OK', onClose) {
 // buttons: [{ text, onClick, alt, danger, cancel }] (alt = secondary styling; cancel = what the X does.
 // Without a cancel button the X only closes the popup, and nothing is chosen.)
 // opts.noX: no X at all, the answer buttons are the only way out (the travelling merchant).
+// A popup built by code: build(card, close) fills it in.
+export function customModal(build) { modalQueue.push(build); showNextModal(); }
+// The Commune menu (coui.js) loads after this file and fills these in
+export const coHooks = { close: () => {}, isOpen: () => false };
 export function choice(html, buttons, opts = {}) {
   modalQueue.push((card, close) => {
     card.innerHTML = html;
@@ -200,7 +207,8 @@ export function updateHud() {
   statText($('cash'), fmt(s.cash));
   statText($('coins'), fmt(coinDisplay(s.coins)));
   statText($('total'), fmt(Math.floor(s.total)));
-  setText($('mapname'), def.name);
+  $('app').classList.toggle('cofarm', onCoFarm());
+  setText($('mapname'), onCoFarm() ? `Commune farm (${s.map + 1}/${CO.maxLevel + 1})` : def.name);
   const pctTxt = pct.toFixed(1);
   if ($('mapfill')._w !== pctTxt) { $('mapfill')._w = pctTxt; $('mapfill').style.width = pctTxt + '%'; }
   const clears = mapState(s.map).clears;
@@ -390,6 +398,7 @@ function sizeSheet() {
 window.addEventListener('resize', () => requestAnimationFrame(sizeSheet));
 export const openTabName = () => (current ? current.tab : null);
 export function openTab(tab, opts = {}) {
+  coHooks.close();
   if (current && current.tab === tab && !opts.focus && !opts.tab && !opts.group) { closeSheet(); return; }
   sfx.open(); buzz('tick');
   rememberScroll();
@@ -901,7 +910,7 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
     const nm = unlockName(lookKey(key, o));
     return nm && nm !== lookKey(key, o) && !OLD_CHIPS.has(o) ? nm.replace(/ Farm$/, '').toLowerCase() : short;
   };
-  const chipText = (o) => ({ flowercrown: 'flower crown', tophat: 'top hat', none: 'none', eyepatch: 'eye patch', beach: 'beach', space: 'space farm', castle: 'castle farm', bees: 'bee farm' }[o] || o);
+  const chipText = (o) => ({ champion: 'champion', legend: 'legend', flowercrown: 'flower crown', tophat: 'top hat', none: 'none', eyepatch: 'eye patch', beach: 'beach', space: 'space farm', castle: 'castle farm', bees: 'bee farm' }[o] || o);
   const refreshers = [];
   for (const [label, key, opts, kind] of groups) {
     if (first && key !== 'body' && key !== 'skin') continue;
@@ -927,6 +936,8 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
         if (!isUnlocked(key, val)) {
           const product = PREMIUM.get(lookKey(key, val));
           if (product) { openShop(product); return; } // shop-only look: show it in the shop
+          const coO = CO_OUTFITS.find((x) => x.id === val);
+          if (coO) { toast(`Win ${coO.wins} weeks with your Commune to unlock the ${coO.name}.`, 'lock'); return; }
           toast(`Unlocks at ${fmt(unlockAt(key, val))} potatoes picked`, 'lock'); return;
         }
         if (key === 'body') setBody(val); else G.s.look[key] = val;
@@ -953,6 +964,7 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
       // shop items: purple with a gold star and "Shop Exclusive"; picking unlocks: lock and potato count
       if (kind === 'chip') b.innerHTML = premium
         ? `${px('star')}${chipLabel(key, o)}${locked ? '<small>Shop Exclusive</small>' : ''}`
+        : CO_OUTFITS.some((x) => x.id === val) ? `${locked ? px('lock') : ''}${chipLabel(key, o)}${locked ? `<small>${CO_OUTFITS.find((x) => x.id === val).wins} Commune wins</small>` : ''}`
         : `${locked ? px('lock') : ''}${chipLabel(key, o)}${locked ? `<small>${px('potato')}${fmt(unlockAt(key, val))}</small>` : ''}`;
       else if (premium && !b.querySelector('.star')) b.appendChild(el('span', 'star', px('star')));
       });
@@ -1257,7 +1269,16 @@ function buildSettings(card, done) {
       + `<p><b>You keep:</b> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.<br><b>You lose:</b> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.</p>`,
       [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => { resetSave(); save(); location.reload(); } }]);
   };
-  danger.append(el('div', 'note', 'Danger zone'), rb);
+  // Commune account: leaves the group and deletes what is stored online about this player
+  const da = el('button', 'chip', 'Delete online account');
+  da.id = 'deleteaccount';
+  da.onclick = () => {
+    done();
+    choice('<h3>Delete your online account?</h3><p>This removes you from your Commune and deletes everything stored online for Communes: your public name, your farmer\'s look and your potatoes this week. It can\'t be undone.</p>'
+      + '<p><b>You keep:</b> your farms, Hybridisations, Commune wins and outfits on this phone. You can join a new Commune later with a new account.</p>',
+    [{ text: 'Keep my account', cancel: true, onClick: () => {} }, { text: 'Delete my account', danger: true, onClick: () => { deleteAccount(); save(); updateHud(); toast('Your online account was deleted.'); } }]);
+  };
+  danger.append(el('div', 'note', 'Danger zone'), rb, da);
   card.appendChild(danger);
   const close = el('button', 'big', 'Close');
   close.onclick = done;

@@ -2,8 +2,9 @@
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
-} from './data.js?v=57';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=57';
+  CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult,
+} from './data.js?v=58';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=58';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -43,6 +44,9 @@ export function newState() {
     tut: 0,                 // guided start step (99 = done)
     reviewAsked: 0,
     house: null,            // Me > House: farmhouse upgrades picked by the player (null = automatic)
+    co: null,               // Commune membership and the Commune farm (see commune.js), null until joined
+    hybrid: {},             // Hybridisations won in Communes: { value: 2 } = picked twice
+    coWins: 0,              // Commune weeks won
   };
 }
 
@@ -58,17 +62,30 @@ const emit = (type, data = {}) => { for (const fn of G.listeners) fn(type, data)
 
 // ---------- derived stats ----------
 const lvl = (o, id) => o[id] || 0;
+// ---------- Commune farm ----------
+// While the player is on the Commune farm (G.s.co.active), the farm fields of the save hold the Commune
+// farm and G.s.co.other holds their own farm, so every rule below works on either farm.
+export const CO_FIELDS = ['cash', 'carried', 'carriedCash', 'map', 'unlockedMax', 'maps', 'upg', 'tools', 'tune'];
+export const onCoFarm = () => !!(G.s.co && G.s.co.active);
+// the furthest farm reached at home (what opens the Commune)
+export const mainFarms = () => Math.max(G.s.bestMap || 0, onCoFarm() ? G.s.co.other.unlockedMax : G.s.unlockedMax);
+export const hybridLevel = (id) => Math.min(HYBRID_MAX, lvl(G.s.hybrid || {}, id));
+export const hybridBonus = (id) => hybridLevel(id) * HYBRID.find((d) => d.id === id).per;
+export const freshCoFarm = () => ({ cash: 0, carried: 0, carriedCash: 0, map: 0, unlockedMax: 0, maps: {}, upg: {}, tools: {}, tune: {} });
 export function toolMilestoneMult(n) { let m = 1; for (const t of MILESTONES) if (n >= t) m *= 2; return m; }
 
 export function recalc() {
   const s = G.s, st = G.st;
   const sk = (id) => lvl(s.skills, id), up = (id) => lvl(s.upg, id);
-  st.seedMult = 1 + SEED_BONUS * (s.seeds || 0);
+  const onCo = onCoFarm();
+  st.seedMult = onCo ? 1 : 1 + SEED_BONUS * (s.seeds || 0);   // Seed Potatoes stay on the home farm
+  st.frenzy = onCo && (s.co.frenzyUntil || 0) > Date.now() ? CO_BOOSTS[0].mult : 1;   // Dig Frenzy sent by a Commune member
+  setPriceMult(1 - hybridBonus('price'));
   st.rush = G.rushUntil > Date.now() ? GOLDEN.mult : 1; // Golden Rush: tools and basket x5
   const w = G.weather && G.weather.until > Date.now() ? WEATHER[G.weather.kind] : null;
   st.weatherHand = (w && w.hand) || 1; st.weatherTools = (w && w.tools) || 1;
   st.merchant = G.merchantUntil > Date.now() ? MERCHANT.boostMult : 1;
-  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult * Math.pow(1.05, sk('L1')) * st.weatherHand;
+  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult * Math.pow(1.05, sk('L1')) * st.weatherHand * (1 + hybridBonus('hand'));
   st.critChance = Math.min(0.75, 0.03 + 0.02 * up('lucky') + 0.03 * sk('h2'));
   st.critMult = 5 + sk('h3');
   const rawTrip = 5 * Math.pow(0.9, up('boots')) * Math.pow(0.85, up('conveyor')) * Math.pow(0.94, sk('c2'));
@@ -77,15 +94,15 @@ export function recalc() {
   // past the fastest trip, extra speed becomes basket size: carrying per second keeps growing
   // exactly as if the trip had got faster, so Sturdy Boots, the Chute and Swift Feet can all be maxed
   st.tripBonus = TRIP_MIN / Math.min(TRIP_MIN, rawTrip);
-  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult * Math.pow(1.05, sk('L3')) * st.rush * st.tripBonus * (1 + basketBonus(s.map)));
+  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult * Math.pow(1.05, sk('L3')) * st.rush * st.tripBonus * (1 + basketBonus(s.map)) * (1 + hybridBonus('basket')));
   st.dual = sk('c3') > 0;
   // most potatoes per second the basket and trips can carry to the storehouse
   st.hauler = up('hauler') > 0;
   st.boost = (s.boostUntil || 0) > Date.now() ? SHOP.boost.mult : 1;
   st.starter = ownsProduct(SHOP.starter.id) ? SHOP.starter.cashMult : 1;
   st.market = (s.marketUntil || 0) > Date.now() ? SHOP.coinBoosts[0].mult : 1;
-  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2')) * Math.pow(1.05, sk('L4')) * Math.pow(1.1, sk('M1')) * st.boost * st.starter * st.market;
-  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * Math.pow(1.05, sk('L2')) * Math.pow(1.1, sk('M2')) * st.rush * st.weatherTools * st.merchant;
+  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2')) * Math.pow(1.05, sk('L4')) * Math.pow(1.1, sk('M1')) * st.boost * st.starter * st.market * (1 + hybridBonus('value'));
+  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * Math.pow(1.05, sk('L2')) * Math.pow(1.1, sk('M2')) * st.rush * st.weatherTools * st.merchant * (1 + hybridBonus('tools')) * st.frenzy;
   st.toolRates = {};
   st.toolRate = 0;
   TOOLS.forEach((t, idx) => {
@@ -127,7 +144,7 @@ export function pick(n) {
     s.carried += amt;
     s.carriedCash += amt * valuePerPotato();
     s.total += amt;
-    s.runTotal += amt;
+    if (onCoFarm()) s.co.pots += amt; else s.runTotal += amt;   // Commune potatoes count for the group, not for Replant
     m.picked += amt;
     got += amt;
     checkMap();
@@ -144,7 +161,7 @@ function checkMap() {
     emit('mapclear', { map: s.map, clears: m.clears });
   }
   const done = m.clears > 0 || m.picked / def.target >= 0.98;
-  if (done && s.unlockedMax === s.map) {
+  if (done && s.unlockedMax === s.map && !(onCoFarm() && s.map >= CO.maxLevel)) {
     s.unlockedMax = s.map + 1;
     emit('mapunlock', { map: s.map + 1 });
   }
@@ -198,6 +215,7 @@ export function tick(dt) {
   if ((G.st.boost > 1 && (s.boostUntil || 0) <= Date.now()) || (G.st.market > 1 && (s.marketUntil || 0) <= Date.now())) recalc(); // a cash boost ended
   if ((G.st.weatherHand > 1 || G.st.weatherTools > 1) && !(G.weather && G.weather.until > Date.now())) recalc(); // weather passed
   if (G.st.merchant > 1 && G.merchantUntil <= Date.now()) recalc(); // merchant boost ended
+  if (G.st.frenzy > 1 && !((s.co && s.co.frenzyUntil) > Date.now())) recalc(); // Dig Frenzy ended
   if (G.haul) {
     G.haul.t += dt;
     if (!G.haul.delivered && G.haul.t >= G.haul.dur / 2) { G.haul.delivered = true; deliver(); }
@@ -212,6 +230,8 @@ export function tick(dt) {
 // Prestige tier = number of Replants, up to 100. Each tier unlocks one reward.
 export const prestigeTier = () => Math.min(PRESTIGE_MAX, G.s.replants || 0);
 export function isUnlocked(slot, val) {
+  const co = slot === 'outfit' && CO_OUTFITS.find((o) => o.id === val);
+  if (co) return (G.s.coWins || 0) >= co.wins;
   const pr = prestigeFor(slot, val);
   if (pr) return prestigeTier() >= pr.tier;
   const product = PREMIUM.get(lookKey(slot, val));
@@ -368,7 +388,7 @@ export function suggestedUpgrade() {
 // basket SEED_BONUS stronger, forever. Skill Coins, skills, looks, purchases, daily streak and
 // lifetime potatoes are kept; cash, upgrades, tools, tune-ups and farms are not.
 export const seedsFor = (runTotal) => Math.floor(Math.sqrt(Math.max(0, runTotal) / 1e12));
-export const replantReady = () => G.s.unlockedMax >= REPLANT_AT && seedsFor(G.s.runTotal) >= 1;
+export const replantReady = () => !onCoFarm() && G.s.unlockedMax >= REPLANT_AT && seedsFor(G.s.runTotal) >= 1;
 export const replantMult = (now = Date.now()) => (eventNow(now) && eventNow(now).id === 'seeds' ? 2 : 1);
 export function replant() {
   if (!replantReady()) return 0;
@@ -502,17 +522,19 @@ export function achExtra() {
   const allLooks = UNLOCKS.length;
   return { looks: unlockedCount(), allLooks, toolsOwned: TOOLS.every((t) => (G.s.tools[t.id] || 0) > 0) };
 }
+// achievements look at the home farm, also while the player is on the Commune farm
+const achSrc = () => (onCoFarm() ? { ...G.s, ...G.s.co.other } : G.s);
 export function achState() {
-  const x = achExtra();
-  return ACHIEVEMENTS.map((a) => ({ a, done: !!a.test(G.s, G.st, x), claimed: !!(G.s.ach && G.s.ach[a.id]) }));
+  const x = achExtra(), s = achSrc();
+  return ACHIEVEMENTS.map((a) => ({ a, done: !!a.test(s, G.st, x), claimed: !!(G.s.ach && G.s.ach[a.id]) }));
 }
 // The achievement closest to done (share of its goal) that isn't done yet, for the "Next goal" bar.
 export function nextGoal() {
-  const x = achExtra();
+  const x = achExtra(), s = achSrc();
   let best = null;
   for (const a of ACHIEVEMENTS) {
-    if (!a.prog || (G.s.ach && G.s.ach[a.id]) || a.test(G.s, G.st, x)) continue;
-    const [v, goal] = a.prog(G.s, G.st, x), f = Math.min(1, Math.max(0, v / goal));
+    if (!a.prog || (G.s.ach && G.s.ach[a.id]) || a.test(s, G.st, x)) continue;
+    const [v, goal] = a.prog(s, G.st, x), f = Math.min(1, Math.max(0, v / goal));
     if (!best || f > best.f) best = { a, v: Math.min(v, goal), goal, f };
   }
   return best;
@@ -575,7 +597,7 @@ export function applyOffline(now = Date.now()) {
   const elapsed = Math.min(Math.max(0, (now - last) / 1000), awayCap());
   const rate = G.st.toolRate;
   if (elapsed < 60 || !(rate > 0)) return null;
-  const eff = (0.5 + 0.15 * lvl(s.skills, 'f3')) * (ownsProduct(SHOP.pro.id) ? SHOP.pro.awayMult : 1);   // Pro Farmer: time away earns double
+  const eff = (0.5 + 0.15 * lvl(s.skills, 'f3')) * (ownsProduct(SHOP.pro.id) ? SHOP.pro.awayMult : 1) * (1 + hybridBonus('away'));   // Pro Farmer: time away earns double
   if (!G.st.hauler) {
     const got = pick(rate * elapsed * eff);
     return got > 0 ? { elapsed, amt: got, cash: 0, hauled: false } : null;
@@ -592,7 +614,7 @@ export function applyOffline(now = Date.now()) {
     checkMap();
   }
   if (!(amt > 0)) return null;
-  s.cash += cash; s.total += amt; s.runTotal += amt; s.delivered += amt; s.trips += Math.floor(amt / cap);
+  s.cash += cash; s.total += amt; if (onCoFarm()) s.co.pots += amt; else s.runTotal += amt; s.delivered += amt; s.trips += Math.floor(amt / cap);
   dailyAdd('pick', amt); // offline picking counts toward today's challenge
   return { elapsed, amt, cash, hauled: true };
 }
@@ -690,7 +712,8 @@ function validate() {
   s.cal.n = Math.max(0, Math.floor(num(s.cal.n)));
   s.tut = Math.floor(num(s.tut));
   s.seeds = Math.floor(s.seeds); s.replants = Math.floor(s.replants);
-  s.bestMap = Math.max(Math.floor(s.bestMap), s.unlockedMax);
+  s.bestMap = Math.max(Math.floor(s.bestMap), s.co && s.co.active ? 0 : s.unlockedMax);
+  validateCo();
   s.runTotal = Math.min(s.runTotal, s.total);
   s.map = Math.min(s.unlockedMax, Math.max(0, Math.floor(num(s.map))));
   s.upg = levels(s.upg); s.tools = levels(s.tools); s.tune = levels(s.tune); s.skills = levels(s.skills);
@@ -722,6 +745,31 @@ function validate() {
   if (typeof d.day !== 'string') d.day = '';
 }
 
+// Commune data from a save: anything odd is dropped rather than trusted.
+function validateCo() {
+  const s = G.s;
+  const h = s.hybrid && typeof s.hybrid === 'object' ? s.hybrid : {};
+  s.hybrid = {};
+  for (const k of HYBRID) if (h[k.id]) s.hybrid[k.id] = Math.min(HYBRID_MAX, Math.max(0, Math.floor(num(h[k.id]))));
+  s.coWins = Math.max(0, Math.floor(num(s.coWins)));
+  const c = s.co;
+  if (!c || typeof c !== 'object' || !c.group || !Array.isArray(c.group.members) || !c.other || typeof c.other !== 'object') { s.co = null; return; }
+  const o = c.other, f = freshCoFarm();
+  for (const k of ['cash', 'carried', 'carriedCash']) o[k] = Math.max(0, num(o[k]));
+  o.unlockedMax = Math.min(CO.maxLevel, Math.max(0, Math.floor(num(o.unlockedMax))));
+  o.map = Math.min(o.unlockedMax, Math.max(0, Math.floor(num(o.map))));
+  for (const k of ['upg', 'tools', 'tune']) o[k] = levels(o[k]);
+  if (!o.maps || typeof o.maps !== 'object') o.maps = {};
+  for (const k of Object.keys(f)) if (o[k] === undefined) o[k] = f[k];
+  c.active = !!c.active;
+  if (c.active) { s.unlockedMax = Math.min(s.unlockedMax, CO.maxLevel); s.map = Math.min(s.map, s.unlockedMax); }
+  for (const k of ['pots', 'week', 'frenzyUntil', 'otherSeen', 'picks', 'joined']) c[k] = Math.max(0, num(c[k]));
+  c.picks = Math.floor(Math.min(c.picks, 52));
+  if (!Array.isArray(c.inbox)) c.inbox = [];
+  if (!Array.isArray(c.voted)) c.voted = [];
+  if (!c.gifts || typeof c.gifts !== 'object') c.gifts = { frenzy: 0, sack: 0 };
+  if (!c.sent || typeof c.sent !== 'object') c.sent = { day: 0, free: 0, paid: 0 };
+}
 export function load() {
   let raw = null;
   try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { /* ignore */ }
@@ -845,8 +893,9 @@ function migrate(p) {
 // settings, achievements already claimed and Replant tier rewards. Shop purchases live in their own
 // ledger, so bought outfits, items and themes stay too. Looks unlocked by picking potatoes go back
 // to locked (sanitizeLook takes off anything no longer unlocked).
-export const RESET_KEEPS = ['name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip'];
+export const RESET_KEEPS = ['co', 'hybrid', 'coWins', 'name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip'];
 export function resetSave() {
+  if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;
   try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(AUTO_KEY); } catch (e) { /* ignore */ }
   G.s = newState();
