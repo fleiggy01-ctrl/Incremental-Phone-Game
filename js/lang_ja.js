@@ -1312,6 +1312,10 @@ export const LANG_JA = {
   "Thrifty farmer {0}": "倹約家の農夫 {0}",
   "Night shift is now {0}!": "夜勤 が {0} に!",
   "Night shift {0}": "夜勤 {0}",
+  "[i0] Congratulations!": "[i0] おめでとう!",
+  "Congratulations!": "おめでとう!",
+  "Tap the button at the left of the bar above your farm to join.": "参加するには、農場の上のバーの左にあるボタンをタップ。",
+  "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "農場 {0} に到達したので、<0>コミューン</0>に参加できるようになりました。ほかの農夫と組んで毎週のじゃがいも目標に挑み、農場にずっと効くボーナスを手に入れよう。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",

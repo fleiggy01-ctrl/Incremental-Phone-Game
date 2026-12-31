@@ -3,8 +3,8 @@ import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
   CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult,
-} from './data.js?v=58';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=58';
+} from './data.js?v=59';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=59';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -47,6 +47,8 @@ export function newState() {
     co: null,               // Commune membership and the Commune farm (see commune.js), null until joined
     hybrid: {},             // Hybridisations won in Communes: { value: 2 } = picked twice
     coWins: 0,              // Commune weeks won
+    coIntro: false,           // the "you can join" popup has been shown
+    coSeen: false,            // the menu has been opened since it opened up (hides its alert dot)
   };
 }
 

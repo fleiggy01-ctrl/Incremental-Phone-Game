@@ -1301,5 +1301,9 @@
  "Thrifty farmer is now {0}!",
  "Thrifty farmer {0}",
  "Night shift is now {0}!",
- "Night shift {0}"
+ "Night shift {0}",
+ "[i0] Congratulations!",
+ "Congratulations!",
+ "Tap the button at the left of the bar above your farm to join.",
+ "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms."
 ]

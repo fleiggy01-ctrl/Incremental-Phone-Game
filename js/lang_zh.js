@@ -1316,6 +1316,10 @@ export const LANG_ZH = {
   "Thrifty farmer {0}": "精打细算的农夫 {0}",
   "Night shift is now {0}!": "夜班现在是 {0}！",
   "Night shift {0}": "夜班 {0}",
+  "[i0] Congratulations!": "[i0] 恭喜！",
+  "Congratulations!": "恭喜！",
+  "Tap the button at the left of the bar above your farm to join.": "点击农场上方栏左侧的按钮即可加入。",
+  "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "你到达了第 {0} 个农场，现在可以加入<0>公社</0>：和其他农夫组队完成每周土豆目标，为你的农场赢得永久加成。",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: '青苔', Whispering: '低语', Crimson: '赤红', Golden: '金色', Misty: '薄雾', Sleepy: '瞌睡', Thunder: '雷鸣', Emerald: '翡翠', Dusty: '尘土', Lonely: '孤独', Starlit: '星光', Crooked: '弯弯' },
   _noun: { Hollow: '山谷', Acres: '田野', Terrace: '梯田', Ridge: '山脊', Basin: '盆地', Glen: '幽谷', Commons: '公地', Bottoms: '洼地', Heath: '荒原', Orchard: '果园', Fen: '沼泽', Steppe: '草原' },

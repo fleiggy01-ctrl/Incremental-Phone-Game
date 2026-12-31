@@ -1312,6 +1312,10 @@ export const LANG_HI = {
   "Thrifty farmer {0}": "किफ़ायती किसान {0}",
   "Night shift is now {0}!": "रात की पाली अब {0}!",
   "Night shift {0}": "रात की पाली {0}",
+  "[i0] Congratulations!": "[i0] बधाई हो!",
+  "Congratulations!": "बधाई हो!",
+  "Tap the button at the left of the bar above your farm to join.": "जुड़ने के लिए अपने फ़ार्म के ऊपर वाली पट्टी के बाईं ओर का बटन दबाएँ।",
+  "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "आप फ़ार्म {0} तक पहुँच गए, इसलिए अब आप <0>कम्यून</0> से जुड़ सकते हैं: हफ़्ते के आलू लक्ष्य के लिए दूसरे किसानों के साथ टीम बनाएँ और अपने फ़ार्म के लिए स्थायी बोनस जीतें।",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },

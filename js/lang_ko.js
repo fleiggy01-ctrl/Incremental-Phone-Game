@@ -1312,6 +1312,10 @@ export const LANG_KO = {
   "Thrifty farmer {0}": "알뜰한 농부 {0}",
   "Night shift is now {0}!": "야간 근무 이제 {0}!",
   "Night shift {0}": "야간 근무 {0}",
+  "[i0] Congratulations!": "[i0] 축하해요!",
+  "Congratulations!": "축하해요!",
+  "Tap the button at the left of the bar above your farm to join.": "참가하려면 농장 위 막대 왼쪽의 버튼을 누르세요.",
+  "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "농장 {0}에 도착해서 이제 <0>코뮌</0>에 참가할 수 있어요. 다른 농부와 팀을 이뤄 주간 감자 목표에 도전하고, 농장에 계속 적용되는 보너스를 얻어요.",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: "이끼 낀", Whispering: "속삭이는", Crimson: "진홍빛", Golden: "황금빛", Misty: "안개 낀", Sleepy: "졸린", Thunder: "천둥", Emerald: "에메랄드", Dusty: "먼지 낀", Lonely: "외로운", Starlit: "별빛", Crooked: "구불구불" },
   _noun: { Hollow: "골짜기", Acres: "에이커", Terrace: "계단밭", Ridge: "산등성이", Basin: "분지", Glen: "계곡", Commons: "공유지", Bottoms: "저지대", Heath: "황야", Orchard: "과수원", Fen: "늪지", Steppe: "초원" },

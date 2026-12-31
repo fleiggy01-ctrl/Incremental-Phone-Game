@@ -1312,6 +1312,11 @@ export const LANG_RU = {
   "Thrifty farmer {0}": "Бережливый фермер {0}",
   "Night shift is now {0}!": "Ночная смена: теперь {0}!",
   "Night shift {0}": "Ночная смена {0}",
+  "[i0] Congratulations!": "[i0] Поздравляем!",
+  "Congratulations!": "Поздравляем!",
+  "Tap the button at the left of the bar above your farm to join.": "Нажми кнопку слева на полосе над фермой, чтобы вступить.",
+  "Later": "Позже",
+  "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "Ты добрался до фермы {0} и теперь можешь вступить в <0>Коммуну</0>: объединись с другими фермерами ради недельной цели по картошке и получай постоянные бонусы для своих ферм.",
   _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {

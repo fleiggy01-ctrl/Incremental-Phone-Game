@@ -1312,6 +1312,10 @@ export const LANG_ES = {
   "Thrifty farmer {0}": "Granjero ahorrador {0}",
   "Night shift is now {0}!": "¡Turno de noche: ahora {0}!",
   "Night shift {0}": "Turno de noche {0}",
+  "[i0] Congratulations!": "[i0] ¡Felicidades!",
+  "Congratulations!": "¡Felicidades!",
+  "Tap the button at the left of the bar above your farm to join.": "Toca el botón a la izquierda de la barra sobre tu granja para unirte.",
+  "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "Llegaste a la granja {0}, así que ya puedes unirte a una <0>comuna</0>: forma equipo con otros granjeros para una meta semanal de papas y gana bonos permanentes para tus granjas.",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
