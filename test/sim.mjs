@@ -1,9 +1,9 @@
 // Headless economy check: a simple bot plays and we print when each map unlocks.
 import assert from 'node:assert/strict';
-import * as D from '../js/data.js?v=54';
-import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=54';
-import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=54';
-import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN, cleanHouse, resetSave } from '../js/state.js?v=54';
+import * as D from '../js/data.js?v=55';
+import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=55';
+import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=55';
+import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN, cleanHouse, resetSave } from '../js/state.js?v=55';
 
 // data sanity
 for (let i = 0; i < 300; i++) {
@@ -69,10 +69,11 @@ console.log('look unlocks:', D.UNLOCKS.length, 'first at', D.UNLOCKS[0].at, 'las
   const day0 = Date.UTC(2027, 0, 5, 14, 0, 0); // 00:00 AEST on 6 Jan 2027
   const before = day0 - 1000, after = day0 + 1000;
   assert.notEqual(D.dailyTheme(before).id, D.dailyTheme(after).id, 'new theme at midnight AEST');
-  assert.notEqual(D.dailyItem(before).id, D.dailyItem(after).id, 'new item at midnight AEST');
+  assert.equal(D.dailyItems(after).length, D.DAILY_ITEM_SLOTS, 'three farmer items a day');
+  assert.ok(!D.dailyItems(before).some((p) => D.dailyItems(after).some((q) => q.id === p.id)), 'new items at midnight AEST');
   assert.equal(D.dailyEnds(before), day0);
   const seenT = new Set(), seenI = new Set();
-  for (let d = 0; d < 28; d++) { const t = after + d * 86400e3; seenT.add(D.dailyTheme(t).id); seenI.add(D.dailyItem(t).id); }
+  for (let d = 0; d < 28; d++) { const t = after + d * 86400e3; seenT.add(D.dailyTheme(t).id); D.dailyItems(t).forEach((p) => seenI.add(p.id)); }
   assert.equal(seenT.size, 12, 'the 12 undated themes rotate'); assert.equal(seenI.size, 28);
   assert.ok(![...seenT].includes('dtheme_lunar') && ![...seenT].includes('dtheme_solstice'), 'dated themes are not in the rotation');
   // Lunar New Year 2027 is 6 Feb: on sale 23 Jan 00:00 AEST to the end of 7 Feb
@@ -85,8 +86,22 @@ console.log('look unlocks:', D.UNLOCKS.length, 'first at', D.UNLOCKS[0].at, 'las
   assert.equal(D.productAvailable('dtheme_solstice', aestMid(2027, 6, 7)), true);
   assert.equal(D.productAvailable('dtheme_solstice', aestMid(2027, 6, 23)), false);
   assert.equal(D.productAvailable('dtheme_solstice', aestMid(2027, 6, 6)), false);
-  const today = D.dailyItem(after).id;
+  const today = D.dailyItems(after)[0].id;
   assert.equal(D.productAvailable(today, after), true); assert.equal(D.productAvailable(today, after + 86400e3), false, 'gone the next day');
+  // owned offers are skipped: the next ones in the rotation take their place, and an owned one is never on sale
+  {
+    const owned = new Set(D.dailyItems(after).slice(0, 2).map((p) => p.id)), owns = (id) => owned.has(id);
+    const list = D.dailyItems(after, owns);
+    assert.equal(list.length, D.DAILY_ITEM_SLOTS); assert.ok(list.every((p) => !owned.has(p.id)), 'owned items are not offered');
+    assert.equal(list[0].id, D.dailyItems(after)[2].id, 'the next item moves up');
+    assert.equal(D.productAvailable(today, after, owns), false);
+    const all = (id) => id !== D.DAILY_ITEMS[5].id;
+    assert.deepEqual(D.dailyItems(after, all).map((p) => p.id), [D.DAILY_ITEMS[5].id], 'only unowned items, even if fewer than three');
+    assert.deepEqual(D.dailyItems(after, () => true), [], 'nothing left to offer');
+    const ot = D.dailyTheme(after).id;
+    assert.notEqual(D.dailyTheme(after, (id) => id === ot).id, ot, 'an owned theme is skipped');
+    assert.equal(D.dailyTheme(after, () => true), null);
+  }
   for (const p of [...D.DAILY_THEMES, ...D.DAILY_ITEMS]) for (const g of p.grants) {
     const [slot, v] = g.split(':'); const val = /^\d+$/.test(v) ? +v : v;
     assert.ok(typeof D.DEFAULT_LOOK[slot] === 'number' ? val < D.LOOK_OPTS[slot].length : D.LOOK_OPTS[slot].includes(val), `${g} is a real look option`);
@@ -306,7 +321,7 @@ console.log('map', G.s.map, 'unlockedMax', G.s.unlockedMax, 'total', Math.round(
 
 // Long Nap (away time), the time-skip ad and the "Next goal" bar
 {
-  const S = await import('../js/state.js?v=54');
+  const S = await import('../js/state.js?v=55');
   G.s = newState(); recalc();
   assert.equal(S.awayCap(), 8 * 3600);
   G.s.skills.f5 = 16; assert.equal(S.awayCap(), 24 * 3600, 'Long Nap reaches 24 hours');
