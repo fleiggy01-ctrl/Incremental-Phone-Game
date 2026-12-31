@@ -13507,7 +13507,9 @@ const TAP_TOOL_SEC = 0.2;
 // Skill Coins are also sold, so the free ones are kept in proportion (31 Dec playtest: heavy tappers
 // dug up 16,000 a month). Hidden coins pay Skill Coins up to TAP_COINS_PER_DAY a day; after that a hidden
 // coin pays TAP_COIN_CASH_MIN minutes of earnings instead. A daily challenge pays at most DAILY_MAX_COINS.
-const TAP_COINS_PER_DAY = 30, TAP_COIN_CASH_MIN = 10, DAILY_MAX_COINS = 12;
+const TAP_COINS_PER_DAY = 30;
+const TAP_COIN_CASH_MIN = 10;
+const DAILY_MAX_COINS = 12;
 const COIN_CHANCE = 0.01;
 const coinValue = () => 1; // the same on every map
 // Golden potatoes: from farm 15, one sometimes sprouts; tapping it starts a Golden Rush.
@@ -13712,7 +13714,7 @@ const weekStart = (w) => Date.UTC(2026, 0, 1) + (w * 7 - 3) * 86400e3 - 10 * 360
 const CO_PROFILES = { idle: 4.6e18, casual: 3.2e23, regular: 2.4e24, hardcore: 3.5e25 };   // a week on the Commune farm (test/commune-sim.mjs, 31 Dec)
 const CO_CURVE = [0, 0.01, 0.06, 0.18, 0.33, 0.55, 0.78, 1];
 
-return {GAME,W,H,GRID,DOOR,HOME,TOOLS,WHATS_NEW,MILESTONES,TUNE_MAX,UPGRADES,setPriceMult,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,PRESTIGE_MAX,PRESTIGE_FAMILIES,PRESTIGE_MATERIALS,PRESTIGE_PETS,prestigeItem,PRESTIGE_ITEMS,PRESTIGE_SLOTS,prestigeFor,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,DAILY_THEMES,THEME_DATES,DATED_THEMES,DAILY_ITEMS,DAILY_ITEM_SLOTS,dailyTheme,ROTATING_THEMES,dailyItems,dailyEnds,isDaily,SHOP,firstId,COSMETIC_PRODUCTS,seasonWindow,productAvailable,PREMIUM,ALL_PRODUCT_IDS,TAP_TOOL_SEC,TAP_COINS_PER_DAY,COIN_CHANCE,coinValue,GOLDEN,basketBonus,ADJ,NOUN,DECOR_SIZE,mapTarget,mapValue,farmLook,mapDef,DAILY_TEMPLATES,EVENTS,eventNow,ACHIEVEMENTS,CALENDAR,WEATHER,WEATHER_TIMING,MERCHANT,CO,CO_BOOSTS,HYBRID,HYBRID_MAX,CO_OUTFITS,CO_ADJ,CO_NAMES,CO_GROUP,weekOf,weekStart,CO_PROFILES,CO_CURVE};
+return {GAME,W,H,GRID,DOOR,HOME,TOOLS,WHATS_NEW,MILESTONES,TUNE_MAX,UPGRADES,setPriceMult,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,PRESTIGE_MAX,PRESTIGE_FAMILIES,PRESTIGE_MATERIALS,PRESTIGE_PETS,prestigeItem,PRESTIGE_ITEMS,PRESTIGE_SLOTS,prestigeFor,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,DAILY_THEMES,THEME_DATES,DATED_THEMES,DAILY_ITEMS,DAILY_ITEM_SLOTS,dailyTheme,ROTATING_THEMES,dailyItems,dailyEnds,isDaily,SHOP,firstId,COSMETIC_PRODUCTS,seasonWindow,productAvailable,PREMIUM,ALL_PRODUCT_IDS,TAP_TOOL_SEC,TAP_COINS_PER_DAY,TAP_COIN_CASH_MIN,DAILY_MAX_COINS,COIN_CHANCE,coinValue,GOLDEN,basketBonus,ADJ,NOUN,DECOR_SIZE,mapTarget,mapValue,farmLook,mapDef,DAILY_TEMPLATES,EVENTS,eventNow,ACHIEVEMENTS,CALENDAR,WEATHER,WEATHER_TIMING,MERCHANT,CO,CO_BOOSTS,HYBRID,HYBRID_MAX,CO_OUTFITS,CO_ADJ,CO_NAMES,CO_GROUP,weekOf,weekStart,CO_PROFILES,CO_CURVE};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.

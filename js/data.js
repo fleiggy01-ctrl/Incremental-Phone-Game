@@ -386,7 +386,9 @@ export const TAP_TOOL_SEC = 0.2;
 // Skill Coins are also sold, so the free ones are kept in proportion (31 Dec playtest: heavy tappers
 // dug up 16,000 a month). Hidden coins pay Skill Coins up to TAP_COINS_PER_DAY a day; after that a hidden
 // coin pays TAP_COIN_CASH_MIN minutes of earnings instead. A daily challenge pays at most DAILY_MAX_COINS.
-export const TAP_COINS_PER_DAY = 30, TAP_COIN_CASH_MIN = 10, DAILY_MAX_COINS = 12;
+export const TAP_COINS_PER_DAY = 30;
+export const TAP_COIN_CASH_MIN = 10;
+export const DAILY_MAX_COINS = 12;
 export const COIN_CHANCE = 0.01;
 export const coinValue = () => 1; // the same on every map
 // Golden potatoes: from farm 15, one sometimes sprouts; tapping it starts a Golden Rush.
