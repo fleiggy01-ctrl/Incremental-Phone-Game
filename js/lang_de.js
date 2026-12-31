@@ -1168,6 +1168,9 @@ export const LANG_DE = {
   "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.": "Saatkartoffeln machen jede Grabung, jedes Gerät und jeden Korb für immer stärker. So bist du schnell wieder hier und kommst weiter. Du behältst Skill-Münzen, Skills, Looks und Erfolge.",
   "Show me": "Zeig mal",
   "Not now": "Jetzt nicht",
+  "Open for {0} Skill Coins. A bigger jar each time.": "Öffnen für {0} Skill-Münzen. Jedes Mal ein größeres Glas.",
+  "MAX": "MAX",
+  "Unlocks by picking potatoes": "Wird durch Kartoffelernten freigeschaltet",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },

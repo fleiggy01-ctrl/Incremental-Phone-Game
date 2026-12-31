@@ -1168,6 +1168,9 @@ export const LANG_ZH = {
   "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.": "种薯会让每次挖掘、每件工具和篮子永久变强，所以你很快就会回到这里，走得更远。技能币、技能、造型和成就都会保留。",
   "Show me": "带我去看看",
   "Not now": "暂时不要",
+  "Open for {0} Skill Coins. A bigger jar each time.": "花 {0} 个技能币打开。每次罐子都会更大。",
+  "MAX": "最大",
+  "Unlocks by picking potatoes": "收获土豆即可解锁",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: '青苔', Whispering: '低语', Crimson: '赤红', Golden: '金色', Misty: '薄雾', Sleepy: '瞌睡', Thunder: '雷鸣', Emerald: '翡翠', Dusty: '尘土', Lonely: '孤独', Starlit: '星光', Crooked: '弯弯' },
   _noun: { Hollow: '山谷', Acres: '田野', Terrace: '梯田', Ridge: '山脊', Basin: '盆地', Glen: '幽谷', Commons: '公地', Bottoms: '洼地', Heath: '荒原', Orchard: '果园', Fen: '沼泽', Steppe: '草原' },

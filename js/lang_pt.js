@@ -1165,6 +1165,9 @@ export const LANG_PT = {
   "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.": "As Batatas-semente deixam cada cavada, ferramenta e cesta mais forte para sempre, então você volta aqui rapidinho e vai mais longe. Você mantém as Moedas de Habilidade, as habilidades, os visuais e as conquistas.",
   "Show me": "Mostrar",
   "Not now": "Agora não",
+  "Open for {0} Skill Coins. A bigger jar each time.": "Abra por {0} Moedas de Habilidade. Um pote maior a cada vez.",
+  "MAX": "MÁX",
+  "Unlocks by picking potatoes": "Desbloqueia colhendo batatas",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
