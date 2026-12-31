@@ -1,9 +1,9 @@
 // Headless economy check: a simple bot plays and we print when each map unlocks.
 import assert from 'node:assert/strict';
-import * as D from '../js/data.js?v=60';
-import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=60';
-import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=60';
-import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN, cleanHouse, resetSave, buyCoinBoost, useCoinBoost, marketLeft } from '../js/state.js?v=60';
+import * as D from '../js/data.js?v=61';
+import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=61';
+import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=61';
+import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN, cleanHouse, resetSave, buyCoinBoost, useCoinBoost, marketLeft } from '../js/state.js?v=61';
 
 // data sanity
 for (let i = 0; i < 300; i++) {
@@ -345,7 +345,7 @@ console.log('map', G.s.map, 'unlockedMax', G.s.unlockedMax, 'total', Math.round(
 
 // Long Nap (away time), the time-skip ad and the "Next goal" bar
 {
-  const S = await import('../js/state.js?v=60');
+  const S = await import('../js/state.js?v=61');
   G.s = newState(); recalc();
   assert.equal(S.awayCap(), 8 * 3600);
   G.s.skills.f5 = 16; assert.equal(S.awayCap(), 24 * 3600, 'Long Nap reaches 24 hours');

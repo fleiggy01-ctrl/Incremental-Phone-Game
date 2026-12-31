@@ -7,7 +7,7 @@ globalThis.Date = class extends RealDate { constructor(...a) { if (a.length) sup
 const store = {};
 globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 
-const V = '?v=60';
+const V = '?v=61';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const C = await import('../js/commune.js' + V);
@@ -98,7 +98,10 @@ assert.ok(S.onCoFarm()); assert.equal(G.s.cash, 77); assert.equal(G.s.co.other.u
 S.resetSave(); assert.ok(!S.onCoFarm()); assert.equal(G.s.hybrid.value, 1); assert.equal(G.s.coWins, 50);
 
 // visiting: a member's farm with their look, read-only
+G.s.hybrid.price = 4; S.recalc(); const thrifty = D.upgCost(D.UPGRADES[0], 3);
 const vs = C.visitState(C.members(now)[0]);
+assert.equal(D.upgCost(D.UPGRADES[0], 3), thrifty, 'visiting keeps the player\'s own prices');
+G.s.hybrid.price = 0; S.recalc();
 assert.deepEqual(vs.s.look, C.members(now)[0].look); assert.ok(vs.st.capacity > 0);
 assert.ok(C.publicName().split(' ').length === 2);
 assert.ok(C.deleteAccount()); assert.equal(G.s.co, null); assert.equal(G.s.coWins, 50);
