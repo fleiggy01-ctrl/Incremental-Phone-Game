@@ -1,8 +1,8 @@
 // Cloud saves through Google Play Games (Android app only).
 // The save is kept in the player's own Play Games account; it never reaches the studio.
 // Everything here is a no-op in a browser or until Play Games is set up in the app.
-import { G, save, stopSaving, SAVE_KEY, IAP_KEY } from './state.js?v=49';
-import { isNative } from './native.js?v=49';
+import { G, save, stopSaving, SAVE_KEY, IAP_KEY } from './state.js?v=50';
+import { isNative } from './native.js?v=50';
 
 const C = typeof window !== 'undefined' ? window.Capacitor : null;
 const plugin = () => (isNative && C.Plugins && C.Plugins.PlayGamesSaves) || null;

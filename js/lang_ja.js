@@ -1143,6 +1143,16 @@ export const LANG_JA = {
   "Watch an ad: {0} Skill Coins": "広告を見る: スキルコイン {0}",
   "Only plays when you tap.": "タップしたときだけ再生されます。",
   "Stacks up to {0} hours.": "最大 {0} 時間まで重ねられます。",
+  "Reminders: on": "通知: オン",
+  "Reminders: off": "通知: オフ",
+  "Reminders on: when your basket is full, and for your daily gift. Never at night.": "通知オン: かごがいっぱいになったときと、毎日のプレゼントのときにお知らせします。夜はお知らせしません。",
+  "Android did not allow notifications. You can allow them in your phone's settings.": "Androidで通知が許可されませんでした。スマホの設定で許可できます。",
+  "Your farm has been busy!": "農場が大活躍!",
+  "Your tools have been digging for {0} hours. Come back and spend it.": "道具が{0}時間掘り続けています。もどって使いましょう。",
+  "Your basket is full": "かごがいっぱいです",
+  "Your tools have stopped digging. Come back and haul it to the storehouse.": "道具が掘るのをやめました。もどって、かごを倉庫へ運びましょう。",
+  "Your daily gift is ready": "毎日のプレゼントが届きました",
+  "A new gift is waiting in the Daily tab.": "新しいプレゼントが「毎日」タブで待っています。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",

@@ -1143,6 +1143,16 @@ export const LANG_ID = {
   "Watch an ad: {0} Skill Coins": "Tonton iklan: {0} Koin Skill",
   "Only plays when you tap.": "Hanya diputar saat kamu ketuk.",
   "Stacks up to {0} hours.": "Bisa ditumpuk sampai {0} jam.",
+  "Reminders: on": "Pengingat: nyala",
+  "Reminders: off": "Pengingat: mati",
+  "Reminders on: when your basket is full, and for your daily gift. Never at night.": "Pengingat nyala: saat keranjangmu penuh, dan untuk hadiah harianmu. Tidak pernah di malam hari.",
+  "Android did not allow notifications. You can allow them in your phone's settings.": "Android tidak mengizinkan notifikasi. Kamu bisa mengizinkannya di pengaturan ponselmu.",
+  "Your farm has been busy!": "Ladangmu sibuk sekali!",
+  "Your tools have been digging for {0} hours. Come back and spend it.": "Alatmu sudah menggali selama {0} jam. Kembalilah dan belanjakan.",
+  "Your basket is full": "Keranjangmu penuh",
+  "Your tools have stopped digging. Come back and haul it to the storehouse.": "Alatmu berhenti menggali. Kembalilah dan angkut ke gudang.",
+  "Your daily gift is ready": "Hadiah harianmu sudah siap",
+  "A new gift is waiting in the Daily tab.": "Hadiah baru menunggu di tab Harian.",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {

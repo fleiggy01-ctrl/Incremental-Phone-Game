@@ -22,7 +22,8 @@ These are things only the owner (fleiggy01-ctrl) can do. At the start of a sessi
 - [ ] Payments profile: ask an accountant about GST registration (if not GST-registered, Google may charge 10% GST on its service fee). Trader declaration for the EU shows a public address/phone: use a business address.
 - [ ] Translations (es, pt, de, id, ru, hi, ja, ko, zh) were drafted by Kiro: before launch, have a native speaker play through each language (Settings > Language) and send corrections. Files: `js/lang_<code>.js`.
 - [ ] Optional: localised Play Store listings (title/short/full description, screenshots) for the 9 languages. Kiro can draft them from STORE.md.
-- [ ] After the Play Console account exists: notifications (e.g. "Your daily gift is ready", "Your basket is full") and real Play Games achievements and leaderboards. Owner put these on the list on 30 Dec 2026.
+- [x] Notifications: built as optional reminders scheduled on the phone (Settings > Reminders), no Play Console needed.
+- [ ] After the Play Console account exists: real Play Games achievements and leaderboards. Owner put these on the list on 30 Dec 2026.
 - [ ] Test the game on your own phone with the checklist in `DEVICE-TEST.md` (debug APK from GitHub Actions; about 15 minutes). Send Kiro anything that looks wrong.
 - [ ] After the first upload to a Play testing track: read the free **pre-launch report** (Play Console > Test and release > Pre-launch report). Google runs the game on real devices and lists crashes, slow screens and accessibility issues. Also watch **Android vitals** (crashes and ANRs) after launch. Neither needs any extra data collection in the game.
 - [ ] When setting up the listing: upload the **tablet screenshots** from `store/tablet/` (`<lang>-7in-NN.png` for 7-inch tablets, `<lang>-10in-NN.png` for 10-inch; 4 each, 10 languages).

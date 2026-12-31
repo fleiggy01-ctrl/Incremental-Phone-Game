@@ -1147,6 +1147,16 @@ export const LANG_DE = {
   "Watch an ad: {0} Skill Coins": "Werbung ansehen: {0} Skill-Münzen",
   "Only plays when you tap.": "Läuft nur, wenn du tippst.",
   "Stacks up to {0} hours.": "Stapelbar bis {0} Stunden.",
+  "Reminders: on": "Erinnerungen: an",
+  "Reminders: off": "Erinnerungen: aus",
+  "Reminders on: when your basket is full, and for your daily gift. Never at night.": "Erinnerungen an: wenn dein Korb voll ist und für dein Tagesgeschenk. Nie nachts.",
+  "Android did not allow notifications. You can allow them in your phone's settings.": "Android hat Benachrichtigungen nicht erlaubt. Du kannst sie in den Einstellungen deines Handys erlauben.",
+  "Your farm has been busy!": "Dein Hof war fleißig!",
+  "Your tools have been digging for {0} hours. Come back and spend it.": "Deine Geräte graben seit {0} Stunden. Komm zurück und gib es aus.",
+  "Your basket is full": "Dein Korb ist voll",
+  "Your tools have stopped digging. Come back and haul it to the storehouse.": "Deine Geräte graben nicht mehr. Komm zurück und bring den Korb zum Lager.",
+  "Your daily gift is ready": "Dein Tagesgeschenk ist bereit",
+  "A new gift is waiting in the Daily tab.": "Ein neues Geschenk wartet im Tab Täglich.",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },

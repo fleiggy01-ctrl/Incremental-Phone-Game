@@ -12,7 +12,7 @@ Facts these answers rest on:
 - **Google AdMob**: rewarded ads only, and only after the player taps **Watch**. Non-personalised ads are requested, and the advertising ID permission is removed from the app (`AD_ID` with `tools:node="remove"`). Consent comes through Google's UMP form.
 - **RevenueCat**: purchase verification, set up anonymously (a random app user ID, no profile attributes, no advertising ID, no analytics).
 - **Google Play Games Services**: optional sign-in for cloud saves.
-- Permissions: `INTERNET`, `VIBRATE`, Google Play billing. Nothing else.
+- Permissions: `INTERNET`, `VIBRATE`, Google Play billing, and for the optional reminders `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED` (so reminders survive a restart) and `WAKE_LOCK`. Exact alarms are removed (`SCHEDULE_EXACT_ALARM` with `tools:node="remove"`). Reminders are scheduled on the phone and send no data, so the Data safety answers don't change.
 - **Send feedback** opens the player's own email app. The game itself sends nothing.
 
 ---

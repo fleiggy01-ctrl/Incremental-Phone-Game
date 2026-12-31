@@ -43,6 +43,11 @@ speed. This list takes about 15 minutes.
 - [ ] The mute, settings and close (X) buttons are read out by name, in the game's language.
 - [ ] The colour swatches in Me read their name and whether they're picked.
 
+## Reminders (Settings > Reminders)
+- [ ] Turning them on asks Android for permission. Saying no leaves them off with a message.
+- [ ] With them on, leave the game with tools running: a "Your basket is full" reminder arrives about when the basket fills (never between 21:00 and 8:00). Opening the game clears any waiting reminders.
+- [ ] The reminder's small icon in the status bar is the potato's outline.
+
 ## Speed on an older phone
 - [ ] Play for 5 minutes with tools running: the farm stays smooth and the phone doesn't get hot.
 - [ ] Settings > Battery saver: on still looks smooth.

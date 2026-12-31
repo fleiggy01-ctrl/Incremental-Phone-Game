@@ -1144,6 +1144,16 @@ export const LANG_PT = {
   "Watch an ad: {0} Skill Coins": "Veja um anúncio: {0} Moedas de Habilidade",
   "Only plays when you tap.": "Só toca quando você toca.",
   "Stacks up to {0} hours.": "Acumula até {0} horas.",
+  "Reminders: on": "Lembretes: ligados",
+  "Reminders: off": "Lembretes: desligados",
+  "Reminders on: when your basket is full, and for your daily gift. Never at night.": "Lembretes ligados: quando sua cesta estiver cheia e para o seu presente diário. Nunca à noite.",
+  "Android did not allow notifications. You can allow them in your phone's settings.": "O Android não permitiu as notificações. Você pode permitir nos ajustes do celular.",
+  "Your farm has been busy!": "Sua fazenda trabalhou muito!",
+  "Your tools have been digging for {0} hours. Come back and spend it.": "Suas ferramentas estão cavando há {0} horas. Volte e gaste tudo.",
+  "Your basket is full": "Sua cesta está cheia",
+  "Your tools have stopped digging. Come back and haul it to the storehouse.": "Suas ferramentas pararam de cavar. Volte e leve a cesta até o celeiro.",
+  "Your daily gift is ready": "Seu presente diário está pronto",
+  "A new gift is waiting in the Daily tab.": "Um presente novo espera na aba Diárias.",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text

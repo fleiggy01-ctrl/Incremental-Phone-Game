@@ -3,27 +3,28 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=49';
+} from './data.js?v=50';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, claimAch, replantMult,
   calReady, calIndex, claimCal, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
-} from './state.js?v=49';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=49';
-import { signCanvas } from './pixelfont.js?v=49';
-import { drawThemeSample } from './themes.js?v=49';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=49';
-import { LANGS, t, currentLang } from './i18n.js?v=49';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=49';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=49';
-import { loadBoard } from './leaderboard.js?v=49';
-import { px, portraitURL } from './icons.js?v=49';
-import { isNative, buzz, applySystemBars } from './native.js?v=49';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=49';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=49';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=49';
+} from './state.js?v=50';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=50';
+import { signCanvas } from './pixelfont.js?v=50';
+import { drawThemeSample } from './themes.js?v=50';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=50';
+import { LANGS, t, currentLang } from './i18n.js?v=50';
+import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=50';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=50';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=50';
+import { loadBoard } from './leaderboard.js?v=50';
+import { px, portraitURL } from './icons.js?v=50';
+import { isNative, buzz, applySystemBars } from './native.js?v=50';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=50';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=50';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=50';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1200,6 +1201,19 @@ function buildSettings(card, done) {
   const backup = el('button', 'chip', `${px('check')} Save backup`);
   backup.onclick = () => { done(); saveBackup(); };
   card.append(mute, vib);
+  // reminders (Android app): off until the player turns them on
+  if (notifyAvailable()) {
+    const nt = el('button', 'chip', '');
+    const ntLabel = () => { nt.innerHTML = `${px('daily')} ${st.notify ? 'Reminders: on' : 'Reminders: off'}`; };
+    nt.onclick = async () => {
+      if (st.notify) { st.notify = false; cancelReminders(); }
+      else if (await askPermission()) { st.notify = true; toast('Reminders on: when your basket is full, and for your daily gift. Never at night.', 'check'); }
+      else toast('Android did not allow notifications. You can allow them in your phone\'s settings.');
+      ntLabel(); buzz('tick'); save();
+    };
+    ntLabel();
+    card.appendChild(nt);
+  }
   head('Display');
   card.append(fs, ts, hc, dn, nums, bat);
   if (!isNative && !fullscreenSupported()) card.appendChild(el('div', 'note', 'On iPhone, fullscreen works by adding the game to your home screen (Share → Add to Home Screen).'));
