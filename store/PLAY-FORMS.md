@@ -60,11 +60,11 @@ Expected result: **Everyone / PEGI 3 / USK 0**, with the "In-app purchases" noti
 
 | Data type | Collected | Shared | Optional? | Purposes | Who |
 |---|---|---|---|---|---|
-| Location → **Approximate location** | Yes | Yes | Users can choose (only when they watch an ad) | Advertising or marketing, Analytics, Fraud prevention, security and compliance | AdMob (from the IP address) |
+| Location → **Approximate location** | Yes | Yes | Required (Google's ads software starts with the app so an ad is ready; it only plays when the player taps Watch) | Advertising or marketing, Analytics, Fraud prevention, security and compliance | AdMob (from the IP address) |
 | App activity → **App interactions** | Yes | Yes | Users can choose | Advertising or marketing, Analytics, Fraud prevention | AdMob |
 | App activity → **Other user-generated content** (the farmer name and game progress in a cloud save) | Yes | No | Users can choose (cloud saves are optional) | App functionality | Play Games Saved Games |
-| App info and performance → **Diagnostics** | Yes | Yes | Users can choose | Analytics, Fraud prevention, App functionality | AdMob, Play Games |
-| Device or other IDs | Yes | Yes | Users can choose | Advertising or marketing, Fraud prevention, App functionality | AdMob (app set ID); RevenueCat (random app user ID, not shared); Google Firebase (account ID, only for players who join a Commune, not shared) |
+| App info and performance → **Diagnostics** | Yes | Yes | Required (the ads software starts with the app) | Analytics, Fraud prevention, App functionality | AdMob, Play Games |
+| Device or other IDs | Yes | Yes | Required (AdMob and RevenueCat start with the app) | Advertising or marketing, Fraud prevention, App functionality | AdMob (app set ID); RevenueCat (random app user ID, not shared); Google Firebase (account ID, only for players who join a Commune, not shared) |
 | App activity → **Other actions** (Commune: the week's count, boosts sent, votes, team) | Yes | No | Users can choose (only players who join a Commune) | App functionality, Fraud prevention, security and compliance | Google Firebase (Firestore, Cloud Functions) |
 | App activity → **Other user-generated content** (Commune: the generated public name and the farmer or rooster's look shown to team members) | Yes | No | Users can choose | App functionality | Google Firebase |
 | Financial info → **Purchase history** | Yes | No | Users can choose (purchases are optional) | App functionality | RevenueCat (purchase verification) |

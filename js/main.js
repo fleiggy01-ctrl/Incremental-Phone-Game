@@ -1,33 +1,33 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost } from './data.js?v=62';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost } from './data.js?v=63';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
   startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, marketLeft,
-  startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, awayCap,
-} from './state.js?v=62';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } from './sprites.js?v=62';
-import { dayPhase, drawDayNight } from './daynight.js?v=62';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=62';
-import { startTitle, stopTitle } from './title.js?v=62';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=62';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=62';
-import { initAlerts } from './alerts.js?v=62';
-import { celebrate, countUp, setCoinLanding, trophy, soilPuff, stepDigFx, drawDigFx, shakeOffset } from './fx.js?v=62';
+  startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, today, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, awayCap,
+} from './state.js?v=63';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } from './sprites.js?v=63';
+import { dayPhase, drawDayNight } from './daynight.js?v=63';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=63';
+import { startTitle, stopTitle } from './title.js?v=63';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=63';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=63';
+import { initAlerts } from './alerts.js?v=63';
+import { celebrate, countUp, setCoinLanding, trophy, soilPuff, stepDigFx, drawDigFx, shakeOffset } from './fx.js?v=63';
 setCoinLanding(() => sfx.land());
-import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js?v=62';
-import { gameNames } from './names.js?v=62';
-import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=62';
-import { px, hydrateIcons } from './icons.js?v=62';
-import { sfx, unlockAudio, suspendAudio, resumeAudio, setMusicMood, ambient, setRain } from './audio.js?v=62';
-import { isNative, initNative, buzz, askForReview } from './native.js?v=62';
-import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=62';
-import { initCloud, uploadNow } from './cloud.js?v=62';
-import { scheduleReminders, cancelReminders } from './notify.js?v=62';
-import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=62';
-import { submitScore } from './leaderboard.js?v=62';
-import { numberInWords, fmt, fmtTime, clamp, dayKey } from './util.js?v=62';
-import { initCommune, coTick, endVisit, coPanelOpen, toggle as toggleCo } from './coui.js?v=62';
-import { frenzyLeft } from './commune.js?v=62';
+import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js?v=63';
+import { gameNames } from './names.js?v=63';
+import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=63';
+import { px, hydrateIcons } from './icons.js?v=63';
+import { sfx, unlockAudio, suspendAudio, resumeAudio, setMusicMood, ambient, setRain } from './audio.js?v=63';
+import { isNative, initNative, buzz, askForReview } from './native.js?v=63';
+import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=63';
+import { initCloud, uploadNow } from './cloud.js?v=63';
+import { scheduleReminders, cancelReminders } from './notify.js?v=63';
+import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=63';
+import { submitScore } from './leaderboard.js?v=63';
+import { numberInWords, fmt, fmtTime, clamp, dayKey } from './util.js?v=63';
+import { initCommune, coTick, endVisit, coPanelOpen, toggle as toggleCo } from './coui.js?v=63';
+import { frenzyLeft } from './commune.js?v=63';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -529,6 +529,7 @@ canvas.addEventListener('pointerdown', (e) => {
     const at = pc || p;
     soilPuff(at.x, at.y, mapDef(G.s.map).pal.soil, res.crit);
     floater(at.x, at.y - 6, res.crit ? `+${fmt(res.got)}!` : `+${fmt(res.got)}`, res.crit ? '#ffd84a' : '#fff');
+    if (res.sold > 0) floater(at.x, at.y - 14, `+$${fmt(res.sold)}`, '#8fe070', 0.9);   // dug while the farmer hauls: sold at once
     res.crit ? sfx.crit() : sfx.dig();
     buzz(res.crit ? 'medium' : 'light');
     if (res.coin) {
@@ -578,8 +579,8 @@ function startGame() {
   if (G.restoredFrom) modal(`<h3>${px('check')} Farm restored</h3><p>Your save could not be read, so the game loaded your newest autosave, from:</p><p class="note" data-noi18n>${new Date(G.restoredFrom).toLocaleString(currentLang())}</p>`, 'OK');
   whatsNew();
   // daily gift: offer it once a day, but not during the guided start
-  if (calReady() && !tutorialActive() && G.s.giftOffered !== dayKey()) {
-    G.s.giftOffered = dayKey(); save();
+  if (calReady() && !tutorialActive() && G.s.giftOffered !== today()) {
+    G.s.giftOffered = today(); save();
     choice(`<h3>${px('star')} Your daily gift is ready!</h3><p>Open it in the Daily tab. A new gift every day you play.</p>`,
       [{ text: 'Open it', onClick: () => openTab('daily') }, { text: 'Later', alt: true, cancel: true, onClick: () => {} }]);
   }
@@ -853,7 +854,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '62';
+const BUILD = '63';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

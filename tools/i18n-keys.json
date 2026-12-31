@@ -1305,5 +1305,7 @@
  "[i0] Congratulations!",
  "Congratulations!",
  "Tap the button at the left of the bar above your farm to join.",
- "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms."
+ "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.",
+ "Farm on the Commune farm for {0} more minutes this week to share the prize.",
+ "You farmed on the Commune farm for less than {0} minutes, so there is no Hybridisation for you this time. Help out this week to share the next one!"
 ]

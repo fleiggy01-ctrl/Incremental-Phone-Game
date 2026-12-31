@@ -7,7 +7,7 @@ globalThis.Date = class extends RealDate { constructor(...a) { if (a.length) sup
 const store = {};
 globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 
-const V = '?v=62';
+const V = '?v=63';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const C = await import('../js/commune.js' + V);
@@ -73,13 +73,25 @@ assert.ok(['out', 'stays'].includes(v.r));
 G.s.co.pots = D.CO.target;
 assert.equal(C.counted(G.s.co.pots), D.CO.target * D.CO.shareCap);
 for (const x of G.s.co.group.members) x.bonus = D.CO.target;
+// a phone clock set back to the week before settles nothing
+assert.equal(C.coCheck(new RealDate(2027, 0, 3, 9).getTime()).settled, null, 'a clock set back does not settle a week');
+// the player has to farm on the Commune farm to share the prize
+G.s.co.playT = D.CO.minPlay - 1;
+{ const snap = JSON.stringify(G.s.co), w0 = G.s.coWins;
+  const r0 = C.coCheck(new RealDate(2027, 0, 18, 9).getTime());
+  assert.ok(r0.settled.won && !r0.settled.helped && G.s.coWins === w0 && G.s.co.picks === 0, 'no prize without farming on the Commune farm');
+  G.s.co = JSON.parse(snap); }
+G.s.co.playT = D.CO.minPlay;
 now = new RealDate(2027, 0, 18, 9).getTime();
 const r = C.coCheck(now);
 assert.ok(r.settled && r.settled.won);
+assert.equal(G.s.co.playT, 0, 'play time starts over each week');
 assert.equal(G.s.coWins, 1); assert.equal(G.s.co.picks, 1); assert.equal(G.s.co.pots, 0); assert.equal(G.s.co.other.unlockedMax, 0);
 const val = G.st.valueMult;
 assert.ok(C.pickHybrid('value')); assert.ok(Math.abs(G.st.valueMult / val - 1.025) < 1e-9, 'potato value +2.5%');
 assert.equal(C.pickHybrid('tools'), false, 'one pick per win');
+// a pick not used yet survives leaving and comes back with the next Commune
+{ const snap = JSON.stringify(G.s.co); G.s.co.picks = 2; C.leaveCommune(); assert.equal(G.s.coPicks, 2); C.joinCommune(now); assert.equal(G.s.co.picks, 2); assert.equal(G.s.coPicks, 0); G.s.co = JSON.parse(snap); G.s.co.picks = 0; S.recalc(); }
 assert.ok(D.HYBRID.length >= 5 && D.HYBRID.every((d) => !/coin/i.test(d.id + d.desc)), 'five or more, none about Skill Coins');
 // Thrifty farmer lowers prices
 const cost0 = D.upgCost(D.UPGRADES[0], 3);
