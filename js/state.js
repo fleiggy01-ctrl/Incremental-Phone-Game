@@ -2,8 +2,8 @@
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
-} from './data.js?v=52';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=52';
+} from './data.js?v=53';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=53';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -652,7 +652,7 @@ export function cleanHouse(h) {
 
 function validate() {
   const s = G.s, base = newState();
-  for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap', 'boostUntil', 'jar', 'jarLevel', 'rushes', 'bestStreak', 'playTime'])
+  for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap', 'boostUntil', 'jar', 'jarLevel', 'rushes', 'bestStreak', 'playTime', 'stuckT'])
     s[k] = Math.max(0, num(s[k]));
   for (const k of ['seed', 'created', 'lastSeen']) s[k] = num(s[k], base[k]);
   s.unlockedMax = Math.max(0, Math.floor(num(s.unlockedMax)));

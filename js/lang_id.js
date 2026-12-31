@@ -1159,6 +1159,11 @@ export const LANG_ID = {
   "Watch an ad: {0} hours of earnings now": "Tonton iklan: penghasilan {0} jam sekarang",
   "About {0} at your farm's pace.": "Sekitar {0} dengan kecepatan ladangmu.",
   "{0} hours of earnings added!": "Penghasilan {0} jam ditambahkan!",
+  "Time to Replant?": "Saatnya Tanam Ulang?",
+  "You've spent over an hour on this farm. A Replant now gives <0>{0} Seed Potatoes</0>.": "Kamu sudah main lebih dari satu jam di ladang ini. Tanam Ulang sekarang memberi <0>{0} Kentang Bibit</0>.",
+  "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.": "Kentang Bibit membuat setiap gali, alat, dan keranjang jadi lebih kuat selamanya, jadi kamu cepat kembali ke sini dan melangkah lebih jauh. Koin Skill, skill, penampilan, dan pencapaian tetap kamu simpan.",
+  "Show me": "Tunjukkan",
+  "Not now": "Nanti saja",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {

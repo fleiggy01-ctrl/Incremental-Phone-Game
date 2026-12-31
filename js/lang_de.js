@@ -1163,6 +1163,11 @@ export const LANG_DE = {
   "Watch an ad: {0} hours of earnings now": "Werbung ansehen: {0} Stunden Einnahmen sofort",
   "About {0} at your farm's pace.": "Etwa {0} im Tempo deines Hofs.",
   "{0} hours of earnings added!": "{0} Stunden Einnahmen hinzugefügt!",
+  "Time to Replant?": "Zeit zum Neupflanzen?",
+  "You've spent over an hour on this farm. A Replant now gives <0>{0} Seed Potatoes</0>.": "Du bist schon über eine Stunde auf diesem Hof. Wenn du jetzt neu pflanzt, bekommst du <0>{0} Saatkartoffeln</0>.",
+  "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.": "Saatkartoffeln machen jede Grabung, jedes Gerät und jeden Korb für immer stärker. So bist du schnell wieder hier und kommst weiter. Du behältst Skill-Münzen, Skills, Looks und Erfolge.",
+  "Show me": "Zeig mal",
+  "Not now": "Jetzt nicht",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },

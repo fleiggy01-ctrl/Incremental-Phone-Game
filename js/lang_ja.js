@@ -1159,6 +1159,11 @@ export const LANG_JA = {
   "Watch an ad: {0} hours of earnings now": "広告を見る: {0} 時間ぶんの収入を今すぐ",
   "About {0} at your farm's pace.": "農場のペースで約 {0} です。",
   "{0} hours of earnings added!": "{0} 時間ぶんの収入を追加しました!",
+  "Time to Replant?": "植え替えのタイミング？",
+  "You've spent over an hour on this farm. A Replant now gives <0>{0} Seed Potatoes</0>.": "このファームで1時間以上遊びました。いま植え替えると<0>{0}個の種いも</0>がもらえます。",
+  "Seed Potatoes make every dig, tool and basket stronger forever, so you will be back here quickly and go further. You keep Skill Coins, skills, looks and achievements.": "種いもは、掘る力も道具もカゴも、ずっと強くしてくれます。だからすぐここに戻れて、もっと先へ進めます。スキルコイン、スキル、ルック、実績はそのまま残ります。",
+  "Show me": "見てみる",
+  "Not now": "あとで",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",
