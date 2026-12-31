@@ -2,9 +2,9 @@
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
-  CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, TAP_TOOL_SEC,
-} from './data.js?v=63';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=63';
+  CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
+} from './data.js?v=64';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=64';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -173,6 +173,15 @@ function checkMap() {
 
 export const isFull = () => G.s.carried >= G.st.capacity - 1e-6;
 
+// Skill Coins dug up today, up to TAP_COINS_PER_DAY. takeTapCoins returns how many of n may be given.
+export const tapCoinsLeft = () => { const t = G.s.tapCoins; return t && t.day === today() ? Math.max(0, TAP_COINS_PER_DAY - t.n) : TAP_COINS_PER_DAY; };
+function takeTapCoins(n) {
+  const day = today();
+  if (!G.s.tapCoins || G.s.tapCoins.day !== day) G.s.tapCoins = { day, n: 0 };
+  const got = Math.min(n, tapCoinsLeft());
+  G.s.tapCoins.n += got;
+  return got;
+}
 // A hand dig. Before the Hired Hauler, the basket has to be hauled by hand, so digs wait for it.
 // Once the Hired Hauler is working the basket is nearly always full or on its way, so a dig never
 // waits: what it turns up goes straight to the storehouse. Every dig also brings up TAP_TOOL_SEC
@@ -192,15 +201,15 @@ export function tap() {
   dailyAdd('taps', 1);
   if (crit) { s.crits++; dailyAdd('crit', 1); }
   // Hidden coin: one roll per dig, regardless of how many potatoes it turned up.
-  let coin = 0;
+  let coin = 0, coinCash = 0;
   if (got > 0 && Math.random() < COIN_CHANCE) {
-    coin = coinValue(s.map);
-    s.coins += coin;
-    fillJar(coin);
+    coin = takeTapCoins(coinValue(s.map));
+    if (coin) { s.coins += coin; fillJar(coin); }
+    else { coinCash = incomePerSec() * 60 * TAP_COIN_CASH_MIN; s.cash += coinCash; }
     s.coinsFound++;
     dailyAdd('coin', 1);
   }
-  return { r: 'ok', got, crit, coin, sold };
+  return { r: 'ok', got, crit, coin, coinCash, sold };
 }
 
 export function startHaul() {
@@ -598,7 +607,7 @@ export function dailyAdd(id, n) {
   for (const t of G.s.daily.tasks) if (t.id === id && t.prog < t.target) t.prog = Math.min(t.target, t.prog + n);
 }
 export const dailyReward = (t) =>
-  Math.ceil(t.base * (1 + 0.2 * lvl(G.s.skills, 'f4'))) + Math.min(G.s.daily.streak, 7);
+  Math.min(DAILY_MAX_COINS, Math.ceil(t.base * (1 + 0.2 * lvl(G.s.skills, 'f4'))) + Math.min(G.s.daily.streak, 7));
 export function claimDaily(i) {
   const t = G.s.daily.tasks[i];
   if (!t || t.claimed || t.prog < t.target) return 0;
@@ -756,6 +765,8 @@ function validate() {
   for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap', 'boostUntil', 'marketUntil', 'jar', 'jarLevel', 'rushes', 'bestStreak', 'playTime', 'stuckT', 'maxNow', 'coPicks', 'resetAt'])
     s[k] = Math.max(0, num(s[k]));
   s.coPicks = Math.floor(Math.min(s.coPicks, 60));
+  const tc = s.tapCoins;
+  s.tapCoins = tc && typeof tc === 'object' && typeof tc.day === 'string' ? { day: tc.day, n: Math.floor(Math.min(1e6, Math.max(0, num(tc.n)))), told: !!tc.told } : null;
   for (const k of ['seed', 'created', 'lastSeen']) s[k] = num(s[k], base[k]);
   s.unlockedMax = Math.max(0, Math.floor(num(s.unlockedMax)));
   s.boostInv = { market: Math.min(999, Math.floor(Math.max(0, num((s.boostInv || {}).market)))), warp: Math.min(999, Math.floor(Math.max(0, num((s.boostInv || {}).warp)))) };
@@ -948,7 +959,7 @@ function migrate(p) {
 // settings, achievements already claimed and Replant tier rewards. Shop purchases live in their own
 // ledger, so bought outfits, items and themes stay too. Looks unlocked by picking potatoes go back
 // to locked (sanitizeLook takes off anything no longer unlocked).
-export const RESET_KEEPS = ['co', 'hybrid', 'coWins', 'coPicks', 'maxNow', 'daily', 'cal', 'name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip'];
+export const RESET_KEEPS = ['co', 'hybrid', 'coWins', 'coPicks', 'maxNow', 'daily', 'cal', 'tapCoins', 'name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip'];
 export function resetSave() {
   if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;

@@ -1318,6 +1318,7 @@ export const LANG_ES = {
   "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "Llegaste a la granja {0}, así que ya puedes unirte a una <0>comuna</0>: forma equipo con otros granjeros para una meta semanal de papas y gana bonos permanentes para tus granjas.",
   "Farm on the Commune farm for {0} more minutes this week to share the prize.": "Juega {0} minutos más en la granja comunal esta semana para compartir el premio.",
   "You farmed on the Commune farm for less than {0} minutes, so there is no Hybridisation for you this time. Help out this week to share the next one!": "Jugaste menos de {0} minutos en la granja comunal, así que esta vez no hay Hibridación para ti. ¡Ayuda esta semana para compartir la próxima!",
+  "You found today's {0} hidden Skill Coins! Until tomorrow, a lucky find pays {1} minutes of earnings instead.": "¡Encontraste las {0} monedas de talento ocultas de hoy! Hasta mañana, un hallazgo de suerte da {1} minutos de ganancias.",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text

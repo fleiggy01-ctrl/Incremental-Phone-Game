@@ -1318,6 +1318,7 @@ export const LANG_HI = {
   "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "आप फ़ार्म {0} तक पहुँच गए, इसलिए अब आप <0>कम्यून</0> से जुड़ सकते हैं: हफ़्ते के आलू लक्ष्य के लिए दूसरे किसानों के साथ टीम बनाएँ और अपने फ़ार्म के लिए स्थायी बोनस जीतें।",
   "Farm on the Commune farm for {0} more minutes this week to share the prize.": "इनाम में हिस्सा पाने के लिए इस हफ़्ते कम्यून फ़ार्म पर {0} मिनट और खेती करें।",
   "You farmed on the Commune farm for less than {0} minutes, so there is no Hybridisation for you this time. Help out this week to share the next one!": "आपने कम्यून फ़ार्म पर {0} मिनट से कम खेती की, इसलिए इस बार आपको संकरण नहीं मिला। अगला पाने के लिए इस हफ़्ते मदद करें!",
+  "You found today's {0} hidden Skill Coins! Until tomorrow, a lucky find pays {1} minutes of earnings instead.": "आपको आज के {0} छुपे हुनर सिक्के मिल गए! कल तक किस्मत वाली खोज {1} मिनट की कमाई देगी।",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },

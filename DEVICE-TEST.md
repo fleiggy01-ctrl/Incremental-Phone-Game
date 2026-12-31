@@ -72,3 +72,7 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] Tap a golden potato, press Home during the Golden Rush, come back a few minutes later: the away cash is the normal amount, and the rush carries on with the time it had left.
 - [ ] Claim the daily gift, set the phone's date back a day and reopen: no new gift, challenges or ads. Set the date back to today.
 - [ ] Signed in to Play Games: Settings → Reset all progress. After the restart the fresh farm stays (the old farm is not offered back).
+
+## Coin balance (1 Jan)
+- [ ] Dig until a hidden Skill Coin pays cash instead (after 30 hidden coins in a day). One message explains it, later finds just show "+$". The next day they pay coins again.
+- [ ] A daily challenge never pays more than 12 Skill Coins, even on a high farm with a long streak and Daily Grind.
