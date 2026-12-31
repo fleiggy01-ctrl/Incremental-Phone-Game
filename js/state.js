@@ -2,8 +2,8 @@
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
-} from './data.js?v=56';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=56';
+} from './data.js?v=57';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=57';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -33,6 +33,8 @@ export function newState() {
     settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, manager: true, textSize: 1, notify: false, lang: 'auto', numbers: 'letters', daynight: true, contrast: false },
     seenIntro: false, eventSeen: 0,
     boostUntil: 0,       // ad boost: cash x2 until this time (ms)
+    marketUntil: 0,      // Market Rush (bought with Skill Coins): cash per potato x3 until this time (ms)
+    boostInv: { market: 0, warp: 0 }, // coin boosts bought and not used yet
     jar: 0, jarLevel: 0, // Spud Jar
     ach: {},             // achievements claimed: id -> true
     rushes: 0, bestStreak: 0,
@@ -81,8 +83,9 @@ export function recalc() {
   st.hauler = up('hauler') > 0;
   st.boost = (s.boostUntil || 0) > Date.now() ? SHOP.boost.mult : 1;
   st.starter = ownsProduct(SHOP.starter.id) ? SHOP.starter.cashMult : 1;
-  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2')) * Math.pow(1.05, sk('L4')) * st.boost * st.starter;
-  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * Math.pow(1.05, sk('L2')) * st.rush * st.weatherTools * st.merchant;
+  st.market = (s.marketUntil || 0) > Date.now() ? SHOP.coinBoosts[0].mult : 1;
+  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2')) * Math.pow(1.05, sk('L4')) * Math.pow(1.1, sk('M1')) * st.boost * st.starter * st.market;
+  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * Math.pow(1.05, sk('L2')) * Math.pow(1.1, sk('M2')) * st.rush * st.weatherTools * st.merchant;
   st.toolRates = {};
   st.toolRate = 0;
   TOOLS.forEach((t, idx) => {
@@ -192,7 +195,7 @@ function deliver() {
 export function tick(dt) {
   const s = G.s;
   if (G.st.rush > 1 && G.rushUntil <= Date.now()) recalc(); // Golden Rush ended
-  if (G.st.boost > 1 && (s.boostUntil || 0) <= Date.now()) recalc(); // cash boost ended
+  if ((G.st.boost > 1 && (s.boostUntil || 0) <= Date.now()) || (G.st.market > 1 && (s.marketUntil || 0) <= Date.now())) recalc(); // a cash boost ended
   if ((G.st.weatherHand > 1 || G.st.weatherTools > 1) && !(G.weather && G.weather.until > Date.now())) recalc(); // weather passed
   if (G.st.merchant > 1 && G.merchantUntil <= Date.now()) recalc(); // merchant boost ended
   if (G.haul) {
@@ -290,7 +293,8 @@ export function tuneTool(id) {
 export function skillState(id) {
   const sk = SKILLS.find((x) => x.id === id);
   const l = lvl(G.s.skills, id);
-  const unlocked = (!sk.req || lvl(G.s.skills, sk.req) > 0) && (!sk.replant || (G.s.replants || 0) > 0);
+  // replant: true opens after the first Replant, a number after that many
+  const unlocked = (!sk.req || lvl(G.s.skills, sk.req) > 0) && (!sk.replant || (G.s.replants || 0) >= (sk.replant === true ? 1 : sk.replant));
   return { sk, l, unlocked, maxed: l >= sk.max, cost: skillCost(sk, l) };
 }
 export function buySkill(id) {
@@ -402,6 +406,30 @@ export function creditOfflineDouble(off) {
 export const awayCap = () => OFFLINE_CAP_SEC + 3600 * lvl(G.s.skills, 'f5');
 // time-skip ad: SHOP.skipHours hours of earnings now
 export function creditSkip() { const cash = incomePerSec() * 3600 * SHOP.skipHours; G.s.cash += cash; return cash; }
+// ---------- coin boosts (bought with Skill Coins, used when the player likes) ----------
+export const coinBoost = (id) => SHOP.coinBoosts.find((b) => b.id === id);
+export function buyCoinBoost(id) {
+  const b = coinBoost(id), s = G.s;
+  if (!b || s.coins < b.coins) return false;
+  s.coins -= b.coins;
+  s.boostInv[id] = (s.boostInv[id] || 0) + 1;
+  return true;
+}
+export const marketLeft = (now = Date.now()) => Math.max(0, ((G.s.marketUntil || 0) - now) / 1000);
+export const canUseCoinBoost = (id, now = Date.now()) => (G.s.boostInv[id] || 0) > 0 && (id !== 'market' || marketLeft(now) < coinBoost('market').maxMins * 60 - 60);
+export function useCoinBoost(id, now = Date.now()) {
+  const s = G.s, b = coinBoost(id);
+  if (!b || !canUseCoinBoost(id, now)) return 0;
+  s.boostInv[id]--;
+  if (id === 'market') {
+    s.marketUntil = Math.min(now + b.maxMins * 60e3, Math.max(now, s.marketUntil || 0) + b.mins * 60e3);
+    recalc();
+    return s.marketUntil - now;
+  }
+  const got = incomePerSec() * 3600 * b.hours;
+  s.cash += got;
+  return got;
+}
 export const incomePerSec = () => Math.max(1, (G.st.toolRate + G.st.handPower * 3) * valuePerPotato());
 
 // ---------- daily gift calendar ----------
@@ -547,7 +575,7 @@ export function applyOffline(now = Date.now()) {
   const elapsed = Math.min(Math.max(0, (now - last) / 1000), awayCap());
   const rate = G.st.toolRate;
   if (elapsed < 60 || !(rate > 0)) return null;
-  const eff = 0.5 + 0.15 * lvl(s.skills, 'f3');
+  const eff = (0.5 + 0.15 * lvl(s.skills, 'f3')) * (ownsProduct(SHOP.pro.id) ? SHOP.pro.awayMult : 1);   // Pro Farmer: time away earns double
   if (!G.st.hauler) {
     const got = pick(rate * elapsed * eff);
     return got > 0 ? { elapsed, amt: got, cash: 0, hauled: false } : null;
@@ -652,10 +680,11 @@ export function cleanHouse(h) {
 
 function validate() {
   const s = G.s, base = newState();
-  for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap', 'boostUntil', 'jar', 'jarLevel', 'rushes', 'bestStreak', 'playTime', 'stuckT'])
+  for (const k of ['cash', 'coins', 'total', 'runTotal', 'delivered', 'trips', 'taps', 'crits', 'coinsFound', 'carried', 'carriedCash', 'lookUnlocks', 'seeds', 'replants', 'bestMap', 'boostUntil', 'marketUntil', 'jar', 'jarLevel', 'rushes', 'bestStreak', 'playTime', 'stuckT'])
     s[k] = Math.max(0, num(s[k]));
   for (const k of ['seed', 'created', 'lastSeen']) s[k] = num(s[k], base[k]);
   s.unlockedMax = Math.max(0, Math.floor(num(s.unlockedMax)));
+  s.boostInv = { market: Math.min(999, Math.floor(Math.max(0, num((s.boostInv || {}).market)))), warp: Math.min(999, Math.floor(Math.max(0, num((s.boostInv || {}).warp)))) };
   if (!s.ach || typeof s.ach !== 'object') s.ach = {};
   if (!s.cal || typeof s.cal !== 'object' || typeof s.cal.day !== 'string') s.cal = { day: '', n: 0 };
   s.cal.n = Math.max(0, Math.floor(num(s.cal.n)));

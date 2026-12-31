@@ -3,28 +3,29 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=56';
+} from './data.js?v=57';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
   replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
+  buyCoinBoost, useCoinBoost, canUseCoinBoost, marketLeft,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, nextGoal, claimAch, replantMult,
   calReady, calIndex, claimCal, incomePerSec, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
-} from './state.js?v=56';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=56';
-import { signCanvas } from './pixelfont.js?v=56';
-import { drawThemeSample } from './themes.js?v=56';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=56';
-import { LANGS, t, currentLang } from './i18n.js?v=56';
-import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=56';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=56';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=56';
-import { loadBoard } from './leaderboard.js?v=56';
-import { px, portraitURL } from './icons.js?v=56';
-import { isNative, buzz, applySystemBars } from './native.js?v=56';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=56';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=56';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=56';
+} from './state.js?v=57';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=57';
+import { signCanvas } from './pixelfont.js?v=57';
+import { drawThemeSample } from './themes.js?v=57';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=57';
+import { LANGS, t, currentLang } from './i18n.js?v=57';
+import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=57';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=57';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=57';
+import { loadBoard } from './leaderboard.js?v=57';
+import { px, portraitURL } from './icons.js?v=57';
+import { isNative, buzz, applySystemBars } from './native.js?v=57';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=57';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=57';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=57';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -720,7 +721,7 @@ function panelSkills() {
         if (buySkill(sk.id)) { bought(); update(); return true; }
         if (repeat) return false;
         const st = skillState(sk.id);
-        denied(btn, !st.unlocked ? (sk.replant && !G.s.replants ? 'Replant once (Maps tab) to open Legend skills' : `Learn ${SKILLS.find((x) => x.id === sk.req).name} first`) : st.maxed ? null : 'Not enough Skill Coins. Find hidden Skill Coins while digging by hand.');
+        denied(btn, !st.unlocked ? (sk.replant > 1 ? `Opens after ${sk.replant} Replants` : sk.replant && !G.s.replants ? 'Replant once (Maps tab) to open Legend skills' : `Learn ${SKILLS.find((x) => x.id === sk.req).name} first`) : st.maxed ? null : 'Not enough Skill Coins. Find hidden Skill Coins while digging by hand.');
         return false;
       });
       longPress(row, () => {
@@ -734,7 +735,7 @@ function panelSkills() {
         // Swift Feet past the fastest trip: says where the extra speed goes
         const overflow = sk.id === 'c2' && st.unlocked && G.st.tripCapped && !st.maxed;
         setText(row.querySelector('.lvl'), sk.max === Infinity ? ` Lv ${st.l}` : ` ${st.l}/${sk.max}`);
-        setText(row.querySelector('.req'), overflow ? 'Fastest trip reached: extra speed adds basket size' : st.unlocked ? '' : sk.replant && !G.s.replants ? 'Opens after your first Replant' : `Needs ${SKILLS.find((x) => x.id === sk.req).name}`);
+        setText(row.querySelector('.req'), overflow ? 'Fastest trip reached: extra speed adds basket size' : st.unlocked ? '' : sk.replant > 1 ? `Opens after ${sk.replant} Replants` : sk.replant && !G.s.replants ? 'Opens after your first Replant' : `Needs ${SKILLS.find((x) => x.id === sk.req).name}`);
         setHTML(btn, st.maxed ? 'MAX' : `Learn<small>${coinTag(st.cost)}</small>`);
         afford(btn, G.s.coins, st.cost, st.maxed || !st.unlocked);
       });
@@ -1539,8 +1540,8 @@ function panelShop({ focus, tab } = {}) {
     panes.coins.appendChild(row);
     rows.push(() => {
       const left = adsLeftToday();
-      setHTML(btn, shop.adBusy ? '…' : `Watch<small>+${SHOP.adCoins} ${px('coin')}</small>`);
-      btn.classList.toggle('no', !isNative || left <= 0 || shop.adBusy);
+      setHTML(btn, shop.adBusy ? '…' : `${ownsProduct(SHOP.pro.id) ? 'Get' : 'Watch'}<small>+${SHOP.adCoins} ${px('coin')}</small>`);
+      btn.classList.toggle('no', !adsAvailable() || left <= 0 || shop.adBusy);
     });
   }
   // cash boost for an ad
@@ -1554,7 +1555,7 @@ function panelShop({ focus, tab } = {}) {
     rows.push(() => {
       const left = boostLeft();
       setText(row.querySelector('.bst'), left > 0 ? `Boost running: ${fmtTime(left)} left. Stacks up to ${SHOP.boost.maxHours} hours.` : `Stacks up to ${SHOP.boost.maxHours} hours.`);
-      setHTML(btn, shop.adBusy ? '…' : `Watch<small>x${SHOP.boost.mult} ${px('cash')}</small>`);
+      setHTML(btn, shop.adBusy ? '…' : `${ownsProduct(SHOP.pro.id) ? 'Get' : 'Watch'}<small>x${SHOP.boost.mult} ${px('cash')}</small>`);
       btn.classList.toggle('no', !adsAvailable() || !canBoost() || shop.adBusy);
     });
   }
@@ -1568,8 +1569,35 @@ function panelShop({ focus, tab } = {}) {
     panes.coins.appendChild(row);
     rows.push(() => {
       setText(row.querySelector('.skp'), `About $${fmt(incomePerSec() * 3600 * SHOP.skipHours)} at your farm's pace.`);
-      setHTML(btn, shop.adBusy ? '…' : `Watch<small>${SHOP.skipHours}h ${px('cash')}</small>`);
+      setHTML(btn, shop.adBusy ? '…' : `${ownsProduct(SHOP.pro.id) ? 'Get' : 'Watch'}<small>${SHOP.skipHours}h ${px('cash')}</small>`);
       btn.classList.toggle('no', !adsAvailable() || shop.adBusy);
+    });
+  }
+  // boosts bought with Skill Coins, kept until you use them
+  panes.coins.appendChild(el('div', 'branch', `${px('star')} Boosts`));
+  for (const b of SHOP.coinBoosts) {
+    const row = el('div', 'row');
+    const title = b.id === 'market' ? `Market Rush: cash per potato x${b.mult} for ${b.mins} minutes` : `Time Warp: ${b.hours} hours of earnings now`;
+    row.innerHTML = `<div class="ic">${px(b.id === 'market' ? 'cash' : 'daily', 'lg')}</div><div class="info"><b>${title}</b><small class="bnote"></small></div>`;
+    const btns = el('div', 'btns'), use = el('button', 'buy', ''), buyB = el('button', 'buy coin', '');
+    btns.append(use, buyB); row.appendChild(btns);
+    buyB.onclick = () => { if (!buyCoinBoost(b.id)) { denied(buyB, `You need ${b.coins} Skill Coins`); return; } sfx.unlock(); save(); update(); };
+    use.onclick = () => {
+      if (!canUseCoinBoost(b.id)) { denied(use, (G.s.boostInv[b.id] || 0) > 0 ? `Market Rush already has ${b.maxMins / 60} hours on it` : null); return; }
+      const got = useCoinBoost(b.id);
+      if (!got) return;
+      sfx.coin(); toast(b.id === 'market' ? `Cash per potato x${b.mult} for ${fmtTime(marketLeft())}!` : `+$${fmt(got)} cash!`, 'cash'); save(); update();
+    };
+    panes.coins.appendChild(row);
+    rows.push(() => {
+      const have = G.s.boostInv[b.id] || 0, on = b.id === 'market' ? marketLeft() : 0;
+      setText(row.querySelector('.bnote'), b.id === 'market'
+        ? (on > 0 ? `On now: ${fmtTime(on)} left. Works on top of the ad boost. You have ${have}.` : `Keep it for when you like. Works on top of the ad boost. You have ${have}.`)
+        : `About $${fmt(incomePerSec() * 3600 * b.hours)} at your farm's pace. You have ${have}.`);
+      setHTML(buyB, `Buy<small>${b.coins} ${px('coin')}</small>`);
+      buyB.classList.toggle('no', G.s.coins < b.coins);
+      setHTML(use, `Use<small>x${have}</small>`);
+      use.classList.toggle('no', !canUseCoinBoost(b.id));
     });
   }
   // starter pack: from farm 2 until bought
@@ -1591,6 +1619,23 @@ function panelShop({ focus, tab } = {}) {
       row.hidden = head.hidden = !show;
       setHTML(btn, shop.busy ? '…' : `Buy<small>${priceOf(sp.id, sp.price)}</small>`);
       btn.classList.toggle('no', !isNative || shop.busy);
+    });
+  }
+  // Pro Farmer: one purchase, ad rewards without the ads and double earnings while away
+  {
+    const pr = SHOP.pro;
+    const row = el('div', 'row');
+    row.dataset.product = pr.id;
+    row.innerHTML = `<div class="ic">${px('ranks', 'lg')}</div><div class="info"><b>${pr.name}</b><small>Ad rewards straight away, without watching the ad (still ${SHOP.adsPerDay} a day), and time away earns double.</small><small class="excl">One-time purchase</small></div>`;
+    const btn = el('button', 'buy', '');
+    btn.onclick = () => { if (!ownsProduct(pr.id)) act(() => buy(pr.id), btn); };
+    row.appendChild(btn);
+    panes.coins.appendChild(row);
+    rows.push(() => {
+      const own = ownsProduct(pr.id);
+      setHTML(btn, own ? `Owned ${px('check')}` : shop.busy ? '…' : `Buy<small>${priceOf(pr.id, pr.price)}</small>`);
+      btn.classList.toggle('no', !own && (!isNative || shop.busy));
+      btn.classList.toggle('coin', own);
     });
   }
   // Spud Jar

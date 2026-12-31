@@ -62,7 +62,7 @@ price for every other country, then puts it on sale. Running it again updates th
 4. **Store the key in GitHub, not anywhere else:** this repository > *Settings > Secrets and variables > Actions >
    New repository secret*, name `PLAY_SERVICE_ACCOUNT_JSON`, paste the whole key file.
 5. **Create the products:** *Actions > Play products > Run workflow*. Run it once with *apply* off to see the list,
-   then again with *apply* on (empty product box = all 73). On a computer: `node tools/play-products.mjs --apply`
+   then again with *apply* on (empty product box = all 74). On a computer: `node tools/play-products.mjs --apply`
    with the key in `PLAY_SERVICE_ACCOUNT_FILE`. Keep every product active all year; the game decides what shows.
 6. **Setup → License testing**: add your Google account so test purchases are free.
 
@@ -103,6 +103,15 @@ and the advertising ID permission is removed in `AndroidManifest.xml`.
 - [ ] Test every purchase with a license tester account on the internal track, including Restore purchases on a second device.
 - [ ] Update the Play Console **Data safety** and **Ads** answers (see STORE.md).
 
+## Pro Farmer and boosts for Skill Coins
+
+- **Pro Farmer** (`pro_farmer`, non-consumable, A$7.99): ad rewards straight away without watching the ad (the same
+  10 a day), and time away earns double. It lives in `COSMETIC_PRODUCTS` (no looks) so restore and entitlements work
+  the same as for outfits.
+- **Boosts for Skill Coins** (Shop > Coins, no money involved): Market Rush (15 coins, cash per potato x3 for 30
+  minutes, up to 2 hours, on top of the ad boost) and Time Warp (25 coins, 2 hours of earnings now). Kept until used.
+- **Master skills** (Skills > Legend): Grand Harvest and Bumper Crops open after 25 Replants.
+
 ## Daily shop (limited time)
 
 Every day at 00:00 AEST (UTC+10, all year) the shop swaps in one farm theme (A$4.99) and three farmer items (A$2.99 each) under **Today only**, with a countdown. The rotation is fixed: 12 themes (`dtheme_*`) and 28 farmer items (`ditem_*`: 14 hats, 7 face extras, 7 hair colours), three new items a day. Anything the player already owns is skipped and the next one in the rotation takes its place, so nobody is offered the same look twice (`DAILY_ITEM_SLOTS` and `pickDaily` in `js/data.js`). Anything bought is kept forever and comes back with Restore purchases.
@@ -110,7 +119,7 @@ Every day at 00:00 AEST (UTC+10, all year) the shop swaps in one farm theme (A$4
 - **Holiday themes** skip the rotation and go on sale from 14 days before their real date until the end of the day after it (AEST): `dtheme_lunar` for Lunar New Year (dates listed to 2050 in `js/data.js`; extend the table after that) and `dtheme_solstice` for the Australian winter solstice (21 June). They show with the seasonal packs.
 - The game uses RevenueCat's server time (`customerInfo.requestDate`) for the rotation once the shop is online, and checks the offer again right before payment, so changing the phone's clock doesn't unlock other days' items.
 - Every theme and cosmetic is made for all ages: friendly animals, nothing scary or violent, and no brand names (Shark Splash, Dino Days, Lunar New Year, Sweet Treats).
-- **Setup:** all 73 products (coin packs, seasonal packs, themes, outfits, items and the daily shop) are created by the *Play products* GitHub Action (section 1). Keep every product active all year; the game decides what shows. Create one RevenueCat entitlement per cosmetic with the same ID (60); `node tools/products.mjs` lists them.
+- **Setup:** all 74 products (coin packs, seasonal packs, themes, outfits, items, the daily shop and Pro Farmer) are created by the *Play products* GitHub Action (section 1). Keep every product active all year; the game decides what shows. Create one RevenueCat entitlement per non-consumable (cosmetics, Starter Pack, Pro Farmer) with the same ID (61); `node tools/products.mjs` lists them.
 
 ## Rewarded ads (all optional, all share the 10-a-day cap)
 

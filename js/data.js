@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=56';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=57';
 
 export const GAME = {
   name: 'Spudillion',
@@ -98,6 +98,9 @@ export const SKILLS = [
   { id: 'L2', b: 'legend', name: 'Legendary Tools',  desc: 'All tools x1.05 per level',          max: Infinity, base: 15, growth: 1.05, replant: true },
   { id: 'L3', b: 'legend', name: 'Legendary Basket', desc: 'Basket size x1.05 per level',        max: Infinity, base: 15, growth: 1.05, replant: true },
   { id: 'L4', b: 'legend', name: 'Legendary Market', desc: 'Cash per potato x1.05 per level',    max: Infinity, base: 15, growth: 1.05, replant: true },
+  // Master skills: open after 25 Replants, for players deep in the game
+  { id: 'M1', b: 'legend', name: 'Grand Harvest',  desc: 'Cash per potato x1.1 per level',     max: 10, base: 150, growth: 1.3, replant: 25 },
+  { id: 'M2', b: 'legend', name: 'Bumper Crops',   desc: 'All tools x1.1 per level',           max: 10, base: 150, growth: 1.3, replant: 25 },
   { id: 'L5', b: 'legend', name: 'Farm Manager', desc: 'Buys upgrades and tools for you (switch it on or off in Upgrades)', max: 1, base: 100, growth: 1, replant: true },
   { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% Skill Coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
   { id: 'f5', b: 'luck',  name: 'Long Nap',        desc: '+1 hour of away time (8 hours to start)', max: 16, base: 3, growth: 1.3, req: 'f3' },
@@ -332,9 +335,17 @@ export const SHOP = {
   skipHours: 2,     // time-skip ad: this many hours of earnings straight away
   boost: { mult: 2, hours: 4, maxHours: 8 }, // ad: double cash for 4 hours (stacks to 8)
   rushAdSec: 60,    // ad: add 60 s to a Golden Rush, once per rush
+  // boosts bought with Skill Coins and kept until the player uses them (Shop > Coins)
+  coinBoosts: [
+    { id: 'market', name: 'Market Rush', coins: 15, mult: 3, mins: 30, maxMins: 120 },  // cash per potato x3, adds to the ad boost
+    { id: 'warp', name: 'Time Warp', coins: 25, hours: 2 },                               // 2 hours of earnings now
+  ],
+  // one purchase: ad rewards without watching (the same daily limit), and time away earns double
+  pro: { id: 'pro_farmer', name: 'Pro Farmer', desc: 'Ad rewards straight away without watching the ad, and time away earns double.', grants: [], price: 'A$7.99', awayMult: 2 },
 };
 export const firstId = (packId) => packId + '_first';
-export const COSMETIC_PRODUCTS = [...SHOP.seasons, ...SHOP.themes, ...SHOP.outfits, ...SHOP.items, ...DAILY_THEMES, ...DAILY_ITEMS, SHOP.starter];
+// (Pro Farmer gives no looks but is kept forever like them, so it lives in the same list)
+export const COSMETIC_PRODUCTS = [...SHOP.seasons, ...SHOP.themes, ...SHOP.outfits, ...SHOP.items, ...DAILY_THEMES, ...DAILY_ITEMS, SHOP.starter, SHOP.pro];
 
 // ---- When seasonal packs are on sale (AEST): from 14 days before the holiday to its end ----
 // Returns { start, end } in ms for the window that is open at `now` or the next one to open.
