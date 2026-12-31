@@ -1,33 +1,33 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost } from './data.js?v=61';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost } from './data.js?v=62';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
   startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, marketLeft,
   startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, awayCap,
-} from './state.js?v=61';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } from './sprites.js?v=61';
-import { dayPhase, drawDayNight } from './daynight.js?v=61';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=61';
-import { startTitle, stopTitle } from './title.js?v=61';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=61';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=61';
-import { initAlerts } from './alerts.js?v=61';
-import { celebrate, countUp, setCoinLanding, trophy, soilPuff, stepDigFx, drawDigFx, shakeOffset } from './fx.js?v=61';
+} from './state.js?v=62';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } from './sprites.js?v=62';
+import { dayPhase, drawDayNight } from './daynight.js?v=62';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=62';
+import { startTitle, stopTitle } from './title.js?v=62';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=62';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=62';
+import { initAlerts } from './alerts.js?v=62';
+import { celebrate, countUp, setCoinLanding, trophy, soilPuff, stepDigFx, drawDigFx, shakeOffset } from './fx.js?v=62';
 setCoinLanding(() => sfx.land());
-import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js?v=61';
-import { gameNames } from './names.js?v=61';
-import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=61';
-import { px, hydrateIcons } from './icons.js?v=61';
-import { sfx, unlockAudio, suspendAudio, resumeAudio, setMusicMood, ambient, setRain } from './audio.js?v=61';
-import { isNative, initNative, buzz, askForReview } from './native.js?v=61';
-import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=61';
-import { initCloud, uploadNow } from './cloud.js?v=61';
-import { scheduleReminders, cancelReminders } from './notify.js?v=61';
-import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=61';
-import { submitScore } from './leaderboard.js?v=61';
-import { numberInWords, fmt, fmtTime, clamp, dayKey } from './util.js?v=61';
-import { initCommune, coTick, endVisit, coPanelOpen, toggle as toggleCo } from './coui.js?v=61';
-import { frenzyLeft } from './commune.js?v=61';
+import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js?v=62';
+import { gameNames } from './names.js?v=62';
+import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=62';
+import { px, hydrateIcons } from './icons.js?v=62';
+import { sfx, unlockAudio, suspendAudio, resumeAudio, setMusicMood, ambient, setRain } from './audio.js?v=62';
+import { isNative, initNative, buzz, askForReview } from './native.js?v=62';
+import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=62';
+import { initCloud, uploadNow } from './cloud.js?v=62';
+import { scheduleReminders, cancelReminders } from './notify.js?v=62';
+import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=62';
+import { submitScore } from './leaderboard.js?v=62';
+import { numberInWords, fmt, fmtTime, clamp, dayKey } from './util.js?v=62';
+import { initCommune, coTick, endVisit, coPanelOpen, toggle as toggleCo } from './coui.js?v=62';
+import { frenzyLeft } from './commune.js?v=62';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -232,7 +232,7 @@ function renderFarm() {
   if (s.settings.daynight !== false) {
     const ph = dayPhase();
     if (lightsKey !== bgKey) { lightsKey = bgKey; lights = houseLights(house[0], house[1]); }
-    drawDayNight(ctx, time, ph, lights, bounds);
+    drawDayNight(ctx, time, ph, lights, bounds, (c) => drawFarmer(c));
   }
 
   // effects
@@ -321,18 +321,19 @@ function drawGolden(p, life) {
   for (const [dx, dy] of [[-7, -5], [6, -6], [7, 3], [-6, 4]].filter((_, i) => i !== k)) R('#ffffff', x + dx, y + dy, 1, 1);
 }
 
-function drawFarmer() {
+// c: where to draw (the farm, or the night-light layer, which uses the shape to keep windows behind the farmer)
+function drawFarmer(c = ctx) {
   const s = G.s;
   if (G.visit) {
-    const fx = HOME.x - 8, fy = 36, tx = DOOR.x - 8, ty = 28, TRIP = 5, REST = 3, c = time % (TRIP + REST);
-    if (c < TRIP) {
-      const p = c / TRIP, out = p < 0.5, k = out ? p * 2 : (p - 0.5) * 2, facing = out ? 1 : -1;
+    const fx = HOME.x - 8, fy = 36, tx = DOOR.x - 8, ty = 28, TRIP = 5, REST = 3, cyc = time % (TRIP + REST);
+    if (cyc < TRIP) {
+      const p = cyc / TRIP, out = p < 0.5, k = out ? p * 2 : (p - 0.5) * 2, facing = out ? 1 : -1;
       const x = out ? fx + (tx - fx) * k : tx + (fx - tx) * k, y = out ? fy + (ty - fy) * k : ty + (fy - ty) * k;
-      drawPet(ctx, s.look.pet, x - facing * 11, y + 24, time * 1.6, facing);
-      drawPlayer(ctx, s.look, x, y, { frame: Math.floor(time * 8) % 4, carry: out ? 0.6 : 0, facing });
+      drawPet(c, s.look.pet, x - facing * 11, y + 24, time * 1.6, facing);
+      drawPlayer(c, s.look, x, y, { frame: Math.floor(time * 8) % 4, carry: out ? 0.6 : 0, facing });
     } else {
-      drawPet(ctx, s.look.pet, fx - 11, fy + 24, time * 0.5, 1);
-      drawPlayer(ctx, s.look, fx, fy, { frame: 0, carry: (c - TRIP) / REST * 0.6, facing: 1 });
+      drawPet(c, s.look.pet, fx - 11, fy + 24, time * 0.5, 1);
+      drawPlayer(c, s.look, fx, fy, { frame: 0, carry: (cyc - TRIP) / REST * 0.6, facing: 1 });
     }
     return;
   }
@@ -343,13 +344,13 @@ function drawFarmer() {
     const out = p < 0.5, k = out ? p * 2 : (p - 0.5) * 2;
     const x = out ? fx + (tx - fx) * k : tx + (fx - tx) * k, y = out ? fy + (ty - fy) * k : ty + (fy - ty) * k;
     const facing = out ? 1 : -1;
-    drawTrail(ctx, s.look.trail, x + 8, y + 23, time);
-    drawPet(ctx, s.look.pet, x - facing * 11, y + 24, time * 1.6, facing);
-    drawPlayer(ctx, s.look, x, y, { frame: Math.floor(time * 8) % 4, carry: out ? Math.max(0.01, carry || 0.3) : 0, facing });
+    drawTrail(c, s.look.trail, x + 8, y + 23, time);
+    drawPet(c, s.look.pet, x - facing * 11, y + 24, time * 1.6, facing);
+    drawPlayer(c, s.look, x, y, { frame: Math.floor(time * 8) % 4, carry: out ? Math.max(0.01, carry || 0.3) : 0, facing });
   } else {
-    drawTrail(ctx, s.look.trail, fx + 8, fy + 23, time);
-    drawPet(ctx, s.look.pet, fx - 11, fy + 24, time * 0.5, 1);
-    drawPlayer(ctx, s.look, fx, fy, { frame: 0, carry, facing: 1, dig: digT });
+    drawTrail(c, s.look.trail, fx + 8, fy + 23, time);
+    drawPet(c, s.look.pet, fx - 11, fy + 24, time * 0.5, 1);
+    drawPlayer(c, s.look, fx, fy, { frame: 0, carry, facing: 1, dig: digT });
   }
 }
 
@@ -852,7 +853,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '61';
+const BUILD = '62';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }
