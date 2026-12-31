@@ -1,9 +1,9 @@
 // Headless economy check: a simple bot plays and we print when each map unlocks.
 import assert from 'node:assert/strict';
-import * as D from '../js/data.js?v=57';
-import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=57';
-import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=57';
-import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN, cleanHouse, resetSave, buyCoinBoost, useCoinBoost, marketLeft } from '../js/state.js?v=57';
+import * as D from '../js/data.js?v=58';
+import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=58';
+import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=58';
+import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN, cleanHouse, resetSave, buyCoinBoost, useCoinBoost, marketLeft } from '../js/state.js?v=58';
 
 // data sanity
 for (let i = 0; i < 300; i++) {
@@ -15,7 +15,7 @@ assert.notEqual(D.mapDef(40).name, D.mapDef(41).name);
 // every look option is either free or in the unlock list exactly once
 const keys = new Set();
 for (const slot of Object.keys(D.SLOT_KEY)) D.LOOK_OPTS[slot].forEach((o, i) => keys.add(D.lookKey(slot, typeof D.DEFAULT_LOOK[slot] === 'number' ? i : o)));
-for (const k of keys) assert.equal([D.FREE_KEYS.has(k), D.UNLOCKS.some((u) => u.key === k), D.PREMIUM.has(k), !!D.prestigeFor(...k.split(':'))].filter(Boolean).length, 1, `exactly one way to get ${k}`);
+for (const k of keys) assert.equal([D.FREE_KEYS.has(k), D.UNLOCKS.some((u) => u.key === k), D.PREMIUM.has(k), !!D.prestigeFor(...k.split(':')), D.CO_OUTFITS.some((o) => k === 'outfit:' + o.id)].filter(Boolean).length, 1, `exactly one way to get ${k}`);
 assert.equal(D.PRESTIGE_ITEMS.length, 100); assert.equal(new Set(D.PRESTIGE_ITEMS.map((i) => i.slot + i.val)).size, 100, '100 different prestige rewards');
 for (const k of D.PREMIUM.keys()) assert.equal(D.unlockAt(...k.split(':')), Infinity, `${k} is shop-only`);
 assert.equal(new Set(D.UNLOCKS.map((u) => u.key)).size, D.UNLOCKS.length, 'no duplicate unlocks');
@@ -345,7 +345,7 @@ console.log('map', G.s.map, 'unlockedMax', G.s.unlockedMax, 'total', Math.round(
 
 // Long Nap (away time), the time-skip ad and the "Next goal" bar
 {
-  const S = await import('../js/state.js?v=57');
+  const S = await import('../js/state.js?v=58');
   G.s = newState(); recalc();
   assert.equal(S.awayCap(), 8 * 3600);
   G.s.skills.f5 = 16; assert.equal(S.awayCap(), 24 * 3600, 'Long Nap reaches 24 hours');

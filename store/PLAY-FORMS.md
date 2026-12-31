@@ -54,7 +54,7 @@ Expected result: **Everyone / PEGI 3 / USK 0**, with the "In-app purchases" noti
 - Does your app collect or share any of the required user data types? **Yes**
 - Is all of the user data collected by your app encrypted in transit? **Yes** (every SDK uses HTTPS)
 - Do you provide a way for users to request that their data is deleted? **Yes**. Players email support@bustedpluggerstudios.com, as the privacy policy explains. Game progress can also be deleted in the game (Settings → Reset all progress), and cloud saves from the player's Play Games profile.
-- There are no accounts, so no account-deletion web link is needed.
+- **Account deletion** (accounts are created in the app when a player joins a Commune): in the app, Settings → Danger zone → Delete online account. Web link for the form: `https://bustedpluggerstudios.com/spudillion/help.html#delete-account` (it explains the in-app steps and the email option). Data deleted: everything in Firebase for that account. Nothing is kept, except Google's own backups and logs for up to 30 days.
 
 **Data types.** Declare these and leave every other type unticked. "Shared" means sent to a third party that uses it for its own purposes (the ads SDK). Data handled only by a service provider on the studio's behalf (RevenueCat, Play Games saves) counts as **collected, not shared**.
 
@@ -64,8 +64,12 @@ Expected result: **Everyone / PEGI 3 / USK 0**, with the "In-app purchases" noti
 | App activity → **App interactions** | Yes | Yes | Users can choose | Advertising or marketing, Analytics, Fraud prevention | AdMob |
 | App activity → **Other user-generated content** (the farmer name and game progress in a cloud save) | Yes | No | Users can choose (cloud saves are optional) | App functionality | Play Games Saved Games |
 | App info and performance → **Diagnostics** | Yes | Yes | Users can choose | Analytics, Fraud prevention, App functionality | AdMob, Play Games |
-| Device or other IDs | Yes | Yes | Users can choose | Advertising or marketing, Fraud prevention, App functionality | AdMob (app set ID); RevenueCat (random app user ID, not shared) |
+| Device or other IDs | Yes | Yes | Users can choose | Advertising or marketing, Fraud prevention, App functionality | AdMob (app set ID); RevenueCat (random app user ID, not shared); Google Firebase (account ID, only for players who join a Commune, not shared) |
+| App activity → **Other actions** (Commune: the week's count, boosts sent, votes, team) | Yes | No | Users can choose (only players who join a Commune) | App functionality, Fraud prevention, security and compliance | Google Firebase (Firestore, Cloud Functions) |
+| App activity → **Other user-generated content** (Commune: the generated public name and the farmer or rooster's look shown to team members) | Yes | No | Users can choose | App functionality | Google Firebase |
 | Financial info → **Purchase history** | Yes | No | Users can choose (purchases are optional) | App functionality | RevenueCat (purchase verification) |
+
+**Communes (online teams).** Only players who tap Join send anything. Firebase Authentication gives the account an ID (linked to the Play Games player ID if the player is signed in). Firestore holds the team data for two weeks, and accounts unused for 8 weeks are deleted. There is no chat and no typed text. The public name is made from a word list. Firebase is a service provider working for the studio, so this data is **collected, not shared**. Before submitting, set the Firestore region to Australia (`australia-southeast1`), and check [Firebase's data disclosure guide](https://firebase.google.com/docs/android/play-data-disclosure).
 
 - Is the data processed ephemerally? Answer **No** for each type. That's the cautious answer, since the SDKs may keep it.
 - Not declared, and why:

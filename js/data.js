@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=57';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=58';
 
 export const GAME = {
   name: 'Spudillion',
@@ -66,9 +66,12 @@ export const UPGRADES = [
   { id: 'conveyor', kind: 'haul', name: 'Storehouse Chute', desc: '-15% trip time',             base: 500,  growth: 2.5,  max: 10 },
   { id: 'hauler',   kind: 'haul', name: 'Hired Hauler',     desc: 'Hauls automatically when the basket is full', base: 1500, growth: 1, max: 1 },
 ];
-export const upgCost = (u, lvl) => Math.ceil(u.base * Math.pow(u.growth, lvl));
-export const toolCost = (t, n) => Math.ceil(t.base * Math.pow(t.growth, n));
-export const tuneCost = (t, lvl) => Math.ceil(t.base * 40 * Math.pow(6, lvl));
+// Hybridisation "Thrifty farmer" lowers every cash price a little (state.js sets it in recalc)
+let priceMult = 1;
+export function setPriceMult(m) { priceMult = m > 0 && m <= 1 ? m : 1; }
+export const upgCost = (u, lvl) => Math.ceil(u.base * Math.pow(u.growth, lvl) * priceMult);
+export const toolCost = (t, n) => Math.ceil(t.base * Math.pow(t.growth, n) * priceMult);
+export const tuneCost = (t, lvl) => Math.ceil(t.base * 40 * Math.pow(6, lvl) * priceMult);
 
 // ---- Skill tree (coins from hidden coins and daily challenges) ----
 export const BRANCHES = [
@@ -218,7 +221,7 @@ export function unlockName(key) {
     case 'pattern': return `${cap(v)} shirt`;
     case 'length': return 'Short overalls';
     case 'extra': return { scarf: 'Scarf', glasses: 'Glasses', freckles: 'Freckles', shades: 'Sunglasses', eyepatch: 'Eye patch', ...DAILY_EXTRA_NAMES }[v];
-    case 'outfit': return { astronaut: 'Astronaut outfit', knight: 'Knight armour', beekeeper: 'Beekeeper suit', santa: 'Santa suit', bunny: 'Easter bunny suit', witch: 'Witch costume', beach: 'Beach outfit' }[v];
+    case 'outfit': return { astronaut: 'Astronaut outfit', knight: 'Knight armour', beekeeper: 'Beekeeper suit', santa: 'Santa suit', bunny: 'Easter bunny suit', witch: 'Witch costume', beach: 'Beach outfit', champion: 'Champion outfit', legend: 'Legend outfit' }[v];
     case 'theme': return { christmas: 'Snowy Christmas farm', easter: 'Easter egg farm', halloween: 'Halloween farm', summer: 'Summer sunflower farm', space: 'Space Farm', castle: 'Castle Farm', bees: 'Bee Farm', ...Object.fromEntries(DAILY_THEMES.map((t) => [t.theme, t.name])) }[v];
     default: return key;
   }
@@ -532,3 +535,50 @@ export const WEATHER = {
 export const WEATHER_TIMING = { every: [480, 900], lasts: 120 };
 export const MERCHANT = { every: [600, 1200], stays: 60, boostMult: 3, boostSec: 180, cashShare: 0.1, coinPrice: 5, coinCashMin: 60 };
 
+
+// ---- Communes: 4 to 6 players pick a shared weekly potato goal on a fresh Commune farm ----
+// Opens on farm 5. Each player's Commune farm starts at farm 1 every week and can go to farm 100, with
+// the player's skills and Hybridisations working on it (Seed Potatoes from Replant do not: they stay on
+// the home farm). The group wins when all its potatoes together reach the target.
+export const CO = {
+  unlockMap: 4,            // map index reached before the Commune opens (farm 5)
+  minMembers: 4, maxMembers: 6,
+  maxLevel: 99,            // farms 1..100 (map index 0..99)
+  target: 1.1e25,          // potatoes the whole group needs in a week: 5 casual players' week (12 min a day, test/commune-sim.mjs)
+  shareCap: 0.4,           // one player's potatoes count up to 40% of the target, so it takes at least three players
+  voteAfterDays: 2,        // votes open on day 3 of the week
+  freePerDay: 1, paidPerDay: 5,
+};
+// Boosts players send each other (bought with Skill Coins; one free Dig Frenzy a day)
+export const CO_BOOSTS = [
+  { id: 'frenzy', name: 'Dig Frenzy', coins: 10, mult: 2, mins: 30 },
+  { id: 'sack', name: 'Potato Sack', coins: 20, hours: 1 },
+];
+// Hybridisation: one pick per weekly win, each up to 10 picks. None of them touch Skill Coins.
+export const HYBRID = [
+  { id: 'value', name: 'Potato value', per: 0.025, desc: 'Potatoes sell for 2.5% more' },
+  { id: 'hand', name: 'Strong roots', per: 0.025, desc: 'Hand digging finds 2.5% more' },
+  { id: 'tools', name: 'Hardy tools', per: 0.025, desc: 'Tools dig 2.5% more' },
+  { id: 'basket', name: 'Deep baskets', per: 0.025, desc: 'Baskets hold 2.5% more' },
+  { id: 'price', name: 'Thrifty farmer', per: 0.025, desc: 'Upgrades and tools cost 2.5% less' },
+  { id: 'away', name: 'Night shift', per: 0.05, desc: 'Time away earns 5% more' },
+];
+export const HYBRID_MAX = 10;
+// Full outfits for 25 and 50 weekly wins
+export const CO_OUTFITS = [
+  { wins: 25, id: 'champion', name: 'Champion outfit' },
+  { wins: 50, id: 'legend', name: 'Legend outfit' },
+];
+LOOK_OPTS.outfit.push('champion', 'legend');
+// Names other players see. Never typed in, so nothing unkind can show up in someone else's game.
+export const CO_ADJ = ['Sunny', 'Plucky', 'Brave', 'Jolly', 'Muddy', 'Golden', 'Rosy', 'Clever', 'Happy', 'Lucky', 'Merry', 'Swift', 'Quiet', 'Bold', 'Cozy', 'Dusty'];
+export const CO_NAMES = ['Tater', 'Spud', 'Pip', 'Russet', 'Nugget', 'Biscuit', 'Maple', 'Sprout', 'Clover', 'Pickles', 'Barley', 'Turnip', 'Hazel', 'Rusty', 'Olive', 'Parsley', 'Fennel', 'Pebble', 'Willow', 'Bramble'];
+export const CO_GROUP = ['Patch', 'Field', 'Furrow', 'Plot', 'Acre', 'Harvest'];
+// Weeks run Monday to Sunday, Australian Eastern time (like the daily challenges)
+export const weekOf = (now = Date.now()) => Math.floor((aestDay(now) + 3) / 7);
+// (aestDay counts from 1 Jan 2026, a Thursday, so day + 3 lines weeks up with Mondays)
+export const weekStart = (w) => Date.UTC(2026, 0, 1) + (w * 7 - 3) * 86400e3 - 10 * 3600e3;
+// Stage 1 members: potatoes a week on the Commune farm for each play style, and how a week's potatoes
+// build up day by day (share of the week by the end of day 0..7). From test/commune-sim.mjs.
+export const CO_PROFILES = { idle: 7e17, casual: 2.2e24, regular: 9.4e24, hardcore: 9.6e25 };
+export const CO_CURVE = [0, 0.01, 0.06, 0.18, 0.33, 0.55, 0.78, 1];

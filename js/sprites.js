@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=57';
-import { rng } from './util.js?v=57';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=58';
+import { rng } from './util.js?v=58';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -351,6 +351,9 @@ const OUTFITS = {
   bunny:     { main: '#f8f4f6', dark: '#d8c8d0', legs: '#f8f4f6', shoes: '#f8f4f6', hands: '#f8f4f6' },
   witch:     { main: '#3a2858', dark: '#24183a', legs: '#3a2858', shoes: '#1a1a24', hands: null, robe: true },
   beach:     { main: '#20b0b0', dark: '#168888', legs: null, shoes: '#ff6a3a', hands: null, shorts: '#e0c080' },
+  // won in Communes (25 and 50 weekly wins)
+  champion:  { main: '#2e7a3a', dark: '#1e5a2a', legs: '#e8d8a8', shoes: '#6a4020', hands: null },
+  legend:    { main: '#5a2a8a', dark: '#3e1a62', legs: '#5a2a8a', shoes: '#ffd84a', hands: null, robe: true },
 };
 function drawOutfitBody(R, id, { tx, tw, ax, legs, skin }) {
   const o = OUTFITS[id];
@@ -384,6 +387,12 @@ function drawOutfitBody(R, id, { tx, tw, ax, legs, skin }) {
       R('#ffd0dc', 6, 13, 4, 4); R('#d8c8d0', 4, 19, 8, 1); break;
     case 'witch':
       R('#8a4ad0', tx, 15, tw, 1); R('#ffd84a', 7, 15, 2, 1); R('#24183a', tx, 12, tw, 1); break;
+    case 'champion':
+      for (let i = 0; i < 6; i++) R('#ffd84a', tx + i, 12 + i, 1, 1);
+      R('#e8d8a8', tx, 17, tw, 1); R('#ffd84a', 9, 13, 2, 2); R('#c8962a', 10, 14, 1, 1); break;
+    case 'legend':
+      R('#f4f0e6', tx, 12, tw, 1); R('#f4f0e6', tx, 17, tw, 1); R('#222222', tx + 1, 12, 1, 1); R('#222222', tx + tw - 2, 17, 1, 1);
+      R('#ffd84a', 7, 13, 2, 1); R('#ffd84a', 7, 15, 2, 1); R('#f4f0e6', 3, 21, 10, 1); break;
     case 'beach':
       for (const [x, y, col] of [[tx, 13, '#ff6a9a'], [tx + 3, 15, '#ffd84a'], [tx + tw - 2, 13, '#ff6a9a'], [ax[0], 14, '#ffd84a'], [ax[1] + 1, 13, '#ff6a9a'], [tx + 2, 13, '#ffffff']]) R(col, x, y, 1, 1);
       R('#168888', 7, 12, 2, 1); R('#c8a060', 7, 18, 2, 2); break;
@@ -421,6 +430,12 @@ function drawOutfitHead(R, id, { skin }) {
       R(h, 4, 1, 8, 2); R(h, 5, -1, 6, 2); R(h, 6, -3, 4, 2); R(h, 7, -4, 3, 1); R(h, 8, -5, 3, 1); R(h, 10, -6, 2, 1);
       R('#8a4ad0', 4, 2, 8, 1); R('#ffd84a', 7, 2, 2, 1); break;
     }
+    case 'champion':
+      R('#3a8a2a', 3, 1, 2, 2); R('#6ac04a', 4, 0, 3, 1); R('#3a8a2a', 7, -1, 2, 1); R('#6ac04a', 9, 0, 3, 1); R('#3a8a2a', 11, 1, 2, 2);
+      R('#ffd84a', 8, -1, 1, 1); R('#ffd84a', 4, 1, 1, 1); R('#ffd84a', 11, 1, 1, 1); break;
+    case 'legend':
+      R('#ffd84a', 4, 0, 8, 2); R('#ffd84a', 4, -2, 1, 2); R('#ffd84a', 7, -3, 2, 3); R('#ffd84a', 11, -2, 1, 2); R('#c8962a', 4, 1, 8, 1);
+      R('#d03030', 7, 0, 2, 1); R('#3a70b0', 5, 0, 1, 1); R('#3a70b0', 10, 0, 1, 1); break;
     case 'beach':
       R('#f0e070', 4, -1, 8, 4); R('#d8c858', 2, 3, 12, 1); R('#ff6a3a', 4, 2, 8, 1);
       R('#111111', 4, 7, 3, 2); R('#111111', 9, 7, 3, 2); R('#111111', 7, 7, 2, 1); R('#5a6a8a', 4, 7, 1, 1); R('#5a6a8a', 9, 7, 1, 1); break;

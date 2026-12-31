@@ -1,6 +1,6 @@
 // Pixel-art UI icons, drawn from text maps and given the same dark outline as the farmer.
 // Each map character is a palette colour; '.' is transparent.
-import { drawPlayer, drawIcon } from './sprites.js?v=57';
+import { drawPlayer, drawIcon } from './sprites.js?v=58';
 
 const PAL = {
   w: '#ffffff', c: '#f6e0b0', D: '#c8a878', y: '#ffd84a', Y: '#c8962a', o: '#e8a040', g: '#6cc84a', G: '#2e8a2a',
@@ -35,6 +35,7 @@ const MAPS = {
   house: ['.....rr.....', '...rrrrrr...', '.rrrrrrrrrr.', 'rrrrrrrrrrrr', '.bbbbbbbbbb.', '.bllbbbBBbb.', '.bllbbbBBbb.', '.bbbbbbBBbb.'],
   star: ['....y....', '....y....', '...yyy...', 'yyyyyyyyy', '.yyyyyyy.', '..yyyyy..', '.yyy.yyy.', '.yy...yy.'],
   check: ['.......g', '......gg', '.....gg.', 'g...gg..', 'gg.gg...', '.ggg....', '..g.....'],
+  commune: ['..g.....g...', '.ggg...ggg..', '.pPpp.pPpp..', 'ppppppppppp.', 'pPpppppPppp.', 'ppppppppppp.', '.ppppppppp..'],
   walk: ['....ff....', '....ff....', '...rrrr...', '..r.rr.r..', '....LL....', '...L..L...', '..L....L..'],
 };
 

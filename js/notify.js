@@ -2,8 +2,8 @@
 // They are scheduled on the phone itself when the game goes to the background and cancelled when it comes back:
 // nothing is sent to a server and no data leaves the phone. At most two are waiting at any time, and none
 // arrive at night (21:00-8:00 local time moves them to 8:00).
-import { isNative } from './native.js?v=57';
-import { t } from './i18n.js?v=57';
+import { isNative } from './native.js?v=58';
+import { t } from './i18n.js?v=58';
 
 const LN = () => (isNative && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) || null;
 export const notifyAvailable = () => !!LN();

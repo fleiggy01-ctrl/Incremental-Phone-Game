@@ -562,3 +562,33 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
 #goalbar #goalfill { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--gold); }
 .row .btns { display: flex; gap: 6px; flex: none; }
 .row .btns .buy { min-width: 64px; }
+
+/* ---------- Commune: the button at the left of the farm bar and the panel that slides down under it ---------- */
+#cobtn { flex: none; width: 34px; height: 26px; display: grid; place-items: center; background: var(--wood-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); padding: 0; }
+#cobtn .px { width: 22px; height: 22px; }
+#cobtn.on { background: var(--parch-l); }
+#copanel { flex: none; max-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--parch); padding: 0 8px; transition: max-height .25s ease, padding .25s ease; box-shadow: inset 0 -3px 0 var(--outline); color: var(--ink); }
+#copanel.open { max-height: 44vh; padding: 6px 8px 8px; }
+#copanel .cohead { display: flex; align-items: baseline; gap: 8px; position: sticky; top: -6px; background: var(--parch); padding: 4px 0; z-index: 1; }
+#copanel .cohead b { font-size: 17px; }
+#copanel .cohead small { color: var(--ink-dim); flex: 1; }
+#copanel .cox { margin-left: auto; width: 30px; height: 30px; background: var(--wood-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); display: grid; place-items: center; }
+#copanel .big { width: 100%; margin: 6px 0; font-size: 17px; padding: 10px; }
+#copanel .cogoal .bar { height: 22px; margin: 4px 0; }
+#copanel .cogoal .bar em { font-size: 13px; line-height: 21px; }
+#copanel .row { padding: 4px 6px; margin-bottom: 4px; }
+#copanel .row canvas.pv { width: 34px; height: 51px; image-rendering: pixelated; flex: none; }
+#copanel .row.mine { background: var(--parch-l); box-shadow: inset 0 0 0 3px var(--gold, #ffd84a); }
+#copanel .who { font-weight: 800; }
+#copanel .btns { display: flex; flex-direction: row; gap: 4px; flex: none; flex-wrap: nowrap; align-items: center; margin: 0; }
+#copanel .btns .buy, #copanel .row > .buy { flex: none; min-width: 0; margin: 0; padding: 6px 8px 7px; font-size: 12px; line-height: 1.1; }
+#copanel .chip { margin: 6px 0; }
+#copanel .dnalist { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+/* the Commune farm: the farm bar turns blue so it is clear which farm this is */
+#app.cofarm #mapbar { background: rgba(40, 90, 160, .55); }
+/* visiting another member's farm */
+#visitbar { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 3; display: flex; align-items: center; gap: 8px; background: rgba(42, 26, 16, .88); color: var(--cream); clip-path: var(--notch); padding: 6px 8px; font-weight: 800; }
+#visitbar span { flex: 1; }
+#visitbar button { background: var(--green); color: var(--cream); clip-path: var(--notch); padding: 6px 14px; font-weight: 800; text-shadow: 1px 1px 0 var(--outline); }
+#app.visiting #haul, #app.visiting #goalbar { visibility: hidden; }
+@media (orientation: landscape) and (max-height: 560px) { #copanel.open { max-height: 50vh; } }
