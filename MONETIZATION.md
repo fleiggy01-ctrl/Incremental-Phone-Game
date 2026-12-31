@@ -49,11 +49,22 @@ and in RevenueCat's records for that install.
 
 ## 1. Google Play Console
 
-Products can only be created after a build with the billing permission has been uploaded (any testing track).
-1. Upload the signed `.aab` to **Internal testing**.
-2. **Monetize → Products → In-app products**: create each product above with the exact ID, set the
-   Australian price, and let Play convert other countries (or set them yourself). Activate each one.
-3. **Setup → License testing**: add your Google account so test purchases are free.
+Play Console stopped importing products from CSV files in May 2025, so `tools/play-products.mjs` creates every
+product through the Google Play Developer API: title, description, the AUD price for Australia and Google's own local
+price for every other country, then puts it on sale. Running it again updates them.
+1. Upload the signed `.aab` to **Internal testing** (Play won't accept products before a build with billing), and set
+   up the payments profile.
+2. **A service account** (one time, can be shared with Eggstillion): in Google Cloud Console, turn on the
+   *Google Play Android Developer API*, then *IAM and admin > Service accounts > Create service account* (no roles
+   needed) and *Keys > Add key > JSON*. A key file downloads.
+3. **Give it access:** Play Console > *Users and permissions > Invite new user*, paste the service account's email,
+   and give it the Spudillion app with **Manage store presence**.
+4. **Store the key in GitHub, not anywhere else:** this repository > *Settings > Secrets and variables > Actions >
+   New repository secret*, name `PLAY_SERVICE_ACCOUNT_JSON`, paste the whole key file.
+5. **Create the products:** *Actions > Play products > Run workflow*. Run it once with *apply* off to see the list,
+   then again with *apply* on (empty product box = all 73). On a computer: `node tools/play-products.mjs --apply`
+   with the key in `PLAY_SERVICE_ACCOUNT_FILE`. Keep every product active all year; the game decides what shows.
+6. **Setup → License testing**: add your Google account so test purchases are free.
 
 ## 2. RevenueCat
 
@@ -99,7 +110,7 @@ Every day at 00:00 AEST (UTC+10, all year) the shop swaps in one farm theme (A$4
 - **Holiday themes** skip the rotation and go on sale from 14 days before their real date until the end of the day after it (AEST): `dtheme_lunar` for Lunar New Year (dates listed to 2050 in `js/data.js`; extend the table after that) and `dtheme_solstice` for the Australian winter solstice (21 June). They show with the seasonal packs.
 - The game uses RevenueCat's server time (`customerInfo.requestDate`) for the rotation once the shop is online, and checks the offer again right before payment, so changing the phone's clock doesn't unlock other days' items.
 - Every theme and cosmetic is made for all ages: friendly animals, nothing scary or violent, and no brand names (Shark Splash, Dino Days, Lunar New Year, Sweet Treats).
-- **Setup:** `node tools/products.mjs` writes `store/play-products.csv` with all 73 products (coin packs, seasonal packs, themes, outfits, items and the daily shop) for the Play Console's in-app product import. Keep every product active all year; the game decides what shows. Create one RevenueCat entitlement per cosmetic with the same ID (60). If the Play Console's import screen asks for a different layout, the CSV still has every ID, name and price to copy from.
+- **Setup:** all 73 products (coin packs, seasonal packs, themes, outfits, items and the daily shop) are created by the *Play products* GitHub Action (section 1). Keep every product active all year; the game decides what shows. Create one RevenueCat entitlement per cosmetic with the same ID (60); `node tools/products.mjs` lists them.
 
 ## Rewarded ads (all optional, all share the 10-a-day cap)
 
