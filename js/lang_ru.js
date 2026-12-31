@@ -1143,6 +1143,16 @@ export const LANG_RU = {
   "Watch an ad: {0} Skill Coins": "Смотреть рекламу: {0} монет навыков",
   "Only plays when you tap.": "Включается, только когда нажмёшь.",
   "Stacks up to {0} hours.": "Копится до {0} ч.",
+  "Reminders: on": "Напоминания: вкл.",
+  "Reminders: off": "Напоминания: выкл.",
+  "Reminders on: when your basket is full, and for your daily gift. Never at night.": "Напоминания включены: когда корзина полна и когда ждёт ежедневный подарок. Ночью — никогда.",
+  "Android did not allow notifications. You can allow them in your phone's settings.": "Android не разрешил уведомления. Ты можешь разрешить их в настройках телефона.",
+  "Your farm has been busy!": "Твоя ферма не сидит без дела!",
+  "Your tools have been digging for {0} hours. Come back and spend it.": "Твои орудия копают уже {0} ч. Возвращайся и трать.",
+  "Your basket is full": "Корзина полна",
+  "Your tools have stopped digging. Come back and haul it to the storehouse.": "Орудия перестали копать. Возвращайся и отвези корзину на склад.",
+  "Your daily gift is ready": "Ежедневный подарок готов",
+  "A new gift is waiting in the Daily tab.": "Новый подарок ждёт на вкладке «Сегодня».",
   _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {

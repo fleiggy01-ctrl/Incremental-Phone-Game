@@ -109,6 +109,9 @@ if (existsSync(new URL('android/app/src/main/res/', root))) {
     // adaptive layers (108dp canvas, launcher masks to the centre ~72dp): keep the potato inside the safe zone
     write(`android/app/src/main/res/mipmap-${d}/ic_launcher_foreground.png`, png(layer, (x, y) => potatoAt(x, y, layer * 0.62, layer / 2, layer * 0.53) || [0, 0, 0, 0]));
     write(`android/app/src/main/res/mipmap-${d}/ic_launcher_background.png`, png(layer, (x, y) => backgroundAt(x, y, layer)));
+    // notification icon (status bar): the potato's white silhouette on a transparent background, 24dp
+    const sb = Math.round(24 * k);
+    write(`android/app/src/main/res/drawable-${d}/ic_stat_icon.png`, png(sb, (x, y) => monoAt(x, y, sb, sb / 2, sb / 2)));
     // themed icon (Android 13+): one colour, the phone tints it. Only the shape counts, so the eyes,
     // mouth and cheeks are cut out to keep the face readable.
     write(`android/app/src/main/res/mipmap-${d}/ic_launcher_monochrome.png`, png(layer, (x, y) => monoAt(x, y, layer * 0.62, layer / 2, layer * 0.53)));

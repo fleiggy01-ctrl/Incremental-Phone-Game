@@ -60,4 +60,7 @@
     <!-- Privacy: the Google Mobile Ads SDK adds the advertising ID permission; remove it so ads
          can't read the device's advertising ID (ads are non-personalised anyway). -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+    <!-- Reminders (Settings > Reminders, off by default) don't need exact alarms: a few minutes late is fine,
+         and leaving this out keeps the app off Google Play's exact-alarm list. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 </manifest>

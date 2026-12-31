@@ -1143,6 +1143,16 @@ export const LANG_HI = {
   "Watch an ad: {0} Skill Coins": "विज्ञापन देखें: {0} हुनर सिक्के",
   "Only plays when you tap.": "सिर्फ़ आपके टैप करने पर चलता है।",
   "Stacks up to {0} hours.": "{0} घंटे तक जुड़ता है।",
+  "Reminders: on": "रिमाइंडर: चालू",
+  "Reminders: off": "रिमाइंडर: बंद",
+  "Reminders on: when your basket is full, and for your daily gift. Never at night.": "रिमाइंडर चालू: जब आपकी टोकरी भर जाए और रोज़ के तोहफ़े के लिए। रात में कभी नहीं।",
+  "Android did not allow notifications. You can allow them in your phone's settings.": "Android ने नोटिफ़िकेशन की अनुमति नहीं दी। आप इसे अपने फ़ोन की सेटिंग में दे सकते हैं।",
+  "Your farm has been busy!": "आपका फ़ार्म व्यस्त रहा!",
+  "Your tools have been digging for {0} hours. Come back and spend it.": "आपके औज़ार {0} घंटे से खोद रहे हैं। वापस आएँ और कमाई ख़र्च करें।",
+  "Your basket is full": "आपकी टोकरी भर गई",
+  "Your tools have stopped digging. Come back and haul it to the storehouse.": "आपके औज़ारों ने खोदना बंद कर दिया है। वापस आएँ और टोकरी को गोदाम तक ढोएँ।",
+  "Your daily gift is ready": "आपका रोज़ का तोहफ़ा तैयार है",
+  "A new gift is waiting in the Daily tab.": "रोज़ाना टैब में एक नया तोहफ़ा आपका इंतज़ार कर रहा है।",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },
