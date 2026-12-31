@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=63';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=65';
 
 export const GAME = {
   name: 'Spudillion',
@@ -383,6 +383,12 @@ export const ALL_PRODUCT_IDS = [...SHOP.coinPacks.flatMap((p) => [p.id, firstId(
 // A hand dig also turns up this many seconds of the tools' digging, so tapping keeps paying once the
 // tools are big (a dig is the hand's potatoes plus 0.2 s of tools: tapping 2 times a second adds 40%).
 export const TAP_TOOL_SEC = 0.2;
+// Skill Coins are also sold, so the free ones are kept in proportion (31 Dec playtest: heavy tappers
+// dug up 16,000 a month). Hidden coins pay Skill Coins up to TAP_COINS_PER_DAY a day; after that a hidden
+// coin pays TAP_COIN_CASH_MIN minutes of earnings instead. A daily challenge pays at most DAILY_MAX_COINS.
+export const TAP_COINS_PER_DAY = 20;
+export const TAP_COIN_CASH_MIN = 10;
+export const DAILY_MAX_COINS = 12;
 export const COIN_CHANCE = 0.01;
 export const coinValue = () => 1; // the same on every map
 // Golden potatoes: from farm 15, one sometimes sprouts; tapping it starts a Golden Rush.

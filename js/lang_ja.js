@@ -1318,6 +1318,7 @@ export const LANG_JA = {
   "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.": "農場 {0} に到達したので、<0>コミューン</0>に参加できるようになりました。ほかの農夫と組んで毎週のじゃがいも目標に挑み、農場にずっと効くボーナスを手に入れよう。",
   "Farm on the Commune farm for {0} more minutes this week to share the prize.": "賞品をもらうには、今週あと {0} 分コミューン農場で育てよう。",
   "You farmed on the Commune farm for less than {0} minutes, so there is no Hybridisation for you this time. Help out this week to share the next one!": "コミューン農場で育てた時間が {0} 分未満だったので、今回はハイブリッドはありません。今週は手伝って次をもらおう!",
+  "You found today's {0} hidden Skill Coins! Until tomorrow, a lucky find pays {1} minutes of earnings instead.": "今日の隠しスキルコイン {0} 枚をぜんぶ見つけた! 明日までは、ラッキーな発見で {1} 分ぶんの稼ぎがもらえます。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",

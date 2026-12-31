@@ -1,9 +1,9 @@
 // Headless economy check: a simple bot plays and we print when each map unlocks.
 import assert from 'node:assert/strict';
-import * as D from '../js/data.js?v=63';
-import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=63';
-import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=63';
-import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN, cleanHouse, resetSave, buyCoinBoost, useCoinBoost, marketLeft } from '../js/state.js?v=63';
+import * as D from '../js/data.js?v=65';
+import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=65';
+import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=65';
+import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN, cleanHouse, resetSave, buyCoinBoost, useCoinBoost, marketLeft } from '../js/state.js?v=65';
 
 // data sanity
 for (let i = 0; i < 300; i++) {
@@ -345,7 +345,7 @@ console.log('map', G.s.map, 'unlockedMax', G.s.unlockedMax, 'total', Math.round(
 
 // Long Nap (away time), the time-skip ad and the "Next goal" bar
 {
-  const S = await import('../js/state.js?v=63');
+  const S = await import('../js/state.js?v=65');
   G.s = newState(); recalc();
   assert.equal(S.awayCap(), 8 * 3600);
   G.s.skills.f5 = 16; assert.equal(S.awayCap(), 24 * 3600, 'Long Nap reaches 24 hours');
@@ -383,10 +383,17 @@ console.log('map', G.s.map, 'unlockedMax', G.s.unlockedMax, 'total', Math.round(
   assert.ok(tr.got >= G.st.toolRate * D.TAP_TOOL_SEC, 'a dig brings up some of the tools');
   G.haul = null; G.s = newState(); recalc(); G.s.carried = G.st.capacity; assert.equal(tap().r, 'full', 'before the Hired Hauler, a full basket still has to be hauled');
   // after Reset all progress, an older cloud save is not brought back
-  { const Cl = await import('../js/cloud.js?v=63'); G.s = newState(); G.s.resetAt = Date.now(); G.s.seenIntro = true;
+  { const Cl = await import('../js/cloud.js?v=65'); G.s = newState(); G.s.resetAt = Date.now(); G.s.seenIntro = true;
     assert.equal(Cl.decide({ at: G.s.resetAt - 1000, total: 1e9 }, true), 'keep'); assert.equal(Cl.decide({ at: G.s.resetAt + 1000, total: 1e9 }, true), 'ask'); }
   // reloading on the Commune farm keeps a home farm past 100
-  { const Co = await import('../js/commune.js?v=63'); G.s = newState(); G.s.unlockedMax = 120; G.s.map = 120; G.s.bestMap = 120; G.s.tut = 99; recalc();
+  { const Co = await import('../js/commune.js?v=65'); G.s = newState(); G.s.unlockedMax = 120; G.s.map = 120; G.s.bestMap = 120; G.s.tut = 99; recalc();
     Co.joinCommune(); Co.coSwap(); save(); load(); Co.coSwap(); assert.equal(G.s.unlockedMax, 120, 'home farm 120 survives a reload on the Commune farm'); }
+
+  // ---- coin balance (1 Jan) ----
+  G.s = newState(); G.s.upg = { hauler: 1 }; G.s.tools = { pitchfork: 10 }; recalc(); G.haul = { t: 0, dur: 1e9, delivered: false };
+  { let coins = 0, cash = 0; for (let k = 0; k < 8000; k++) { const r = tap(); coins += r.coin || 0; cash += r.coinCash || 0; }
+    assert.equal(coins, D.TAP_COINS_PER_DAY, 'hidden coins pay at most the daily Skill Coins'); assert.ok(cash > 0, 'after that they pay cash'); }
+  G.haul = null;
+  assert.equal(S.dailyReward({ base: 99 }), D.DAILY_MAX_COINS, 'a daily challenge pays at most the cap');
   console.log('extras OK');
 }

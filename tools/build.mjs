@@ -6,6 +6,8 @@ const order = ['util', 'lang_es', 'lang_pt', 'lang_de', 'lang_id', 'lang_ru', 'l
 let code = '';
 for (const m of order) {
   let src = read(`js/${m}.js`);
+  // `export const A = 1, B = 2;` only exports A in the bundle (B would be undefined at run time)
+  if (/^export\s+(?:const|let|var)\s+[A-Za-z_$][\w$]*\s*=\s*[^;\n(){}\[\]=>]*,\s*[A-Za-z_$][\w$]*\s*=/m.test(src)) throw new Error(`${m}.js: export one name per const ("export const A = 1, B = 2" is not supported by the bundler)`);
   const names = [];
   src = src.replace(/import\s*\{([^}]*)\}\s*from\s*'\.\/(\w+)\.js(?:\?v=\d+)?';/g,
     (_, items, mod) => `const {${items.replace(/\s+/g, ' ').replace(/ as /g, ': ')}} = M_${mod};\n`);
