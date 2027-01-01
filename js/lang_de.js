@@ -1530,10 +1530,14 @@ export const LANG_DE = {
   "phoenix": "Phönix",
   "pegasus": "Pegasus",
   "unicorn": "Einhorn",
-  "Pets! Play Vole Patrol (Me > Pets) to level your pet up and learn pet skills.": "Haustiere! Spiel Wühlmaus-Wache (Ich > Haustiere), damit dein Haustier aufsteigt und Fähigkeiten lernt.",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Vole Patrol to level it up.": "Haustiere! Tipp auf den Pfoten-Knopf neben dem Hofnamen, such dir ein Haustier aus und spiel Wühlmaus-Wache, damit es aufsteigt.",
   "Four legendary pets to earn late in the game, or find in the Shop.": "Vier legendäre Haustiere: spät im Spiel zu verdienen oder im Shop.",
   "Pick the name other players see, name your pet, and report unkind names.": "Wähle den Namen, den andere sehen, benenne dein Haustier und melde gemeine Namen.",
   "Three new Legend skills in the Skill Tree.": "Drei neue Legenden-Fähigkeiten im Fähigkeitenbaum.",
+  "More pets": "Weitere Haustiere",
+  "New pet: {0}! Tap the paw button to meet it.": "Neues Haustier: {0}! Tipp auf den Pfoten-Knopf, um es kennenzulernen.",
+  "Pets (skill points to spend)": "Haustiere (Fähigkeitspunkte zu vergeben)",
+  "In the Shop": "Im Shop",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },

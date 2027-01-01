@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=70';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=71';
 
 export const GAME = {
   name: 'Spudillion',
@@ -52,7 +52,7 @@ export const WHATS_NEW = [
     ['fullscreen', 'Turn your phone on its side to play in landscape.'],
   ] },
   { build: 70, items: [
-    ['paw', 'Pets! Play Vole Patrol (Me > Pets) to level your pet up and learn pet skills.'],
+    ['paw', 'Pets! Tap the paw button by the farm name to pick your pet, and play Vole Patrol to level it up.'],
     ['star', 'Four legendary pets to earn late in the game, or find in the Shop.'],
     ['commune', 'Pick the name other players see, name your pet, and report unkind names.'],
     ['skills', 'Three new Legend skills in the Skill Tree.'],

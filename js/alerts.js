@@ -1,16 +1,16 @@
 // Red "!" alerts on tabs whose selection changed since the player last looked.
 // Each tab has a fingerprint of what it currently offers; the tab alerts while that fingerprint
 // differs from the one saved when the player last had the tab open (G.s.seen).
-import { LOOK_OPTS, PRESTIGE_SLOTS, SHOP, DATED_THEMES, productAvailable, dailyTheme, dailyItems } from './data.js?v=70';
-import { G, isUnlocked, achState, calReady, ownsProduct, today, homeUnlocked } from './state.js?v=70';
-import { houseTier } from './sprites.js?v=70';
-import { shopNow } from './shop.js?v=70';
+import { LOOK_OPTS, PRESTIGE_SLOTS, SHOP, DATED_THEMES, productAvailable, dailyTheme, dailyItems } from './data.js?v=71';
+import { G, isUnlocked, achState, calReady, ownsProduct, today, homeUnlocked } from './state.js?v=71';
+import { houseTier } from './sprites.js?v=71';
+import { shopNow } from './shop.js?v=71';
 
 // Me tab groups: which look slots each sub-tab holds.
 export const ME_GROUPS = {
   farmer: ['body', 'skin', 'hair', 'hairColor'],
   clothes: ['hat', 'hatColor', 'shirt', 'pattern', 'overalls', 'length'],
-  extras: ['extra', 'held', ...PRESTIGE_SLOTS],
+  extras: ['extra', 'held', ...PRESTIGE_SLOTS.filter((s) => s !== 'pet')],   // pets are picked in the Pets menu
   costumes: ['outfit'],
   themes: ['theme'],
 };

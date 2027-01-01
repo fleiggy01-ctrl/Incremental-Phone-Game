@@ -1,20 +1,21 @@
-// The Pets screen (Me > Pets) and Vole Patrol, the pet mini game drawn over the potato field.
+// The Pets menu (the paw button at the right of the farm bar drops it down over the farm, like the Commune menu)
+// and Vole Patrol, the pet mini game drawn over the potato field.
 // Rules live in state.js (levels, XP, pet skills, names) and petgame.js (the game itself).
-import { MINI, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, petXpFor, SHOP } from './data.js?v=70';
+import { MINI, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable } from './data.js?v=71';
 import {
-  G, save, recalc, isUnlocked, petRecord, petLevel, petPoints, wornPet, buyPetSkill, namePet, petShownName, petGamesLeft, xpForResult, awardPetXp, legendProgress,
-} from './state.js?v=70';
-import { newGame, step, tapAt, holeAt, timeLeft, RISE } from './petgame.js?v=70';
-import { drawPet, drawVole, drawHole } from './sprites.js?v=70';
-import { toast, choice, closeSheet, holdForMiniGame, openShop, openTab, updateMeIcon, petHooks, nameDialog, coHooks } from './ui.js?v=70';
-import { drawPixelText } from './pixelfont.js?v=70';
-import { teamPetBonus, inCommune } from './commune.js?v=70';
-import { priceOf } from './shop.js?v=70';
-import { t } from './i18n.js?v=70';
-import { px } from './icons.js?v=70';
-import { sfx, unlockAudio } from './audio.js?v=70';
-import { buzz } from './native.js?v=70';
-import { fmt } from './util.js?v=70';
+  G, save, recalc, isUnlocked, ownsProduct, petRecord, petLevel, petPoints, wornPet, buyPetSkill, namePet, petShownName, petGamesLeft, xpForResult, awardPetXp, legendProgress,
+} from './state.js?v=71';
+import { newGame, step, tapAt, holeAt, timeLeft, RISE } from './petgame.js?v=71';
+import { drawPet, drawVole, drawHole } from './sprites.js?v=71';
+import { toast, choice, closeSheet, holdForMiniGame, openShop, updateMeIcon, petHooks, nameDialog, coHooks } from './ui.js?v=71';
+import { drawPixelText } from './pixelfont.js?v=71';
+import { teamPetBonus, inCommune } from './commune.js?v=71';
+import { priceOf, shopNow } from './shop.js?v=71';
+import { t } from './i18n.js?v=71';
+import { px } from './icons.js?v=71';
+import { sfx, unlockAudio } from './audio.js?v=71';
+import { buzz } from './native.js?v=71';
+import { fmt } from './util.js?v=71';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -127,12 +128,30 @@ function panelPets() {
       root.appendChild(el('div', 'branch', `${px('star')} Legendary pets`));
       root.appendChild(el('div', 'note', 'Legendary pets learn 4 skills. Earn them late in the game, or get one in the Shop on its own or in a seasonal pack.'));
       for (const lp of todo) {
-        const row = el('div', 'row petrow locked');
+        const row = el('div', 'row petrow notyet');
         row.appendChild(petCanvas(lp.val, 2));
         row.appendChild(el('div', 'info', `<b>${lp.name}</b><small>${earnText(lp)}</small>`));
         const b = el('button', 'buy', priceOf(lp.id, SHOP.pets.find((x) => x.id === lp.id).price));
-        b.onclick = () => openShop(lp.id, 'items');
+        b.onclick = () => { togglePets(false); openShop(lp.id, 'items'); };
         row.appendChild(b);
+        root.appendChild(row);
+      }
+    }
+    // the other pets, and how to get them
+    const more = PET_VALS.filter((v) => !isUnlocked('pet', v) && !LEGEND_PETS.some((lp) => lp.val === v));
+    if (more.length) {
+      root.appendChild(el('div', 'branch', `${px('lock')} More pets`));
+      for (const v of more) {
+        const info = petInfo(v), row = el('div', 'row petrow notyet'), product = PREMIUM.get(lookKey('pet', v)), pr = prestigeFor('pet', v);
+        row.appendChild(petCanvas(v, 2));
+        const how = product ? 'In the Shop' : pr ? `Tier ${pr.tier}: Replant` : `Unlocks at ${fmt(unlockAt('pet', v))} potatoes picked`;
+        row.appendChild(el('div', 'info', `<b>${info.name}</b><small class="rarity ${info.rarity}">${rarityName(v)}</small><small>${how}</small>`));
+        if (product && productAvailable(product, shopNow(), ownsProduct)) {
+          const it = SHOP.items.find((x) => x.id === product);
+          const b = el('button', 'buy', priceOf(product, it ? it.price : 'A$1.49'));
+          b.onclick = () => { togglePets(false); openShop(product, 'items'); };
+          row.appendChild(b);
+        }
         root.appendChild(row);
       }
     }
@@ -145,6 +164,37 @@ function panelPets() {
   return { el: root, update };
 }
 
+// ---------- the drop-down menu ----------
+let open = false, touching = false, body = null;
+export const petPanelOpen = () => open;
+export function togglePets(force) {
+  open = force === undefined ? !open : force;
+  const p = $('petpanel');
+  p.classList.toggle('open', open);
+  $('petbtn').classList.toggle('on', open);
+  p.setAttribute('aria-hidden', open ? 'false' : 'true');
+  if (open) {
+    closeSheet(); coHooks.close(); sfx.open();
+    p.innerHTML = '';
+    const h = el('div', 'cohead');
+    h.append(el('b', '', 'Pets'));
+    const x = el('button', 'cox', px('close'));
+    x.setAttribute('aria-label', 'Close');
+    x.onclick = () => togglePets(false);
+    h.append(x);
+    body = panelPets();
+    p.append(h, body.el);
+    p.scrollTop = 0;
+  } else { sfx.close(); body = null; }
+  updatePetBadge();
+}
+// the button shows a dot when the worn pet has skill points to spend
+function updatePetBadge() {
+  const b = $('petbtn'), val = wornPet(), on = !!val && petPoints(val) > 0 && !open;
+  let a = b.querySelector('.alert');
+  if (on && !a) { a = el('span', 'alert', '!'); b.appendChild(a); } else if (!on && a) a.remove();
+  b.setAttribute('aria-label', on ? 'Pets (skill points to spend)' : 'Pets');
+}
 function renameDialog(val) {
   const p = petRecord(val), first = !p.name;
   nameDialog({
@@ -163,7 +213,7 @@ export function startMini() {
   if (game || !wornPet()) return;
   if (G.visit) { toast('Go back to your own farm to play.', 'paw'); return; }
   unlockAudio();
-  closeSheet(); coHooks.close();
+  closeSheet(); coHooks.close(); if (open) togglePets(false);
   game = newGame();
   count = 3.4; floats = [];
   pet = { x: W / 2 - 5, y: FIELD.y + FIELD.h + 4, fx: 0, fy: 0, tx: 0, ty: 0, jump: 0, face: 1 };
@@ -252,7 +302,7 @@ function endMini(quit) {
   else lines.push(`<p class="note">No XP for this game: ${val ? `you have had today's ${MINI.perDay} games with XP.` : 'wear a pet to earn XP.'}</p>`);
   if (a.levels > 0) lines.push(`<p>${px('star')} Your pet reached level <b>${before + a.levels}</b>! +${a.levels} pet skill point${a.levels === 1 ? '' : 's'}.</p>`);
   if (g.result !== 'great') lines.push(`<p class="note">Score ${fmt(Math.round(MINI.casual * MINI.great))} or more for x1.5 XP.</p>`);
-  const btns = [{ text: 'Pet skills', onClick: () => openTab('pets') }, { text: 'Play again', onClick: () => startMini() }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
+  const btns = [{ text: 'Pet skills', onClick: () => togglePets(true) }, { text: 'Play again', onClick: () => startMini() }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
   if (!(a.levels > 0)) btns.shift();
   if (g.result === 'great') sfx.sparkle(); else sfx.coin();
   // the result comes first, then anything that waited during the game
@@ -261,4 +311,18 @@ function endMini(quit) {
 }
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
-export function initPets() { petHooks.panel = panelPets; }
+export function initPets() {
+  petHooks.open = () => togglePets(true);
+  petHooks.close = () => { if (open) togglePets(false); };
+  petHooks.isOpen = () => open;
+  const b = $('petbtn');
+  b.innerHTML = px('paw');
+  b.onclick = () => { unlockAudio(); if (game) return; togglePets(); };
+  const p = $('petpanel');
+  // never rebuild under a finger: a tap that starts on a button must land on the same button
+  p.addEventListener('pointerdown', () => { touching = true; }, true);
+  window.addEventListener('pointerup', () => { setTimeout(() => { touching = false; }, 60); }, true);
+  window.addEventListener('pointercancel', () => { touching = false; }, true);
+  setInterval(() => { if (open && body && !touching) body.update(); updatePetBadge(); }, 1000);
+  updatePetBadge();
+}

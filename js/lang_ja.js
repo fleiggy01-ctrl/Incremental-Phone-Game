@@ -1526,10 +1526,14 @@ export const LANG_JA = {
   "phoenix": "フェニックス",
   "pegasus": "ペガサス",
   "unicorn": "ユニコーン",
-  "Pets! Play Vole Patrol (Me > Pets) to level your pet up and learn pet skills.": "ペット登場! モグラ退治(わたし > ペット)でペットのレベルを上げてスキルを覚えよう。",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Vole Patrol to level it up.": "ペット登場! 農場名のとなりの肉球ボタンでペットを選び、モグラ退治でレベルを上げよう。",
   "Four legendary pets to earn late in the game, or find in the Shop.": "レジェンドペットが4匹: ゲームの終盤で手に入るほか、ショップにもいます。",
   "Pick the name other players see, name your pet, and report unkind names.": "ほかのプレイヤーに見える名前を選び、ペットに名前をつけ、いやな名前を報告できます。",
   "Three new Legend skills in the Skill Tree.": "スキルツリーに新しいレジェンドスキルが3つ。",
+  "More pets": "ほかのペット",
+  "New pet: {0}! Tap the paw button to meet it.": "新しいペット: {0}! 肉球ボタンで会いに行こう。",
+  "Pets (skill points to spend)": "ペット(使えるスキルポイントあり)",
+  "In the Shop": "ショップにいます",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",

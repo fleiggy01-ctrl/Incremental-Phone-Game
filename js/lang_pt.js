@@ -1527,10 +1527,14 @@ export const LANG_PT = {
   "phoenix": "fênix",
   "pegasus": "pégaso",
   "unicorn": "unicórnio",
-  "Pets! Play Vole Patrol (Me > Pets) to level your pet up and learn pet skills.": "Bichinhos! Jogue Patrulha dos Ratos (Eu > Bichinhos) para subir o nível do bichinho e aprender habilidades.",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Vole Patrol to level it up.": "Bichinhos! Toque no botão da patinha ao lado do nome da fazenda para escolher seu bichinho e jogue Patrulha dos Ratos para subir o nível dele.",
   "Four legendary pets to earn late in the game, or find in the Shop.": "Quatro bichinhos lendários: ganhe no fim do jogo ou encontre na loja.",
   "Pick the name other players see, name your pet, and report unkind names.": "Escolha o nome que os outros veem, dê nome ao bichinho e denuncie nomes maldosos.",
   "Three new Legend skills in the Skill Tree.": "Três novas habilidades Lendárias na Árvore de Habilidades.",
+  "More pets": "Mais bichinhos",
+  "New pet: {0}! Tap the paw button to meet it.": "Novo bichinho: {0}! Toque no botão da patinha para conhecê-lo.",
+  "Pets (skill points to spend)": "Bichinhos (pontos de habilidade para gastar)",
+  "In the Shop": "Na loja",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text

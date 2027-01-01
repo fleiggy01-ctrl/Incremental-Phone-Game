@@ -1527,10 +1527,14 @@ export const LANG_RU = {
   "phoenix": "феникс",
   "pegasus": "пегас",
   "unicorn": "единорог",
-  "Pets! Play Vole Patrol (Me > Pets) to level your pet up and learn pet skills.": "Питомцы! Играй в Охоту на полёвок (Я > Питомцы), чтобы прокачать питомца и изучить навыки.",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Vole Patrol to level it up.": "Питомцы! Нажми кнопку с лапкой рядом с названием фермы, выбери питомца и играй в Охоту на полёвок, чтобы его прокачать.",
   "Four legendary pets to earn late in the game, or find in the Shop.": "Четыре легендарных питомца: заслужи их в конце игры или найди в магазине.",
   "Pick the name other players see, name your pet, and report unkind names.": "Выбери имя для других игроков, назови питомца и жалуйся на грубые имена.",
   "Three new Legend skills in the Skill Tree.": "Три новых легендарных навыка в дереве навыков.",
+  "More pets": "Другие питомцы",
+  "New pet: {0}! Tap the paw button to meet it.": "Новый питомец: {0}! Нажми кнопку с лапкой, чтобы познакомиться.",
+  "Pets (skill points to spend)": "Питомцы (есть очки навыков)",
+  "In the Shop": "В магазине",
   _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {

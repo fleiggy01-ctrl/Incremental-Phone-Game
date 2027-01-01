@@ -1526,10 +1526,14 @@ export const LANG_ID = {
   "phoenix": "phoenix",
   "pegasus": "pegasus",
   "unicorn": "unicorn",
-  "Pets! Play Vole Patrol (Me > Pets) to level your pet up and learn pet skills.": "Peliharaan! Main Patroli Tikus Tanah (Aku > Peliharaan) untuk menaikkan level peliharaan dan mempelajari keahlian.",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Vole Patrol to level it up.": "Peliharaan! Ketuk tombol cakar di samping nama ladang untuk memilih peliharaan, lalu main Patroli Tikus Tanah untuk menaikkan levelnya.",
   "Four legendary pets to earn late in the game, or find in the Shop.": "Empat peliharaan legendaris: dapatkan di akhir permainan, atau temukan di Toko.",
   "Pick the name other players see, name your pet, and report unkind names.": "Pilih nama yang dilihat pemain lain, beri nama peliharaanmu, dan laporkan nama yang kasar.",
   "Three new Legend skills in the Skill Tree.": "Tiga keahlian Legenda baru di Pohon Keahlian.",
+  "More pets": "Peliharaan lain",
+  "New pet: {0}! Tap the paw button to meet it.": "Peliharaan baru: {0}! Ketuk tombol cakar untuk berkenalan.",
+  "Pets (skill points to spend)": "Peliharaan (ada poin keahlian)",
+  "In the Shop": "Di Toko",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
