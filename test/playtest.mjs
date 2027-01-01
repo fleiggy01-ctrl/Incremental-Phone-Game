@@ -28,6 +28,9 @@ const PROFILES = {
   // casual follows the guided first Replant (the game's popup, once a Replant clearly pays off), then the hints; casual-unguided never Replants (the old bot)
   casual:   { sessions: [[8, 3], [13, 4], [20, 5]], tapsPerSec: 2, haulDelay: 3, shop: 'random', shopEvery: 45, skills: true, dailies: true, guided: true, replant: true },
   'casual-unguided': { sessions: [[8, 3], [13, 4], [20, 5]], tapsPerSec: 2, haulDelay: 3, shop: 'random', shopEvery: 45, skills: true, dailies: true },
+  // the same casual player, buying the cheapest useful thing instead of at random: without and with the guided first Replant
+  'casual-sensible': { sessions: [[8, 3], [13, 4], [20, 5]], tapsPerSec: 2, haulDelay: 3, shop: 'cheapest', shopEvery: 45, skills: true, dailies: true },
+  'casual-sensible-guided': { sessions: [[8, 3], [13, 4], [20, 5]], tapsPerSec: 2, haulDelay: 3, shop: 'cheapest', shopEvery: 45, skills: true, dailies: true, guided: true, replant: true },
   regular:  { sessions: [[7, 10], [12, 15], [18, 10], [21, 20]], tapsPerSec: 3.5, haulDelay: 1.5, shop: 'cheapest', shopEvery: 20, skills: true, dailies: true },
   hardcore: { sessions: [[7, 30], [10, 3], [12, 20], [15, 3], [19, 90], [23, 3]], tapsPerSec: 6, haulDelay: 0.3, shop: 'smart', shopEvery: 5, skills: true, dailies: true, replant: true },
   // regular never Replants (stalls at farm 24); regular-guided follows the guided first Replant and then the hints
@@ -43,7 +46,7 @@ const PROFILES = {
 };
 
 // games of Vole Patrol a day (they give Fair Ribbons), and whether the bot buys the Fair Pass
-const MINIS = { casual: 1, 'casual-unguided': 1, 'casual-reads-hints': 1, regular: 3, 'regular-guided': 3, 'regular-reads-hints': 3, 'regular-pro': 3, 'regular-buys-boosts': 3, hardcore: 5, 'hardcore-no-replant': 5, idler: 0, 'idler-pro': 0, 'idler-reads-hints': 0 };
+const MINIS = { casual: 1, 'casual-unguided': 1, 'casual-sensible': 1, 'casual-sensible-guided': 1, 'casual-reads-hints': 1, regular: 3, 'regular-guided': 3, 'regular-reads-hints': 3, 'regular-pro': 3, 'regular-buys-boosts': 3, hardcore: 5, 'hardcore-no-replant': 5, idler: 0, 'idler-pro': 0, 'idler-reads-hints': 0 };
 const fmt = (n) => (n >= 1e6 ? n.toExponential(2) : Math.round(n).toLocaleString('en'));
 const unlockedLooks = () => D.UNLOCKS.filter((u) => G.s.total >= u.at).length;
 
