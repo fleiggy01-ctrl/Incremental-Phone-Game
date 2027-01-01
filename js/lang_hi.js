@@ -1534,6 +1534,9 @@ export const LANG_HI = {
   "New pet: {0}! Tap the paw button to meet it.": "नया पालतू: {0}! मिलने के लिए पंजे वाला बटन दबाएँ।",
   "Pets (skill points to spend)": "पालतू (खर्च करने को कौशल पॉइंट)",
   "In the Shop": "दुकान में",
+  "Koala": "कोआला",
+  "Pet Koala": "पालतू कोआला",
+  "koala": "कोआला",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },

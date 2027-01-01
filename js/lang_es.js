@@ -1534,6 +1534,9 @@ export const LANG_ES = {
   "New pet: {0}! Tap the paw button to meet it.": "¡Nueva mascota: {0}! Toca el botón de la huella para conocerla.",
   "Pets (skill points to spend)": "Mascotas (puntos de habilidad para gastar)",
   "In the Shop": "En la tienda",
+  "Koala": "Koala",
+  "Pet Koala": "Mascota: koala",
+  "koala": "koala",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text

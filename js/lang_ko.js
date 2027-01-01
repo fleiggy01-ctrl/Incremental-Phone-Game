@@ -1534,6 +1534,9 @@ export const LANG_KO = {
   "New pet: {0}! Tap the paw button to meet it.": "새 펫: {0}! 발바닥 버튼을 눌러 만나 보세요.",
   "Pets (skill points to spend)": "펫 (쓸 수 있는 스킬 포인트)",
   "In the Shop": "상점에 있어요",
+  "Koala": "코알라",
+  "Pet Koala": "펫 코알라",
+  "koala": "코알라",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: "이끼 낀", Whispering: "속삭이는", Crimson: "진홍빛", Golden: "황금빛", Misty: "안개 낀", Sleepy: "졸린", Thunder: "천둥", Emerald: "에메랄드", Dusty: "먼지 낀", Lonely: "외로운", Starlit: "별빛", Crooked: "구불구불" },
   _noun: { Hollow: "골짜기", Acres: "에이커", Terrace: "계단밭", Ridge: "산등성이", Basin: "분지", Glen: "계곡", Commons: "공유지", Bottoms: "저지대", Heath: "황야", Orchard: "과수원", Fen: "늪지", Steppe: "초원" },

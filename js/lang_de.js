@@ -1538,6 +1538,9 @@ export const LANG_DE = {
   "New pet: {0}! Tap the paw button to meet it.": "Neues Haustier: {0}! Tipp auf den Pfoten-Knopf, um es kennenzulernen.",
   "Pets (skill points to spend)": "Haustiere (Fähigkeitspunkte zu vergeben)",
   "In the Shop": "Im Shop",
+  "Koala": "Koala",
+  "Pet Koala": "Haustier Koala",
+  "koala": "Koala",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },

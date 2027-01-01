@@ -1538,6 +1538,9 @@ export const LANG_ZH = {
   "New pet: {0}! Tap the paw button to meet it.": "新宠物：{0}！点爪印按钮去看看它。",
   "Pets (skill points to spend)": "宠物（有可用技能点）",
   "In the Shop": "在商店里",
+  "Koala": "考拉",
+  "Pet Koala": "宠物考拉",
+  "koala": "考拉",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: '青苔', Whispering: '低语', Crimson: '赤红', Golden: '金色', Misty: '薄雾', Sleepy: '瞌睡', Thunder: '雷鸣', Emerald: '翡翠', Dusty: '尘土', Lonely: '孤独', Starlit: '星光', Crooked: '弯弯' },
   _noun: { Hollow: '山谷', Acres: '田野', Terrace: '梯田', Ridge: '山脊', Basin: '盆地', Glen: '幽谷', Commons: '公地', Bottoms: '洼地', Heath: '荒原', Orchard: '果园', Fen: '沼泽', Steppe: '草原' },

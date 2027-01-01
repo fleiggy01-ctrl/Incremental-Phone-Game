@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=73';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=74';
 
 export const GAME = {
   name: 'Spudillion',
@@ -176,7 +176,7 @@ export const PRESTIGE_MATERIALS = [
   { name: 'Rainbow', c: '#ff5a8a', l: '#ffe060', rainbow: true }, { name: 'Cosmic', c: '#3a1a6a', l: '#c8a0ff', cosmic: true },
 ];
 // Pets get a different animal per lap instead of a material.
-export const PRESTIGE_PETS = ['Chick', 'Puppy', 'Kitten', 'Bunny', 'Piglet', 'Duckling', 'Fox Cub', 'Owlet', 'Panda', 'Baby Dragon'];
+export const PRESTIGE_PETS = ['Chick', 'Puppy', 'Kitten', 'Bunny', 'Piglet', 'Duckling', 'Fox Cub', 'Owlet', 'Koala', 'Baby Dragon'];
 export function prestigeItem(tier) {
   if (!(tier >= 1 && tier <= PRESTIGE_MAX)) return null;
   const f = PRESTIGE_FAMILIES[(tier - 1) % 10], m = Math.floor((tier - 1) / 10);

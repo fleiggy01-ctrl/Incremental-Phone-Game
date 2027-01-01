@@ -1,21 +1,21 @@
 // The Pets menu (the paw button at the right of the farm bar drops it down over the farm, like the Commune menu)
 // and Vole Patrol, the pet mini game drawn over the potato field.
 // Rules live in state.js (levels, XP, pet skills, names) and petgame.js (the game itself).
-import { MINI, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable } from './data.js?v=73';
+import { MINI, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable } from './data.js?v=74';
 import {
   G, save, recalc, isUnlocked, ownsProduct, petRecord, petLevel, petPoints, wornPet, buyPetSkill, namePet, petShownName, petGamesLeft, xpForResult, awardPetXp, legendProgress,
-} from './state.js?v=73';
-import { newGame, step, tapAt, holeAt, timeLeft, RISE } from './petgame.js?v=73';
-import { drawPet, drawVole, drawHole } from './sprites.js?v=73';
-import { toast, choice, closeSheet, holdForMiniGame, openShop, updateMeIcon, petHooks, nameDialog, coHooks } from './ui.js?v=73';
-import { drawPixelText } from './pixelfont.js?v=73';
-import { teamPetBonus, inCommune } from './commune.js?v=73';
-import { priceOf, shopNow } from './shop.js?v=73';
-import { t } from './i18n.js?v=73';
-import { px } from './icons.js?v=73';
-import { sfx, unlockAudio } from './audio.js?v=73';
-import { buzz } from './native.js?v=73';
-import { fmt } from './util.js?v=73';
+} from './state.js?v=74';
+import { newGame, step, tapAt, holeAt, timeLeft, RISE } from './petgame.js?v=74';
+import { drawPet, drawVole, drawHole } from './sprites.js?v=74';
+import { toast, choice, closeSheet, holdForMiniGame, openShop, updateMeIcon, petHooks, nameDialog, coHooks } from './ui.js?v=74';
+import { drawPixelText } from './pixelfont.js?v=74';
+import { teamPetBonus, inCommune } from './commune.js?v=74';
+import { priceOf, shopNow } from './shop.js?v=74';
+import { t } from './i18n.js?v=74';
+import { px } from './icons.js?v=74';
+import { sfx, unlockAudio } from './audio.js?v=74';
+import { buzz } from './native.js?v=74';
+import { fmt } from './util.js?v=74';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
