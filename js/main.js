@@ -770,7 +770,7 @@ function boot() {
       `<h3>Which farm do you want?</h3><p>Google Play Games has a save that is further along than this phone.</p>`
       + `<p><b>Cloud save:</b> ${fmt(info.cloudTotal)} potatoes picked${info.cloudAt ? `, saved ${new Date(info.cloudAt).toLocaleDateString()}` : ''}<br>`
       + `<b>This phone:</b> ${fmt(info.deviceTotal)} potatoes picked</p>`
-      + `<p class="note">The one you don't pick is replaced. Bought outfits, items and themes are kept either way.</p>`,
+      + `<p class="note">The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.</p>`,
       [{ text: 'Use cloud save', onClick: useCloud }, { text: 'Keep this phone\'s save', onClick: keepDevice, alt: true }]),
   });
 

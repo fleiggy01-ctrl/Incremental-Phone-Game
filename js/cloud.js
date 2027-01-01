@@ -44,6 +44,17 @@ export function progressOf(s) {
   return Math.floor(Math.min(1e6, n(s.replants)) * 1e9 + farm * 1e6 + Math.min(999999, Math.log10(1 + n(s.runTotal)) * 3000));
 }
 
+// Pets and Commune wins: [wins, pet levels added up, pet XP added up]. Breaks a tie when two saves are
+// equally far along in farms (progressOf), so a save with more pet levels or wins is never treated as equal.
+export function extrasOf(s) {
+  const n = (v) => (Number.isFinite(+v) && +v > 0 ? +v : 0);
+  if (!s || typeof s !== 'object') return [0, 0, 0];
+  let lv = 0, xp = 0;
+  for (const r of Object.values(s.pets && typeof s.pets === 'object' ? s.pets : {})) if (r && typeof r === 'object') { lv += Math.min(999, n(r.lvl)); xp += n(r.xp); }
+  return [n(s.coWins), lv, xp];
+}
+const extrasAhead = (a, b) => { const x = extrasOf(a), y = extrasOf(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+
 export function parseCloud(text) {
   let p = null;
   try { p = JSON.parse(text); } catch (e) { return null; }
@@ -79,7 +90,8 @@ export function decide(cloudSave, hadLocalSave) {
   if (!cloudSave) return 'keep';
   if (G.s.resetAt && !(cloudSave.at > G.s.resetAt)) return 'keep';
   if (!hadLocalSave || (G.s.total === 0 && !G.s.seenIntro)) return cloudSave.total > 0 ? 'restore' : 'keep';
-  return (cloudSave.progress ?? progressOf(cloudSave.save)) > progressOf(G.s) ? 'ask' : 'keep';
+  const cp = cloudSave.progress ?? progressOf(cloudSave.save), lp = progressOf(G.s);
+  return cp > lp || (cp === lp && extrasAhead(cloudSave.save, G.s)) ? 'ask' : 'keep';   // equal farms: more pets or Commune wins count as further along
 }
 
 // Writes the cloud save over this phone's save, then restarts the game on it.

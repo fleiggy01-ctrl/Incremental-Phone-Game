@@ -37,6 +37,13 @@ console.log('look unlocks:', D.UNLOCKS.length, 'first at', D.UNLOCKS[0].at, 'las
   // further along = Replants, then the best farm; Commune potatoes in total don't count, and big numbers still compare
   assert.equal(decide(cs({ total: 1e30, runTotal: 100, co: { active: false, other: { unlockedMax: 99 }, pots: 1e30 } }), true), 'keep', 'a Commune week is not progress');
   assert.equal(decide(cs({ total: 1, replants: 1, runTotal: 1 }), true), 'ask', 'a Replant beats potatoes');
+  { const p0 = G.s.pets, w0 = G.s.coWins; G.s.pets = {}; G.s.coWins = 0;
+    assert.equal(decide(cs({ total: 500, runTotal: 500 }), true), 'keep', 'identical saves: keep');
+    assert.equal(decide(cs({ total: 500, runTotal: 500, coWins: 2 }), true), 'ask', 'equal farms, cloud has more Commune wins: ask');
+    assert.equal(decide(cs({ total: 500, runTotal: 500, pets: { pet10: { xp: 5, lvl: 4 } } }), true), 'ask', 'equal farms, cloud has more pet levels: ask');
+    G.s.pets = { pet10: { xp: 5, lvl: 9 } }; G.s.coWins = 3;
+    assert.equal(decide(cs({ total: 500, runTotal: 500, coWins: 2, pets: { pet10: { xp: 5, lvl: 4 } } }), true), 'keep', 'this phone has more wins and pets: keep');
+    G.s.pets = p0; G.s.coWins = w0; }
   const Cl0 = await import('../js/cloud.js?v=77');
   assert.ok(Cl0.progressOf({ replants: 3, bestMap: 40, runTotal: 1e40 }) > Cl0.progressOf({ replants: 3, bestMap: 40, runTotal: 1e39 }), 'huge totals still compare');
   assert.ok(Cl0.progressOf({ replants: 1e6, bestMap: 999, runTotal: 1e300 }) < 2 ** 53, 'fits in Play Games progress');
