@@ -2,7 +2,7 @@
 import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, petName } from './data.js?v=77';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
-  startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, marketLeft,
+  startRush, rushLeft, rushMult, goldenUnlocked, goldenTiming, boostLeft, extendRush, marketLeft,
   keepPets, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, today, onCoFarm, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, awayCap,
 } from './state.js?v=77';
 import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } from './sprites.js?v=77';
@@ -93,6 +93,7 @@ const actors = {};            // one hopping icon per owned item type
 let bg = null, bgMap = -1;
 let time = 0, digT = 0, visAcc = 0, lastHint = 0, lastClearToast = -99;
 // Golden potato (farm 15 on): sprouts on a plot now and then; tap it for a Golden Rush.
+const rushTxt = () => String(+rushMult().toFixed(2));   // x5, or e.g. x6.08 with Legendary Rush
 let golden = null, goldenNext = GOLDEN.every[0] / 2, goldenTipped = false;
 // Weather, the travelling merchant and pets (all decorative plus a small bonus).
 const between = ([a, b]) => a + Math.random() * (b - a);
@@ -267,7 +268,7 @@ function renderFarm() {
   }
   const rl = G.visit || mini ? 0 : rushLeft();
   if (rl > 0) {
-    drawPixelText(ctx, `${t('GOLDEN RUSH')} X${GOLDEN.mult}  ${Math.ceil(rl)}S`, W / 2, GRID.y - 3, Math.floor(time * 4) % 2 ? '#ffe060' : '#ffffff', '#3a2000');
+    drawPixelText(ctx, `${t('GOLDEN RUSH')} X${rushTxt()}  ${Math.ceil(rl)}S`, W / 2, GRID.y - 3, Math.floor(time * 4) % 2 ? '#ffe060' : '#ffffff', '#3a2000');
   }
   if (!G.visit) drawMini(ctx, time);   // Vole Patrol, over the field
   ctx.restore();
@@ -575,7 +576,7 @@ canvas.addEventListener('pointerdown', (e) => {
       startRush();
       floater(g.x, g.y - 10, t('GOLDEN RUSH!'), '#ffd84a', 1.6);
       sfx.crit(); buzz('heavy');
-      toast(`Golden Rush! Tools and basket x${GOLDEN.mult} for ${GOLDEN.rush} seconds.`, 'star');
+      toast(`Golden Rush! Tools and basket x${rushTxt()} for ${GOLDEN.rush} seconds.`, 'star');
       return;
     }
   }

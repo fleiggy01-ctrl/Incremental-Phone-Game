@@ -83,6 +83,8 @@ assert.equal(S.namePet('pet10', 'Biscuit').r, 'points', 'renaming needs a point'
 G.s.pets.pet10.lvl++; assert.equal(S.petPoints('pet10'), 1);
 assert.equal(S.namePet('pet10', 'Biscuit').r, 'ok');
 assert.equal(S.petPoints('pet10'), 0, 'the rename used the point');
+assert.equal(S.namePet('pet10', 'BISCUIT').r, 'ok', 'a change of capitals only is free');
+assert.equal(S.petShownName('pet10'), 'BISCUIT'); assert.equal(S.petPoints('pet10'), 0); assert.equal(G.s.pets.pet10.renames, 1, 'and is not counted as a rename');
 assert.equal(S.namePet('pet11', 'Spot').r, 'none', 'not owned');
 // the player's name: filtered; until one is picked, the made-up name is used
 assert.equal(S.setName('sh1t head').r, 'bad');
@@ -124,6 +126,7 @@ S.save();
 const raw = JSON.parse(store[S.SAVE_KEY]);
 raw.pets.pet10 = { xp: -5, lvl: 3, sk: { digger: 50, charm: 4 }, name: 'b1tch', renames: 0 };
 raw.pets.bogus = { lvl: 99 };
+if (raw.co) raw.co.petBonus = 'lots';
 raw.name = 'fuuuck';
 store[S.SAVE_KEY] = JSON.stringify(raw);
 S.load();
@@ -133,6 +136,7 @@ assert.equal(p10.xp, 0);
 assert.ok(!p10.sk.charm, 'only its own skills');
 assert.ok(p10.sk.digger <= 2, 'no more points than levels');
 assert.ok(!G.s.pets.bogus);
+if (G.s.co) assert.ok(Number.isFinite(G.s.co.petBonus) && G.s.co.petBonus >= 0 && G.s.co.petBonus <= 1, 'damaged pet bonus is cleaned');
 assert.equal(G.s.name, 'Farmer', 'unkind farmer name dropped');
 assert.ok(G.s.petsKept.includes('pet10'), 'kept pets survive a reload');
 S.resetSave(); assert.ok(S.isUnlocked('pet', 'pet10'), 'and Reset all progress');

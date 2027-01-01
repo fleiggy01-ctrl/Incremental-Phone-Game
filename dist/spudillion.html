@@ -571,7 +571,8 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
 #goalbar { position: relative; display: block; margin: 0 8px 2px; padding: 2px 8px; border: 0; background: rgba(42, 26, 16, .35); color: var(--cream);
   font-size: 11px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; clip-path: var(--notch); text-shadow: 1px 1px 0 var(--outline); }
 #goalbar[hidden] { display: none; }
-#goalbar #goaltext { position: relative; z-index: 1; }
+#goalbar #goaltext { position: relative; z-index: 1; display: flex; gap: 4px; min-width: 0; }
+#goalbar #goaltext span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }   /* the goal text ellipsizes; the count stays visible */
 #goalbar #goalfill { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--gold); }
 .row .btns { display: flex; gap: 6px; flex: none; }
 .row .btns .buy { min-width: 64px; }
@@ -631,6 +632,7 @@ small.rarity.legendary { color: #a8741a; }
 #minihud .lives .px { width: 14px; height: 14px; vertical-align: -2px; margin-right: 3px; }
 #miniquit { flex: none; background: var(--wood-l); color: var(--ink); border: 0; font-family: var(--pixel); font-size: 13px; padding: 3px 8px 4px; clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); }
 body.minigame #tabs, body.minigame #haul, body.minigame #mapbar { pointer-events: none; opacity: .45; }
+body.minigame #hud .stat, body.minigame #goalbar, body.minigame #settings { pointer-events: none; }
 body.minigame #rushad { display: none; }
 .corow .petname { display: block; font-size: 11px; color: var(--ink-dim); }
 .btns .report { padding: 4px 6px; }
@@ -15619,7 +15621,7 @@ const SHOP = {
     ...EXTRA_PETS.filter((p) => p.shop).map((p) => ({ id: `item_pet_${p.name.toLowerCase().replace(/ /g, '')}`, name: p.name, desc: 'A rare pet that follows your farmer around the farm.', grants: [`pet:${p.val}`], price: 'A$1.49' })),
   ],
   // legendary pets on their own A$2.99 (also in the seasonal packs, and earned late in the game)
-  pets: LEGEND_PETS.map((p) => ({ id: p.id, name: p.name, desc: 'A legendary pet that learns 4 pet skills. Also in a seasonal pack, or earn it late in the game (Me > Pets).', grants: [`pet:${p.val}`], price: 'A$2.99' })),
+  pets: LEGEND_PETS.map((p) => ({ id: p.id, name: p.name, desc: 'A legendary pet that learns 4 pet skills. Also in a seasonal pack, or earn it late in the game (Pets menu, the paw button by the farm name).', grants: [`pet:${p.val}`], price: 'A$2.99' })),
   adCoins: 2,       // coins per rewarded ad
   adsPerDay: 10,    // daily cap on all rewarded ads together
   skipHours: 2,     // time-skip ad: this many hours of earnings straight away
@@ -15975,6 +15977,8 @@ const hybridBonus = (id) => hybridLevel(id) * HYBRID.find((d) => d.id === id).pe
 const freshCoFarm = () => ({ cash: 0, carried: 0, carriedCash: 0, map: 0, unlockedMax: 0, maps: {}, upg: {}, tools: {}, tune: {} });
 function toolMilestoneMult(n) { let m = 1; for (const t of MILESTONES) if (n >= t) m *= 2; return m; }
 
+// Golden Rush multiplier, with Legendary Rush (L7) on top: the banner and the toast show it
+const rushMult = () => GOLDEN.mult * Math.pow(1.05, lvl(G.s.skills, 'L7'));
 function recalc() {
   const s = G.s, st = G.st;
   const sk = (id) => lvl(s.skills, id), up = (id) => lvl(s.upg, id);
@@ -15982,7 +15986,7 @@ function recalc() {
   st.seedMult = onCo ? 1 : 1 + SEED_BONUS * (s.seeds || 0);   // Seed Potatoes stay on the home farm
   st.frenzy = onCo && (s.co.frenzyUntil || 0) > Date.now() ? CO_BOOSTS[0].mult : 1;   // Dig Frenzy sent by a Commune member
   setPriceMult(1 - hybridBonus('price'));
-  st.rush = G.rushUntil > Date.now() ? GOLDEN.mult * Math.pow(1.05, sk('L7')) : 1; // Golden Rush: tools and basket x5 (Legendary Rush adds to it)
+  st.rush = G.rushUntil > Date.now() ? rushMult() : 1; // Golden Rush: tools and basket x5 (Legendary Rush adds to it)
   const pf = petFx();
   st.pet = pf;
   // everyone's pets add a little on the Commune farm (commune.js works it out for the group)
@@ -16359,13 +16363,14 @@ function buyPetSkill(val, id) {
   recalc();
   return true;
 }
-// Name a pet. The first name is free; changing it costs one pet skill point. Returns { r, why }.
+// Name a pet. The first name is free, and so is changing only the capitals; any other change costs one pet skill point. Returns { r, why }.
 function namePet(val, name) {
   if (!petInfo(val) || !isUnlocked('pet', val)) return { r: 'none' };
   const chk = checkName(name);
   if (!chk.ok) return { r: 'bad', why: chk.why };
   const p = petRecord(val);
   if (p.name === chk.name) return { r: 'same' };
+  if (p.name && p.name.toLowerCase() === chk.name.toLowerCase()) { p.name = chk.name; return { r: 'ok', name: chk.name }; }   // only the capitals changed: free
   if (p.name) { if (petPoints(val) < 1) return { r: 'points' }; p.renames++; }
   p.name = chk.name;
   return { r: 'ok', name: chk.name };
@@ -16868,6 +16873,7 @@ function validateCo() {
   if (c.active) { s.unlockedMax = Math.min(s.unlockedMax, CO.maxLevel); s.map = Math.min(s.map, s.unlockedMax); }
   for (const k of ['pots', 'week', 'frenzyUntil', 'otherSeen', 'picks', 'joined', 'playT']) c[k] = Math.max(0, num(c[k]));
   c.picks = Math.floor(Math.min(c.picks, 52));
+  c.petBonus = Math.min(1, Math.max(0, num(c.petBonus)));   // the team's pet bonus is rebuilt within seconds (coCheck); a damaged value must not poison it
   if (!Array.isArray(c.inbox)) c.inbox = [];
   if (!Array.isArray(c.voted)) c.voted = [];
   if (!c.gifts || typeof c.gifts !== 'object') c.gifts = { frenzy: 0, sack: 0 };
@@ -17007,7 +17013,7 @@ function resetSave() {
   G.haul = null; sanitizeLook(); recalc(); mapState(0); G.ready = true;
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,CO_FIELDS,onCoFarm,homeUnlocked,mainFarms,hybridLevel,hybridBonus,freshCoFarm,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tapCoinsLeft,tap,startHaul,tick,prestigeTier,isUnlocked,legendEarned,legendProgress,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,pauseTimers,resumeTimers,goldenUnlocked,keepPets,petRecord,petLevel,bestPetLevel,petPoints,wornPet,petFx,buyPetSkill,namePet,petShownName,petGamesLeft,xpForResult,awardPetXp,customName,setName,suggestedUpgrade,seedsFor,replantReady,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,awayCap,creditSkip,coinBoost,buyCoinBoost,marketLeft,canUseCoinBoost,useCoinBoost,incomePerSec,seenNow,today,calReady,calIndex,claimCal,startWeather,weatherNow,merchantDeal,managerOn,managerBuy,patAnimal,petDig,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,nextGoal,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,boostShare,applyOffline,save,autosaves,saveSummary,exportCode,readCode,replaceSave,stopSaving,cleanHouse,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,RESET_KEEPS,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,CO_FIELDS,onCoFarm,homeUnlocked,mainFarms,hybridLevel,hybridBonus,freshCoFarm,toolMilestoneMult,rushMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tapCoinsLeft,tap,startHaul,tick,prestigeTier,isUnlocked,legendEarned,legendProgress,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,pauseTimers,resumeTimers,goldenUnlocked,keepPets,petRecord,petLevel,bestPetLevel,petPoints,wornPet,petFx,buyPetSkill,namePet,petShownName,petGamesLeft,xpForResult,awardPetXp,customName,setName,suggestedUpgrade,seedsFor,replantReady,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,awayCap,creditSkip,coinBoost,buyCoinBoost,marketLeft,canUseCoinBoost,useCoinBoost,incomePerSec,seenNow,today,calReady,calIndex,claimCal,startWeather,weatherNow,merchantDeal,managerOn,managerBuy,patAnimal,petDig,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,nextGoal,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,boostShare,applyOffline,save,autosaves,saveSummary,exportCode,readCode,replaceSave,stopSaving,cleanHouse,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,RESET_KEEPS,resetSave};
 })();
 const M_commune = (() => {
 // Communes: 4 to 6 players share a weekly potato goal. Each plays a Commune farm that starts at farm 1
@@ -17184,8 +17190,8 @@ function coCheck(now = Date.now()) {
   // clock set back can neither settle early nor settle twice). Sunday is collection day.
   if (!c.settled && (w > c.week || now >= farmEnd(c.week))) {
     const end = farmEnd(c.week) - 1, total = counted(c.pots) + shown(c.group, end).reduce((a, m) => a + counted(memberPots(m, end, c.week)), 0);
-    const won = total >= CO.target, helped = (c.playT || 0) >= CO.minPlay;
-    out.settled = { won, helped, total, week: c.week, pots: c.pots, sentHome: c.active };
+    const won = total >= CO.target, picked = c.pots > 0, helped = picked && (c.playT || 0) >= CO.minPlay;   // the prize needs time on the Commune farm and some potatoes of your own
+    out.settled = { won, helped, picked, total, week: c.week, pots: c.pots, sentHome: c.active };
     const before = G.s.coWins || 0;
     if (won && helped) { G.s.coWins = before + 1; c.picks += 1; }
     out.outfits = grantOutfits(before);
@@ -19829,7 +19835,7 @@ const M_shop = (() => {
 //   ad only ever plays after the player taps "Watch an ad".
 const { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId, productAvailable, isDaily, seasonWindow } = M_data;
 
-const { G, grantProducts, ownsProduct, creditCoinPurchase, firstDiscountAvailable, markFirstUsed, adsLeftToday, creditAdReward, useAd, creditJar, syncLedger, jarReady, addBoost, extendRush, creditOfflineDouble, creditSkip, } = M_state;
+const { G, grantProducts, ownsProduct, isUnlocked, creditCoinPurchase, firstDiscountAvailable, markFirstUsed, adsLeftToday, creditAdReward, useAd, creditJar, syncLedger, jarReady, addBoost, extendRush, creditOfflineDouble, creditSkip, } = M_state;
 
 const { isNative } = M_native;
 
@@ -19958,6 +19964,8 @@ async function buy(productId) {
   const { Purchases } = P();
   if (!Purchases || !shop.available) return { ok: false, message: isNative ? 'The Shop is offline. Check your connection and reopen it.' : 'Purchases are available in the Android app.' };
   if (COSMETIC_IDS.has(productId) && ownsProduct(productId)) return { ok: true, owned: true };
+  const cp = COSMETIC_PRODUCTS.find((p) => p.id === productId);
+  if (cp && cp.grants.length === 1 && cp.grants[0].startsWith('pet:') && isUnlocked('pet', cp.grants[0].slice(4))) return { ok: true, owned: true };   // already owned another way (pack or earned)
   const product = shop.products.get(productId);
   if (!product) return { ok: false, message: purchaseErrorMessage({ code: ERR.UNAVAILABLE }) };
   if (productId === SHOP.jar.id && !jarReady()) return { ok: false, message: `The Spud Jar opens once it holds ${SHOP.jar.min} Skill Coins.` };
@@ -20147,6 +20155,17 @@ function progressOf(s) {
   return Math.floor(Math.min(1e6, n(s.replants)) * 1e9 + farm * 1e6 + Math.min(999999, Math.log10(1 + n(s.runTotal)) * 3000));
 }
 
+// Pets and Commune wins: [wins, pet levels added up, pet XP added up]. Breaks a tie when two saves are
+// equally far along in farms (progressOf), so a save with more pet levels or wins is never treated as equal.
+function extrasOf(s) {
+  const n = (v) => (Number.isFinite(+v) && +v > 0 ? +v : 0);
+  if (!s || typeof s !== 'object') return [0, 0, 0];
+  let lv = 0, xp = 0;
+  for (const r of Object.values(s.pets && typeof s.pets === 'object' ? s.pets : {})) if (r && typeof r === 'object') { lv += Math.min(999, n(r.lvl)); xp += n(r.xp); }
+  return [n(s.coWins), lv, xp];
+}
+const extrasAhead = (a, b) => { const x = extrasOf(a), y = extrasOf(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+
 function parseCloud(text) {
   let p = null;
   try { p = JSON.parse(text); } catch (e) { return null; }
@@ -20182,7 +20201,8 @@ function decide(cloudSave, hadLocalSave) {
   if (!cloudSave) return 'keep';
   if (G.s.resetAt && !(cloudSave.at > G.s.resetAt)) return 'keep';
   if (!hadLocalSave || (G.s.total === 0 && !G.s.seenIntro)) return cloudSave.total > 0 ? 'restore' : 'keep';
-  return (cloudSave.progress ?? progressOf(cloudSave.save)) > progressOf(G.s) ? 'ask' : 'keep';
+  const cp = cloudSave.progress ?? progressOf(cloudSave.save), lp = progressOf(G.s);
+  return cp > lp || (cp === lp && extrasAhead(cloudSave.save, G.s)) ? 'ask' : 'keep';   // equal farms: more pets or Commune wins count as further along
 }
 
 // Writes the cloud save over this phone's save, then restarts the game on it.
@@ -20274,7 +20294,7 @@ async function initCloud(hadLocalSave, hooks = {}) {
   await checkCloud(hadLocalSave);
 }
 
-return {cloud,onCloudChange,cloudPayload,progressOf,parseCloud,mergeIap,decide,applyCloud,uploadNow,signInCloud,initCloud};
+return {cloud,onCloudChange,cloudPayload,progressOf,extrasOf,parseCloud,mergeIap,decide,applyCloud,uploadNow,signInCloud,initCloud};
 })();
 const M_notify = (() => {
 // Reminders (Android app only, off until the player turns them on in Settings).
@@ -21034,7 +21054,8 @@ function choice(html, buttons, opts = {}) {
     if (opts.noX) $('modalx').hidden = true;
     for (const bt of buttons) {
       const b = el('button', `big wide${bt.alt ? ' alt' : ''}${bt.danger ? ' danger' : ''}`, bt.text);
-      b.onclick = () => { close(); bt.onClick(); };
+      // bt.hold: keep waiting popups held while this answer starts a game or opens a panel (its handler releases them)
+      b.onclick = () => { if (bt.hold) holdForMiniGame(true); close(); bt.onClick(); };
       card.appendChild(b);
       if (bt.cancel) modalX = () => b.click();
     }
@@ -21251,6 +21272,7 @@ function sizeSheet() {
 window.addEventListener('resize', () => requestAnimationFrame(sizeSheet));
 const openTabName = () => (current ? current.tab : null);
 function openTab(tab, opts = {}) {
+  if (inMiniGame()) return;   // Vole Patrol is running: no sheets over the game
   coHooks.close(); petHooks.close();
   if (current && current.tab === tab && !opts.focus && !opts.tab && !opts.group) { closeSheet(); return; }
   sfx.open(); buzz('tick');
@@ -21499,7 +21521,7 @@ function replantCard() {
           toast(`Replanted! +${fmt(got)} Seed Potatoes. Hands, tools and basket are now x${seedX(G.s.seeds)} as strong.`, 'potato');
           const reward = G.s.replants <= PRESTIGE_MAX ? prestigeItem(G.s.replants) : null;
           if (reward) { celebrate('small', 'Replant reward!'); sfx.sparkle(); }
-          if (reward) modal(`<h3>${px('star')} Replant tier ${reward.tier}</h3><p>You earned the <b>${reward.name}</b>. Wear it from the Me tab.</p>`, 'Great!');
+          if (reward) modal(`<h3>${px('star')} Replant tier ${reward.tier}</h3><p>You earned the <b>${reward.name}</b>. ${reward.slot === 'pet' ? 'Wear it from the Pets menu (the paw button by the farm name).' : 'Wear it from the Me tab.'}</p>`, 'Great!');
         }
       } }, { text: 'Not yet', onClick: () => {}, alt: true, cancel: true }]);
   };
@@ -22132,7 +22154,7 @@ function buildSettings(card, done) {
   rb.onclick = () => {
     done();
     choice(`<h3>${px('close')} Reset all progress?</h3><p>This starts your farm over. It can't be undone.</p>`
-      + `<p><b>You keep:</b> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.<br><b>You lose:</b> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.</p>`,
+      + `<p><b>You keep:</b> outfits, items and themes bought in the Shop, Replant rewards, claimed achievements, your pets with their levels and names, your farmer's name, your Commune, Commune wins and Hybridisations.<br><b>You lose:</b> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.</p>`,
       [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => {
         // the fresh farm also replaces the cloud save, so the old farm does not come back at the next start
         resetSave(); G.s.resetAt = Date.now(); save();
@@ -22140,13 +22162,13 @@ function buildSettings(card, done) {
       } }]);
   };
   // Commune account: leaves the group and deletes what is stored online about this player
-  const da = el('button', 'chip', 'Delete online account');
+  const da = el('button', 'chip', 'Delete Commune account');
   da.id = 'deleteaccount';
   da.onclick = () => {
     done();
-    choice('<h3>Delete your online account?</h3><p>This removes you from your Commune and deletes everything stored online for Communes: your public name, your farmer\'s look and your potatoes this week. It can\'t be undone.</p>'
+    choice('<h3>Delete your Commune account?</h3><p>This removes you from your Commune and forgets your potatoes this week. Nothing is stored online yet. It can\'t be undone.</p>'
       + '<p><b>You keep:</b> your farms, Hybridisations, Commune wins and outfits on this phone. You can join a new Commune later with a new account.</p>',
-    [{ text: 'Keep my account', cancel: true, onClick: () => {} }, { text: 'Delete my account', danger: true, onClick: () => { deleteAccount(); save(); updateHud(); toast('Your online account was deleted.'); } }]);
+    [{ text: 'Keep my account', cancel: true, onClick: () => {} }, { text: 'Delete my account', danger: true, onClick: () => { deleteAccount(); save(); updateHud(); toast('You left your Commune.'); } }]);
   };
   danger.append(el('div', 'note', 'Danger zone'), rb, da);
   card.appendChild(danger);
@@ -22341,6 +22363,9 @@ const productTab = (item) => {
   if (slots.includes('outfit')) return 'costumes';
   return 'items';
 };
+// A pet counts as owned when it is unlocked any way (own product, seasonal pack, earned, kept after Reset)
+const petOfItem = (item) => { const g = item.grants.length === 1 && item.grants[0]; return g && g.startsWith('pet:') ? g.slice(4) : null; };
+const hasItem = (item) => ownsProduct(item.id) || (!!petOfItem(item) && isUnlocked('pet', petOfItem(item)));
 const meGroupFor = (item) => {
   const slot = item.grants[0].split(':')[0];
   return Object.keys(ME_GROUPS).find((g) => ME_GROUPS[g].includes(slot)) || 'farmer';
@@ -22397,11 +22422,12 @@ function panelShop({ focus, tab } = {}) {
       row.appendChild(btn);
       pane.appendChild(row);
       btn.onclick = () => {
-        if (ownsProduct(item.id)) { closeSheet(); openTab('me', { group: meGroupFor(item) }); return; }
+        if (petOfItem(item) && hasItem(item)) { closeSheet(); petHooks.open(); return; }   // pets live in the Pets menu
+        if (hasItem(item)) { closeSheet(); openTab('me', { group: meGroupFor(item) }); return; }
         act(() => buy(item.id), btn);
       };
       rows.push(() => {
-        const owned = ownsProduct(item.id), now = shopNow(), onSale = productAvailable(item.id, now, ownsProduct);
+        const owned = hasItem(item), now = shopNow(), onSale = productAvailable(item.id, now, ownsProduct);
         // daily offers only show on their day (owned ones live in the Me tab)
         row.hidden = isDaily(item.id) ? !onSale : !owned && !onSale;
         const ends = isDaily(item.id) ? dailyEnds(now) : timed && seasonWindow(item.id, now) && seasonWindow(item.id, now).end;
@@ -22759,7 +22785,9 @@ function coTick(now = Date.now()) {
   if (r.settled) {
     save();
     const s = r.settled;
-    modal(s.won && !s.helped
+    modal(s.won && !s.helped && !s.picked
+      ? `<h3>Your Commune did it!</h3><p>Together you picked ${ico('potato')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} potatoes last week.</p><p>You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!</p>`
+      : s.won && !s.helped
       ? `<h3>Your Commune did it!</h3><p>Together you picked ${ico('potato')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} potatoes last week.</p><p>You farmed on the Commune farm for less than ${CO.minPlay / 60} minutes, so there is no Hybridisation for you this time. Help out this week to share the next one!</p>`
       : s.won
       ? `<h3>Your Commune did it!</h3><p>Together you picked ${ico('potato')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} potatoes last week.</p><p>You won a Hybridisation: pick a lasting bonus for your own farms. You have won ${G.s.coWins} weeks.</p>`
@@ -22831,13 +22859,13 @@ function joinView(p) {
 }
 // The player's name in the Commune: pick one (it goes through the name filter) or keep the made-up one
 function nameButton(small = false) {
-  const b = el('button', small ? 'buy alt' : 'chip', small ? ico('pencil') : `${ico('pencil')} Pick the name other players see`);
+  const b = el('button', small ? 'buy alt' : 'chip', small ? ico('pencil') : `${ico('pencil')} Pick your Commune name`);
   b.type = 'button';
   b.setAttribute('aria-label', 'Change my name');
   b.onclick = () => nameDialog({
     title: 'Your name',
     value: customName(),
-    note: `Other players see this name in your Commune and on the Top 100. Keep it friendly: names with unkind words are not allowed, and other players can report a name. Leave it empty to be ${publicName()}.`,
+    note: `This is your name in your Commune. Right now your team are practice farmers on this phone, so no real player sees it yet. Keep it friendly: names with unkind words are not allowed. Leave it empty to be ${publicName()}.`,
     save: (v) => {
       if (!v.trim()) { G.s.name = 'Farmer'; save(); render(true); return { r: 'ok' }; }
       const r = setName(v);
@@ -22847,13 +22875,13 @@ function nameButton(small = false) {
   });
   return b;
 }
-// Report a name that got past the filter: it's hidden on this phone at once (Stage 2 also sends it to us)
+// Report a name that got past the filter: it's hidden on this phone at once (Stage 2 will also send it to us)
 function reportMenu(m) {
   const who = el('div', ''), pn = m.pet && m.pet.name ? m.pet.name : '';
   who.append(el('p', '', pn ? "Report this player's name and their pet's name?" : "Report this player's name?"));
   const n1 = el('p', 'who', ''); n1.textContent = memberName(m); n1.setAttribute('data-noi18n', ''); who.append(n1);
   if (pn) { const n2 = el('p', 'who', ''); n2.textContent = pn; n2.setAttribute('data-noi18n', ''); who.append(n2); }
-  choice(`<h3>${ico('flag')} Report a name</h3>${who.innerHTML}<p class="note">Report names that are unkind, rude or not right for players of every age. The names are hidden for you straight away, and we check every report.</p>`,
+  choice(`<h3>${ico('flag')} Report a name</h3>${who.innerHTML}<p class="note">Report names that are unkind, rude or not right for players of every age. The name is hidden on this phone straight away. Reports will be checked once online teams launch.</p>`,
     [{ text: 'Report', danger: true, onClick: () => { if (reportName(m)) { save(); toast('Thanks for the report. That name is hidden for you now.', 'flag'); render(true); } } },
       { text: 'Cancel', alt: true, cancel: true, onClick: () => {} }]);
 }
@@ -23297,7 +23325,7 @@ function panelPets() {
 }
 
 // ---------- the drop-down menu ----------
-let open = false, touching = false, body = null;
+let open = false, touching = false, body = null, panelHold = false;   // panelHold: popups wait while the panel opened from the results is up
 const petPanelOpen = () => open;
 function togglePets(force) {
   open = force === undefined ? !open : force;
@@ -23317,7 +23345,7 @@ function togglePets(force) {
     body = panelPets();
     p.append(h, body.el);
     p.scrollTop = 0;
-  } else { sfx.close(); body = null; }
+  } else { sfx.close(); body = null; if (panelHold && !game) { panelHold = false; holdForMiniGame(false); } }
   updatePetBadge();
 }
 // the button shows a dot when the worn pet has skill points to spend
@@ -23340,11 +23368,16 @@ function renameDialog(val) {
 // ---------- Vole Patrol ----------
 let game = null, count = 0, floats = [], pet = null, hud = null;
 const miniActive = () => !!game;
+// Android Back during the game presses Stop (first press asks, second stops with no XP)
+function backMini() { if (!game) return false; $('miniquit').click(); return true; }
 const FIELD = { x: GRID.x, y: GRID.y, w: GRID.cols * GRID.tile, h: GRID.rows * GRID.tile };
+// Returns true when a game started. Popups stay held from here until the results are closed.
 function startMini() {
-  if (game || !wornPet()) return;
-  if (G.visit) { toast('Go back to your own farm to play.', 'paw'); return; }
+  if (game || !wornPet()) return false;
+  if (G.visit) { toast('Go back to your own farm to play.', 'paw'); return false; }
   unlockAudio();
+  holdForMiniGame(true);   // before anything closes, so no waiting popup slips in
+  panelHold = false;   // the game's own hold takes over from the panel's
   closeSheet(); coHooks.close(); if (open) togglePets(false);
   game = newGame();
   count = 3.4; floats = [];
@@ -23361,9 +23394,9 @@ function startMini() {
     quit._armed = performance.now(); quit.textContent = 'Stop? No XP';
     setTimeout(() => { if (performance.now() - quit._armed >= 2400) quit.textContent = 'Stop'; }, 2500);
   };
-  holdForMiniGame(true);
   updateHudText();
   sfx.open();
+  return true;
 }
 function updateHudText() {
   if (!hud || !game) return;
@@ -23434,7 +23467,7 @@ function endMini(quit) {
   else lines.push(`<p class="note">No XP for this game: ${val ? `you have had today's ${MINI.perDay} games with XP.` : 'wear a pet to earn XP.'}</p>`);
   if (a.levels > 0) lines.push(`<p>${px('star')} Your pet reached level <b>${before + a.levels}</b>! +${a.levels} pet skill point${a.levels === 1 ? '' : 's'}.</p>`);
   if (g.result !== 'great') lines.push(`<p class="note">Score ${fmt(Math.round(MINI.casual * MINI.great))} or more for x1.5 XP.</p>`);
-  const btns = [{ text: 'Pet skills', onClick: () => togglePets(true) }, { text: 'Play again', onClick: () => startMini() }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
+  const btns = [{ text: 'Pet skills', hold: true, onClick: () => { panelHold = true; togglePets(true); } }, { text: 'Play again', hold: true, onClick: () => { if (!startMini()) holdForMiniGame(false); } }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
   if (!(a.levels > 0)) btns.shift();
   if (g.result === 'great') sfx.sparkle(); else sfx.coin();
   // the result comes first, then anything that waited during the game
@@ -23459,13 +23492,13 @@ function initPets() {
   updatePetBadge();
 }
 
-return {ownedPets,petPanelOpen,togglePets,miniActive,startMini,stepMini,tapMini,drawMini,initPets};
+return {ownedPets,petPanelOpen,togglePets,miniActive,backMini,startMini,stepMini,tapMini,drawMini,initPets};
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
 const { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, petName } = M_data;
 
-const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, marketLeft, keepPets, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, today, onCoFarm, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, awayCap, } = M_state;
+const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, rushMult, goldenUnlocked, goldenTiming, boostLeft, extendRush, marketLeft, keepPets, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, today, onCoFarm, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, awayCap, } = M_state;
 
 const { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } = M_sprites;
 
@@ -23512,7 +23545,7 @@ const { initCommune, coTick, endVisit, coPanelOpen, toggle: toggleCo } = M_coui;
 
 const { frenzyLeft, myName } = M_commune;
 
-const { initPets, miniActive, stepMini, tapMini, drawMini, petPanelOpen, togglePets } = M_petui;
+const { initPets, miniActive, backMini, stepMini, tapMini, drawMini, petPanelOpen, togglePets } = M_petui;
 
 
 const $ = (id) => document.getElementById(id);
@@ -23578,6 +23611,7 @@ const actors = {};            // one hopping icon per owned item type
 let bg = null, bgMap = -1;
 let time = 0, digT = 0, visAcc = 0, lastHint = 0, lastClearToast = -99;
 // Golden potato (farm 15 on): sprouts on a plot now and then; tap it for a Golden Rush.
+const rushTxt = () => String(+rushMult().toFixed(2));   // x5, or e.g. x6.08 with Legendary Rush
 let golden = null, goldenNext = GOLDEN.every[0] / 2, goldenTipped = false;
 // Weather, the travelling merchant and pets (all decorative plus a small bonus).
 const between = ([a, b]) => a + Math.random() * (b - a);
@@ -23752,7 +23786,7 @@ function renderFarm() {
   }
   const rl = G.visit || mini ? 0 : rushLeft();
   if (rl > 0) {
-    drawPixelText(ctx, `${t('GOLDEN RUSH')} X${GOLDEN.mult}  ${Math.ceil(rl)}S`, W / 2, GRID.y - 3, Math.floor(time * 4) % 2 ? '#ffe060' : '#ffffff', '#3a2000');
+    drawPixelText(ctx, `${t('GOLDEN RUSH')} X${rushTxt()}  ${Math.ceil(rl)}S`, W / 2, GRID.y - 3, Math.floor(time * 4) % 2 ? '#ffe060' : '#ffffff', '#3a2000');
   }
   if (!G.visit) drawMini(ctx, time);   // Vole Patrol, over the field
   ctx.restore();
@@ -24060,7 +24094,7 @@ canvas.addEventListener('pointerdown', (e) => {
       startRush();
       floater(g.x, g.y - 10, t('GOLDEN RUSH!'), '#ffd84a', 1.6);
       sfx.crit(); buzz('heavy');
-      toast(`Golden Rush! Tools and basket x${GOLDEN.mult} for ${GOLDEN.rush} seconds.`, 'star');
+      toast(`Golden Rush! Tools and basket x${rushTxt()} for ${GOLDEN.rush} seconds.`, 'star');
       return;
     }
   }
@@ -24255,7 +24289,7 @@ function boot() {
       `<h3>Which farm do you want?</h3><p>Google Play Games has a save that is further along than this phone.</p>`
       + `<p><b>Cloud save:</b> ${fmt(info.cloudTotal)} potatoes picked${info.cloudAt ? `, saved ${new Date(info.cloudAt).toLocaleDateString()}` : ''}<br>`
       + `<b>This phone:</b> ${fmt(info.deviceTotal)} potatoes picked</p>`
-      + `<p class="note">The one you don't pick is replaced. Bought outfits, items and themes are kept either way.</p>`,
+      + `<p class="note">The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.</p>`,
       [{ text: 'Use cloud save', onClick: useCloud }, { text: 'Keep this phone\'s save', onClick: keepDevice, alt: true }]),
   });
 
@@ -24263,6 +24297,7 @@ function boot() {
   initNative({
     onBack: () => {
       if (document.querySelector('.fullscreen')) return true; // first-run creator: stay put
+      if (backMini()) return true;   // Vole Patrol: Back presses Stop
       if (!$('modal').hidden) return backPressed();
       if (endVisit()) return true;
       if (coPanelOpen()) { toggleCo(false); return true; }
