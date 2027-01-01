@@ -83,3 +83,8 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] Watch the Golden Rush ad just as the rush ends: "The Golden Rush ended before the ad finished, so this ad did not count", and today's ads left stays the same.
 - [ ] On the Commune farm, Maps → Replant says "Go back to your own farm to Replant". Reaching Commune farm 10 does not ask for a review.
 - [ ] In a Commune, Reset all progress: the Commune menu still shows your group with **Leave**.
+
+## Collection day (1 Jan)
+- [ ] Monday to Saturday the Commune menu says "Farming ends in …". At Saturday midnight (AEST) the week's result pops up and you are moved back to your own farm.
+- [ ] On Sunday the menu says "Collection day", the Commune farm can't be entered, there are no Boost or Vote buttons, and a won Hybridisation can be picked.
+- [ ] On Monday a fresh Commune farm opens.

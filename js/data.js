@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=67';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=68';
 
 export const GAME = {
   name: 'Spudillion',
@@ -555,9 +555,10 @@ export const CO = {
   unlockMap: 4,            // map index reached before the Commune opens (farm 5)
   minMembers: 4, maxMembers: 6,
   maxLevel: 99,            // farms 1..100 (map index 0..99)
-  target: 1.55e24,         // potatoes the whole group needs in a week: 5 sensible casual players' week (12 min a day, test/commune-sim.mjs; was 1.1e25 before time away stopped counting a Golden Rush)
+  target: 5.3e23,          // potatoes the whole group needs in a week's 6 farming days: 5 sensible casual players (12 min a day, test/commune-sim.mjs, 1 Jan)
   shareCap: 0.4,           // one player's potatoes count up to 40% of the target, so it takes at least three players
   voteAfterDays: 2,        // votes open on day 3 of the week
+  playDays: 6,             // farming runs Monday to Saturday; Sunday is collection day (results and prizes)
   minPlay: 20 * 60,        // seconds on the Commune farm in a week to share the prize (about 3 minutes a day)
   freePerDay: 1, paidPerDay: 5,
 };
@@ -590,7 +591,9 @@ export const CO_GROUP = ['Patch', 'Field', 'Furrow', 'Plot', 'Acre', 'Harvest'];
 export const weekOf = (now = Date.now()) => Math.floor((aestDay(now) + 3) / 7);
 // (aestDay counts from 1 Jan 2026, a Thursday, so day + 3 lines weeks up with Mondays)
 export const weekStart = (w) => Date.UTC(2026, 0, 1) + (w * 7 - 3) * 86400e3 - 10 * 3600e3;
+// when farming on the Commune farm ends for week w (Saturday midnight AEST); Sunday is collection day
+export const farmEnd = (w) => weekStart(w) + CO.playDays * 86400e3;
 // Stage 1 members: potatoes a week on the Commune farm for each play style, and how a week's potatoes
 // build up day by day (share of the week by the end of day 0..7). From test/commune-sim.mjs.
-export const CO_PROFILES = { idle: 4.6e18, casual: 3.2e23, regular: 2.4e24, hardcore: 3.5e25 };   // a week on the Commune farm (test/commune-sim.mjs, 31 Dec)
-export const CO_CURVE = [0, 0.01, 0.06, 0.18, 0.33, 0.55, 0.78, 1];
+export const CO_PROFILES = { idle: 4.7e16, casual: 1.07e23, regular: 3.3e23, hardcore: 7.6e23 };   // a week's 6 farming days on the Commune farm (test/commune-sim.mjs, 1 Jan)
+export const CO_CURVE = [0, 0.04, 0.13, 0.28, 0.48, 0.73, 1];   // share of the week by the end of farming day 0..6

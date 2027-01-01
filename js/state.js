@@ -2,9 +2,9 @@
 import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
-  CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
-} from './data.js?v=67';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=67';
+  CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, farmEnd, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
+} from './data.js?v=68';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=68';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -150,7 +150,7 @@ export function pick(n, direct = false) {
     if (direct) { s.cash += amt * valuePerPotato(); s.delivered += amt; }
     else { s.carried += amt; s.carriedCash += amt * valuePerPotato(); }
     s.total += amt;
-    if (onCoFarm()) s.co.pots += amt; else s.runTotal += amt;   // Commune potatoes count for the group, not for Replant
+    if (onCoFarm()) { if (Date.now() < farmEnd(s.co.week)) s.co.pots += amt; } else s.runTotal += amt;   // Commune potatoes count for the group (Monday to Saturday), not for Replant
     m.picked += amt;
     got += amt;
     checkMap();
@@ -644,7 +644,9 @@ export function applyOffline(now = Date.now(), since = null) {
   const last = since !== null ? Number(since) : Math.max(Number(s.lastSeen), s.maxNow || 0);
   s.lastSeen = now;
   if (!Number.isFinite(last)) return null;
-  const elapsed = Math.min(Math.max(0, (now - last) / 1000), awayCap());
+  // on the Commune farm, time away only counts until farming ends on Saturday night
+  const coEnd = onCoFarm() ? farmEnd(s.co.week) : Infinity;
+  const elapsed = Math.min(Math.max(0, (Math.min(now, coEnd) - last) / 1000), awayCap());
   if (elapsed < 60) return null;
   const keep = { rush: G.rushUntil, weather: G.weather, merchant: G.merchantUntil, boost: s.boostUntil, market: s.marketUntil, frenzy: s.co ? s.co.frenzyUntil : 0 };
   G.rushUntil = 0; G.weather = null; G.merchantUntil = 0; s.boostUntil = 0; s.marketUntil = 0; if (s.co) s.co.frenzyUntil = 0;
@@ -827,7 +829,8 @@ function validateCo() {
   if (!c || typeof c !== 'object' || !c.group || !Array.isArray(c.group.members) || !c.other || typeof c.other !== 'object') { s.co = null; return; }
   const o = c.other, f = freshCoFarm();
   for (const k of ['cash', 'carried', 'carriedCash']) o[k] = Math.max(0, num(o[k]));
-  c.active = !!c.active;
+  c.active = !!c.active; c.settled = !!c.settled;
+  if (!c.result || typeof c.result !== 'object') c.result = null;
   // other is the Commune farm while the player is home, and the home farm while on the Commune farm:
   // only the Commune farm stops at level 100 (home farms have no top)
   o.unlockedMax = Math.max(0, Math.floor(num(o.unlockedMax)));

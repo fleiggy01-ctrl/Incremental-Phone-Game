@@ -1193,7 +1193,7 @@ export const LANG_RU = {
   "In a Commune, {0} to {1} farmers share a weekly potato goal. Everyone farms a fresh Commune farm, sends each other boosts, and the whole group wins a Hybridisation for their own farms.": "В Коммуне от {0} до {1} фермеров вместе идут к недельной цели по картошке. У каждого новая ферма Коммуны, все шлют друг другу бонусы, а вся группа получает Гибридизацию для своих ферм.",
   "Join a Commune": "Вступить в Коммуну",
   "Team up with {0} to {1} other farmers for a weekly potato goal. Each of you gets a fresh Commune farm that starts at farm {2} and can grow to farm {3}. Your skills and Hybridisations work there too. Seed Potatoes stay on your own farm.": "Объединись с {0}–{1} другими фермерами ради недельной цели по картошке. Каждый получает новую ферму Коммуны, которая начинается с фермы {2} и может дорасти до фермы {3}. Твои навыки и Гибридизации работают и там. Семенная картошка остаётся на твоей ферме.",
-  "When the group's potatoes reach the goal by Sunday night, everyone wins a Hybridisation: a lasting bonus for their own farms. Send each other one free boost a day, or more with Skill Coins. You also win a full outfit for your farmer at {0} and {1} wins.": "Если к вечеру воскресенья картошка группы достигнет цели, каждый получит Гибридизацию — постоянную прибавку для своих ферм. Шлите друг другу один бесплатный бонус в день или больше за монеты навыков. За {0} и {1} побед фермер получит полный наряд.",
+  "When the group's potatoes reach the goal by Saturday night, everyone wins a Hybridisation: a lasting bonus for their own farms. Send each other one free boost a day, or more with Skill Coins. You also win a full outfit for your farmer at {0} and {1} wins.": "Если к вечеру субботы картошка группы достигнет цели, каждый получит Гибридизацию — постоянную прибавку для своих ферм. Шлите друг другу один бесплатный бонус в день или больше за монеты навыков. За {0} и {1} побед фермер получит полный наряд.",
   "Other players will see you as": "Другие игроки увидят тебя как",
   "Welcome to {0}!": "Добро пожаловать в {0}!",
   "Week ends in {0} {1}": "Неделя закончится через {0} {1}",
@@ -1325,6 +1325,16 @@ export const LANG_RU = {
   "The game could not save. Your phone's storage may be full: free up some space so your farm is kept.": "Игре не удалось сохраниться. Возможно, память телефона заполнена: освободи немного места, чтобы ферма сохранилась.",
   "The Golden Rush ended before the ad finished, so this ad did not count.": "Золотой бум закончился раньше рекламы, поэтому эта реклама не засчитана.",
   "Go back to your own farm to Replant.": "Вернись на свою ферму, чтобы сделать Пересадку.",
+  "Farming ends in {0} {1}": "Работа на ферме закончится через {0} {1}",
+  "Collection day: the next week starts in {0} {1}": "День наград: следующая неделя начнётся через {0} {1}",
+  "The group reached the goal this week!": "Группа достигла цели на этой неделе!",
+  "The group did not reach the goal this week.": "Группа не достигла цели на этой неделе.",
+  "Farming is over for this week, so you are back on your own farm.": "Работа на ферме на этой неделе закончена, и ты вернулся на свою ферму.",
+  "Farming runs Monday to Saturday (Australian eastern time), and Sunday is collection day.": "Работа на ферме идёт с понедельника по субботу (восточноавстралийское время), а воскресенье — день наград.",
+  "Sunday is collection day. The Commune farm opens again on Monday.": "Воскресенье — день наград. Ферма Коммуны снова откроется в понедельник.",
+  "The Commune week is over": "Неделя Коммуны закончилась",
+  "Sunday is collection day. A fresh Commune farm opens on Monday. Good luck next week!": "Воскресенье — день наград. В понедельник откроется новая ферма Коммуны. Удачи на следующей неделе!",
+  "The Commune picked [i0] <1>{0}</1> of {1} potatoes, not quite enough.": "Коммуна собрала [i0] <1>{0}</1> из {1} картошки — чуть-чуть не хватило.",
   _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {

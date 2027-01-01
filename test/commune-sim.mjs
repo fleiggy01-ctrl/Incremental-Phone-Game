@@ -1,5 +1,5 @@
 // Commune week bots: each player farms their own farm for PREP days (for skills), then joins a Commune and
-// plays its farm for 7 days. Prints potatoes picked on the Commune farm by day and the farm reached.
+// plays its farm for the 6 farming days of a week (Sunday is collection day). Prints potatoes picked on the Commune farm by day and the farm reached.
 // Usage: node test/commune-sim.mjs [prepDays=10] [profile] [hybridPicks=0]
 // (based on the playtest bots), over simulated days with real offline time.
 // Usage: node test/playtest.mjs [days=14] [profile]
@@ -12,13 +12,13 @@ globalThis.Date = class extends RealDate {
   static now() { return simNow; }
 };
 
-const V = '?v=67';
+const V = '?v=68';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const C = await import('../js/commune.js' + V);
 const { G } = S;
 
-const PREP = Number(process.argv[2] || 10), DAYS = PREP + 7, PICKS = Number(process.argv[4] || 0);
+const PREP = Number(process.argv[2] || 10), DAYS = PREP + D.CO.playDays, PICKS = Number(process.argv[4] || 0);
 const only = process.argv[3];
 
 // sessions: [hour of day, minutes]; tapsPerSec; haulDelay (s to notice a full basket);
@@ -122,6 +122,7 @@ function play(name, p) {
       for (const k of D.HYBRID) G.s.hybrid[k.id] = Math.min(D.HYBRID_MAX, PICKS);
       simNow = new RealDate(2027, 0, 10 + day, 0, 0, 0).getTime(); G.s.lastSeen = simNow;
       C.joinCommune(simNow); C.coSwap(simNow); S.mapState(0);
+      G.s.co.week = D.weekOf(simNow) + 1;   // the sim plays six whole days from here: keep the farm open for all of them
       mainSkills = Object.values(G.s.skills).reduce((a, b) => a + b, 0);
     }
     tapTry = 0; tapOk = 0; tapFail = {};
