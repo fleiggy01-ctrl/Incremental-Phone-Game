@@ -1526,10 +1526,14 @@ export const LANG_HI = {
   "phoenix": "फ़ीनिक्स",
   "pegasus": "पेगासस",
   "unicorn": "यूनिकॉर्न",
-  "Pets! Play Vole Patrol (Me > Pets) to level your pet up and learn pet skills.": "पालतू! अपने पालतू का स्तर बढ़ाने और कौशल सीखने के लिए छछूंदर गश्त (मैं > पालतू) खेलें।",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Vole Patrol to level it up.": "पालतू! फ़ार्म के नाम के पास पंजे वाला बटन दबाकर अपना पालतू चुनें, और उसका स्तर बढ़ाने के लिए छछूंदर गश्त खेलें।",
   "Four legendary pets to earn late in the game, or find in the Shop.": "चार पौराणिक पालतू: खेल के आख़िर में कमाएँ, या दुकान में पाएँ।",
   "Pick the name other players see, name your pet, and report unkind names.": "दूसरों को दिखने वाला नाम चुनें, अपने पालतू का नाम रखें और बुरे नामों की शिकायत करें।",
   "Three new Legend skills in the Skill Tree.": "स्किल ट्री में तीन नए लीजेंड कौशल।",
+  "More pets": "और पालतू",
+  "New pet: {0}! Tap the paw button to meet it.": "नया पालतू: {0}! मिलने के लिए पंजे वाला बटन दबाएँ।",
+  "Pets (skill points to spend)": "पालतू (खर्च करने को कौशल पॉइंट)",
+  "In the Shop": "दुकान में",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },

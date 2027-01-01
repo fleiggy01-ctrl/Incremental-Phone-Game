@@ -577,26 +577,26 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
 .row .btns .buy { min-width: 64px; }
 
 /* ---------- Commune: the button at the left of the farm bar and the panel that slides down under it ---------- */
-#cobtn { flex: none; width: 34px; height: 26px; display: grid; place-items: center; background: var(--wood-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); padding: 0; }
-#cobtn .px { width: 22px; height: 22px; }
-#cobtn.on { background: var(--parch-l); }
-#copanel { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: 100%; box-sizing: border-box; max-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--parch); padding: 0 8px; transition: max-height .25s ease, padding .25s ease; box-shadow: inset 0 -3px 0 var(--outline); color: var(--ink); }
-#copanel.open { max-height: 100%; padding: 6px 8px 8px; }
-#copanel .cohead { display: flex; align-items: baseline; gap: 8px; position: sticky; top: -6px; background: var(--parch); padding: 4px 0; z-index: 1; }
-#copanel .cohead b { font-size: 17px; }
-#copanel .cohead small { color: var(--ink-dim); flex: 1; }
-#copanel .cox { margin-left: auto; width: 30px; height: 30px; background: var(--wood-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); display: grid; place-items: center; }
-#copanel .big { width: 100%; margin: 6px 0; font-size: 17px; padding: 10px; }
-#copanel .cogoal .bar { height: 22px; margin: 4px 0; }
-#copanel .cogoal .bar em { font-size: 13px; line-height: 21px; }
-#copanel .row { padding: 4px 6px; margin-bottom: 4px; }
-#copanel .row canvas.pv { width: 34px; height: 51px; image-rendering: pixelated; flex: none; }
-#copanel .row.mine { background: var(--parch-l); box-shadow: inset 0 0 0 3px var(--gold, #ffd84a); }
-#copanel .who { font-weight: 800; }
-#copanel .btns { display: flex; flex-direction: row; gap: 4px; flex: none; flex-wrap: nowrap; align-items: center; margin: 0; }
-#copanel .btns .buy, #copanel .row > .buy { flex: none; min-width: 0; margin: 0; padding: 6px 8px 7px; font-size: 12px; line-height: 1.1; }
-#copanel .chip { margin: 6px 0; }
-#copanel .dnalist { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+:is(#cobtn, #petbtn) { flex: none; width: 34px; height: 26px; display: grid; place-items: center; background: var(--wood-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); padding: 0; }
+:is(#cobtn, #petbtn) .px { width: 22px; height: 22px; }
+:is(#cobtn, #petbtn).on { background: var(--parch-l); }
+:is(#copanel, #petpanel) { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: 100%; box-sizing: border-box; max-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--parch); padding: 0 8px; transition: max-height .25s ease, padding .25s ease; box-shadow: inset 0 -3px 0 var(--outline); color: var(--ink); }
+:is(#copanel, #petpanel).open { max-height: 100%; padding: 6px 8px 8px; }
+:is(#copanel, #petpanel) .cohead { display: flex; align-items: baseline; gap: 8px; position: sticky; top: -6px; background: var(--parch); padding: 4px 0; z-index: 1; }
+:is(#copanel, #petpanel) .cohead b { font-size: 17px; }
+:is(#copanel, #petpanel) .cohead small { color: var(--ink-dim); flex: 1; }
+:is(#copanel, #petpanel) .cox { margin-left: auto; width: 30px; height: 30px; background: var(--wood-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); display: grid; place-items: center; }
+:is(#copanel, #petpanel) .big { width: 100%; margin: 6px 0; font-size: 17px; padding: 10px; }
+:is(#copanel, #petpanel) .cogoal .bar { height: 22px; margin: 4px 0; }
+:is(#copanel, #petpanel) .cogoal .bar em { font-size: 13px; line-height: 21px; }
+:is(#copanel, #petpanel) .row { padding: 4px 6px; margin-bottom: 4px; }
+:is(#copanel, #petpanel) .row canvas.pv { width: 34px; height: 51px; image-rendering: pixelated; flex: none; }
+:is(#copanel, #petpanel) .row.mine { background: var(--parch-l); box-shadow: inset 0 0 0 3px var(--gold, #ffd84a); }
+:is(#copanel, #petpanel) .who { font-weight: 800; }
+:is(#copanel, #petpanel) .btns { display: flex; flex-direction: row; gap: 4px; flex: none; flex-wrap: nowrap; align-items: center; margin: 0; }
+:is(#copanel, #petpanel) .btns .buy, #copanel .row > .buy { flex: none; min-width: 0; margin: 0; padding: 6px 8px 7px; font-size: 12px; line-height: 1.1; }
+:is(#copanel, #petpanel) .chip { margin: 6px 0; }
+:is(#copanel, #petpanel) .dnalist { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 /* the Commune farm: the farm bar turns blue so it is clear which farm this is */
 #app.cofarm #mapbar { background: rgba(40, 90, 160, .55); }
 /* visiting another member's farm */
@@ -604,9 +604,9 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
 #visitbar span { flex: 1; }
 #visitbar button { background: var(--green); color: var(--cream); clip-path: var(--notch); padding: 6px 14px; font-weight: 800; text-shadow: 1px 1px 0 var(--outline); }
 #app.visiting #haul, #app.visiting #goalbar { display: none; }
-#cobtn { position: relative; }
-#cobtn .alert { top: -7px; right: -7px; }
-#cobtn { clip-path: none; }
+:is(#cobtn, #petbtn) { position: relative; }
+:is(#cobtn, #petbtn) .alert { top: -7px; right: -7px; }
+:is(#cobtn, #petbtn) { clip-path: none; }
 
 /* ---- Pets and Vole Patrol (2 Jan) ---- */
 .petcard { display: flex; align-items: center; gap: 10px; background: var(--parch-l); padding: 8px; clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); margin-bottom: 8px; }
@@ -615,7 +615,7 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
 .petcard .bar { margin-top: 6px; }
 .petbig, .petrow canvas { image-rendering: pixelated; flex: none; }
 .petrow canvas { width: 36px; height: 33px; }
-.petrow.locked .info { opacity: .85; }
+
 .iconbtn { background: var(--wood-l); border: 0; padding: 3px 5px; clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); line-height: 0; }
 .iconbtn .px { width: 14px; height: 14px; }
 small.rarity { font-weight: bold; }
@@ -630,10 +630,12 @@ small.rarity.legendary { color: #a8741a; }
 #minihud > span { flex: 1; text-align: center; white-space: nowrap; }
 #minihud .lives .px { width: 14px; height: 14px; vertical-align: -2px; margin-right: 3px; }
 #miniquit { flex: none; background: var(--wood-l); color: var(--ink); border: 0; font-family: var(--pixel); font-size: 13px; padding: 3px 8px 4px; clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); }
-body.minigame #tabs, body.minigame #haul, body.minigame #mapbar, body.minigame #rushad { pointer-events: none; opacity: .45; }
+body.minigame #tabs, body.minigame #haul, body.minigame #mapbar { pointer-events: none; opacity: .45; }
+body.minigame #rushad { display: none; }
 .corow .petname { display: block; font-size: 11px; color: var(--ink-dim); }
 .btns .report { padding: 4px 6px; }
 .btns .report .px { width: 12px; height: 12px; }
+.petrow.notyet canvas, .petrow.notyet .info { opacity: .7; }
 </style>
 </head>
 <body>
@@ -651,9 +653,10 @@ body.minigame #tabs, body.minigame #haul, body.minigame #mapbar, body.minigame #
         <button id="cobtn" type="button" aria-label="Commune" title="Commune"></button>
         <span id="mapname">Home Garden</span>
         <div class="bar"><i id="mapfill"></i><em id="mappct">0%</em></div>
+        <button id="petbtn" type="button" aria-label="Pets" title="Pets"></button>
       </div>
       <button id="goalbar" type="button" hidden><span id="goaltext"></span><i id="goalfill"></i></button>
-      <div id="canvaswrap"><section id="copanel" aria-label="Commune" aria-hidden="true"></section><canvas id="game" width="192" height="300" role="button" aria-label="Potato field. Tap to dig."></canvas><button id="rushad" type="button" hidden>Watch an ad: +60s Golden Rush</button><div id="minihud" hidden><span id="minitime"></span><span id="miniscore"></span><span class="lives"><span data-icon="potato"></span><span id="minilives"></span></span><button id="miniquit" type="button">Stop</button></div></div>
+      <div id="canvaswrap"><section id="copanel" aria-label="Commune" aria-hidden="true"></section><section id="petpanel" aria-label="Pets" aria-hidden="true"></section><canvas id="game" width="192" height="300" role="button" aria-label="Potato field. Tap to dig."></canvas><button id="rushad" type="button" hidden>Watch an ad: +60s Golden Rush</button><div id="minihud" hidden><span id="minitime"></span><span id="miniscore"></span><span class="lives"><span data-icon="potato"></span><span id="minilives"></span></span><button id="miniquit" type="button">Stop</button></div></div>
       <div id="visitbar" hidden></div>
       <button id="haul" type="button"><i id="haulfill"></i><span id="haulicon" data-icon="basket"></span><span id="haultext">Basket empty</span></button>
       <div id="toasts" aria-live="polite"></div>
@@ -684,7 +687,7 @@ body.minigame #tabs, body.minigame #haul, body.minigame #mapbar, body.minigame #
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '70';</script>
+  <script>window.SPUD_BUILD = '72';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -2389,10 +2392,14 @@ const LANG_ES = {
   "phoenix": "fénix",
   "pegasus": "pegaso",
   "unicorn": "unicornio",
-  "Pets! Play Vole Patrol (Me > Pets) to level your pet up and learn pet skills.": "¡Mascotas! Juega a Patrulla de topillos (Yo > Mascotas) para subir de nivel a tu mascota y aprender habilidades.",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Vole Patrol to level it up.": "¡Mascotas! Toca el botón de la huella junto al nombre de la granja para elegir tu mascota y juega a Patrulla de topillos para subirla de nivel.",
   "Four legendary pets to earn late in the game, or find in the Shop.": "Cuatro mascotas legendarias: gánalas al final del juego o búscalas en la tienda.",
   "Pick the name other players see, name your pet, and report unkind names.": "Elige el nombre que ven los demás, ponle nombre a tu mascota y denuncia nombres feos.",
   "Three new Legend skills in the Skill Tree.": "Tres habilidades de Leyenda nuevas en el árbol de habilidades.",
+  "More pets": "Más mascotas",
+  "New pet: {0}! Tap the paw button to meet it.": "¡Nueva mascota: {0}! Toca el botón de la huella para conocerla.",
+  "Pets (skill points to spend)": "Mascotas (puntos de habilidad para gastar)",
+  "In the Shop": "En la tienda",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
@@ -3949,10 +3956,14 @@ const LANG_PT = {
   "phoenix": "fênix",
   "pegasus": "pégaso",
   "unicorn": "unicórnio",
-  "Pets! Play Vole Patrol (Me > Pets) to level your pet up and learn pet skills.": "Bichinhos! Jogue Patrulha dos Ratos (Eu > Bichinhos) para subir o nível do bichinho e aprender habilidades.",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Vole Patrol to level it up.": "Bichinhos! Toque no botão da patinha ao lado do nome da fazenda para escolher seu bichinho e jogue Patrulha dos Ratos para subir o nível dele.",
   "Four legendary pets to earn late in the game, or find in the Shop.": "Quatro bichinhos lendários: ganhe no fim do jogo ou encontre na loja.",
   "Pick the name other players see, name your pet, and report unkind names.": "Escolha o nome que os outros veem, dê nome ao bichinho e denuncie nomes maldosos.",
   "Three new Legend skills in the Skill Tree.": "Três novas habilidades Lendárias na Árvore de Habilidades.",
+  "More pets": "Mais bichinhos",
+  "New pet: {0}! Tap the paw button to meet it.": "Novo bichinho: {0}! Toque no botão da patinha para conhecê-lo.",
+  "Pets (skill points to spend)": "Bichinhos (pontos de habilidade para gastar)",
+  "In the Shop": "Na loja",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
@@ -5513,10 +5524,14 @@ const LANG_DE = {
   "phoenix": "Phönix",
   "pegasus": "Pegasus",
   "unicorn": "Einhorn",
-  "Pets! Play Vole Patrol (Me > Pets) to level your pet up and learn pet skills.": "Haustiere! Spiel Wühlmaus-Wache (Ich > Haustiere), damit dein Haustier aufsteigt und Fähigkeiten lernt.",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Vole Patrol to level it up.": "Haustiere! Tipp auf den Pfoten-Knopf neben dem Hofnamen, such dir ein Haustier aus und spiel Wühlmaus-Wache, damit es aufsteigt.",
   "Four legendary pets to earn late in the game, or find in the Shop.": "Vier legendäre Haustiere: spät im Spiel zu verdienen oder im Shop.",
   "Pick the name other players see, name your pet, and report unkind names.": "Wähle den Namen, den andere sehen, benenne dein Haustier und melde gemeine Namen.",
   "Three new Legend skills in the Skill Tree.": "Drei neue Legenden-Fähigkeiten im Fähigkeitenbaum.",
+  "More pets": "Weitere Haustiere",
+  "New pet: {0}! Tap the paw button to meet it.": "Neues Haustier: {0}! Tipp auf den Pfoten-Knopf, um es kennenzulernen.",
+  "Pets (skill points to spend)": "Haustiere (Fähigkeitspunkte zu vergeben)",
+  "In the Shop": "Im Shop",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },
@@ -7055,10 +7070,14 @@ const LANG_ID = {
   "phoenix": "phoenix",
   "pegasus": "pegasus",
   "unicorn": "unicorn",
-  "Pets! Play Vole Patrol (Me > Pets) to level your pet up and learn pet skills.": "Peliharaan! Main Patroli Tikus Tanah (Aku > Peliharaan) untuk menaikkan level peliharaan dan mempelajari keahlian.",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Vole Patrol to level it up.": "Peliharaan! Ketuk tombol cakar di samping nama ladang untuk memilih peliharaan, lalu main Patroli Tikus Tanah untuk menaikkan levelnya.",
   "Four legendary pets to earn late in the game, or find in the Shop.": "Empat peliharaan legendaris: dapatkan di akhir permainan, atau temukan di Toko.",
   "Pick the name other players see, name your pet, and report unkind names.": "Pilih nama yang dilihat pemain lain, beri nama peliharaanmu, dan laporkan nama yang kasar.",
   "Three new Legend skills in the Skill Tree.": "Tiga keahlian Legenda baru di Pohon Keahlian.",
+  "More pets": "Peliharaan lain",
+  "New pet: {0}! Tap the paw button to meet it.": "Peliharaan baru: {0}! Ketuk tombol cakar untuk berkenalan.",
+  "Pets (skill points to spend)": "Peliharaan (ada poin keahlian)",
+  "In the Shop": "Di Toko",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
@@ -8606,10 +8625,14 @@ const LANG_RU = {
   "phoenix": "феникс",
   "pegasus": "пегас",
   "unicorn": "единорог",
-  "Pets! Play Vole Patrol (Me > Pets) to level your pet up and learn pet skills.": "Питомцы! Играй в Охоту на полёвок (Я > Питомцы), чтобы прокачать питомца и изучить навыки.",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Vole Patrol to level it up.": "Питомцы! Нажми кнопку с лапкой рядом с названием фермы, выбери питомца и играй в Охоту на полёвок, чтобы его прокачать.",
   "Four legendary pets to earn late in the game, or find in the Shop.": "Четыре легендарных питомца: заслужи их в конце игры или найди в магазине.",
   "Pick the name other players see, name your pet, and report unkind names.": "Выбери имя для других игроков, назови питомца и жалуйся на грубые имена.",
   "Three new Legend skills in the Skill Tree.": "Три новых легендарных навыка в дереве навыков.",
+  "More pets": "Другие питомцы",
+  "New pet: {0}! Tap the paw button to meet it.": "Новый питомец: {0}! Нажми кнопку с лапкой, чтобы познакомиться.",
+  "Pets (skill points to spend)": "Питомцы (есть очки навыков)",
+  "In the Shop": "В магазине",
   _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {
@@ -10174,10 +10197,14 @@ const LANG_HI = {
   "phoenix": "फ़ीनिक्स",
   "pegasus": "पेगासस",
   "unicorn": "यूनिकॉर्न",
-  "Pets! Play Vole Patrol (Me > Pets) to level your pet up and learn pet skills.": "पालतू! अपने पालतू का स्तर बढ़ाने और कौशल सीखने के लिए छछूंदर गश्त (मैं > पालतू) खेलें।",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Vole Patrol to level it up.": "पालतू! फ़ार्म के नाम के पास पंजे वाला बटन दबाकर अपना पालतू चुनें, और उसका स्तर बढ़ाने के लिए छछूंदर गश्त खेलें।",
   "Four legendary pets to earn late in the game, or find in the Shop.": "चार पौराणिक पालतू: खेल के आख़िर में कमाएँ, या दुकान में पाएँ।",
   "Pick the name other players see, name your pet, and report unkind names.": "दूसरों को दिखने वाला नाम चुनें, अपने पालतू का नाम रखें और बुरे नामों की शिकायत करें।",
   "Three new Legend skills in the Skill Tree.": "स्किल ट्री में तीन नए लीजेंड कौशल।",
+  "More pets": "और पालतू",
+  "New pet: {0}! Tap the paw button to meet it.": "नया पालतू: {0}! मिलने के लिए पंजे वाला बटन दबाएँ।",
+  "Pets (skill points to spend)": "पालतू (खर्च करने को कौशल पॉइंट)",
+  "In the Shop": "दुकान में",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },
@@ -11741,10 +11768,14 @@ const LANG_JA = {
   "phoenix": "フェニックス",
   "pegasus": "ペガサス",
   "unicorn": "ユニコーン",
-  "Pets! Play Vole Patrol (Me > Pets) to level your pet up and learn pet skills.": "ペット登場! モグラ退治(わたし > ペット)でペットのレベルを上げてスキルを覚えよう。",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Vole Patrol to level it up.": "ペット登場! 農場名のとなりの肉球ボタンでペットを選び、モグラ退治でレベルを上げよう。",
   "Four legendary pets to earn late in the game, or find in the Shop.": "レジェンドペットが4匹: ゲームの終盤で手に入るほか、ショップにもいます。",
   "Pick the name other players see, name your pet, and report unkind names.": "ほかのプレイヤーに見える名前を選び、ペットに名前をつけ、いやな名前を報告できます。",
   "Three new Legend skills in the Skill Tree.": "スキルツリーに新しいレジェンドスキルが3つ。",
+  "More pets": "ほかのペット",
+  "New pet: {0}! Tap the paw button to meet it.": "新しいペット: {0}! 肉球ボタンで会いに行こう。",
+  "Pets (skill points to spend)": "ペット(使えるスキルポイントあり)",
+  "In the Shop": "ショップにいます",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",
@@ -13290,10 +13321,14 @@ const LANG_KO = {
   "phoenix": "불사조",
   "pegasus": "페가수스",
   "unicorn": "유니콘",
-  "Pets! Play Vole Patrol (Me > Pets) to level your pet up and learn pet skills.": "펫이 나왔어요! 들쥐 순찰(나 > 펫)로 펫 레벨을 올리고 스킬을 배워요.",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Vole Patrol to level it up.": "펫이 나왔어요! 농장 이름 옆 발바닥 버튼으로 펫을 고르고, 들쥐 순찰로 레벨을 올려요.",
   "Four legendary pets to earn late in the game, or find in the Shop.": "전설 펫 4마리: 게임 후반에 얻거나 상점에서 찾아보세요.",
   "Pick the name other players see, name your pet, and report unkind names.": "다른 플레이어에게 보일 이름을 정하고, 펫 이름을 짓고, 나쁜 이름을 신고할 수 있어요.",
   "Three new Legend skills in the Skill Tree.": "스킬 트리에 새 전설 스킬 3개.",
+  "More pets": "다른 펫",
+  "New pet: {0}! Tap the paw button to meet it.": "새 펫: {0}! 발바닥 버튼을 눌러 만나 보세요.",
+  "Pets (skill points to spend)": "펫 (쓸 수 있는 스킬 포인트)",
+  "In the Shop": "상점에 있어요",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: "이끼 낀", Whispering: "속삭이는", Crimson: "진홍빛", Golden: "황금빛", Misty: "안개 낀", Sleepy: "졸린", Thunder: "천둥", Emerald: "에메랄드", Dusty: "먼지 낀", Lonely: "외로운", Starlit: "별빛", Crooked: "구불구불" },
   _noun: { Hollow: "골짜기", Acres: "에이커", Terrace: "계단밭", Ridge: "산등성이", Basin: "분지", Glen: "계곡", Commons: "공유지", Bottoms: "저지대", Heath: "황야", Orchard: "과수원", Fen: "늪지", Steppe: "초원" },
@@ -14835,10 +14870,14 @@ const LANG_ZH = {
   "phoenix": "凤凰",
   "pegasus": "飞马",
   "unicorn": "独角兽",
-  "Pets! Play Vole Patrol (Me > Pets) to level your pet up and learn pet skills.": "宠物来啦！玩田鼠巡逻（我 > 宠物）给宠物升级、学技能。",
+  "Pets! Tap the paw button by the farm name to pick your pet, and play Vole Patrol to level it up.": "宠物来啦！点农场名字旁的爪印按钮选宠物，玩田鼠巡逻给它升级。",
   "Four legendary pets to earn late in the game, or find in the Shop.": "四只传说宠物：游戏后期可获得，商店里也有。",
   "Pick the name other players see, name your pet, and report unkind names.": "可以设置其他玩家看到的名字、给宠物起名，还能举报不友善的名字。",
   "Three new Legend skills in the Skill Tree.": "技能树新增三个传奇技能。",
+  "More pets": "更多宠物",
+  "New pet: {0}! Tap the paw button to meet it.": "新宠物：{0}！点爪印按钮去看看它。",
+  "Pets (skill points to spend)": "宠物（有可用技能点）",
+  "In the Shop": "在商店里",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: '青苔', Whispering: '低语', Crimson: '赤红', Golden: '金色', Misty: '薄雾', Sleepy: '瞌睡', Thunder: '雷鸣', Emerald: '翡翠', Dusty: '尘土', Lonely: '孤独', Starlit: '星光', Crooked: '弯弯' },
   _noun: { Hollow: '山谷', Acres: '田野', Terrace: '梯田', Ridge: '山脊', Basin: '盆地', Glen: '幽谷', Commons: '公地', Bottoms: '洼地', Heath: '荒原', Orchard: '果园', Fen: '沼泽', Steppe: '草原' },
@@ -15173,7 +15212,7 @@ const WHATS_NEW = [
     ['fullscreen', 'Turn your phone on its side to play in landscape.'],
   ] },
   { build: 70, items: [
-    ['paw', 'Pets! Play Vole Patrol (Me > Pets) to level your pet up and learn pet skills.'],
+    ['paw', 'Pets! Tap the paw button by the farm name to pick your pet, and play Vole Patrol to level it up.'],
     ['star', 'Four legendary pets to earn late in the game, or find in the Shop.'],
     ['commune', 'Pick the name other players see, name your pet, and report unkind names.'],
     ['skills', 'Three new Legend skills in the Skill Tree.'],
@@ -20254,7 +20293,7 @@ const { shopNow } = M_shop;
 const ME_GROUPS = {
   farmer: ['body', 'skin', 'hair', 'hairColor'],
   clothes: ['hat', 'hatColor', 'shirt', 'pattern', 'overalls', 'length'],
-  extras: ['extra', 'held', ...PRESTIGE_SLOTS],
+  extras: ['extra', 'held', ...PRESTIGE_SLOTS.filter((s) => s !== 'pet')],   // pets are picked in the Pets menu
   costumes: ['outfit'],
   themes: ['theme'],
 };
@@ -20815,7 +20854,7 @@ function toast(msg, icon, opts = {}) {
   setTimeout(close, life);
 }
 // also waits while the team menu is open or a member's farm is being visited
-setTrophyGate(() => !current && !modalOpen && !inMiniGame() && !$('toasts').children.length && !document.querySelector('#copanel.open') && !$('app').classList.contains('visiting'));
+setTrophyGate(() => !current && !modalOpen && !inMiniGame() && !$('toasts').children.length && !document.querySelector('#copanel.open, #petpanel.open') && !$('app').classList.contains('visiting'));
 // Writes only when the content changes. Panels refresh 4x a second; rewriting a button's
 // contents while a finger is on it makes phones drop the tap.
 const setHTML = (e, html) => { if (e._html !== html) { e._html = html; e.innerHTML = html; } };
@@ -20908,7 +20947,7 @@ function customModal(build) { modalQueue.push(build); showNextModal(); }
 // The Commune menu (coui.js) loads after this file and fills these in
 const coHooks = { close: () => {}, isOpen: () => false };
 // ...and so does the pets screen (petui.js)
-const petHooks = { panel: () => ({ el: el('div') }) };
+const petHooks = { open: () => {}, close: () => {}, isOpen: () => false };
 // A popup to type a name (the farmer's or a pet's). save(name) returns { r: 'ok' } or { r: 'bad', why }
 // (why is a key of NAME_WHY), or { r: 'points' } when renaming costs a pet skill point the pet doesn't have.
 function nameDialog({ title, value = '', note = '', save: onSave, extra = null }) {
@@ -21123,7 +21162,7 @@ function updateMeIcon() {
 }
 
 // ---------- panels ----------
-const TITLES = { pets: 'Pets', book: 'Collection Book', shop: 'Shop', upgrades: 'Upgrades', items: 'Tools', maps: 'Maps', skills: 'Skill Tree', daily: 'Daily Challenges', ranks: 'Top 100 Pickers', me: 'My Farmer' };
+const TITLES = { book: 'Collection Book', shop: 'Shop', upgrades: 'Upgrades', items: 'Tools', maps: 'Maps', skills: 'Skill Tree', daily: 'Daily Challenges', ranks: 'Top 100 Pickers', me: 'My Farmer' };
 
 function initTabs() {
   $('goalbar').onclick = () => openTab('daily', { tab: 'ach' });
@@ -21160,11 +21199,11 @@ function sizeSheet() {
 window.addEventListener('resize', () => requestAnimationFrame(sizeSheet));
 const openTabName = () => (current ? current.tab : null);
 function openTab(tab, opts = {}) {
-  coHooks.close();
+  coHooks.close(); petHooks.close();
   if (current && current.tab === tab && !opts.focus && !opts.tab && !opts.group) { closeSheet(); return; }
   sfx.open(); buzz('tick');
   rememberScroll();
-  const builders = { pets: (o) => petHooks.panel(o), book: panelBook, shop: panelShop, upgrades: panelUpgrades, items: panelItems, maps: panelMaps, skills: panelSkills, daily: panelDaily, ranks: panelRanks, me: panelMe };
+  const builders = { book: panelBook, shop: panelShop, upgrades: panelUpgrades, items: panelItems, maps: panelMaps, skills: panelSkills, daily: panelDaily, ranks: panelRanks, me: panelMe };
   const panel = builders[tab](opts);
   current = { tab, panel };
   $('sheettitle').textContent = TITLES[tab];
@@ -21675,7 +21714,6 @@ function buildCreator({ onDone, doneText, first = false, startGroup = null } = {
     ['Hair colour', 'hairColor', O.hairColor, 'sw'], ['Hat', 'hat', O.hat, 'chip'], ['Accent colour: hat band, scarf & braid ties', 'hatColor', O.hatColor, 'sw'],
     ['Shirt', 'shirt', O.shirt, 'sw'], ['Shirt pattern', 'pattern', O.pattern, 'chip'], ['Overalls', 'overalls', O.overalls, 'sw'],
     ['Overalls length', 'length', O.length, 'chip'], ['Extras', 'extra', O.extra, 'chip'], ['In your hand', 'held', O.held, 'chip'],
-    ['Pet', 'pet', ['none', ...EXTRA_PETS.map((p) => p.val), ...LEGEND_PETS.map((p) => p.val)], 'chip'],
     ['Full outfit (replaces hat, shirt and overalls)', 'outfit', O.outfit, 'chip'], ['Farm theme', 'theme', O.theme, 'chip'],
   ];
   // daily-shop options use their shop name ("Dino hood"), older ones keep their short labels
@@ -21710,8 +21748,6 @@ function buildCreator({ onDone, doneText, first = false, startGroup = null } = {
       b.onclick = () => {
         if (!isUnlocked(key, val)) {
           const product = PREMIUM.get(lookKey(key, val));
-          const lp = key === 'pet' && LEGEND_PETS.find((x) => x.val === val);
-          if (lp) { openTab('pets'); return; }   // the Pets screen says how to earn it, and has the Shop button
           if (product) { openShop(product); return; } // shop-only look: show it in the shop
           const coO = CO_OUTFITS.find((x) => x.id === val);
           if (coO) { toast(`Win ${coO.wins} weeks with your Commune to unlock the ${coO.name}.`, 'lock'); return; }
@@ -21738,7 +21774,6 @@ function buildCreator({ onDone, doneText, first = false, startGroup = null } = {
       const premium = PREMIUM.has(lookKey(key, val));
       b.classList.toggle('premium', premium);
       b.hidden = locked && premium && !productAvailable(PREMIUM.get(lookKey(key, val)), shopNow(), ownsProduct);
-      if (key === 'pet' && LEGEND_PETS.some((x) => x.val === val)) b.classList.add('legendary');
       // shop items: purple with a gold star and "Shop Exclusive"; picking unlocks: lock and potato count
       if (kind === 'chip') b.innerHTML = premium
         ? `${px('star')}${chipLabel(key, o)}${locked ? '<small>Shop Exclusive</small>' : ''}`
@@ -21750,12 +21785,6 @@ function buildCreator({ onDone, doneText, first = false, startGroup = null } = {
     refreshers.push(refresh);
     refresh();
     pane.appendChild(wrap);
-    if (key === 'pet' && !first) {
-      const pb = el('button', 'chip', `${px('paw')} Pet skills, names and Vole Patrol`);
-      pb.type = 'button';
-      pb.onclick = () => openTab('pets');
-      pane.appendChild(pb);
-    }
   }
   // Prestige rewards: the ones earned so far, plus only the next one (locked).
   if (!first) {
@@ -21763,8 +21792,10 @@ function buildCreator({ onDone, doneText, first = false, startGroup = null } = {
     xp.appendChild(el('label', '', `Replant rewards (tier ${prestigeTier()} of ${PRESTIGE_MAX})`));
     const wrap = el('div', 'opts');
     const tier = prestigeTier();
-    const list = PRESTIGE_ITEMS.filter((it) => it.tier <= tier);
-    const next = prestigeItem(tier + 1);
+    // (Replant pets are picked in the Pets menu, with the other pets)
+    const list = PRESTIGE_ITEMS.filter((it) => it.tier <= tier && it.slot !== 'pet');
+    let next = prestigeItem(tier + 1);
+    if (next && next.slot === 'pet') next = prestigeItem(tier + 2);
     const btns = list.map((it) => {
       const b = el('button', 'chip prestige', '');
       b.onclick = () => {
@@ -22576,9 +22607,6 @@ function panelMe({ group } = {}) {
   root.appendChild(creator);
   let seen = unlockedCount();
   const update = () => { const n = unlockedCount(); if (n !== seen) { seen = n; creator.refresh(); } creator.tick(); };
-  const pets = el('button', 'chip', `${px('paw')} Pets: skills, names and Vole Patrol`);
-  pets.onclick = () => openTab('pets');
-  root.insertBefore(pets, creator);
   const stats = el('button', 'chip', `${px('chart')} My stats`);
   stats.onclick = myStats;
   root.appendChild(stats);
@@ -22605,7 +22633,7 @@ const { G, save, onCoFarm, mainFarms } = M_state;
 
 const { coUnlocked, inCommune, joinCommune, coSwap, leaveCommune, members, memberPots, groupTotal, counted, weekLeft, nextWeekIn, collecting, votesOpen, freeLeft, paidLeft, sendBoost, useGift, frenzyLeft, vote, hybridChoices, pickHybrid, visitState, publicName, coCheck, myName, memberName, memberPetName, reportName, isReported, } = M_commune;
 
-const { toast, choice, customModal, modal, closeSheet, updateHud, coHooks, nameDialog } = M_ui;
+const { toast, choice, customModal, modal, closeSheet, updateHud, coHooks, petHooks, nameDialog } = M_ui;
 
 const { setName, customName } = M_state;
 
@@ -22650,7 +22678,7 @@ function toggle(force) {
   p.setAttribute('aria-hidden', open ? 'false' : 'true');
   if (open && !G.s.coSeen) { G.s.coSeen = true; save(); }
   updateBadge();
-  if (open) { closeSheet(); sfx.open(); render(true); } else sfx.close();
+  if (open) { closeSheet(); petHooks.close(); sfx.open(); render(true); } else sfx.close();
 }
 const coPanelOpen = () => open;
 
@@ -23039,23 +23067,24 @@ const timeLeft = (g) => Math.max(0, MINI.secs - g.t);
 return {HOLES,holeAt,HIT_R,RISE,newGame,pace,upVoles,step,tapAt,timeLeft};
 })();
 const M_petui = (() => {
-// The Pets screen (Me > Pets) and Vole Patrol, the pet mini game drawn over the potato field.
+// The Pets menu (the paw button at the right of the farm bar drops it down over the farm, like the Commune menu)
+// and Vole Patrol, the pet mini game drawn over the potato field.
 // Rules live in state.js (levels, XP, pet skills, names) and petgame.js (the game itself).
-const { MINI, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, petXpFor, SHOP } = M_data;
+const { MINI, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable } = M_data;
 
-const { G, save, recalc, isUnlocked, petRecord, petLevel, petPoints, wornPet, buyPetSkill, namePet, petShownName, petGamesLeft, xpForResult, awardPetXp, legendProgress, } = M_state;
+const { G, save, recalc, isUnlocked, ownsProduct, petRecord, petLevel, petPoints, wornPet, buyPetSkill, namePet, petShownName, petGamesLeft, xpForResult, awardPetXp, legendProgress, } = M_state;
 
 const { newGame, step, tapAt, holeAt, timeLeft, RISE } = M_petgame;
 
 const { drawPet, drawVole, drawHole } = M_sprites;
 
-const { toast, choice, closeSheet, holdForMiniGame, openShop, openTab, updateMeIcon, petHooks, nameDialog, coHooks } = M_ui;
+const { toast, choice, closeSheet, holdForMiniGame, openShop, updateMeIcon, petHooks, nameDialog, coHooks } = M_ui;
 
 const { drawPixelText } = M_pixelfont;
 
 const { teamPetBonus, inCommune } = M_commune;
 
-const { priceOf } = M_shop;
+const { priceOf, shopNow } = M_shop;
 
 const { t } = M_i18n;
 
@@ -23179,12 +23208,30 @@ function panelPets() {
       root.appendChild(el('div', 'branch', `${px('star')} Legendary pets`));
       root.appendChild(el('div', 'note', 'Legendary pets learn 4 skills. Earn them late in the game, or get one in the Shop on its own or in a seasonal pack.'));
       for (const lp of todo) {
-        const row = el('div', 'row petrow locked');
+        const row = el('div', 'row petrow notyet');
         row.appendChild(petCanvas(lp.val, 2));
         row.appendChild(el('div', 'info', `<b>${lp.name}</b><small>${earnText(lp)}</small>`));
         const b = el('button', 'buy', priceOf(lp.id, SHOP.pets.find((x) => x.id === lp.id).price));
-        b.onclick = () => openShop(lp.id, 'items');
+        b.onclick = () => { togglePets(false); openShop(lp.id, 'items'); };
         row.appendChild(b);
+        root.appendChild(row);
+      }
+    }
+    // the other pets, and how to get them
+    const more = PET_VALS.filter((v) => !isUnlocked('pet', v) && !LEGEND_PETS.some((lp) => lp.val === v));
+    if (more.length) {
+      root.appendChild(el('div', 'branch', `${px('lock')} More pets`));
+      for (const v of more) {
+        const info = petInfo(v), row = el('div', 'row petrow notyet'), product = PREMIUM.get(lookKey('pet', v)), pr = prestigeFor('pet', v);
+        row.appendChild(petCanvas(v, 2));
+        const how = product ? 'In the Shop' : pr ? `Tier ${pr.tier}: Replant` : `Unlocks at ${fmt(unlockAt('pet', v))} potatoes picked`;
+        row.appendChild(el('div', 'info', `<b>${info.name}</b><small class="rarity ${info.rarity}">${rarityName(v)}</small><small>${how}</small>`));
+        if (product && productAvailable(product, shopNow(), ownsProduct)) {
+          const it = SHOP.items.find((x) => x.id === product);
+          const b = el('button', 'buy', priceOf(product, it ? it.price : 'A$1.49'));
+          b.onclick = () => { togglePets(false); openShop(product, 'items'); };
+          row.appendChild(b);
+        }
         root.appendChild(row);
       }
     }
@@ -23197,6 +23244,37 @@ function panelPets() {
   return { el: root, update };
 }
 
+// ---------- the drop-down menu ----------
+let open = false, touching = false, body = null;
+const petPanelOpen = () => open;
+function togglePets(force) {
+  open = force === undefined ? !open : force;
+  const p = $('petpanel');
+  p.classList.toggle('open', open);
+  $('petbtn').classList.toggle('on', open);
+  p.setAttribute('aria-hidden', open ? 'false' : 'true');
+  if (open) {
+    closeSheet(); coHooks.close(); sfx.open();
+    p.innerHTML = '';
+    const h = el('div', 'cohead');
+    h.append(el('b', '', 'Pets'));
+    const x = el('button', 'cox', px('close'));
+    x.setAttribute('aria-label', 'Close');
+    x.onclick = () => togglePets(false);
+    h.append(x);
+    body = panelPets();
+    p.append(h, body.el);
+    p.scrollTop = 0;
+  } else { sfx.close(); body = null; }
+  updatePetBadge();
+}
+// the button shows a dot when the worn pet has skill points to spend
+function updatePetBadge() {
+  const b = $('petbtn'), val = wornPet(), on = !!val && petPoints(val) > 0 && !open;
+  let a = b.querySelector('.alert');
+  if (on && !a) { a = el('span', 'alert', '!'); b.appendChild(a); } else if (!on && a) a.remove();
+  b.setAttribute('aria-label', on ? 'Pets (skill points to spend)' : 'Pets');
+}
 function renameDialog(val) {
   const p = petRecord(val), first = !p.name;
   nameDialog({
@@ -23215,7 +23293,7 @@ function startMini() {
   if (game || !wornPet()) return;
   if (G.visit) { toast('Go back to your own farm to play.', 'paw'); return; }
   unlockAudio();
-  closeSheet(); coHooks.close();
+  closeSheet(); coHooks.close(); if (open) togglePets(false);
   game = newGame();
   count = 3.4; floats = [];
   pet = { x: W / 2 - 5, y: FIELD.y + FIELD.h + 4, fx: 0, fy: 0, tx: 0, ty: 0, jump: 0, face: 1 };
@@ -23304,7 +23382,7 @@ function endMini(quit) {
   else lines.push(`<p class="note">No XP for this game: ${val ? `you have had today's ${MINI.perDay} games with XP.` : 'wear a pet to earn XP.'}</p>`);
   if (a.levels > 0) lines.push(`<p>${px('star')} Your pet reached level <b>${before + a.levels}</b>! +${a.levels} pet skill point${a.levels === 1 ? '' : 's'}.</p>`);
   if (g.result !== 'great') lines.push(`<p class="note">Score ${fmt(Math.round(MINI.casual * MINI.great))} or more for x1.5 XP.</p>`);
-  const btns = [{ text: 'Pet skills', onClick: () => openTab('pets') }, { text: 'Play again', onClick: () => startMini() }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
+  const btns = [{ text: 'Pet skills', onClick: () => togglePets(true) }, { text: 'Play again', onClick: () => startMini() }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
   if (!(a.levels > 0)) btns.shift();
   if (g.result === 'great') sfx.sparkle(); else sfx.coin();
   // the result comes first, then anything that waited during the game
@@ -23313,9 +23391,23 @@ function endMini(quit) {
 }
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
-function initPets() { petHooks.panel = panelPets; }
+function initPets() {
+  petHooks.open = () => togglePets(true);
+  petHooks.close = () => { if (open) togglePets(false); };
+  petHooks.isOpen = () => open;
+  const b = $('petbtn');
+  b.innerHTML = px('paw');
+  b.onclick = () => { unlockAudio(); if (game) return; togglePets(); };
+  const p = $('petpanel');
+  // never rebuild under a finger: a tap that starts on a button must land on the same button
+  p.addEventListener('pointerdown', () => { touching = true; }, true);
+  window.addEventListener('pointerup', () => { setTimeout(() => { touching = false; }, 60); }, true);
+  window.addEventListener('pointercancel', () => { touching = false; }, true);
+  setInterval(() => { if (open && body && !touching) body.update(); updatePetBadge(); }, 1000);
+  updatePetBadge();
+}
 
-return {ownedPets,miniActive,startMini,stepMini,tapMini,drawMini,initPets};
+return {ownedPets,petPanelOpen,togglePets,miniActive,startMini,stepMini,tapMini,drawMini,initPets};
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
@@ -23368,7 +23460,7 @@ const { initCommune, coTick, endVisit, coPanelOpen, toggle: toggleCo } = M_coui;
 
 const { frenzyLeft, myName } = M_commune;
 
-const { initPets, miniActive, stepMini, tapMini, drawMini } = M_petui;
+const { initPets, miniActive, stepMini, tapMini, drawMini, petPanelOpen, togglePets } = M_petui;
 
 
 const $ = (id) => document.getElementById(id);
@@ -23507,9 +23599,10 @@ on((type, d) => {
 function checkLookUnlocks() {
   const n = unlockedCount();
   if (n <= G.s.lookUnlocks) return;
-  const fresh = UNLOCKS.slice(G.s.lookUnlocks, n).map((u) => unlockName(u.key));
+  const got = UNLOCKS.slice(G.s.lookUnlocks, n), pets = got.filter((u) => u.key.startsWith('pet:')), looks = got.filter((u) => !u.key.startsWith('pet:'));
   G.s.lookUnlocks = n;
-  toast(`New look unlocked: ${fresh.join(', ')}. Try it in the Me tab.`, 'star', { tip: true });
+  if (looks.length) toast(`New look unlocked: ${looks.map((u) => unlockName(u.key)).join(', ')}. Try it in the Me tab.`, 'star', { tip: true });
+  for (const u of pets) toast(`New pet: ${unlockName(u.key)}! Tap the paw button to meet it.`, 'paw', { tip: true });   // the Pets menu, at the right of the farm bar
   sfx.unlock();
   save();
 }
@@ -23545,10 +23638,12 @@ function renderFarm() {
     const p = plotCenter(i), h = plots[i].hop > 0 ? Math.round(Math.sin((1 - plots[i].hop / HOP) * Math.PI) * 2) : 0;
     drawPlot(ctx, p.x, p.y - h, plots[i].g, def.pal, time);
   }
-  if (golden && !G.visit) drawGolden(plotCenter(golden.i), golden.life);
+  // Vole Patrol: only the field, the voles and the pet show (no tools, boosts or effects)
+  const mini = miniActive() && !G.visit;
+  if (golden && !G.visit && !mini) drawGolden(plotCenter(golden.i), golden.life);
 
   // item actors
-  TOOLS.forEach((t, idx) => {
+  if (!mini) TOOLS.forEach((t, idx) => {
     if (!(s.tools[t.id] > 0)) { delete actors[t.id]; return; }
     let a = actors[t.id];
     if (!a) { const p = plotCenter(Math.floor(Math.random() * N)); a = actors[t.id] = { x: p.x, y: p.y, tx: p.x, ty: p.y }; }
@@ -23571,7 +23666,7 @@ function renderFarm() {
   } else if (wk === 'sun') {
     ctx.fillStyle = `rgba(255,220,120,${(0.08 + 0.03 * Math.sin(time * 2)).toFixed(3)})`; ctx.fillRect(-view.ox, -view.oy, view.cw, view.ch);
   }
-  if (merchant && !G.visit) drawMerchant();
+  if (merchant && !G.visit && !mini) drawMerchant();
   // time of day (Settings > Day and night)
   if (s.settings.daynight !== false) {
     const ph = dayPhase();
@@ -23580,10 +23675,10 @@ function renderFarm() {
   }
 
   // effects
-  if (!G.visit) drawDigFx(ctx);
-  for (const p of pops) if (!G.visit) p.coin ? drawCoin(ctx, p.x, p.y) : drawPotato(ctx, Math.round(p.x), Math.round(p.y));
+  if (!G.visit && !mini) drawDigFx(ctx);
+  for (const p of pops) if (!G.visit && !mini) p.coin ? drawCoin(ctx, p.x, p.y) : drawPotato(ctx, Math.round(p.x), Math.round(p.y));
   for (const f of floaters) {
-    if (!!f.vis !== !!G.visit) continue;
+    if (!!f.vis !== !!G.visit || mini) continue;
     ctx.globalAlpha = clamp(f.life / (f.max * 0.5), 0, 1);
     const w = drawPixelText(ctx, f.text, f.x, f.y, f.color);
     if (f.coin) drawCoin(ctx, f.x + w / 2 + 4, f.y - 4);
@@ -23591,18 +23686,18 @@ function renderFarm() {
   ctx.globalAlpha = 1;
   // cash boosts (ad boost x2, Market Rush x3): the total multiplier and the time until the first one ends
   const bl = boostLeft(), ml = marketLeft();
-  if ((bl > 0 || ml > 0) && rushLeft() <= 0 && !G.visit) {
+  if ((bl > 0 || ml > 0) && rushLeft() <= 0 && !G.visit && !mini) {
     const left = Math.min(...[bl, ml].filter((x) => x > 0)), mult = (bl > 0 ? SHOP.boost.mult : 1) * (ml > 0 ? SHOP.coinBoosts[0].mult : 1);
     const h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60), sec = Math.floor(left % 60);
     drawPixelText(ctx, `${t('CASH')} X${mult}  ${h ? h + ':' + String(m).padStart(2, '0') : m}:${String(sec).padStart(2, '0')}`, W / 2, GRID.y - 3, '#9aff7a', '#103a10');
   }
   // Dig Frenzy (sent by a Commune member): tools x2
-  const fl = G.visit ? 0 : frenzyLeft();
+  const fl = G.visit || mini ? 0 : frenzyLeft();
   if (fl > 0) {
     const m = Math.floor(fl / 60), sec = Math.floor(fl % 60);
     drawPixelText(ctx, `${t('TOOLS')} X2  ${m}:${String(sec).padStart(2, '0')}`, W / 2, GRID.y - ((bl > 0 || ml > 0) ? 11 : 3), '#ffd84a', '#3a2000');
   }
-  const rl = G.visit ? 0 : rushLeft();
+  const rl = G.visit || mini ? 0 : rushLeft();
   if (rl > 0) {
     drawPixelText(ctx, `${t('GOLDEN RUSH')} X${GOLDEN.mult}  ${Math.ceil(rl)}S`, W / 2, GRID.y - 3, Math.floor(time * 4) % 2 ? '#ffe060' : '#ffffff', '#3a2000');
   }
@@ -23756,7 +23851,7 @@ function update(dt) {
     }
   }
   if (merchant) { merchant.life -= dt; if (merchant.life <= 0) { merchant = null; merchantNext = between(MERCHANT.every); } }
-  else if (playing && G.s.unlockedMax >= 1) { merchantNext -= dt; if (merchantNext <= 0) { merchant = { life: MERCHANT.stays, kind: Math.random() < 0.5 ? 'boost' : 'coins' }; toast('A travelling merchant has arrived! Tap them for a deal.', 'cart', { tip: true }); } }
+  else if (playing && G.s.unlockedMax >= 1 && !miniActive()) { merchantNext -= dt; if (merchantNext <= 0) { merchant = { life: MERCHANT.stays, kind: Math.random() < 0.5 ? 'boost' : 'coins' }; toast('A travelling merchant has arrived! Tap them for a deal.', 'cart', { tip: true }); } }
   // pets dig up a potato now and then
   if (playing && G.s.look.pet && G.s.look.pet !== 'none') {
     petNext -= dt;
@@ -23809,7 +23904,7 @@ function update(dt) {
 
   // golden potato
   if (golden) { golden.life -= dt; if (golden.life <= 0) { golden = null; goldenNext = goldenWait(); } }
-  else if (goldenUnlocked() && rushLeft() <= 0 && $('title').classList.contains('hide')) {
+  else if (goldenUnlocked() && rushLeft() <= 0 && !miniActive() && $('title').classList.contains('hide')) {
     goldenNext -= dt;
     if (goldenNext <= 0) {
       golden = { i: Math.floor(Math.random() * N), life: GOLDEN.lasts };
@@ -24068,6 +24163,7 @@ function boot() {
       if (!$('modal').hidden) return backPressed();
       if (endVisit()) return true;
       if (coPanelOpen()) { toggleCo(false); return true; }
+      if (petPanelOpen()) { togglePets(false); return true; }
       return backPressed();
     },
     onPause: () => { save(); uploadNow(); suspendAudio(); pauseTimers(); remind(); },
@@ -24208,7 +24304,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '70';
+const BUILD = '72';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

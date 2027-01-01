@@ -95,10 +95,11 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] Shop: costumes are A$4.99 (Scarecrow, Ninja, Firefighter and Superhero are new), single items A$1.49, six exotic pets A$1.49.
 
 ## Pets, names and Legend skills (2 Jan)
-- [ ] Me → Pets (chip at the top): the worn pet with its rarity, level and XP bar. Tap the pencil to name it; a rude name is refused, a friendly one is kept. Renaming later costs 1 pet skill point.
+- [ ] The paw button at the right of the farm bar drops the Pets menu down over the farm, like the Commune menu (only one of them is open at a time; Back closes it). It shows the worn pet with its rarity, level and XP bar. Tap the pencil to name it; a rude name is refused, a friendly one is kept. Renaming later costs 1 pet skill point.
 - [ ] Play Vole Patrol: a 3-2-1 countdown, then voles pop out of the field for 40 seconds. Tap their heads; the pet jumps to where you tap. Voles left alone take a potato (the count at the top). The bottom tabs are faded and no popups or messages appear until the game ends.
 - [ ] The result popup shows the score and the XP. Only the first 5 games a day give XP. Letting 10 voles get away ends the game early with half XP.
 - [ ] Learn a pet skill with a skill point. Its effect works only while that pet is worn.
 - [ ] Commune menu: pick your name (pencil next to "You"). Other members show their pet's name, and the flag button reports a name (it is hidden for you at once).
 - [ ] Shop → Items: four legendary pets at A$2.99. Themes are A$7.49; seasonal packs A$8.99 with a legendary pet inside.
+- [ ] Pick a pet in the Pets menu (Your pets → Wear). Pets are no longer in Me → Extras. "More pets" lists the ones still to get, and how.
 - [ ] Skill Tree → Legend: three new skills (Legendary Luck, Legendary Rush, Legendary Stride) after the first Replant.

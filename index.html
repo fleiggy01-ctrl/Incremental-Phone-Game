@@ -13,7 +13,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=70">
+  <link rel="stylesheet" href="css/style.css?v=72">
 </head>
 <body>
   <div id="app">
@@ -30,9 +30,10 @@
         <button id="cobtn" type="button" aria-label="Commune" title="Commune"></button>
         <span id="mapname">Home Garden</span>
         <div class="bar"><i id="mapfill"></i><em id="mappct">0%</em></div>
+        <button id="petbtn" type="button" aria-label="Pets" title="Pets"></button>
       </div>
       <button id="goalbar" type="button" hidden><span id="goaltext"></span><i id="goalfill"></i></button>
-      <div id="canvaswrap"><section id="copanel" aria-label="Commune" aria-hidden="true"></section><canvas id="game" width="192" height="300" role="button" aria-label="Potato field. Tap to dig."></canvas><button id="rushad" type="button" hidden>Watch an ad: +60s Golden Rush</button><div id="minihud" hidden><span id="minitime"></span><span id="miniscore"></span><span class="lives"><span data-icon="potato"></span><span id="minilives"></span></span><button id="miniquit" type="button">Stop</button></div></div>
+      <div id="canvaswrap"><section id="copanel" aria-label="Commune" aria-hidden="true"></section><section id="petpanel" aria-label="Pets" aria-hidden="true"></section><canvas id="game" width="192" height="300" role="button" aria-label="Potato field. Tap to dig."></canvas><button id="rushad" type="button" hidden>Watch an ad: +60s Golden Rush</button><div id="minihud" hidden><span id="minitime"></span><span id="miniscore"></span><span class="lives"><span data-icon="potato"></span><span id="minilives"></span></span><button id="miniquit" type="button">Stop</button></div></div>
       <div id="visitbar" hidden></div>
       <button id="haul" type="button"><i id="haulfill"></i><span id="haulicon" data-icon="basket"></span><span id="haultext">Basket empty</span></button>
       <div id="toasts" aria-live="polite"></div>
@@ -63,7 +64,7 @@
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '70';</script>
-  <script type="module" src="js/main.js?v=70"></script>
+  <script>window.SPUD_BUILD = '72';</script>
+  <script type="module" src="js/main.js?v=72"></script>
 </body>
 </html>

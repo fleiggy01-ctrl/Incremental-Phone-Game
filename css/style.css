@@ -564,26 +564,26 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
 .row .btns .buy { min-width: 64px; }
 
 /* ---------- Commune: the button at the left of the farm bar and the panel that slides down under it ---------- */
-#cobtn { flex: none; width: 34px; height: 26px; display: grid; place-items: center; background: var(--wood-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); padding: 0; }
-#cobtn .px { width: 22px; height: 22px; }
-#cobtn.on { background: var(--parch-l); }
-#copanel { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: 100%; box-sizing: border-box; max-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--parch); padding: 0 8px; transition: max-height .25s ease, padding .25s ease; box-shadow: inset 0 -3px 0 var(--outline); color: var(--ink); }
-#copanel.open { max-height: 100%; padding: 6px 8px 8px; }
-#copanel .cohead { display: flex; align-items: baseline; gap: 8px; position: sticky; top: -6px; background: var(--parch); padding: 4px 0; z-index: 1; }
-#copanel .cohead b { font-size: 17px; }
-#copanel .cohead small { color: var(--ink-dim); flex: 1; }
-#copanel .cox { margin-left: auto; width: 30px; height: 30px; background: var(--wood-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); display: grid; place-items: center; }
-#copanel .big { width: 100%; margin: 6px 0; font-size: 17px; padding: 10px; }
-#copanel .cogoal .bar { height: 22px; margin: 4px 0; }
-#copanel .cogoal .bar em { font-size: 13px; line-height: 21px; }
-#copanel .row { padding: 4px 6px; margin-bottom: 4px; }
-#copanel .row canvas.pv { width: 34px; height: 51px; image-rendering: pixelated; flex: none; }
-#copanel .row.mine { background: var(--parch-l); box-shadow: inset 0 0 0 3px var(--gold, #ffd84a); }
-#copanel .who { font-weight: 800; }
-#copanel .btns { display: flex; flex-direction: row; gap: 4px; flex: none; flex-wrap: nowrap; align-items: center; margin: 0; }
-#copanel .btns .buy, #copanel .row > .buy { flex: none; min-width: 0; margin: 0; padding: 6px 8px 7px; font-size: 12px; line-height: 1.1; }
-#copanel .chip { margin: 6px 0; }
-#copanel .dnalist { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+:is(#cobtn, #petbtn) { flex: none; width: 34px; height: 26px; display: grid; place-items: center; background: var(--wood-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); padding: 0; }
+:is(#cobtn, #petbtn) .px { width: 22px; height: 22px; }
+:is(#cobtn, #petbtn).on { background: var(--parch-l); }
+:is(#copanel, #petpanel) { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: 100%; box-sizing: border-box; max-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--parch); padding: 0 8px; transition: max-height .25s ease, padding .25s ease; box-shadow: inset 0 -3px 0 var(--outline); color: var(--ink); }
+:is(#copanel, #petpanel).open { max-height: 100%; padding: 6px 8px 8px; }
+:is(#copanel, #petpanel) .cohead { display: flex; align-items: baseline; gap: 8px; position: sticky; top: -6px; background: var(--parch); padding: 4px 0; z-index: 1; }
+:is(#copanel, #petpanel) .cohead b { font-size: 17px; }
+:is(#copanel, #petpanel) .cohead small { color: var(--ink-dim); flex: 1; }
+:is(#copanel, #petpanel) .cox { margin-left: auto; width: 30px; height: 30px; background: var(--wood-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); display: grid; place-items: center; }
+:is(#copanel, #petpanel) .big { width: 100%; margin: 6px 0; font-size: 17px; padding: 10px; }
+:is(#copanel, #petpanel) .cogoal .bar { height: 22px; margin: 4px 0; }
+:is(#copanel, #petpanel) .cogoal .bar em { font-size: 13px; line-height: 21px; }
+:is(#copanel, #petpanel) .row { padding: 4px 6px; margin-bottom: 4px; }
+:is(#copanel, #petpanel) .row canvas.pv { width: 34px; height: 51px; image-rendering: pixelated; flex: none; }
+:is(#copanel, #petpanel) .row.mine { background: var(--parch-l); box-shadow: inset 0 0 0 3px var(--gold, #ffd84a); }
+:is(#copanel, #petpanel) .who { font-weight: 800; }
+:is(#copanel, #petpanel) .btns { display: flex; flex-direction: row; gap: 4px; flex: none; flex-wrap: nowrap; align-items: center; margin: 0; }
+:is(#copanel, #petpanel) .btns .buy, #copanel .row > .buy { flex: none; min-width: 0; margin: 0; padding: 6px 8px 7px; font-size: 12px; line-height: 1.1; }
+:is(#copanel, #petpanel) .chip { margin: 6px 0; }
+:is(#copanel, #petpanel) .dnalist { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 /* the Commune farm: the farm bar turns blue so it is clear which farm this is */
 #app.cofarm #mapbar { background: rgba(40, 90, 160, .55); }
 /* visiting another member's farm */
@@ -591,9 +591,9 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
 #visitbar span { flex: 1; }
 #visitbar button { background: var(--green); color: var(--cream); clip-path: var(--notch); padding: 6px 14px; font-weight: 800; text-shadow: 1px 1px 0 var(--outline); }
 #app.visiting #haul, #app.visiting #goalbar { display: none; }
-#cobtn { position: relative; }
-#cobtn .alert { top: -7px; right: -7px; }
-#cobtn { clip-path: none; }
+:is(#cobtn, #petbtn) { position: relative; }
+:is(#cobtn, #petbtn) .alert { top: -7px; right: -7px; }
+:is(#cobtn, #petbtn) { clip-path: none; }
 
 /* ---- Pets and Vole Patrol (2 Jan) ---- */
 .petcard { display: flex; align-items: center; gap: 10px; background: var(--parch-l); padding: 8px; clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); margin-bottom: 8px; }
@@ -602,7 +602,7 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
 .petcard .bar { margin-top: 6px; }
 .petbig, .petrow canvas { image-rendering: pixelated; flex: none; }
 .petrow canvas { width: 36px; height: 33px; }
-.petrow.locked .info { opacity: .85; }
+
 .iconbtn { background: var(--wood-l); border: 0; padding: 3px 5px; clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); line-height: 0; }
 .iconbtn .px { width: 14px; height: 14px; }
 small.rarity { font-weight: bold; }
@@ -617,7 +617,9 @@ small.rarity.legendary { color: #a8741a; }
 #minihud > span { flex: 1; text-align: center; white-space: nowrap; }
 #minihud .lives .px { width: 14px; height: 14px; vertical-align: -2px; margin-right: 3px; }
 #miniquit { flex: none; background: var(--wood-l); color: var(--ink); border: 0; font-family: var(--pixel); font-size: 13px; padding: 3px 8px 4px; clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); }
-body.minigame #tabs, body.minigame #haul, body.minigame #mapbar, body.minigame #rushad { pointer-events: none; opacity: .45; }
+body.minigame #tabs, body.minigame #haul, body.minigame #mapbar { pointer-events: none; opacity: .45; }
+body.minigame #rushad { display: none; }
 .corow .petname { display: block; font-size: 11px; color: var(--ink-dim); }
 .btns .report { padding: 4px 6px; }
 .btns .report .px { width: 12px; height: 12px; }
+.petrow.notyet canvas, .petrow.notyet .info { opacity: .7; }
