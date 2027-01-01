@@ -6,12 +6,12 @@
 //   collection MANUAL_ONLY, diagnostics off, ad tracking off.
 // - AdMob: non-personalised ads only (npa), Google's consent form where the law requires it, and an
 //   ad only ever plays after the player taps "Watch an ad".
-import { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId, productAvailable, isDaily, seasonWindow } from './data.js?v=66';
+import { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId, productAvailable, isDaily, seasonWindow } from './data.js?v=67';
 import {
   G, grantProducts, ownsProduct, creditCoinPurchase, firstDiscountAvailable, markFirstUsed,
   adsLeftToday, creditAdReward, useAd, creditJar, syncLedger, jarReady, addBoost, extendRush, creditOfflineDouble, creditSkip,
-} from './state.js?v=66';
-import { isNative } from './native.js?v=66';
+} from './state.js?v=67';
+import { isNative } from './native.js?v=67';
 
 // RevenueCat public SDK key. "test_" keys use RevenueCat's Test Store (no real money).
 // Before release, replace with the Google Play key from RevenueCat (starts with "goog_").
@@ -245,6 +245,8 @@ async function rewardedAd(reward, notFinished = 'Watch the whole ad to get the r
     return { ok: true, ...reward() };
   } catch (e) {
     shop.adReady = false;
+    // the AdMob plugin rejects (REWARDED_AD_CANCELLED) when the player closes the ad before the end
+    if (/cancel/i.test(String((e && (e.code || e.message)) || e))) return { ok: false, message: notFinished };
     return { ok: false, message: 'The ad could not play. Try again in a moment.' };
   } finally {
     shop.adBusy = false; changed();
@@ -253,7 +255,8 @@ async function rewardedAd(reward, notFinished = 'Watch the whole ad to get the r
 }
 export const watchAd = () => rewardedAd(() => ({ coins: creditAdReward() }), 'Watch the whole ad to earn Skill Coins.');
 export const watchBoostAd = () => rewardedAd(() => (useAd() ? (addBoost(), { message: `Cash x${SHOP.boost.mult}! Your boost is running.` }) : {}));
-export const watchRushAd = () => rewardedAd(() => (useAd() && extendRush() ? { message: `Golden Rush +${SHOP.rushAdSec} seconds!` } : {}));
+// the ad only counts toward today's limit if the rush could still be extended when it finished
+export const watchRushAd = () => rewardedAd(() => (extendRush() ? (useAd(), { message: `Golden Rush +${SHOP.rushAdSec} seconds!` }) : { ok: false, message: 'The Golden Rush ended before the ad finished, so this ad did not count.' }));
 export const watchSkipAd = () => rewardedAd(() => (useAd() ? { cash: creditSkip(), message: `${SHOP.skipHours} hours of earnings added!` } : {}));
 export const watchOfflineAd = (off) => rewardedAd(() => (useAd() ? { cash: creditOfflineDouble(off) } : {}));
 export const adsAvailable = () => (ownsProduct(SHOP.pro.id) || (isNative && shop.consentOk)) && adsLeftToday() > 0;

@@ -1319,6 +1319,11 @@ export const LANG_ID = {
   "Farm on the Commune farm for {0} more minutes this week to share the prize.": "Bertani di ladang Komune {0} menit lagi minggu ini untuk ikut mendapat hadiah.",
   "You farmed on the Commune farm for less than {0} minutes, so there is no Hybridisation for you this time. Help out this week to share the next one!": "Kamu bertani di ladang Komune kurang dari {0} menit, jadi kali ini tidak ada Hibridisasi untukmu. Bantu minggu ini supaya ikut mendapat yang berikutnya!",
   "You found today's {0} hidden Skill Coins! Until tomorrow, a lucky find pays {1} minutes of earnings instead.": "Kamu sudah menemukan {0} Koin Skill tersembunyi hari ini! Sampai besok, temuan beruntung memberi penghasilan {1} menit.",
+  "New farm started": "Ladang baru dimulai",
+  "Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.": "Simpanan gamemu tidak bisa dibaca dan tidak ada cadangan, jadi ladang baru dimulai. Jika kamu memakai simpanan cloud, masuk ke Google Play Games di Pengaturan untuk mendapatkan ladangmu kembali.",
+  "The game could not save. Your phone's storage may be full: free up some space so your farm is kept.": "Game tidak bisa menyimpan. Penyimpanan ponselmu mungkin penuh: kosongkan sedikit ruang agar ladangmu tetap tersimpan.",
+  "The Golden Rush ended before the ad finished, so this ad did not count.": "Ledakan Emas berakhir sebelum iklan selesai, jadi iklan ini tidak dihitung.",
+  "Go back to your own farm to Replant.": "Kembali ke ladangmu sendiri untuk menanam ulang.",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {

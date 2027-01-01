@@ -1323,6 +1323,11 @@ export const LANG_ZH = {
   "Farm on the Commune farm for {0} more minutes this week to share the prize.": "本周再在公社农场经营 {0} 分钟，就能分享奖励。",
   "You farmed on the Commune farm for less than {0} minutes, so there is no Hybridisation for you this time. Help out this week to share the next one!": "你在公社农场经营不到 {0} 分钟，所以这次没有你的杂交加成。本周来帮忙，一起分享下一次奖励吧！",
   "You found today's {0} hidden Skill Coins! Until tomorrow, a lucky find pays {1} minutes of earnings instead.": "今天的 {0} 枚隐藏技能币都找到了！明天之前，幸运发现改为奖励 {1} 分钟的收入。",
+  "New farm started": "已开始新农场",
+  "Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.": "无法读取你的存档，也没有可恢复的备份，所以开始了一个新农场。如果你使用云存档，请在设置中登录 Google Play 游戏来找回农场。",
+  "The game could not save. Your phone's storage may be full: free up some space so your farm is kept.": "游戏无法保存。你的手机存储空间可能已满：请腾出一些空间，以便保住你的农场。",
+  "The Golden Rush ended before the ad finished, so this ad did not count.": "广告结束前黄金狂潮已经结束，所以这次广告不计入次数。",
+  "Go back to your own farm to Replant.": "回到你自己的农场才能重种。",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: '青苔', Whispering: '低语', Crimson: '赤红', Golden: '金色', Misty: '薄雾', Sleepy: '瞌睡', Thunder: '雷鸣', Emerald: '翡翠', Dusty: '尘土', Lonely: '孤独', Starlit: '星光', Crooked: '弯弯' },
   _noun: { Hollow: '山谷', Acres: '田野', Terrace: '梯田', Ridge: '山脊', Basin: '盆地', Glen: '幽谷', Commons: '公地', Bottoms: '洼地', Heath: '荒原', Orchard: '果园', Fen: '沼泽', Steppe: '草原' },

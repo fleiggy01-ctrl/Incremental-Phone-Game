@@ -1323,6 +1323,11 @@ export const LANG_DE = {
   "Farm on the Commune farm for {0} more minutes this week to share the prize.": "Bewirtschafte diese Woche noch {0} Minuten den Kommune-Hof, um den Preis zu teilen.",
   "You farmed on the Commune farm for less than {0} minutes, so there is no Hybridisation for you this time. Help out this week to share the next one!": "Du warst weniger als {0} Minuten auf dem Kommune-Hof, deshalb gibt es diesmal keine Kreuzung für dich. Hilf diese Woche mit, dann teilst du die nächste!",
   "You found today's {0} hidden Skill Coins! Until tomorrow, a lucky find pays {1} minutes of earnings instead.": "Du hast die {0} versteckten Skill-Münzen für heute gefunden! Bis morgen bringt ein Glücksfund stattdessen {1} Minuten Einnahmen.",
+  "New farm started": "Neuer Hof gestartet",
+  "Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.": "Dein Spielstand konnte nicht gelesen werden und es gab keine Sicherung, deshalb hat ein neuer Hof begonnen. Wenn du Cloud-Speicherung nutzt, melde dich in den Einstellungen bei Google Play Games an, um deinen Hof zurückzubekommen.",
+  "The game could not save. Your phone's storage may be full: free up some space so your farm is kept.": "Das Spiel konnte nicht speichern. Der Speicher deines Handys ist vielleicht voll: Mach etwas Platz frei, damit dein Hof erhalten bleibt.",
+  "The Golden Rush ended before the ad finished, so this ad did not count.": "Der Goldrausch war vorbei, bevor die Werbung zu Ende war, deshalb zählt diese Werbung nicht.",
+  "Go back to your own farm to Replant.": "Geh zurück auf deinen eigenen Hof, um neu zu pflanzen.",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },

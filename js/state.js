@@ -3,8 +3,8 @@ import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
   CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
-} from './data.js?v=66';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=66';
+} from './data.js?v=67';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=67';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -70,6 +70,8 @@ const lvl = (o, id) => o[id] || 0;
 export const CO_FIELDS = ['cash', 'carried', 'carriedCash', 'map', 'unlockedMax', 'maps', 'upg', 'tools', 'tune'];
 export const onCoFarm = () => !!(G.s.co && G.s.co.active);
 // the furthest farm reached at home (what opens the Commune)
+// the player's own farm's highest farm (also while on the Commune farm)
+export const homeUnlocked = () => (onCoFarm() ? G.s.co.other.unlockedMax : G.s.unlockedMax);
 export const mainFarms = () => Math.max(G.s.bestMap || 0, onCoFarm() ? G.s.co.other.unlockedMax : G.s.unlockedMax);
 export const hybridLevel = (id) => Math.min(HYBRID_MAX, lvl(G.s.hybrid || {}, id));
 export const hybridBonus = (id) => hybridLevel(id) * HYBRID.find((d) => d.id === id).per;
@@ -554,7 +556,7 @@ export function fillJar(n) { G.s.jar = Math.min(jarCap(), (G.s.jar || 0) + n); }
 // ---------- achievements ----------
 export function achExtra() {
   const allLooks = UNLOCKS.length;
-  return { looks: unlockedCount(), allLooks, toolsOwned: TOOLS.every((t) => (G.s.tools[t.id] || 0) > 0) };
+  return { looks: unlockedCount(), allLooks, toolsOwned: TOOLS.every((t) => (achSrc().tools[t.id] || 0) > 0) };   // the player's own farm's tools
 }
 // achievements look at the home farm, also while the player is on the Commune farm
 const achSrc = () => (onCoFarm() ? { ...G.s, ...G.s.co.other } : G.s);
@@ -596,8 +598,9 @@ export function ensureDaily() {
   const tasks = [];
   while (tasks.length < 3 && pool.length) {
     const t = pool.splice(Math.floor(r() * pool.length), 1)[0];
-    const target = t.target(s.unlockedMax);
-    tasks.push({ id: t.id, text: t.text(target), target, prog: 0, claimed: false, base: 3 + Math.floor(s.unlockedMax * 0.6) });
+    const lv = homeUnlocked();   // sized for the player's own farm, even if the day starts on the Commune farm
+    const target = t.target(lv);
+    tasks.push({ id: t.id, text: t.text(target), target, prog: 0, claimed: false, base: 3 + Math.floor(lv * 0.6) });
   }
   s.daily = { day: key, tasks, streak, streakCounted: false };
   emit('daily');
@@ -687,7 +690,12 @@ export function save() {
     const json = JSON.stringify(G.s);
     localStorage.setItem(SAVE_KEY, json);
     keepAutosave(json);
-  } catch (e) { /* storage full or blocked */ }
+    G.saveFails = 0;
+  } catch (e) {
+    // storage full or blocked: after a few misses in a row, tell the player (once until a save works again)
+    G.saveFails = (G.saveFails || 0) + 1;
+    if (G.saveFails === 3) emit('savefail');
+  }
 }
 
 // ---------- autosaves and save codes ----------
@@ -849,6 +857,7 @@ export function load() {
       // damaged: start from the newest autosave that still reads (the damaged one is kept as _bak)
       const list = autosaves();
       for (let i = list.length - 1; i >= 0 && !p; i--) { p = asSave(list[i].s); if (p) G.restoredFrom = list[i].t; }
+      if (!p) G.saveLost = true;   // nothing readable: a new farm starts, and main.js says so
     }
     if (p) {
       G.s = { ...base, ...p, look: { ...base.look, ...p.look }, settings: { ...base.settings, ...p.settings }, daily: { ...base.daily, ...p.daily } };

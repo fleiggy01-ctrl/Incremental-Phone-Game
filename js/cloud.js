@@ -1,8 +1,8 @@
 // Cloud saves through Google Play Games (Android app only).
 // The save is kept in the player's own Play Games account; it never reaches the studio.
 // Everything here is a no-op in a browser or until Play Games is set up in the app.
-import { G, save, stopSaving, SAVE_KEY, IAP_KEY } from './state.js?v=66';
-import { isNative } from './native.js?v=66';
+import { G, save, stopSaving, SAVE_KEY, IAP_KEY } from './state.js?v=67';
+import { isNative } from './native.js?v=67';
 
 const C = typeof window !== 'undefined' ? window.Capacitor : null;
 const plugin = () => (isNative && C.Plugins && C.Plugins.PlayGamesSaves) || null;
@@ -32,12 +32,24 @@ export function cloudPayload() {
 // Same content apart from timestamps: no need to upload again.
 const fingerprint = () => JSON.stringify({ ...G.s, lastSeen: 0 }) + JSON.stringify(G.iap);
 
+// How far along a save is, for "which save is further" (here and in Play Games' conflict rule, which
+// keeps the save with the highest progress): Replants first, then the best farm, then potatoes picked
+// since the last Replant. Commune potatoes don't count. Stays below 2^53, so the whole number Play Games
+// stores (a long) can always tell two saves apart.
+export function progressOf(s) {
+  const n = (v) => (Number.isFinite(+v) && +v > 0 ? +v : 0);
+  if (!s || typeof s !== 'object') return 0;
+  const home = s.co && s.co.active && s.co.other ? s.co.other : s;
+  const farm = Math.min(999, Math.max(n(s.bestMap), n(home.unlockedMax)));
+  return Math.floor(Math.min(1e6, n(s.replants)) * 1e9 + farm * 1e6 + Math.min(999999, Math.log10(1 + n(s.runTotal)) * 3000));
+}
+
 export function parseCloud(text) {
   let p = null;
   try { p = JSON.parse(text); } catch (e) { return null; }
   if (!p || typeof p !== 'object' || !p.save || typeof p.save !== 'object') return null;
   const total = Number(p.save.total);
-  return { at: Number(p.at) || 0, save: p.save, iap: p.iap && typeof p.iap === 'object' ? p.iap : null, total: Number.isFinite(total) ? total : 0 };
+  return { at: Number(p.at) || 0, save: p.save, iap: p.iap && typeof p.iap === 'object' ? p.iap : null, total: Number.isFinite(total) ? total : 0, progress: progressOf(p.save) };
 }
 
 // Purchases are never lost by picking an older save: owned items and the list of
@@ -53,6 +65,7 @@ export function mergeIap(a, b) {
     credited: union(a && a.credited, b && b.credited),
     firstUsed: union(a && a.firstUsed, b && b.firstUsed),
     ads,
+    synced: !!((a && a.synced) || (b && b.synced)),   // the store history was already read on this phone
   };
 }
 
@@ -66,7 +79,7 @@ export function decide(cloudSave, hadLocalSave) {
   if (!cloudSave) return 'keep';
   if (G.s.resetAt && !(cloudSave.at > G.s.resetAt)) return 'keep';
   if (!hadLocalSave || (G.s.total === 0 && !G.s.seenIntro)) return cloudSave.total > 0 ? 'restore' : 'keep';
-  return cloudSave.total > G.s.total ? 'ask' : 'keep';
+  return (cloudSave.progress ?? progressOf(cloudSave.save)) > progressOf(G.s) ? 'ask' : 'keep';
 }
 
 // Writes the cloud save over this phone's save, then restarts the game on it.
@@ -102,7 +115,7 @@ export async function uploadNow(force = false) {
   cloud.busy = true; changed();
   try {
     save();
-    await p.save({ data: cloudPayload(), description: `${G.s.name}: ${Math.floor(G.s.total).toLocaleString('en')} potatoes`, progress: Math.floor(G.s.total) });
+    await p.save({ data: cloudPayload(), description: `${G.s.name}: ${Math.floor(G.s.total).toLocaleString('en')} potatoes`, progress: progressOf(G.s) });
     lastSent = fp;
     cloud.lastUpload = Date.now();
     cloud.error = '';

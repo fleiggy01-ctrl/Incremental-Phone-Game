@@ -1319,6 +1319,11 @@ export const LANG_JA = {
   "Farm on the Commune farm for {0} more minutes this week to share the prize.": "賞品をもらうには、今週あと {0} 分コミューン農場で育てよう。",
   "You farmed on the Commune farm for less than {0} minutes, so there is no Hybridisation for you this time. Help out this week to share the next one!": "コミューン農場で育てた時間が {0} 分未満だったので、今回はハイブリッドはありません。今週は手伝って次をもらおう!",
   "You found today's {0} hidden Skill Coins! Until tomorrow, a lucky find pays {1} minutes of earnings instead.": "今日の隠しスキルコイン {0} 枚をぜんぶ見つけた! 明日までは、ラッキーな発見で {1} 分ぶんの稼ぎがもらえます。",
+  "New farm started": "新しい農場をはじめました",
+  "Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.": "セーブデータが読めず、戻せるバックアップもなかったため、新しい農場がはじまりました。クラウドセーブを使っている場合は、設定で Google Play Games にログインすると農場が戻ります。",
+  "The game could not save. Your phone's storage may be full: free up some space so your farm is kept.": "ゲームを保存できませんでした。スマホの容量がいっぱいかもしれません。農場を残すために空きを作ってください。",
+  "The Golden Rush ended before the ad finished, so this ad did not count.": "広告が終わる前にゴールデンラッシュが終わったので、この広告はカウントされませんでした。",
+  "Go back to your own farm to Replant.": "植え替えるには自分の農場にもどってください。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",

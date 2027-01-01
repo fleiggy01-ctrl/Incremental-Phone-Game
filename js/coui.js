@@ -1,19 +1,19 @@
 // The Commune menu: a button at the left of the farm bar slides a panel down over the whole
 // farm (the farm keeps its size); a dot on the button and a popup say when it opens. Join, the week's goal, members (visit, send a
 // boost, vote), boosts the group sent you, Hybridisations and the outfits for 25 and 50 wins.
-import { CO, CO_BOOSTS, HYBRID, HYBRID_MAX, CO_OUTFITS } from './data.js?v=66';
-import { G, save, onCoFarm, mainFarms } from './state.js?v=66';
+import { CO, CO_BOOSTS, HYBRID, HYBRID_MAX, CO_OUTFITS } from './data.js?v=67';
+import { G, save, onCoFarm, mainFarms } from './state.js?v=67';
 import {
   coUnlocked, inCommune, joinCommune, coSwap, leaveCommune, members, memberPots, groupTotal, counted, weekLeft, votesOpen,
   freeLeft, paidLeft, sendBoost, useGift, frenzyLeft, vote, hybridChoices, pickHybrid, visitState, publicName, coCheck,
-} from './commune.js?v=66';
-import { toast, choice, customModal, modal, closeSheet, updateHud, coHooks } from './ui.js?v=66';
-import { fmt, fmtTime } from './util.js?v=66';
+} from './commune.js?v=67';
+import { toast, choice, customModal, modal, closeSheet, updateHud, coHooks } from './ui.js?v=67';
+import { fmt, fmtTime } from './util.js?v=67';
 // "3d 4h" for the time left in the week
 const daysLeft = (sec) => { const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600); return d ? `${d}d ${h}h` : fmtTime(sec); };
-import { drawPlayer } from './sprites.js?v=66';
-import { px } from './icons.js?v=66';
-import { sfx, unlockAudio } from './audio.js?v=66';
+import { drawPlayer } from './sprites.js?v=67';
+import { px } from './icons.js?v=67';
+import { sfx, unlockAudio } from './audio.js?v=67';
 const ico = (n) => px(n);
 // the farmer in a small box, for the member list
 function farmerCanvas(look) { const cv = document.createElement('canvas'); cv.width = 22; cv.height = 33; drawPlayer(cv.getContext('2d'), look, 3, 6, {}); cv.className = 'pv'; return cv; }
@@ -91,7 +91,7 @@ export function coTick(now = Date.now()) {
 // ---------- the panel ----------
 function render(force) {
   const p = $('copanel'), now = Date.now();
-  const key = !coUnlocked() ? 'locked' : !inCommune() ? 'join' : 'in';
+  const key = inCommune() ? 'in' : !coUnlocked() ? 'locked' : 'join';   // members always see their group (also after Reset all progress)
   // what's on screen, rounded the way it is shown: only rebuild when it would look different
   const c = G.s.co, look = key !== 'in' ? '' : [fmt(groupTotal(now)), fmt(c.pots), daysLeft(weekLeft(now)), onCoFarm(), c.gifts.frenzy, c.gifts.sack, Math.ceil(frenzyLeft(now) / 60), c.picks, G.s.coWins,
     members(now).map((m) => m.id + fmt(counted(memberPots(m, now)))).join(','), votesOpen(now), c.voted.length, onCoFarm() ? G.s.unlockedMax : c.other.unlockedMax, Math.ceil((CO.minPlay - (c.playT || 0)) / 60)].join('|');
