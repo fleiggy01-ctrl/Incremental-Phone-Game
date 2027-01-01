@@ -6,9 +6,9 @@
 // group is the same every time the game opens. Everything they do is worked out from the clock.
 // Stage 2 (launch): `service` below is swapped for Firebase (see FIREBASE.md). The calls stay the same:
 // join, members, send, vote, leave, deleteAccount. Only made-up member code lives in this file.
-import { CO, CO_BOOSTS, CO_PROFILES, CO_CURVE, HYBRID, HYBRID_MAX, CO_OUTFITS, CO_ADJ, CO_NAMES, CO_GROUP, weekOf, weekStart, farmEnd, LOOK_OPTS, EXTRA_PETS, TOOLS, UPGRADES, mapDef, petInfo, PET_RARITY } from './data.js?v=76';
-import { G, recalc, newState, CO_FIELDS, onCoFarm, mainFarms, freshCoFarm, applyOffline, incomePerSec, customName, wornPet } from './state.js?v=76';
-import { rng, hashStr, aestDay } from './util.js?v=76';
+import { CO, CO_BOOSTS, CO_PROFILES, CO_CURVE, HYBRID, HYBRID_MAX, CO_OUTFITS, CO_ADJ, CO_NAMES, CO_GROUP, weekOf, weekStart, farmEnd, LOOK_OPTS, EXTRA_PETS, TOOLS, UPGRADES, mapDef, petInfo, PET_RARITY } from './data.js?v=77';
+import { G, recalc, newState, CO_FIELDS, onCoFarm, mainFarms, freshCoFarm, applyOffline, incomePerSec, customName, wornPet } from './state.js?v=77';
+import { rng, hashStr, aestDay } from './util.js?v=77';
 
 const DAY = 86400e3;
 const dayStart = (d) => Date.UTC(2026, 0, 1) + d * DAY - 10 * 3600e3;   // AEST midnight of day d (util.js aestDay)

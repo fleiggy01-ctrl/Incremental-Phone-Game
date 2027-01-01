@@ -90,7 +90,7 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] On Monday a fresh Commune farm opens.
 
 ## More looks (1 Jan)
-- [ ] Me → Extras: "In your hand" (pitchfork, shovel, rake, watering can, lantern, sunflower) and "Pet" (dogs and cats, plus shop pets). The held item shows in the farmer's hand all the time; while the farmer carries the basket it moves to the other hand.
+- [ ] Me → Extras: "In your hand" (pitchfork, shovel, rake, watering can, lantern, sunflower) and "Pet" (dogs and cats, plus shop pets). The held item shows in the farmer's left hand all the time; the basket is in the other hand.
 - [ ] A pet follows the farmer on the farm.
 - [ ] Shop: costumes are A$4.99 (Scarecrow, Ninja, Firefighter and Superhero are new), single items A$1.49, six exotic pets A$1.49.
 
@@ -109,7 +109,7 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] The worn pet wanders the open grass on its own, stops now and then, and hops with a heart when tapped. It no longer walks glued to the farmer.
 
 ## Held items (2 Jan)
-- [ ] Wear a pitchfork (Me → Extras → In your hand). It stays visible while you play: in the front hand when the basket is empty, and in the other hand while the basket is carried or filling up.
+- [ ] Wear a pitchfork (Me → Extras → In your hand). It stays visible while you play, always in the hand on the left; the basket stays in the other hand.
 
 ## Pets stay (2 Jan)
 - [ ] The Brown dog unlocks when you reach farm 2, with a "New pet" message. Every unlocked pet is listed in the Pets menu under Your pets.

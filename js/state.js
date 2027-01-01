@@ -4,9 +4,9 @@ import {
   GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
   CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, farmEnd, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
   PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, petInfo, petXpFor, MINI, LEGEND_PETS, FARM_PETS, PRODUCTS_FOR,
-} from './data.js?v=76';
-import { checkName } from './namecheck.js?v=76';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=76';
+} from './data.js?v=77';
+import { checkName } from './namecheck.js?v=77';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=77';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
