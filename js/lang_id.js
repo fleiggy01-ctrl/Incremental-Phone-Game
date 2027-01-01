@@ -1193,7 +1193,7 @@ export const LANG_ID = {
   "In a Commune, {0} to {1} farmers share a weekly potato goal. Everyone farms a fresh Commune farm, sends each other boosts, and the whole group wins a Hybridisation for their own farms.": "Dalam Komune, {0} sampai {1} petani berbagi target kentang mingguan. Semua mengurus ladang Komune baru, saling kirim boost, dan seluruh grup memenangkan Hibridisasi untuk ladang masing-masing.",
   "Join a Commune": "Gabung Komune",
   "Team up with {0} to {1} other farmers for a weekly potato goal. Each of you gets a fresh Commune farm that starts at farm {2} and can grow to farm {3}. Your skills and Hybridisations work there too. Seed Potatoes stay on your own farm.": "Bekerja sama dengan {0} sampai {1} petani lain untuk target kentang mingguan. Masing-masing mendapat ladang Komune baru yang mulai dari ladang {2} dan bisa tumbuh sampai ladang {3}. Skill dan Hibridisasimu juga berlaku di sana. Kentang Bibit tetap di ladangmu sendiri.",
-  "When the group's potatoes reach the goal by Sunday night, everyone wins a Hybridisation: a lasting bonus for their own farms. Send each other one free boost a day, or more with Skill Coins. You also win a full outfit for your farmer at {0} and {1} wins.": "Jika kentang grup mencapai target sebelum Minggu malam, semua mendapat Hibridisasi: bonus permanen untuk ladang masing-masing. Saling kirim satu boost gratis per hari, atau lebih dengan Koin Skill. Kamu juga mendapat setelan lengkap untuk petanimu di {0} dan {1} kemenangan.",
+  "When the group's potatoes reach the goal by Saturday night, everyone wins a Hybridisation: a lasting bonus for their own farms. Send each other one free boost a day, or more with Skill Coins. You also win a full outfit for your farmer at {0} and {1} wins.": "Jika kentang grup mencapai target sebelum Sabtu malam, semua mendapat Hibridisasi: bonus permanen untuk ladang masing-masing. Saling kirim satu boost gratis per hari, atau lebih dengan Koin Skill. Kamu juga mendapat setelan lengkap untuk petanimu di {0} dan {1} kemenangan.",
   "Other players will see you as": "Pemain lain akan melihatmu sebagai",
   "Welcome to {0}!": "Selamat datang di {0}!",
   "Week ends in {0} {1}": "Minggu berakhir dalam {0} {1}",
@@ -1324,6 +1324,16 @@ export const LANG_ID = {
   "The game could not save. Your phone's storage may be full: free up some space so your farm is kept.": "Game tidak bisa menyimpan. Penyimpanan ponselmu mungkin penuh: kosongkan sedikit ruang agar ladangmu tetap tersimpan.",
   "The Golden Rush ended before the ad finished, so this ad did not count.": "Ledakan Emas berakhir sebelum iklan selesai, jadi iklan ini tidak dihitung.",
   "Go back to your own farm to Replant.": "Kembali ke ladangmu sendiri untuk menanam ulang.",
+  "Farming ends in {0} {1}": "Bertani berakhir dalam {0} {1}",
+  "Collection day: the next week starts in {0} {1}": "Hari pengambilan: minggu berikutnya dimulai dalam {0} {1}",
+  "The group reached the goal this week!": "Grup mencapai target minggu ini!",
+  "The group did not reach the goal this week.": "Grup belum mencapai target minggu ini.",
+  "Farming is over for this week, so you are back on your own farm.": "Bertani minggu ini sudah selesai, jadi kamu kembali ke ladangmu sendiri.",
+  "Farming runs Monday to Saturday (Australian eastern time), and Sunday is collection day.": "Bertani dari Senin sampai Sabtu (waktu Australia bagian timur), dan Minggu adalah hari pengambilan.",
+  "Sunday is collection day. The Commune farm opens again on Monday.": "Minggu adalah hari pengambilan. Ladang Komune buka lagi hari Senin.",
+  "The Commune week is over": "Minggu Komune sudah selesai",
+  "Sunday is collection day. A fresh Commune farm opens on Monday. Good luck next week!": "Minggu adalah hari pengambilan. Ladang Komune baru dibuka hari Senin. Semoga beruntung minggu depan!",
+  "The Commune picked [i0] <1>{0}</1> of {1} potatoes, not quite enough.": "Komune memetik [i0] <1>{0}</1> dari {1} kentang, belum cukup.",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {

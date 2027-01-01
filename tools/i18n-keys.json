@@ -1183,7 +1183,7 @@
  "In a Commune, {0} to {1} farmers share a weekly potato goal. Everyone farms a fresh Commune farm, sends each other boosts, and the whole group wins a Hybridisation for their own farms.",
  "Join a Commune",
  "Team up with {0} to {1} other farmers for a weekly potato goal. Each of you gets a fresh Commune farm that starts at farm {2} and can grow to farm {3}. Your skills and Hybridisations work there too. Seed Potatoes stay on your own farm.",
- "When the group's potatoes reach the goal by Sunday night, everyone wins a Hybridisation: a lasting bonus for their own farms. Send each other one free boost a day, or more with Skill Coins. You also win a full outfit for your farmer at {0} and {1} wins.",
+ "When the group's potatoes reach the goal by Saturday night, everyone wins a Hybridisation: a lasting bonus for their own farms. Send each other one free boost a day, or more with Skill Coins. You also win a full outfit for your farmer at {0} and {1} wins.",
  "Other players will see you as",
  "Welcome to {0}!",
  "Week ends in {0} {1}",
@@ -1313,5 +1313,15 @@
  "Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.",
  "The game could not save. Your phone's storage may be full: free up some space so your farm is kept.",
  "The Golden Rush ended before the ad finished, so this ad did not count.",
- "Go back to your own farm to Replant."
+ "Go back to your own farm to Replant.",
+ "Farming ends in {0} {1}",
+ "Collection day: the next week starts in {0} {1}",
+ "The group reached the goal this week!",
+ "The group did not reach the goal this week.",
+ "Farming is over for this week, so you are back on your own farm.",
+ "Farming runs Monday to Saturday (Australian eastern time), and Sunday is collection day.",
+ "Sunday is collection day. The Commune farm opens again on Monday.",
+ "The Commune week is over",
+ "Sunday is collection day. A fresh Commune farm opens on Monday. Good luck next week!",
+ "The Commune picked [i0] <1>{0}</1> of {1} potatoes, not quite enough."
 ]

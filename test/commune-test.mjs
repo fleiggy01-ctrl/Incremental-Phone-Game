@@ -7,7 +7,7 @@ globalThis.Date = class extends RealDate { constructor(...a) { if (a.length) sup
 const store = {};
 globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 
-const V = '?v=67';
+const V = '?v=68';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const C = await import('../js/commune.js' + V);
@@ -117,4 +117,25 @@ G.s.hybrid.price = 0; S.recalc();
 assert.deepEqual(vs.s.look, C.members(now)[0].look); assert.ok(vs.st.capacity > 0);
 assert.ok(C.publicName().split(' ').length === 2);
 assert.ok(C.deleteAccount()); assert.equal(G.s.co, null); assert.equal(G.s.coWins, 50);
+// collection day: farming runs Monday to Saturday (AEST); Sunday shows the result and lets players collect
+{
+  const mon = D.weekStart(D.weekOf(new RealDate(2027, 1, 1, 12).getTime()));
+  if (G.s.co) C.leaveCommune();
+  G.s.unlockedMax = Math.max(G.s.unlockedMax, D.CO.unlockMap); G.s.bestMap = Math.max(G.s.bestMap, D.CO.unlockMap); S.recalc();
+  assert.ok(C.joinCommune(mon + 3600e3));
+  const c = G.s.co, sat = mon + 5 * 86400e3 + 12 * 3600e3, sun = mon + 6 * 86400e3 + 3600e3, nextMon = mon + 7 * 86400e3 + 3600e3;
+  assert.equal(C.coCheck(sat).settled, null, 'Saturday: still farming');
+  const m0 = C.members(sat)[0];
+  assert.equal(C.memberPots(m0, sun), C.memberPots(m0, D.farmEnd(c.week) + 5 * 3600e3), 'members stop at Saturday midnight');
+  C.coSwap(sat); assert.ok(S.onCoFarm()); c.playT = D.CO.minPlay;
+  const r = C.coCheck(sun);
+  assert.ok(r.settled && r.settled.sentHome && !S.onCoFarm() && C.collecting(), 'Sunday: settles, player goes home');
+  assert.equal(C.coSwap(sun), null, 'the Commune farm is closed on collection day');
+  assert.equal(C.sendBoost(m0.id, 'frenzy', true, sun).r, 'closed'); assert.equal(C.votesOpen(sun), false);
+  assert.equal(C.coCheck(sun + 3600e3).settled, null, 'settles once');
+  const w0 = c.week; C.coCheck(nextMon);
+  assert.equal(G.s.co.week, w0 + 1); assert.ok(!C.collecting()); assert.equal(G.s.co.pots, 0);
+  C.coSwap(nextMon); assert.ok(S.onCoFarm(), 'the farm opens again'); C.coSwap(nextMon);
+  C.leaveCommune();
+}
 console.log('commune OK');

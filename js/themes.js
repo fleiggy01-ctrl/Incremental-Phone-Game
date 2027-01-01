@@ -2,7 +2,7 @@
 // Each theme is data: what to scatter on the ground, what happens in the sky, an optional tint,
 // and optionally which animals replace the cows, sheep and hens (see life.js).
 // back: on the ground (under animals and the farmer). front: in the air and an overall tint.
-import { rng } from './util.js?v=67';
+import { rng } from './util.js?v=68';
 
 // items: [kind, count, size, where] (where: 'ground' anywhere free, 'top' upper farm only)
 // sky: { flakes, stars, petals, rain, fireflies } ; flyers: [[kind, count]] ; tint: css colour over everything

@@ -1,19 +1,19 @@
 // The Commune menu: a button at the left of the farm bar slides a panel down over the whole
 // farm (the farm keeps its size); a dot on the button and a popup say when it opens. Join, the week's goal, members (visit, send a
 // boost, vote), boosts the group sent you, Hybridisations and the outfits for 25 and 50 wins.
-import { CO, CO_BOOSTS, HYBRID, HYBRID_MAX, CO_OUTFITS } from './data.js?v=67';
-import { G, save, onCoFarm, mainFarms } from './state.js?v=67';
+import { CO, CO_BOOSTS, HYBRID, HYBRID_MAX, CO_OUTFITS } from './data.js?v=68';
+import { G, save, onCoFarm, mainFarms } from './state.js?v=68';
 import {
-  coUnlocked, inCommune, joinCommune, coSwap, leaveCommune, members, memberPots, groupTotal, counted, weekLeft, votesOpen,
+  coUnlocked, inCommune, joinCommune, coSwap, leaveCommune, members, memberPots, groupTotal, counted, weekLeft, nextWeekIn, collecting, votesOpen,
   freeLeft, paidLeft, sendBoost, useGift, frenzyLeft, vote, hybridChoices, pickHybrid, visitState, publicName, coCheck,
-} from './commune.js?v=67';
-import { toast, choice, customModal, modal, closeSheet, updateHud, coHooks } from './ui.js?v=67';
-import { fmt, fmtTime } from './util.js?v=67';
+} from './commune.js?v=68';
+import { toast, choice, customModal, modal, closeSheet, updateHud, coHooks } from './ui.js?v=68';
+import { fmt, fmtTime } from './util.js?v=68';
 // "3d 4h" for the time left in the week
 const daysLeft = (sec) => { const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600); return d ? `${d}d ${h}h` : fmtTime(sec); };
-import { drawPlayer } from './sprites.js?v=67';
-import { px } from './icons.js?v=67';
-import { sfx, unlockAudio } from './audio.js?v=67';
+import { drawPlayer } from './sprites.js?v=68';
+import { px } from './icons.js?v=68';
+import { sfx, unlockAudio } from './audio.js?v=68';
 const ico = (n) => px(n);
 // the farmer in a small box, for the member list
 function farmerCanvas(look) { const cv = document.createElement('canvas'); cv.width = 22; cv.height = 33; drawPlayer(cv.getContext('2d'), look, 3, 6, {}); cv.className = 'pv'; return cv; }
@@ -79,9 +79,11 @@ export function coTick(now = Date.now()) {
       ? `<h3>Your Commune did it!</h3><p>Together you picked ${ico('potato')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} potatoes last week.</p><p>You farmed on the Commune farm for less than ${CO.minPlay / 60} minutes, so there is no Hybridisation for you this time. Help out this week to share the next one!</p>`
       : s.won
       ? `<h3>Your Commune did it!</h3><p>Together you picked ${ico('potato')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} potatoes last week.</p><p>You won a Hybridisation: pick a lasting bonus for your own farms. You have won ${G.s.coWins} weeks.</p>`
-      : `<h3>A new Commune week</h3><p>Last week the Commune picked ${ico('potato')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} potatoes, not quite enough.</p><p>Your Commune farm starts over at farm 1. Good luck this week!</p>`,
+      : `<h3>The Commune week is over</h3><p>The Commune picked ${ico('potato')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} potatoes, not quite enough.</p><p>Sunday is collection day. A fresh Commune farm opens on Monday. Good luck next week!</p>`,
     s.won && s.helped ? 'Pick my Hybridisation' : 'OK', () => { if (G.s.co && G.s.co.picks > 0) pickModal(); });
     for (const o of r.outfits || []) toast(`You earned the ${o.name}!`, 'star');
+    if (s.sentHome) { toast('Farming is over for this week, so you are back on your own farm.', 'commune'); updateHud(); }
+    if (open) render(true);
   }
   for (const g of r.gifts) toast(`${g.from} sent you a Dig Frenzy! Use it on the Commune farm.`, 'commune');
   for (const m of r.joinedNew) toast(`${m.name} joined your Commune.`, 'commune');
@@ -94,7 +96,7 @@ function render(force) {
   const key = inCommune() ? 'in' : !coUnlocked() ? 'locked' : 'join';   // members always see their group (also after Reset all progress)
   // what's on screen, rounded the way it is shown: only rebuild when it would look different
   const c = G.s.co, look = key !== 'in' ? '' : [fmt(groupTotal(now)), fmt(c.pots), daysLeft(weekLeft(now)), onCoFarm(), c.gifts.frenzy, c.gifts.sack, Math.ceil(frenzyLeft(now) / 60), c.picks, G.s.coWins,
-    members(now).map((m) => m.id + fmt(counted(memberPots(m, now)))).join(','), votesOpen(now), c.voted.length, onCoFarm() ? G.s.unlockedMax : c.other.unlockedMax, Math.ceil((CO.minPlay - (c.playT || 0)) / 60)].join('|');
+    members(now).map((m) => m.id + fmt(counted(memberPots(m, now)))).join(','), votesOpen(now), c.voted.length, onCoFarm() ? G.s.unlockedMax : c.other.unlockedMax, Math.ceil((CO.minPlay - (c.playT || 0)) / 60), collecting(), daysLeft(nextWeekIn(now))].join('|');
   if (force || key !== built || look !== sig) {
     sig = look;
     // rebuild in place, keeping the scroll position
@@ -128,7 +130,8 @@ function lockedView(p) {
 function joinView(p) {
   head(p, 'Join a Commune');
   p.append(el('p', 'note', 'Team up with 3 to 5 other farmers for a weekly potato goal. Each of you gets a fresh Commune farm that starts at farm 1 and can grow to farm 100. Your skills and Hybridisations work there too. Seed Potatoes stay on your own farm.'),
-    el('p', 'note', `When the group's potatoes reach the goal by Sunday night, everyone wins a Hybridisation: a lasting bonus for their own farms. Send each other one free boost a day, or more with Skill Coins. You also win a full outfit for your farmer at ${CO_OUTFITS[0].wins} and ${CO_OUTFITS[1].wins} wins.`));
+    el('p', 'note', `When the group's potatoes reach the goal by Saturday night, everyone wins a Hybridisation: a lasting bonus for their own farms. Send each other one free boost a day, or more with Skill Coins. You also win a full outfit for your farmer at ${CO_OUTFITS[0].wins} and ${CO_OUTFITS[1].wins} wins.`));
+  p.append(el('p', 'note', 'Farming runs Monday to Saturday (Australian eastern time), and Sunday is collection day.'));
   const who = el('p', 'note', 'Other players will see you as ');
   who.append(name(publicName()));
   who.append('.');
@@ -144,12 +147,14 @@ function joinView(p) {
 }
 function memberView(p, now) {
   const c = G.s.co, g = c.group;
-  head(p, g.name, `Week ends in ${daysLeft(weekLeft(now))}`);
+  const done = collecting();   // Sunday: collection day
+  head(p, g.name, done ? `Collection day: the next week starts in ${daysLeft(nextWeekIn(now))}` : `Farming ends in ${daysLeft(weekLeft(now))}`);
   // the goal
   const got = groupTotal(now), pct = Math.min(100, (got / CO.target) * 100);
   const goal = el('div', 'cogoal');
   goal.append(el('div', 'bar', `<i style="width:${pct.toFixed(1)}%"></i><em>${ico('potato')} ${fmt(got)} / ${fmt(CO.target)}</em>`));
-  goal.append(el('small', 'note', got >= CO.target ? 'Goal reached! Everyone wins a Hybridisation when the week ends.' : `Each farmer's potatoes count up to ${fmt(CO.target * CO.shareCap)}, so it takes the whole group.`));
+  if (done) goal.append(el('small', 'note', c.result && c.result.won ? 'The group reached the goal this week!' : 'The group did not reach the goal this week.'));
+  else goal.append(el('small', 'note', got >= CO.target ? 'Goal reached! Everyone wins a Hybridisation when the week ends.' : `Each farmer's potatoes count up to ${fmt(CO.target * CO.shareCap)}, so it takes the whole group.`));
   p.append(goal);
   // the Commune farm
   const farm = el('div', 'row corow mine');
@@ -163,10 +168,11 @@ function memberView(p, now) {
     if (off && off.amt >= 1) toast(off.hauled ? `While you were away: ${fmt(off.amt)} potatoes, $${fmt(off.cash)}.` : `While you were away: ${fmt(off.amt)} potatoes in your basket.`, 'potato');
     render(true);
   };
-  farm.append(go);
+  if (done) farm.append(el('small', 'note', 'Sunday is collection day. The Commune farm opens again on Monday.'));
+  else farm.append(go);
   p.append(farm);
   const needMin = Math.ceil((CO.minPlay - (c.playT || 0)) / 60);
-  if (needMin > 0) p.append(el('div', 'note', `Farm on the Commune farm for ${needMin} more minutes this week to share the prize.`));
+  if (needMin > 0 && !done) p.append(el('div', 'note', `Farm on the Commune farm for ${needMin} more minutes this week to share the prize.`));
   // boosts sent to the player
   const fl = frenzyLeft(now);
   if (c.gifts.frenzy > 0 || c.gifts.sack > 0 || fl > 0) {
@@ -216,7 +222,8 @@ function memberView(p, now) {
     v.onclick = () => startVisit(m);
     const s = el('button', 'buy', 'Boost');
     s.onclick = () => boostMenu(m);
-    btns.append(v, s);
+    btns.append(v);
+    if (!done) btns.append(s);   // no boosts on collection day
     if (open3 && !c.voted.includes(m.id)) {
       const vo = el('button', 'buy alt', 'Vote');
       vo.onclick = () => voteMenu(m);

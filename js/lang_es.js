@@ -1193,7 +1193,7 @@ export const LANG_ES = {
   "In a Commune, {0} to {1} farmers share a weekly potato goal. Everyone farms a fresh Commune farm, sends each other boosts, and the whole group wins a Hybridisation for their own farms.": "En una comuna, de {0} a {1} granjeros comparten una meta semanal de papas. Cada uno cuida una granja comunal nueva, se envían mejoras y todo el grupo gana una Hibridación para sus propias granjas.",
   "Join a Commune": "Unirse a una comuna",
   "Team up with {0} to {1} other farmers for a weekly potato goal. Each of you gets a fresh Commune farm that starts at farm {2} and can grow to farm {3}. Your skills and Hybridisations work there too. Seed Potatoes stay on your own farm.": "Únete a {0} a {1} granjeros más para una meta semanal de papas. Cada uno recibe una granja comunal nueva que empieza en la granja {2} y puede crecer hasta la {3}. Tus talentos e Hibridaciones también funcionan allí. Las papas semilla se quedan en tu propia granja.",
-  "When the group's potatoes reach the goal by Sunday night, everyone wins a Hybridisation: a lasting bonus for their own farms. Send each other one free boost a day, or more with Skill Coins. You also win a full outfit for your farmer at {0} and {1} wins.": "Si las papas del grupo llegan a la meta antes del domingo por la noche, todos ganan una Hibridación: un bono permanente para sus propias granjas. Envíense una mejora gratis al día, o más con monedas de talento. Además ganas un atuendo completo para tu granjero con {0} y {1} victorias.",
+  "When the group's potatoes reach the goal by Saturday night, everyone wins a Hybridisation: a lasting bonus for their own farms. Send each other one free boost a day, or more with Skill Coins. You also win a full outfit for your farmer at {0} and {1} wins.": "Si las papas del grupo llegan a la meta antes del sábado por la noche, todos ganan una Hibridación: un bono permanente para sus propias granjas. Envíense una mejora gratis al día, o más con monedas de talento. Además ganas un atuendo completo para tu granjero con {0} y {1} victorias.",
   "Other players will see you as": "Los demás jugadores te verán como",
   "Welcome to {0}!": "¡Bienvenido a {0}!",
   "Week ends in {0} {1}": "La semana termina en {0} {1}",
@@ -1324,6 +1324,16 @@ export const LANG_ES = {
   "The game could not save. Your phone's storage may be full: free up some space so your farm is kept.": "El juego no pudo guardar. Puede que el almacenamiento del teléfono esté lleno: libera algo de espacio para conservar tu granja.",
   "The Golden Rush ended before the ad finished, so this ad did not count.": "La Fiebre Dorada terminó antes de que acabara el anuncio, así que este anuncio no contó.",
   "Go back to your own farm to Replant.": "Vuelve a tu propia granja para replantar.",
+  "Farming ends in {0} {1}": "La cosecha termina en {0} {1}",
+  "Collection day: the next week starts in {0} {1}": "Día de recogida: la próxima semana empieza en {0} {1}",
+  "The group reached the goal this week!": "¡El grupo alcanzó la meta esta semana!",
+  "The group did not reach the goal this week.": "El grupo no alcanzó la meta esta semana.",
+  "Farming is over for this week, so you are back on your own farm.": "La cosecha terminó por esta semana, así que volviste a tu propia granja.",
+  "Farming runs Monday to Saturday (Australian eastern time), and Sunday is collection day.": "Se cosecha de lunes a sábado (hora del este de Australia) y el domingo es el día de recogida.",
+  "Sunday is collection day. The Commune farm opens again on Monday.": "El domingo es el día de recogida. La granja comunal vuelve a abrir el lunes.",
+  "The Commune week is over": "La semana de la comuna terminó",
+  "Sunday is collection day. A fresh Commune farm opens on Monday. Good luck next week!": "El domingo es el día de recogida. El lunes abre una granja comunal nueva. ¡Suerte la próxima semana!",
+  "The Commune picked [i0] <1>{0}</1> of {1} potatoes, not quite enough.": "La comuna recogió [i0] <1>{0}</1> de {1} papas, no fue suficiente.",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text

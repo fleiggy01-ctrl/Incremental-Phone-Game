@@ -1194,7 +1194,7 @@ export const LANG_PT = {
   "In a Commune, {0} to {1} farmers share a weekly potato goal. Everyone farms a fresh Commune farm, sends each other boosts, and the whole group wins a Hybridisation for their own farms.": "Em uma comuna, de {0} a {1} fazendeiros dividem uma meta semanal de batatas. Cada um cuida de uma fazenda comunal nova, vocês trocam bônus e o grupo todo ganha uma Hibridização para as próprias fazendas.",
   "Join a Commune": "Entrar em uma comuna",
   "Team up with {0} to {1} other farmers for a weekly potato goal. Each of you gets a fresh Commune farm that starts at farm {2} and can grow to farm {3}. Your skills and Hybridisations work there too. Seed Potatoes stay on your own farm.": "Junte-se a {0} a {1} outros fazendeiros para uma meta semanal de batatas. Cada um recebe uma fazenda comunal nova que começa na fazenda {2} e pode crescer até a {3}. Suas habilidades e Hibridizações também valem lá. As Batatas-semente ficam na sua própria fazenda.",
-  "When the group's potatoes reach the goal by Sunday night, everyone wins a Hybridisation: a lasting bonus for their own farms. Send each other one free boost a day, or more with Skill Coins. You also win a full outfit for your farmer at {0} and {1} wins.": "Se as batatas do grupo chegarem à meta até domingo à noite, todos ganham uma Hibridização: um bônus permanente para as próprias fazendas. Mandem um bônus grátis por dia, ou mais com Moedas de Habilidade. Você também ganha uma roupa completa para o seu fazendeiro com {0} e {1} vitórias.",
+  "When the group's potatoes reach the goal by Saturday night, everyone wins a Hybridisation: a lasting bonus for their own farms. Send each other one free boost a day, or more with Skill Coins. You also win a full outfit for your farmer at {0} and {1} wins.": "Se as batatas do grupo chegarem à meta até sábado à noite, todos ganham uma Hibridização: um bônus permanente para as próprias fazendas. Mandem um bônus grátis por dia, ou mais com Moedas de Habilidade. Você também ganha uma roupa completa para o seu fazendeiro com {0} e {1} vitórias.",
   "Other players will see you as": "Os outros jogadores verão você como",
   "Welcome to {0}!": "Bem-vindo a {0}!",
   "Week ends in {0} {1}": "A semana termina em {0} {1}",
@@ -1325,6 +1325,16 @@ export const LANG_PT = {
   "The game could not save. Your phone's storage may be full: free up some space so your farm is kept.": "O jogo não conseguiu salvar. O armazenamento do celular pode estar cheio: libere um pouco de espaço para manter sua fazenda.",
   "The Golden Rush ended before the ad finished, so this ad did not count.": "A Corrida Dourada acabou antes do fim do anúncio, então este anúncio não contou.",
   "Go back to your own farm to Replant.": "Volte para a sua própria fazenda para replantar.",
+  "Farming ends in {0} {1}": "A colheita termina em {0} {1}",
+  "Collection day: the next week starts in {0} {1}": "Dia de coleta: a próxima semana começa em {0} {1}",
+  "The group reached the goal this week!": "O grupo bateu a meta nesta semana!",
+  "The group did not reach the goal this week.": "O grupo não bateu a meta nesta semana.",
+  "Farming is over for this week, so you are back on your own farm.": "A colheita acabou nesta semana, então você voltou para sua própria fazenda.",
+  "Farming runs Monday to Saturday (Australian eastern time), and Sunday is collection day.": "A colheita vai de segunda a sábado (horário do leste da Austrália), e domingo é dia de coleta.",
+  "Sunday is collection day. The Commune farm opens again on Monday.": "Domingo é dia de coleta. A fazenda comunal abre de novo na segunda.",
+  "The Commune week is over": "A semana da comuna acabou",
+  "Sunday is collection day. A fresh Commune farm opens on Monday. Good luck next week!": "Domingo é dia de coleta. Uma nova fazenda comunal abre na segunda. Boa sorte na próxima semana!",
+  "The Commune picked [i0] <1>{0}</1> of {1} potatoes, not quite enough.": "A comuna colheu [i0] <1>{0}</1> de {1} batatas, não foi o bastante.",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
