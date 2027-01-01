@@ -3,33 +3,33 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=66';
+} from './data.js?v=67';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
-  replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade,
+  replant, replantReady, seedsFor, SEED_BONUS, REPLANT_AT, prestigeTier, suggestedUpgrade, homeUnlocked,
   buyCoinBoost, useCoinBoost, canUseCoinBoost, marketLeft,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, nextGoal, claimAch, replantMult,
   calReady, calIndex, claimCal, incomePerSec, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
-} from './state.js?v=66';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=66';
-import { signCanvas } from './pixelfont.js?v=66';
-import { drawThemeSample } from './themes.js?v=66';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=66';
-import { LANGS, t, currentLang } from './i18n.js?v=66';
-import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=66';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=66';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=66';
-import { loadBoard } from './leaderboard.js?v=66';
-import { px, portraitURL } from './icons.js?v=66';
-import { isNative, buzz, applySystemBars } from './native.js?v=66';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=66';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=66';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=66';
+} from './state.js?v=67';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=67';
+import { signCanvas } from './pixelfont.js?v=67';
+import { drawThemeSample } from './themes.js?v=67';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=67';
+import { LANGS, t, currentLang } from './i18n.js?v=67';
+import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=67';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=67';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=67';
+import { loadBoard } from './leaderboard.js?v=67';
+import { px, portraitURL } from './icons.js?v=67';
+import { isNative, buzz, applySystemBars } from './native.js?v=67';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=67';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=67';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=67';
 
-import { deleteAccount, frenzyLeft } from './commune.js?v=66';
-import { onCoFarm } from './state.js?v=66';
-import { CO, CO_OUTFITS } from './data.js?v=66';
+import { deleteAccount, frenzyLeft } from './commune.js?v=67';
+import { onCoFarm } from './state.js?v=67';
+import { CO, CO_OUTFITS } from './data.js?v=67';
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -137,7 +137,8 @@ function showNextModal() {
   card.scrollTop = 0;
   modalBack = null; modalX = null;
   $('modalx').hidden = false;
-  modalQueue.shift()(card, closeModal);
+  // a popup that fails to build must not block every popup after it
+  try { modalQueue.shift()(card, closeModal); } catch (e) { console.error(e); modalOpen = false; card.innerHTML = ''; setTimeout(showNextModal, 0); return; }
   liftTitle(card);
   // default back action: press the popup's main button
   if (!modalBack) modalBack = () => { const bs = card.querySelectorAll('.big'); if (bs.length) bs[bs.length - 1].click(); else closeModal(); };
@@ -634,8 +635,8 @@ function replantCard() {
   const btn = el('button', 'buy gold', '');
   box.appendChild(btn);
   btn.onclick = () => {
-    if (!replantReady()) { denied(btn, G.s.unlockedMax < REPLANT_AT ? `Reach farm ${REPLANT_AT + 1} first` : 'Pick a few more potatoes first'); return; }
-    const gain = seedsFor(G.s.runTotal), after = G.s.seeds + gain;
+    if (!replantReady()) { denied(btn, onCoFarm() ? 'Go back to your own farm to Replant.' : G.s.unlockedMax < REPLANT_AT ? `Reach farm ${REPLANT_AT + 1} first` : 'Pick a few more potatoes first'); return; }
+    const gain = seedsFor(G.s.runTotal) * replantMult(), after = G.s.seeds + gain;   // what replant() really pays (x2 in the Seed Potato weekend)
     unlockAudio();
     choice(`<h3>${px('potato')} Replant?</h3>`
       + `<p>Start again in the Home Garden with <b>${fmt(gain)} Seed Potato${gain === 1 ? '' : 'es'}</b>. You'll have ${fmt(after)} in all: hand digs, tools and your basket become <b>x${seedX(after)}</b> as strong, forever.</p>`
@@ -652,9 +653,10 @@ function replantCard() {
       } }, { text: 'Not yet', onClick: () => {}, alt: true, cancel: true }]);
   };
   const update = () => {
-    const s = G.s, gain = seedsFor(s.runTotal), ready = replantReady();
+    const s = G.s, gain = seedsFor(s.runTotal) * replantMult(), ready = replantReady();
     setText(box.querySelector('.lvl'), s.replants ? ` · tier ${prestigeTier()}` : '');
-    setText(box.querySelector('.what'), s.unlockedMax < REPLANT_AT
+    // on the Commune farm the card talks about the player's own farm (Replant only works there)
+    setText(box.querySelector('.what'), onCoFarm() ? 'Go back to your own farm to Replant.' : homeUnlocked() < REPLANT_AT
       ? `Reach farm ${REPLANT_AT + 1} to start again with Seed Potatoes. Each makes hand digs, tools and your basket +${SEED_BONUS * 100}% stronger, forever.`
       : `Start again in the Home Garden for ${fmt(gain)} Seed Potato${gain === 1 ? '' : 'es'}. Going further first earns more.`);
     const nx = prestigeItem(prestigeTier() + 1);
@@ -1499,6 +1501,7 @@ function panelShop({ focus, tab } = {}) {
       if (res.coins) toast(`+${fmt(res.coins)} Skill Coins!`, 'coin');
       else if (res.owned) toast('You already own this.', 'check');
       else if (res.message) toast(res.message, 'check');
+      else if (res.cash) toast(`+$${fmt(res.cash)}!`, 'cash');
       else toast('Thank you! It is yours to wear in the Me tab.', 'star');
       updateMeIcon();
     } else if (res.message) denied(btn, res.message);

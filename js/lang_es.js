@@ -1319,6 +1319,11 @@ export const LANG_ES = {
   "Farm on the Commune farm for {0} more minutes this week to share the prize.": "Juega {0} minutos más en la granja comunal esta semana para compartir el premio.",
   "You farmed on the Commune farm for less than {0} minutes, so there is no Hybridisation for you this time. Help out this week to share the next one!": "Jugaste menos de {0} minutos en la granja comunal, así que esta vez no hay Hibridación para ti. ¡Ayuda esta semana para compartir la próxima!",
   "You found today's {0} hidden Skill Coins! Until tomorrow, a lucky find pays {1} minutes of earnings instead.": "¡Encontraste las {0} monedas de talento ocultas de hoy! Hasta mañana, un hallazgo de suerte da {1} minutos de ganancias.",
+  "New farm started": "Nueva granja iniciada",
+  "Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.": "No se pudo leer tu partida y no había copia de seguridad, así que empezó una granja nueva. Si usas el guardado en la nube, inicia sesión en Google Play Juegos en Ajustes para recuperar tu granja.",
+  "The game could not save. Your phone's storage may be full: free up some space so your farm is kept.": "El juego no pudo guardar. Puede que el almacenamiento del teléfono esté lleno: libera algo de espacio para conservar tu granja.",
+  "The Golden Rush ended before the ad finished, so this ad did not count.": "La Fiebre Dorada terminó antes de que acabara el anuncio, así que este anuncio no contó.",
+  "Go back to your own farm to Replant.": "Vuelve a tu propia granja para replantar.",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text

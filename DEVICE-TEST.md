@@ -77,3 +77,9 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] Dig until a hidden Skill Coin pays cash instead (after 20 hidden coins in a day). One message explains it, later finds just show "+$". The next day they pay coins again.
 - [ ] A daily challenge never pays more than 12 Skill Coins, even on a high farm with a long streak and Daily Grind.
 - [ ] Shop → Coins: six Skill Coin packs, 55 / 120 / 350 / 760 / 1650 / 4500, at A$1.49 / 2.99 / 7.99 / 15.99 / 32.99 / 79.99 (each 10% off the first time), with the Play prices shown on the buttons.
+
+## Smaller fixes (1 Jan)
+- [ ] Start a rewarded ad and close it before the end: the message says to watch the whole ad (not "could not play"), and no reward is given.
+- [ ] Watch the Golden Rush ad just as the rush ends: "The Golden Rush ended before the ad finished, so this ad did not count", and today's ads left stays the same.
+- [ ] On the Commune farm, Maps → Replant says "Go back to your own farm to Replant". Reaching Commune farm 10 does not ask for a review.
+- [ ] In a Commune, Reset all progress: the Commune menu still shows your group with **Leave**.

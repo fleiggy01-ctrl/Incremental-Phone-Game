@@ -1319,6 +1319,11 @@ export const LANG_KO = {
   "Farm on the Commune farm for {0} more minutes this week to share the prize.": "보상을 함께 받으려면 이번 주에 코뮌 농장에서 {0}분 더 농사지으세요.",
   "You farmed on the Commune farm for less than {0} minutes, so there is no Hybridisation for you this time. Help out this week to share the next one!": "코뮌 농장에서 농사지은 시간이 {0}분 미만이라 이번에는 교배가 없어요. 이번 주에 도와서 다음 보상을 함께 받아요!",
   "You found today's {0} hidden Skill Coins! Until tomorrow, a lucky find pays {1} minutes of earnings instead.": "오늘의 숨은 스킬 코인 {0}개를 다 찾았어요! 내일까지는 행운의 발견이 {1}분 동안의 수입을 줘요.",
+  "New farm started": "새 농장을 시작했어요",
+  "Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.": "저장 데이터를 읽을 수 없었고 되돌릴 백업도 없어서 새 농장이 시작됐어요. 클라우드 저장을 쓰고 있다면 설정에서 Google Play 게임즈에 로그인해 농장을 되찾으세요.",
+  "The game could not save. Your phone's storage may be full: free up some space so your farm is kept.": "게임을 저장하지 못했어요. 휴대폰 저장 공간이 가득 찼을 수 있어요. 농장을 지키려면 공간을 조금 비워 주세요.",
+  "The Golden Rush ended before the ad finished, so this ad did not count.": "광고가 끝나기 전에 골든 러시가 끝나서 이 광고는 횟수에 들어가지 않았어요.",
+  "Go back to your own farm to Replant.": "다시 심으려면 내 농장으로 돌아가세요.",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: "이끼 낀", Whispering: "속삭이는", Crimson: "진홍빛", Golden: "황금빛", Misty: "안개 낀", Sleepy: "졸린", Thunder: "천둥", Emerald: "에메랄드", Dusty: "먼지 낀", Lonely: "외로운", Starlit: "별빛", Crooked: "구불구불" },
   _noun: { Hollow: "골짜기", Acres: "에이커", Terrace: "계단밭", Ridge: "산등성이", Basin: "분지", Glen: "계곡", Commons: "공유지", Bottoms: "저지대", Heath: "황야", Orchard: "과수원", Fen: "늪지", Steppe: "초원" },

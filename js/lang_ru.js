@@ -1320,6 +1320,11 @@ export const LANG_RU = {
   "Farm on the Commune farm for {0} more minutes this week to share the prize.": "Поиграй на ферме Коммуны ещё {0} мин. на этой неделе, чтобы получить приз.",
   "You farmed on the Commune farm for less than {0} minutes, so there is no Hybridisation for you this time. Help out this week to share the next one!": "Ты играл на ферме Коммуны меньше {0} мин., поэтому в этот раз Гибридизации нет. Помоги на этой неделе, чтобы получить следующую!",
   "You found today's {0} hidden Skill Coins! Until tomorrow, a lucky find pays {1} minutes of earnings instead.": "Сегодняшние {0} скрытых монет навыков найдены! До завтра удачная находка приносит доход за {1} мин.",
+  "New farm started": "Начата новая ферма",
+  "Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.": "Сохранение не удалось прочитать, а резервной копии не было, поэтому началась новая ферма. Если ты пользуешься облачным сохранением, войди в Google Play Игры в настройках, чтобы вернуть ферму.",
+  "The game could not save. Your phone's storage may be full: free up some space so your farm is kept.": "Игре не удалось сохраниться. Возможно, память телефона заполнена: освободи немного места, чтобы ферма сохранилась.",
+  "The Golden Rush ended before the ad finished, so this ad did not count.": "Золотой бум закончился раньше рекламы, поэтому эта реклама не засчитана.",
+  "Go back to your own farm to Replant.": "Вернись на свою ферму, чтобы сделать Пересадку.",
   _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {

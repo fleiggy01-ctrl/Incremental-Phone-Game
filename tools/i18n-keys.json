@@ -1308,5 +1308,10 @@
  "You reached farm {0}, so you can now join a <0>Commune</0>: team up with other farmers for a weekly potato goal and win lasting bonuses for your farms.",
  "Farm on the Commune farm for {0} more minutes this week to share the prize.",
  "You farmed on the Commune farm for less than {0} minutes, so there is no Hybridisation for you this time. Help out this week to share the next one!",
- "You found today's {0} hidden Skill Coins! Until tomorrow, a lucky find pays {1} minutes of earnings instead."
+ "You found today's {0} hidden Skill Coins! Until tomorrow, a lucky find pays {1} minutes of earnings instead.",
+ "New farm started",
+ "Your save could not be read and there was no backup to go back to, so a new farm has started. If you use cloud saves, sign in to Google Play Games in Settings to get your farm back.",
+ "The game could not save. Your phone's storage may be full: free up some space so your farm is kept.",
+ "The Golden Rush ended before the ad finished, so this ad did not count.",
+ "Go back to your own farm to Replant."
 ]
