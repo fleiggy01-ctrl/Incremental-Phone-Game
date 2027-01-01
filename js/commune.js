@@ -6,9 +6,9 @@
 // group is the same every time the game opens. Everything they do is worked out from the clock.
 // Stage 2 (launch): `service` below is swapped for Firebase (see FIREBASE.md). The calls stay the same:
 // join, members, send, vote, leave, deleteAccount. Only made-up member code lives in this file.
-import { CO, CO_BOOSTS, CO_PROFILES, CO_CURVE, HYBRID, HYBRID_MAX, CO_OUTFITS, CO_ADJ, CO_NAMES, CO_GROUP, weekOf, weekStart, farmEnd, LOOK_OPTS, EXTRA_PETS, TOOLS, UPGRADES, mapDef, petInfo, PET_RARITY } from './data.js?v=77';
-import { G, recalc, newState, CO_FIELDS, onCoFarm, mainFarms, freshCoFarm, applyOffline, incomePerSec, customName, wornPet } from './state.js?v=77';
-import { rng, hashStr, aestDay } from './util.js?v=77';
+import { CO, CO_BOOSTS, CO_PROFILES, CO_CURVE, HYBRID, HYBRID_MAX, CO_OUTFITS, CO_ADJ, CO_NAMES, CO_GROUP, weekOf, weekStart, farmEnd, LOOK_OPTS, EXTRA_PETS, TOOLS, UPGRADES, mapDef, petInfo, PET_RARITY } from './data.js?v=78';
+import { G, recalc, newState, CO_FIELDS, onCoFarm, mainFarms, freshCoFarm, applyOffline, incomePerSec, customName, wornPet } from './state.js?v=78';
+import { rng, hashStr, aestDay } from './util.js?v=78';
 
 const DAY = 86400e3;
 const dayStart = (d) => Date.UTC(2026, 0, 1) + d * DAY - 10 * 3600e3;   // AEST midnight of day d (util.js aestDay)
@@ -169,8 +169,8 @@ export function coCheck(now = Date.now()) {
   // clock set back can neither settle early nor settle twice). Sunday is collection day.
   if (!c.settled && (w > c.week || now >= farmEnd(c.week))) {
     const end = farmEnd(c.week) - 1, total = counted(c.pots) + shown(c.group, end).reduce((a, m) => a + counted(memberPots(m, end, c.week)), 0);
-    const won = total >= CO.target, helped = (c.playT || 0) >= CO.minPlay;
-    out.settled = { won, helped, total, week: c.week, pots: c.pots, sentHome: c.active };
+    const won = total >= CO.target, picked = c.pots > 0, helped = picked && (c.playT || 0) >= CO.minPlay;   // the prize needs time on the Commune farm and some potatoes of your own
+    out.settled = { won, helped, picked, total, week: c.week, pots: c.pots, sentHome: c.active };
     const before = G.s.coWins || 0;
     if (won && helped) { G.s.coWins = before + 1; c.picks += 1; }
     out.outfits = grantOutfits(before);

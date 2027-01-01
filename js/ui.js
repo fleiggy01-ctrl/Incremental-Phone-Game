@@ -3,7 +3,7 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, EXTRA_PETS, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=77';
+} from './data.js?v=78';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
@@ -11,27 +11,27 @@ import {
   buyCoinBoost, useCoinBoost, canUseCoinBoost, marketLeft,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, nextGoal, claimAch, replantMult,
   calReady, calIndex, claimCal, incomePerSec, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
-} from './state.js?v=77';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=77';
-import { signCanvas } from './pixelfont.js?v=77';
-import { drawThemeSample } from './themes.js?v=77';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=77';
-import { LANGS, t, currentLang } from './i18n.js?v=77';
-import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=77';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=77';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=77';
-import { loadBoard } from './leaderboard.js?v=77';
-import { px, portraitURL } from './icons.js?v=77';
-import { isNative, buzz, applySystemBars } from './native.js?v=77';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=77';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=77';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=77';
+} from './state.js?v=78';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=78';
+import { signCanvas } from './pixelfont.js?v=78';
+import { drawThemeSample } from './themes.js?v=78';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=78';
+import { LANGS, t, currentLang } from './i18n.js?v=78';
+import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=78';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=78';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=78';
+import { loadBoard } from './leaderboard.js?v=78';
+import { px, portraitURL } from './icons.js?v=78';
+import { isNative, buzz, applySystemBars } from './native.js?v=78';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=78';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=78';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=78';
 
-import { deleteAccount, frenzyLeft } from './commune.js?v=77';
-import { onCoFarm } from './state.js?v=77';
-import { CO, CO_OUTFITS, LEGEND_PETS, petInfo, PET_RARITY } from './data.js?v=77';
-import { setName, legendEarned, petLevel } from './state.js?v=77';
-import { NAME_MAX, NAME_WHY, checkName } from './namecheck.js?v=77';
+import { deleteAccount, frenzyLeft } from './commune.js?v=78';
+import { onCoFarm } from './state.js?v=78';
+import { CO, CO_OUTFITS, LEGEND_PETS, petInfo, PET_RARITY } from './data.js?v=78';
+import { setName, legendEarned, petLevel } from './state.js?v=78';
+import { NAME_MAX, NAME_WHY, checkName } from './namecheck.js?v=78';
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -218,7 +218,8 @@ export function choice(html, buttons, opts = {}) {
     if (opts.noX) $('modalx').hidden = true;
     for (const bt of buttons) {
       const b = el('button', `big wide${bt.alt ? ' alt' : ''}${bt.danger ? ' danger' : ''}`, bt.text);
-      b.onclick = () => { close(); bt.onClick(); };
+      // bt.hold: keep waiting popups held while this answer starts a game or opens a panel (its handler releases them)
+      b.onclick = () => { if (bt.hold) holdForMiniGame(true); close(); bt.onClick(); };
       card.appendChild(b);
       if (bt.cancel) modalX = () => b.click();
     }
@@ -435,6 +436,7 @@ function sizeSheet() {
 window.addEventListener('resize', () => requestAnimationFrame(sizeSheet));
 export const openTabName = () => (current ? current.tab : null);
 export function openTab(tab, opts = {}) {
+  if (inMiniGame()) return;   // Vole Patrol is running: no sheets over the game
   coHooks.close(); petHooks.close();
   if (current && current.tab === tab && !opts.focus && !opts.tab && !opts.group) { closeSheet(); return; }
   sfx.open(); buzz('tick');
@@ -683,7 +685,7 @@ function replantCard() {
           toast(`Replanted! +${fmt(got)} Seed Potatoes. Hands, tools and basket are now x${seedX(G.s.seeds)} as strong.`, 'potato');
           const reward = G.s.replants <= PRESTIGE_MAX ? prestigeItem(G.s.replants) : null;
           if (reward) { celebrate('small', 'Replant reward!'); sfx.sparkle(); }
-          if (reward) modal(`<h3>${px('star')} Replant tier ${reward.tier}</h3><p>You earned the <b>${reward.name}</b>. Wear it from the Me tab.</p>`, 'Great!');
+          if (reward) modal(`<h3>${px('star')} Replant tier ${reward.tier}</h3><p>You earned the <b>${reward.name}</b>. ${reward.slot === 'pet' ? 'Wear it from the Pets menu (the paw button by the farm name).' : 'Wear it from the Me tab.'}</p>`, 'Great!');
         }
       } }, { text: 'Not yet', onClick: () => {}, alt: true, cancel: true }]);
   };
@@ -1316,7 +1318,7 @@ function buildSettings(card, done) {
   rb.onclick = () => {
     done();
     choice(`<h3>${px('close')} Reset all progress?</h3><p>This starts your farm over. It can't be undone.</p>`
-      + `<p><b>You keep:</b> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.<br><b>You lose:</b> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.</p>`,
+      + `<p><b>You keep:</b> outfits, items and themes bought in the Shop, Replant rewards, claimed achievements, your pets with their levels and names, your farmer's name, your Commune, Commune wins and Hybridisations.<br><b>You lose:</b> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.</p>`,
       [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => {
         // the fresh farm also replaces the cloud save, so the old farm does not come back at the next start
         resetSave(); G.s.resetAt = Date.now(); save();
@@ -1324,13 +1326,13 @@ function buildSettings(card, done) {
       } }]);
   };
   // Commune account: leaves the group and deletes what is stored online about this player
-  const da = el('button', 'chip', 'Delete online account');
+  const da = el('button', 'chip', 'Delete Commune account');
   da.id = 'deleteaccount';
   da.onclick = () => {
     done();
-    choice('<h3>Delete your online account?</h3><p>This removes you from your Commune and deletes everything stored online for Communes: your public name, your farmer\'s look and your potatoes this week. It can\'t be undone.</p>'
+    choice('<h3>Delete your Commune account?</h3><p>This removes you from your Commune and forgets your potatoes this week. Nothing is stored online yet. It can\'t be undone.</p>'
       + '<p><b>You keep:</b> your farms, Hybridisations, Commune wins and outfits on this phone. You can join a new Commune later with a new account.</p>',
-    [{ text: 'Keep my account', cancel: true, onClick: () => {} }, { text: 'Delete my account', danger: true, onClick: () => { deleteAccount(); save(); updateHud(); toast('Your online account was deleted.'); } }]);
+    [{ text: 'Keep my account', cancel: true, onClick: () => {} }, { text: 'Delete my account', danger: true, onClick: () => { deleteAccount(); save(); updateHud(); toast('You left your Commune.'); } }]);
   };
   danger.append(el('div', 'note', 'Danger zone'), rb, da);
   card.appendChild(danger);
@@ -1525,6 +1527,9 @@ const productTab = (item) => {
   if (slots.includes('outfit')) return 'costumes';
   return 'items';
 };
+// A pet counts as owned when it is unlocked any way (own product, seasonal pack, earned, kept after Reset)
+const petOfItem = (item) => { const g = item.grants.length === 1 && item.grants[0]; return g && g.startsWith('pet:') ? g.slice(4) : null; };
+const hasItem = (item) => ownsProduct(item.id) || (!!petOfItem(item) && isUnlocked('pet', petOfItem(item)));
 const meGroupFor = (item) => {
   const slot = item.grants[0].split(':')[0];
   return Object.keys(ME_GROUPS).find((g) => ME_GROUPS[g].includes(slot)) || 'farmer';
@@ -1548,7 +1553,7 @@ function panelShop({ focus, tab } = {}) {
   for (const [k, pn] of Object.entries(panes)) { pn.hidden = k !== active; root.appendChild(pn); }
   markSeen(`shop:${active}`);
 
-  const act = async (fn, btn) => {
+  const act = async (fn, btn, thanks) => {
     unlockAudio();
     const res = await fn();
     if (res.ok) {
@@ -1557,7 +1562,7 @@ function panelShop({ focus, tab } = {}) {
       else if (res.owned) toast('You already own this.', 'check');
       else if (res.message) toast(res.message, 'check');
       else if (res.cash) toast(`+$${fmt(res.cash)}!`, 'cash');
-      else toast('Thank you! It is yours to wear in the Me tab.', 'star');
+      else toast(thanks || 'Thank you! It is yours to wear in the Me tab.', 'star');
       updateMeIcon();
     } else if (res.message) denied(btn, res.message);
     update();
@@ -1581,11 +1586,12 @@ function panelShop({ focus, tab } = {}) {
       row.appendChild(btn);
       pane.appendChild(row);
       btn.onclick = () => {
-        if (ownsProduct(item.id)) { closeSheet(); openTab('me', { group: meGroupFor(item) }); return; }
-        act(() => buy(item.id), btn);
+        if (petOfItem(item) && hasItem(item)) { closeSheet(); petHooks.open(); return; }   // pets live in the Pets menu
+        if (hasItem(item)) { closeSheet(); openTab('me', { group: meGroupFor(item) }); return; }
+        act(() => buy(item.id), btn, petOfItem(item) ? 'Thank you! Your new pet is in the Pets menu (the paw button by the farm name).' : undefined);
       };
       rows.push(() => {
-        const owned = ownsProduct(item.id), now = shopNow(), onSale = productAvailable(item.id, now, ownsProduct);
+        const owned = hasItem(item), now = shopNow(), onSale = productAvailable(item.id, now, ownsProduct);
         // daily offers only show on their day (owned ones live in the Me tab)
         row.hidden = isDaily(item.id) ? !onSale : !owned && !onSale;
         const ends = isDaily(item.id) ? dailyEnds(now) : timed && seasonWindow(item.id, now) && seasonWindow(item.id, now).end;

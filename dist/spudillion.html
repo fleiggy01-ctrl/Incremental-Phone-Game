@@ -571,7 +571,8 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
 #goalbar { position: relative; display: block; margin: 0 8px 2px; padding: 2px 8px; border: 0; background: rgba(42, 26, 16, .35); color: var(--cream);
   font-size: 11px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; clip-path: var(--notch); text-shadow: 1px 1px 0 var(--outline); }
 #goalbar[hidden] { display: none; }
-#goalbar #goaltext { position: relative; z-index: 1; }
+#goalbar #goaltext { position: relative; z-index: 1; display: flex; gap: 4px; min-width: 0; }
+#goalbar #goaltext span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }   /* the goal text ellipsizes; the count stays visible */
 #goalbar #goalfill { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--gold); }
 .row .btns { display: flex; gap: 6px; flex: none; }
 .row .btns .buy { min-width: 64px; }
@@ -631,6 +632,7 @@ small.rarity.legendary { color: #a8741a; }
 #minihud .lives .px { width: 14px; height: 14px; vertical-align: -2px; margin-right: 3px; }
 #miniquit { flex: none; background: var(--wood-l); color: var(--ink); border: 0; font-family: var(--pixel); font-size: 13px; padding: 3px 8px 4px; clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); }
 body.minigame #tabs, body.minigame #haul, body.minigame #mapbar { pointer-events: none; opacity: .45; }
+body.minigame #hud .stat, body.minigame #goalbar, body.minigame #settings { pointer-events: none; }
 body.minigame #rushad { display: none; }
 .corow .petname { display: block; font-size: 11px; color: var(--ink-dim); }
 .btns .report { padding: 4px 6px; }
@@ -688,7 +690,7 @@ body.minigame #rushad { display: none; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '77';</script>
+  <script>window.SPUD_BUILD = '78';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -797,14 +799,20 @@ const M_namecheck = (() => {
 //
 // The word list is in ten languages. It is base64 so the words don't show up when reading the code; edit it
 // with: node tools/badwords.mjs list | add <word> | remove <word>   ("=word" matches the whole word only).
-const WORDS_B64 = 'WyJmdWNrIiwiPWZ1ayIsImZjayIsImZjdWsiLCI9ZnVxIiwicGh1Y2siLCJtb3RoZXJmdWNrZXIiLCI9bW9mbyIsInNoaXQiLCJidWxsc2hpdCIsImJpdGNoIiwiYmlhdGNoIiwiYmFzdGFyZCIsImN1bnQiLCJrdW50IiwidHdhdCIsIj13YW5rIiwid2Fua2VyIiwidG9zc2VyIiwiYm9sbG9ja3MiLCJiZWxsZW5kIiwia25vYmhlYWQiLCI9ZGljayIsImRpY2toZWFkIiwiPWRpayIsIj1jb2NrIiwiPWNvayIsIj1wcmljayIsInB1c3N5IiwidmFnaW5hIiwicGVuaXMiLCI9Ym9uZXIiLCJkaWxkbyIsInZpYnJhdG9yIiwiPWFuYWwiLCI9YW51cyIsIj1hcnNlIiwiYXJzZWhvbGUiLCJhc3Nob2xlIiwiPWFzcyIsIj1henoiLCJidXR0aG9sZSIsImJ1dHRwbHVnIiwiaml6eiIsIj1jdW0iLCJjdW1zaG90IiwiPXNlbWVuIiwic3Blcm0iLCJvcmdhc20iLCJob3JueSIsInBvcm4iLCI9cHJvbiIsIj1zZXgiLCJzZXh5Iiwic2Vja3MiLCI9bnVkZSIsIj1udWRlcyIsImJvb2IiLCI9dGl0IiwiPXRpdHMiLCJ0aXR0eSIsInRpdHRpZXMiLCJuaXBwbGUiLCJtaWxmIiwiZGlsZiIsImhvb2tlciIsIndob3JlIiwic2x1dCIsInNrYW5rIiwiPXRob3QiLCJibG93am9iIiwiaGFuZGpvYiIsInJpbWpvYiIsImZlbGxhdGlvIiwiY3VubmlsaW5ndXMiLCJtYXN0dXJiYXQiLCJqZXJrb2ZmIiwid3RmIiwic3RmdSIsImd0Zm8iLCI9cGVkbyIsIj1wYWVkbyIsInBlZG9waGlsZSIsIj1yYXBlIiwiPXJhcGluZyIsIm1vbGVzdCIsImluY2VzdCIsImJlc3RpYWxpdHkiLCI9bmF6aSIsIj1uYXppcyIsImhpdGxlciIsIj1oZWlsIiwic3dhc3Rpa2EiLCI9aXNpcyIsImppaGFkIiwidGVycm9yaXN0IiwiZ2Vub2NpZGUiLCJraWxseW91Iiwia2lsbHVyc2VsZiIsIj1reXMiLCJzdWljaWRlIiwibXVyZGVyIiwibmlnZ2VyIiwibmlnZ2EiLCI9bmlnYSIsIm5pZ2ciLCI9bmVncm8iLCI9Y29vbiIsImRhcmtpZSIsIj1zcGljIiwiPXNwaWNrIiwid2V0YmFjayIsIj1jaGluayIsIj1nb29rIiwiPWphcCIsIj1wYWtpIiwicmFnaGVhZCIsInRvd2VsaGVhZCIsIj1raWtlIiwiPXlpZCIsIj1neXAiLCJneXBzeSIsImJlYW5lciIsImhvbmt5IiwicmVkc2tpbiIsImZhZ2dvdCIsIj1mYWciLCJmYWdnIiwiPWR5a2UiLCJ0cmFubnkiLCJzaGVtYWxlIiwicmV0YXJkIiwiPXRhcmQiLCJzcGF6IiwiPW1vbmciLCJtb25nb2xvaWQiLCJjb2NhaW5lIiwiPWhlcm9pbiIsIj1tZXRoIiwiPWNyYWNrIiwic3RvbmVyIiwiPWxzZCIsImVjc3Rhc3kiLCJkYW1uIiwiZ29kZGFtbiIsIj1jcmFwIiwiPXBpc3MiLCJwaXNzZWQiLCJidWdnZXIiLCI9c29kIiwiZG91Y2hlIiwic2N1bWJhZyIsImR1bWJhc3MiLCJqYWNrYXNzIiwic21hcnRhc3MiLCJhZG1pbiIsIm1vZGVyYXRvciIsIj1tb2QiLCJvZmZpY2lhbCIsIj1zdXBwb3J0IiwiPXN0YWZmIiwiZGV2ZWxvcGVyIiwiPWRldiIsIj1nbSIsIj1zeXN0ZW0iLCJidXN0ZWRwbHVnZ2VyIiwic3B1ZGlsbGlvbiIsImVnZ3N0aWxsaW9uIiwic2NoZWlzc2UiLCJzY2hlacOfZSIsInNjaGVpc3MiLCJmb3R6ZSIsImZpY2tlbiIsIj1maWNrIiwiZmlja2VyIiwiYXJzY2hsb2NoIiwiPWFyc2NoIiwiaHVyZSIsImh1cmVuc29obiIsIndpY2hzZXIiLCJzY2hsYW1wZSIsInNjaHd1Y2h0ZWwiLCJzcGFzdCIsIm1pc3NnZWJ1cnQiLCJudXR0ZSIsImthY2tlIiwicGltbWVsIiwidGl0dGVuIiwibXVzY2hpIiwiPW5lZ2VyIiwia2FuYWtlIiwianVkZW5zYXUiLCI9cHV0YSIsIj1wdXRvIiwibWllcmRhIiwiY2/DsW8iLCI9Y29ubyIsInBlbmRlam8iLCJwZW5kZWphIiwiY2Ficm9uIiwiY2FicsOzbiIsInZlcmdhIiwiY2hpbmdhciIsImNoaW5nYSIsImN1bGVybyIsIm1hcmljb24iLCJtYXJpY8OzbiIsIj1tYXJpY2EiLCI9am9kZXIiLCI9cG9sbGEiLCJnaWxpcG9sbGFzIiwibWFtb24iLCJtYW3Ds24iLCJwYW5vY2hhIiwiPXBpbmNoZSIsIj1jdWxvIiwicG9ycmEiLCJjYXJhbGhvIiwibWVyZGEiLCI9Zm9kYSIsImZvZGVyIiwiZm9kYXNlIiwiYnVjZXRhIiwiYm9jZXRhIiwiPWN1IiwidmlhZG8iLCJhcnJvbWJhZG8iLCJjYWNldGUiLCJwaXJvY2EiLCJwdXRhcmlhIiwidmFnYWJ1bmRhIiwicHVuaGV0YSIsInhveG90YSIsImJhYmFjYSIsIj1hbmppbmciLCJiYW5nc2F0Iiwia29udG9sIiwibWVtZWsiLCJuZ2VudG90IiwiamFuY29rIiwiamFuY3VrIiwiPWFzdSIsInBlcGVrIiwicGVsZXIiLCJwYW50ZWsiLCJiYWppbmdhbiIsImdvYmxvayIsInRvbG9sIiwia2FtcHJldCIsImxvbnRlIiwiPXBlcmVrIiwidGl0aXQiLCLRhdGD0LkiLCI90YXRg9C4Iiwi0YXRg9C1Iiwi0YXRg9GRIiwi0L/QuNC30LQiLCLQtdCx0LDRgiIsItC10LHQsNC9Iiwi0LXQsdCw0LsiLCI90LHQu9GPIiwi0LHQu9GP0YIiLCI90YHRg9C60LAiLCI90YHRg9C60LgiLCLQvNGD0LTQsNC6Iiwi0L/QuNC00L7RgCIsItC/0LjQtNCw0YAiLCLQs9Cw0L3QtNC+0L0iLCLQs9C+0L3QtNC+0L0iLCLRiNC70Y7RhdCwIiwi0LfQsNC70YPQvyIsIj3QvNCw0L3QtNCwIiwi0LTRgNC+0YfQuCIsItC20L7Qv9CwIiwi0LPQvtCy0L3QviIsItGB0YDQsNGC0YwiLCLgpJrgpYLgpKTgpL/gpK/gpL4iLCLgpJrgpYHgpKTgpL/gpK/gpL4iLCLgpK3gpYvgpLjgpKHgpLzgpYAiLCLgpK3gpYvgpLjgpKHgpYAiLCLgpK7gpL7gpKbgpLDgpJrgpYvgpKYiLCLgpKzgpLngpKjgpJrgpYvgpKYiLCLgpKzgpYfgpLngpYfgpKjgpJrgpYvgpKYiLCLgpJfgpL7gpILgpKEiLCLgpJfgpL7gpIHgpKEiLCLgpLLgpYzgpKHgpLzgpL4iLCLgpLLgpYzgpKHgpL4iLCLgpLDgpILgpKHgpYAiLCLgpLngpLDgpL7gpK7gpYAiLCLgpJXgpYHgpKTgpY3gpKTgpYAiLCLgpJrgpYvgpKYiLCJjaHV0aXlhIiwiY2h1dGlhIiwibWFkYXJjaG9kIiwiYmVoZW5jaG9kIiwiYmhlbmNob2QiLCJiaG9zZGkiLCJnYW5kdSIsIj1sdW5kIiwiaGFyYW1pIiwi44Gh44KT44GTIiwi44Gh44KT44G9Iiwi44G+44KT44GTIiwi44GG44KT44GTIiwi44GP44GdIiwi44Kv44K9Iiwi5q2744GtIiwi44GX44GtIiwi44GN44Gh44GM44GEIiwi44Kt44OB44Ks44KkIiwi44K744OD44Kv44K5Iiwi44GK44Gj44Gx44GEIiwi44OV44Kh44OD44KvIiwi44Os44Kk44OXIiwi5q6644GZIiwi7JSo67CcIiwi7Iuc67CcIiwi7JSo67CUIiwi6rCc7IOI64G8Iiwi6rCc7IOIIiwi67OR7IugIiwi7KKGIiwi67O07KeAIiwi7J6Q7KeAIiwi7KG064KYIiwi7IS57IqkIiwi7KeA656EIiwi64ul7LOQIiwi66+47Lmc64aIIiwi6rq87KC4Iiwi7IOI64G8Iiwi5pON5L2gIiwi6IKPIiwi5bGMIiwi5YK76YC8Iiwi5YK7YiIsIuWmiOeahCIsIuS7luWmiCIsIuWpiuWtkCIsIum4oeW3tCIsIuWxhCIsIuiNieazpemprCIsIui0seS6uiIsIueOi+WFq+ibiyIsIua3t+ibiyIsIueLl+WxjiIsIua7muibiyIsIuWOu+atuyIsIj1ra2siLCI9eHh4IiwiPXJhcGlzdCIsIj3RkdCxIl0=';
+const WORDS_B64 = 'WyJmdWNrIiwiPWZ1ayIsImZjayIsImZjdWsiLCI9ZnVxIiwicGh1Y2siLCJtb3RoZXJmdWNrZXIiLCI9bW9mbyIsInNoaXQiLCJidWxsc2hpdCIsImJpdGNoIiwiYmlhdGNoIiwiYmFzdGFyZCIsImN1bnQiLCJrdW50IiwidHdhdCIsIj13YW5rIiwid2Fua2VyIiwidG9zc2VyIiwiYm9sbG9ja3MiLCJiZWxsZW5kIiwia25vYmhlYWQiLCI9ZGljayIsImRpY2toZWFkIiwiPWRpayIsIj1jb2NrIiwiPWNvayIsIj1wcmljayIsInB1c3N5IiwidmFnaW5hIiwicGVuaXMiLCI9Ym9uZXIiLCJkaWxkbyIsInZpYnJhdG9yIiwiPWFuYWwiLCI9YW51cyIsIj1hcnNlIiwiYXJzZWhvbGUiLCJhc3Nob2xlIiwiPWFzcyIsIj1henoiLCJidXR0aG9sZSIsImJ1dHRwbHVnIiwiaml6eiIsIj1jdW0iLCJjdW1zaG90IiwiPXNlbWVuIiwic3Blcm0iLCJvcmdhc20iLCJob3JueSIsInBvcm4iLCI9cHJvbiIsIj1zZXgiLCJzZXh5Iiwic2Vja3MiLCI9bnVkZSIsIj1udWRlcyIsImJvb2IiLCI9dGl0IiwiPXRpdHMiLCJ0aXR0eSIsInRpdHRpZXMiLCJuaXBwbGUiLCJtaWxmIiwiZGlsZiIsImhvb2tlciIsIndob3JlIiwic2x1dCIsInNrYW5rIiwiPXRob3QiLCJibG93am9iIiwiaGFuZGpvYiIsInJpbWpvYiIsImZlbGxhdGlvIiwiY3VubmlsaW5ndXMiLCJtYXN0dXJiYXQiLCJqZXJrb2ZmIiwid3RmIiwic3RmdSIsImd0Zm8iLCI9cGVkbyIsIj1wYWVkbyIsInBlZG9waGlsZSIsIj1yYXBlIiwiPXJhcGluZyIsIm1vbGVzdCIsImluY2VzdCIsImJlc3RpYWxpdHkiLCI9bmF6aSIsIj1uYXppcyIsImhpdGxlciIsIj1oZWlsIiwic3dhc3Rpa2EiLCI9aXNpcyIsImppaGFkIiwidGVycm9yaXN0IiwiZ2Vub2NpZGUiLCJraWxseW91Iiwia2lsbHVyc2VsZiIsIj1reXMiLCJzdWljaWRlIiwibXVyZGVyIiwibmlnZ2VyIiwibmlnZ2EiLCI9bmlnYSIsIm5pZ2ciLCI9bmVncm8iLCI9Y29vbiIsImRhcmtpZSIsIj1zcGljIiwiPXNwaWNrIiwid2V0YmFjayIsIj1jaGluayIsIj1nb29rIiwiPWphcCIsIj1wYWtpIiwicmFnaGVhZCIsInRvd2VsaGVhZCIsIj1raWtlIiwiPXlpZCIsIj1neXAiLCJneXBzeSIsImJlYW5lciIsImhvbmt5IiwicmVkc2tpbiIsImZhZ2dvdCIsIj1mYWciLCJmYWdnIiwiPWR5a2UiLCJ0cmFubnkiLCJzaGVtYWxlIiwicmV0YXJkIiwiPXRhcmQiLCJzcGF6IiwiPW1vbmciLCJtb25nb2xvaWQiLCJjb2NhaW5lIiwiPWhlcm9pbiIsIj1tZXRoIiwiPWNyYWNrIiwic3RvbmVyIiwiPWxzZCIsImVjc3Rhc3kiLCJkYW1uIiwiZ29kZGFtbiIsIj1jcmFwIiwiPXBpc3MiLCJwaXNzZWQiLCJidWdnZXIiLCI9c29kIiwiZG91Y2hlIiwic2N1bWJhZyIsImR1bWJhc3MiLCJqYWNrYXNzIiwic21hcnRhc3MiLCJhZG1pbiIsIm1vZGVyYXRvciIsIj1tb2QiLCJvZmZpY2lhbCIsIj1zdXBwb3J0IiwiPXN0YWZmIiwiZGV2ZWxvcGVyIiwiPWRldiIsIj1nbSIsIj1zeXN0ZW0iLCJidXN0ZWRwbHVnZ2VyIiwic3B1ZGlsbGlvbiIsImVnZ3N0aWxsaW9uIiwic2NoZWlzc2UiLCJzY2hlacOfZSIsInNjaGVpc3MiLCJmb3R6ZSIsImZpY2tlbiIsIj1maWNrIiwiZmlja2VyIiwiYXJzY2hsb2NoIiwiPWFyc2NoIiwiaHVyZSIsImh1cmVuc29obiIsIndpY2hzZXIiLCJzY2hsYW1wZSIsInNjaHd1Y2h0ZWwiLCJzcGFzdCIsIm1pc3NnZWJ1cnQiLCJudXR0ZSIsImthY2tlIiwicGltbWVsIiwidGl0dGVuIiwibXVzY2hpIiwiPW5lZ2VyIiwia2FuYWtlIiwianVkZW5zYXUiLCI9cHV0YSIsIj1wdXRvIiwibWllcmRhIiwiY2/DsW8iLCI9Y29ubyIsInBlbmRlam8iLCJwZW5kZWphIiwiY2Ficm9uIiwiY2FicsOzbiIsInZlcmdhIiwiY2hpbmdhciIsImNoaW5nYSIsImN1bGVybyIsIm1hcmljb24iLCJtYXJpY8OzbiIsIj1tYXJpY2EiLCI9am9kZXIiLCI9cG9sbGEiLCJnaWxpcG9sbGFzIiwibWFtb24iLCJtYW3Ds24iLCJwYW5vY2hhIiwiPXBpbmNoZSIsIj1jdWxvIiwicG9ycmEiLCJjYXJhbGhvIiwibWVyZGEiLCI9Zm9kYSIsImZvZGVyIiwiZm9kYXNlIiwiYnVjZXRhIiwiYm9jZXRhIiwiPWN1IiwidmlhZG8iLCJhcnJvbWJhZG8iLCJjYWNldGUiLCJwaXJvY2EiLCJwdXRhcmlhIiwidmFnYWJ1bmRhIiwicHVuaGV0YSIsInhveG90YSIsImJhYmFjYSIsIj1hbmppbmciLCJiYW5nc2F0Iiwia29udG9sIiwibWVtZWsiLCJuZ2VudG90IiwiamFuY29rIiwiamFuY3VrIiwiPWFzdSIsInBlcGVrIiwicGVsZXIiLCJwYW50ZWsiLCJiYWppbmdhbiIsImdvYmxvayIsInRvbG9sIiwia2FtcHJldCIsImxvbnRlIiwiPXBlcmVrIiwidGl0aXQiLCLRhdGD0LkiLCI90YXRg9C4Iiwi0YXRg9C1Iiwi0YXRg9GRIiwi0L/QuNC30LQiLCLQtdCx0LDRgiIsItC10LHQsNC9Iiwi0LXQsdCw0LsiLCI90LHQu9GPIiwi0LHQu9GP0YIiLCI90YHRg9C60LAiLCI90YHRg9C60LgiLCLQvNGD0LTQsNC6Iiwi0L/QuNC00L7RgCIsItC/0LjQtNCw0YAiLCLQs9Cw0L3QtNC+0L0iLCLQs9C+0L3QtNC+0L0iLCLRiNC70Y7RhdCwIiwi0LfQsNC70YPQvyIsIj3QvNCw0L3QtNCwIiwi0LTRgNC+0YfQuCIsItC20L7Qv9CwIiwi0LPQvtCy0L3QviIsItGB0YDQsNGC0YwiLCLgpJrgpYLgpKTgpL/gpK/gpL4iLCLgpJrgpYHgpKTgpL/gpK/gpL4iLCLgpK3gpYvgpLjgpKHgpLzgpYAiLCLgpK3gpYvgpLjgpKHgpYAiLCLgpK7gpL7gpKbgpLDgpJrgpYvgpKYiLCLgpKzgpLngpKjgpJrgpYvgpKYiLCLgpKzgpYfgpLngpYfgpKjgpJrgpYvgpKYiLCLgpJfgpL7gpILgpKEiLCLgpJfgpL7gpIHgpKEiLCLgpLLgpYzgpKHgpLzgpL4iLCLgpLLgpYzgpKHgpL4iLCLgpLDgpILgpKHgpYAiLCLgpLngpLDgpL7gpK7gpYAiLCLgpJXgpYHgpKTgpY3gpKTgpYAiLCLgpJrgpYvgpKYiLCJjaHV0aXlhIiwiY2h1dGlhIiwibWFkYXJjaG9kIiwiYmVoZW5jaG9kIiwiYmhlbmNob2QiLCJiaG9zZGkiLCJnYW5kdSIsIj1sdW5kIiwiaGFyYW1pIiwi44Gh44KT44GTIiwi44Gh44KT44G9Iiwi44G+44KT44GTIiwi44GG44KT44GTIiwi44GP44GdIiwi44Kv44K9Iiwi5q2744GtIiwi44GX44GtIiwi44GN44Gh44GM44GEIiwi44Kt44OB44Ks44KkIiwi44K744OD44Kv44K5Iiwi44GK44Gj44Gx44GEIiwi44OV44Kh44OD44KvIiwi44Os44Kk44OXIiwi5q6644GZIiwi7JSo67CcIiwi7Iuc67CcIiwi7JSo67CUIiwi6rCc7IOI64G8Iiwi6rCc7IOIIiwi67OR7IugIiwi7KKGIiwi67O07KeAIiwi7J6Q7KeAIiwi7KG064KYIiwi7IS57IqkIiwi7KeA656EIiwi64ul7LOQIiwi66+47Lmc64aIIiwi6rq87KC4Iiwi7IOI64G8Iiwi5pON5L2gIiwi6IKPIiwi5bGMIiwi5YK76YC8Iiwi5YK7YiIsIuWmiOeahCIsIuS7luWmiCIsIuWpiuWtkCIsIum4oeW3tCIsIuWxhCIsIuiNieazpemprCIsIui0seS6uiIsIueOi+WFq+ibiyIsIua3t+ibiyIsIueLl+WxjiIsIua7muibiyIsIuWOu+atuyIsIj1ra2siLCI9eHh4IiwiPXJhcGlzdCIsIj3RkdCxIiwiZnZjayIsImZ2ayIsIm5pcXFlciIsIm5sZ2dlciIsIm5pcWdlciIsIm5pZ3FlciIsImFzc2hhdCJd';
 const NAME_MIN = 2;
 const NAME_MAX = 16;
 const fromB64 = (b) => new TextDecoder().decode(Uint8Array.from(atob(b), (ch) => ch.charCodeAt(0)));
 const WORDS = JSON.parse(fromB64(WORDS_B64));
 // look-alikes people type to get around a filter
 const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', '@': 'a', $: 's', '!': 'i', '|': 'l', '+': 't', '€': 'e' };
-const CYR = { а: 'a', е: 'e', о: 'o', р: 'p', с: 'c', у: 'y', х: 'x', к: 'k', м: 'm', т: 't', в: 'b', н: 'h', і: 'i', ј: 'j', ѕ: 's' };
+const CYR = { а: 'a', е: 'e', о: 'o', р: 'p', с: 'c', у: 'y', х: 'x', к: 'k', м: 'm', т: 't', в: 'b', н: 'h', і: 'i', ј: 'j', ѕ: 's',
+  // Greek and other Latin look-alikes
+  α: 'a', ε: 'e', ο: 'o', ρ: 'p', ϲ: 'c', υ: 'u', χ: 'x', κ: 'k', τ: 't', ν: 'v', ι: 'i', ı: 'i', ɩ: 'i', ʟ: 'l', ɡ: 'g', ß: 'ss' };
+// and the other way, for names that mix Latin letters into a Cyrillic word ("хyй")
+const LAT = { a: 'а', e: 'е', o: 'о', p: 'р', c: 'с', y: 'у', x: 'х', k: 'к', m: 'м', t: 'т', b: 'в', h: 'н', i: 'і' };
+// real words and places that contain a listed word by accident
+const SAFE = new Set(['niger', 'nigeria', 'nigerian', 'nigerien', 'shiitake', 'shitake', 'vergara', 'aviador', 'aviadora', 'scunthorpe']);
 const fold = (s) => s.normalize('NFKC').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC');
 const once = (s) => s.replace(/(.)\1+/gu, '$1');      // "fuuuck" -> "fuck"
 const twice = (s) => s.replace(/(.)\1{2,}/gu, '$1$1'); // "asssss" -> "ass"
@@ -815,6 +823,10 @@ function readings(name) {
   const base = fold(name), out = new Set([base]);
   for (const one of ['i', 'l']) out.add([...base].map((ch) => (ch === '1' ? one : LEET[ch] || ch)).join(''));
   out.add([...base].map((ch) => CYR[ch] || ch).join(''));
+  out.add([...base].map((ch) => LAT[ch] || ch).join(''));
+  // every accent, mark and hidden format character taken out (U+FE0F, U+20D2 and the like)
+  const bare = base.normalize('NFD').replace(/[\p{M}\p{Cf}]/gu, '');
+  out.add(bare); out.add([...bare].map((ch) => CYR[ch] || ch).join(''));
   return [...out];
 }
 // words in a reading; single letters in a row ("f u c k", "f.u.c.k") are joined into one word
@@ -832,7 +844,7 @@ function words(s) {
 // Does the text contain a word from the list?
 function hasBadWord(text) {
   for (const r of readings(String(text))) {
-    const ws = words(r), all = once(ws.join(''));
+    const ws = words(r).filter((t) => !SAFE.has(t)), all = once(ws.join(''));
     for (const { whole, w } of LIST) {
       if (whole) { if (ws.some((t) => { const x = twice(t); return x === w || x === w + 's'; })) return true; }
       else if (all.includes(w)) return true;
@@ -849,7 +861,7 @@ function checkName(input) {
   if (len < NAME_MIN) return { ok: false, why: 'short' };
   if (len > NAME_MAX) return { ok: false, why: 'long' };
   if (!/^[\p{L}\p{M}\p{N} '\-._]+$/u.test(name) || /['\-._]{2,}/.test(name)) return { ok: false, why: 'chars' };
-  if (/https?|www|\.(com|net|org|io|gg|ly|me|xyz|ru|cn)\b/i.test(name) || (name.match(/\p{N}/gu) || []).length > 4) return { ok: false, why: 'link' };
+  if (/https?|\bwww\b|www\.|\.(com|net|org|io|gg|ly|me|xyz|ru|cn)\b/i.test(name) || (name.match(/\p{N}/gu) || []).length > 4) return { ok: false, why: 'link' };
   if (hasBadWord(name)) return { ok: false, why: 'word' };
   return { ok: true, name };
 }
@@ -2404,6 +2416,20 @@ const LANG_ES = {
   "Koala": "Koala",
   "Pet Koala": "Mascota: koala",
   "koala": "koala",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards, claimed achievements, your pets with their levels and names, your farmer's name, your Commune, Commune wins and Hybridisations.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>Conservas:</0> trajes, artículos y temas comprados en la Tienda, recompensas de Replantar, logros reclamados, tus mascotas con sus niveles y nombres, el nombre de tu granjero, tu comuna, las victorias de la comuna y las Hibridaciones.[i1]<2>Pierdes:</2> dinero, monedas de talento, mejoras, herramientas, talentos, granjas, papas semilla y looks desbloqueados al recoger papas. Tu partida en la nube también se reemplaza.",
+  "You earned the {0}. Wear it from the Pets menu (the paw button by the farm name).": "Ganaste: {0}. Póntelo desde el menú Mascotas (el botón de la huella junto al nombre de la granja).",
+  "[i0] Replant tier {0} You earned the {1}. Wear it from the Pets menu (the paw button by the farm name).": "[i0] Nivel de Replantar {0}. Ganaste: {1}. Póntelo desde el menú Mascotas (el botón de la huella junto al nombre de la granja).",
+  "A legendary pet that learns {0} pet skills. Also in a seasonal pack, or earn it late in the game (Pets menu, the paw button by the farm name).": "Una mascota legendaria que aprende {0} habilidades. También viene en un pack de temporada, o gánala al final del juego (menú Mascotas, el botón de la huella junto al nombre de la granja).",
+  "Pick your Commune name": "Elige el nombre de tu comuna",
+  "This is your name in your Commune. Right now your team are practice farmers on this phone, so no real player sees it yet. Keep it friendly: names with unkind words are not allowed. Leave it empty to be {0}.": "Este es tu nombre en tu comuna. Por ahora tu equipo son granjeros de práctica en este teléfono, así que ningún jugador real lo ve todavía. Que sea amable: no se permiten nombres con palabras feas. Déjalo vacío para ser {0}.",
+  "Report names that are unkind, rude or not right for players of every age. The name is hidden on this phone straight away. Reports will be checked once online teams launch.": "Denuncia nombres crueles, groseros o que no sean aptos para todas las edades. El nombre se oculta al instante en este teléfono. Las denuncias se revisarán cuando se lancen los equipos en línea.",
+  "Delete Commune account": "Eliminar cuenta de comuna",
+  "Delete your Commune account?": "¿Eliminar tu cuenta de comuna?",
+  "This removes you from your Commune and forgets your potatoes this week. Nothing is stored online yet. It can't be undone.": "Esto te saca de tu comuna y olvida tus papas de esta semana. Todavía no se guarda nada en línea. No se puede deshacer.",
+  "You left your Commune.": "Saliste de tu comuna.",
+  "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "No recogiste ninguna papa en la granja de la comuna, así que esta vez no hay Hibridación para ti. ¡Recoge algunas esta semana para compartir la próxima!",
+  "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "La que no elijas se reemplaza, con sus mascotas y victorias de comuna. Los trajes, artículos y temas comprados se conservan de todos modos.",
+  "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "¡Gracias! Tu nueva mascota está en el menú Mascotas (el botón de la huella junto al nombre de la granja).",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
@@ -3971,6 +3997,20 @@ const LANG_PT = {
   "Koala": "Coala",
   "Pet Koala": "Mascote Coala",
   "koala": "coala",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards, claimed achievements, your pets with their levels and names, your farmer's name, your Commune, Commune wins and Hybridisations.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>Você mantém:</0> roupas, itens e temas comprados na Loja, recompensas de Replantio, conquistas resgatadas, seus bichinhos com níveis e nomes, o nome do seu fazendeiro, sua comuna, as vitórias da comuna e as Hibridizações.[i1]<2>Você perde:</2> dinheiro, Moedas de Habilidade, melhorias, ferramentas, habilidades, fazendas, Batatas-semente e visuais liberados ao colher batatas. Seu save na nuvem também é substituído.",
+  "You earned the {0}. Wear it from the Pets menu (the paw button by the farm name).": "Você ganhou: {0}. Use no menu Bichinhos (o botão da patinha ao lado do nome da fazenda).",
+  "[i0] Replant tier {0} You earned the {1}. Wear it from the Pets menu (the paw button by the farm name).": "[i0] Nível de Replantio {0} Você ganhou: {1}. Use no menu Bichinhos (o botão da patinha ao lado do nome da fazenda).",
+  "A legendary pet that learns {0} pet skills. Also in a seasonal pack, or earn it late in the game (Pets menu, the paw button by the farm name).": "Um bichinho lendário que aprende {0} habilidades. Também vem num pacote sazonal, ou ganhe no fim do jogo (menu Bichinhos, o botão da patinha ao lado do nome da fazenda).",
+  "Pick your Commune name": "Escolha o nome da sua comuna",
+  "This is your name in your Commune. Right now your team are practice farmers on this phone, so no real player sees it yet. Keep it friendly: names with unkind words are not allowed. Leave it empty to be {0}.": "Este é o seu nome na sua comuna. Por enquanto sua equipe são fazendeiros de treino neste celular, então nenhum jogador de verdade o vê ainda. Seja simpático: nomes com palavras feias não são permitidos. Deixe vazio para ser {0}.",
+  "Report names that are unkind, rude or not right for players of every age. The name is hidden on this phone straight away. Reports will be checked once online teams launch.": "Denuncie nomes maldosos, grosseiros ou impróprios para qualquer idade. O nome fica oculto neste celular na hora. As denúncias serão verificadas quando as equipes online forem lançadas.",
+  "Delete Commune account": "Excluir conta da comuna",
+  "Delete your Commune account?": "Excluir sua conta da comuna?",
+  "This removes you from your Commune and forgets your potatoes this week. Nothing is stored online yet. It can't be undone.": "Isso tira você da sua comuna e esquece suas batatas desta semana. Ainda não há nada salvo online. Não dá para desfazer.",
+  "You left your Commune.": "Você saiu da sua comuna.",
+  "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "Você não colheu nenhuma batata na fazenda da comuna, então desta vez não há Hibridização para você. Colha algumas esta semana para dividir a próxima!",
+  "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "O que você não escolher será substituído, com seus bichinhos e vitórias da comuna. Roupas, itens e temas comprados ficam com você de qualquer jeito.",
+  "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "Obrigado! Seu novo bichinho está no menu Bichinhos (o botão da patinha ao lado do nome da fazenda).",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
@@ -5542,6 +5582,20 @@ const LANG_DE = {
   "Koala": "Koala",
   "Pet Koala": "Haustier Koala",
   "koala": "Koala",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards, claimed achievements, your pets with their levels and names, your farmer's name, your Commune, Commune wins and Hybridisations.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>Du behältst:</0> im Shop gekaufte Outfits, Gegenstände und Themen, Neupflanz-Belohnungen, eingesammelte Erfolge, deine Haustiere mit Stufen und Namen, den Namen deines Bauern, deine Kommune, Kommune-Siege und Hybridisierungen.[i1]<2>Du verlierst:</2> Geld, Skill-Münzen, Upgrades, Geräte, Skills, Höfe, Saatkartoffeln und Looks, die du durch Kartoffelernten freigeschaltet hast. Dein Cloud-Stand wird auch ersetzt.",
+  "You earned the {0}. Wear it from the Pets menu (the paw button by the farm name).": "Du hast {0} verdient. Trag es im Haustier-Menü (der Pfoten-Knopf neben dem Hofnamen).",
+  "[i0] Replant tier {0} You earned the {1}. Wear it from the Pets menu (the paw button by the farm name).": "[i0] Neupflanz-Stufe {0} Du hast {1} verdient. Trag es im Haustier-Menü (der Pfoten-Knopf neben dem Hofnamen).",
+  "A legendary pet that learns {0} pet skills. Also in a seasonal pack, or earn it late in the game (Pets menu, the paw button by the farm name).": "Ein legendäres Haustier, das {0} Haustier-Fähigkeiten lernt. Auch in einem Saisonpaket, oder verdiene es spät im Spiel (Haustier-Menü, der Pfoten-Knopf neben dem Hofnamen).",
+  "Pick your Commune name": "Wähle deinen Kommune-Namen",
+  "This is your name in your Commune. Right now your team are practice farmers on this phone, so no real player sees it yet. Keep it friendly: names with unkind words are not allowed. Leave it empty to be {0}.": "Das ist dein Name in deiner Kommune. Im Moment sind deine Teamkollegen Übungsbauern auf diesem Handy, also sieht ihn noch kein echter Spieler. Bleib freundlich: Namen mit gemeinen Wörtern sind nicht erlaubt. Lass das Feld leer, um {0} zu sein.",
+  "Report names that are unkind, rude or not right for players of every age. The name is hidden on this phone straight away. Reports will be checked once online teams launch.": "Melde Namen, die gemein, unhöflich oder nicht für alle Altersstufen geeignet sind. Der Name wird auf diesem Handy sofort ausgeblendet. Meldungen werden geprüft, sobald die Online-Teams starten.",
+  "Delete Commune account": "Kommune-Konto löschen",
+  "Delete your Commune account?": "Dein Kommune-Konto löschen?",
+  "This removes you from your Commune and forgets your potatoes this week. Nothing is stored online yet. It can't be undone.": "Damit verlässt du deine Kommune, und deine Kartoffeln dieser Woche werden vergessen. Online ist noch nichts gespeichert. Das kann nicht rückgängig gemacht werden.",
+  "You left your Commune.": "Du hast deine Kommune verlassen.",
+  "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "Du hast auf dem Kommune-Hof keine Kartoffeln geerntet, darum gibt es diesmal keine Hybridisierung für dich. Ernte diese Woche welche, um die nächste zu teilen!",
+  "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "Was du nicht wählst, wird ersetzt, samt Haustieren und Kommune-Siegen. Gekaufte Outfits, Gegenstände und Themen bleiben in jedem Fall.",
+  "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "Danke! Dein neues Haustier ist im Haustier-Menü (der Pfoten-Knopf neben dem Hofnamen).",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },
@@ -7091,6 +7145,20 @@ const LANG_ID = {
   "Koala": "Koala",
   "Pet Koala": "Peliharaan Koala",
   "koala": "koala",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards, claimed achievements, your pets with their levels and names, your farmer's name, your Commune, Commune wins and Hybridisations.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>Yang tetap ada:</0> baju, item, dan tema yang dibeli di Toko, hadiah Tanam Ulang, pencapaian yang sudah diklaim, peliharaanmu beserta level dan namanya, nama petanimu, Komune-mu, kemenangan Komune, dan Hibridisasi.[i1]<2>Yang hilang:</2> uang, Koin Skill, upgrade, alat, skill, ladang, Kentang Bibit, dan penampilan yang dibuka dengan memanen kentang. Simpanan awanmu juga diganti.",
+  "You earned the {0}. Wear it from the Pets menu (the paw button by the farm name).": "Kamu mendapat {0}. Pakai dari menu Peliharaan (tombol cakar di samping nama ladang).",
+  "[i0] Replant tier {0} You earned the {1}. Wear it from the Pets menu (the paw button by the farm name).": "[i0] Tingkat Tanam Ulang {0} Kamu mendapat {1}. Pakai dari menu Peliharaan (tombol cakar di samping nama ladang).",
+  "A legendary pet that learns {0} pet skills. Also in a seasonal pack, or earn it late in the game (Pets menu, the paw button by the farm name).": "Peliharaan legendaris yang mempelajari {0} keahlian. Juga ada di paket musiman, atau dapatkan di akhir permainan (menu Peliharaan, tombol cakar di samping nama ladang).",
+  "Pick your Commune name": "Pilih nama Komune-mu",
+  "This is your name in your Commune. Right now your team are practice farmers on this phone, so no real player sees it yet. Keep it friendly: names with unkind words are not allowed. Leave it empty to be {0}.": "Ini namamu di Komune-mu. Saat ini timmu adalah petani latihan di ponsel ini, jadi belum ada pemain sungguhan yang melihatnya. Buat yang ramah: nama dengan kata kasar tidak diizinkan. Kosongkan untuk menjadi {0}.",
+  "Report names that are unkind, rude or not right for players of every age. The name is hidden on this phone straight away. Reports will be checked once online teams launch.": "Laporkan nama yang jahat, kasar, atau tidak cocok untuk semua umur. Nama itu langsung disembunyikan di ponsel ini. Laporan akan diperiksa setelah tim online diluncurkan.",
+  "Delete Commune account": "Hapus akun Komune",
+  "Delete your Commune account?": "Hapus akun Komune-mu?",
+  "This removes you from your Commune and forgets your potatoes this week. Nothing is stored online yet. It can't be undone.": "Ini mengeluarkanmu dari Komune dan melupakan kentangmu minggu ini. Belum ada yang disimpan online. Tidak bisa dibatalkan.",
+  "You left your Commune.": "Kamu keluar dari Komune.",
+  "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "Kamu belum memanen kentang di ladang Komune, jadi kali ini tidak ada Hibridisasi untukmu. Panen beberapa minggu ini untuk ikut membagi yang berikutnya!",
+  "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "Yang tidak kamu pilih akan diganti, termasuk peliharaan dan kemenangan Komune-nya. Baju, item, dan tema yang dibeli tetap aman apa pun pilihanmu.",
+  "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "Terima kasih! Hewan barumu ada di menu Hewan (tombol tapak di samping nama kebun).",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
@@ -8649,6 +8717,20 @@ const LANG_RU = {
   "Koala": "Коала",
   "Pet Koala": "Питомец: Коала",
   "koala": "коала",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards, claimed achievements, your pets with their levels and names, your farmer's name, your Commune, Commune wins and Hybridisations.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>Останется:</0> наряды, вещи и темы, купленные в магазине, награды Пересадки, полученные достижения, твои питомцы с уровнями и именами, имя фермера, твоя Коммуна, победы Коммуны и гибридизации.[i1]<2>Пропадёт:</2> деньги, монеты навыков, улучшения, орудия, навыки, фермы, семенная картошка и наряды, открытые за выкопанную картошку. Облачное сохранение тоже заменится.",
+  "You earned the {0}. Wear it from the Pets menu (the paw button by the farm name).": "Ты получил: {0}. Надень это в меню «Питомцы» (кнопка с лапкой рядом с названием фермы).",
+  "[i0] Replant tier {0} You earned the {1}. Wear it from the Pets menu (the paw button by the farm name).": "[i0] Ступень Пересадки {0}. Ты получил: {1}. Надень это в меню «Питомцы» (кнопка с лапкой рядом с названием фермы).",
+  "A legendary pet that learns {0} pet skills. Also in a seasonal pack, or earn it late in the game (Pets menu, the paw button by the farm name).": "Легендарный питомец с {0} навыками. Есть и в сезонном наборе, или заслужи его в конце игры (меню «Питомцы», кнопка с лапкой рядом с названием фермы).",
+  "Pick your Commune name": "Выбери имя в Коммуне",
+  "This is your name in your Commune. Right now your team are practice farmers on this phone, so no real player sees it yet. Keep it friendly: names with unkind words are not allowed. Leave it empty to be {0}.": "Это твоё имя в Коммуне. Пока твоя команда — тренировочные фермеры на этом телефоне, так что настоящие игроки его ещё не видят. Будь вежлив: имена с грубыми словами запрещены. Оставь поле пустым, чтобы быть {0}.",
+  "Report names that are unkind, rude or not right for players of every age. The name is hidden on this phone straight away. Reports will be checked once online teams launch.": "Жалуйся на злые, грубые или неподходящие для любого возраста имена. На этом телефоне имя сразу скрывается. Жалобы проверят, когда запустятся онлайн-команды.",
+  "Delete Commune account": "Удалить аккаунт Коммуны",
+  "Delete your Commune account?": "Удалить аккаунт Коммуны?",
+  "This removes you from your Commune and forgets your potatoes this week. Nothing is stored online yet. It can't be undone.": "Ты выйдешь из Коммуны, а картошка этой недели забудется. Онлайн пока ничего не хранится. Отменить нельзя.",
+  "You left your Commune.": "Ты вышел из Коммуны.",
+  "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "Ты не выкопал ни одной картошки на ферме Коммуны, поэтому в этот раз гибридизации для тебя нет. Накопай немного на этой неделе, чтобы получить следующую!",
+  "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "Невыбранное сохранение будет заменено вместе с питомцами и победами Коммуны. Купленные наряды, вещи и темы останутся в любом случае.",
+  "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "Спасибо! Твой новый питомец в меню «Питомцы» (кнопка с лапкой рядом с названием фермы).",
   _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {
@@ -10224,6 +10306,20 @@ const LANG_HI = {
   "Koala": "कोआला",
   "Pet Koala": "पालतू कोआला",
   "koala": "कोआला",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards, claimed achievements, your pets with their levels and names, your farmer's name, your Commune, Commune wins and Hybridisations.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>आपके पास रहेंगे:</0> दुकान से ख़रीदी हुई पोशाकें, चीज़ें और थीम, रीप्लांट इनाम, ले लिए गए अचीवमेंट, स्तर और नाम के साथ आपके पालतू, आपके किसान का नाम, आपका कम्यून, कम्यून की जीतें और हाइब्रिडाइज़ेशन।[i1]<2>आप खोएँगे:</2> कैश, हुनर सिक्के, अपग्रेड, औज़ार, हुनर, फ़ार्म, बीज आलू और आलू चुनकर खुले लुक। आपका क्लाउड सेव भी बदल जाएगा।",
+  "You earned the {0}. Wear it from the Pets menu (the paw button by the farm name).": "आपने {0} जीता। इसे पालतू मेनू (फ़ार्म के नाम के पास पंजे वाला बटन) से पहनें।",
+  "[i0] Replant tier {0} You earned the {1}. Wear it from the Pets menu (the paw button by the farm name).": "[i0] रीप्लांट स्तर {0} आपने {1} जीता। इसे पालतू मेनू (फ़ार्म के नाम के पास पंजे वाला बटन) से पहनें।",
+  "A legendary pet that learns {0} pet skills. Also in a seasonal pack, or earn it late in the game (Pets menu, the paw button by the farm name).": "पौराणिक पालतू जो {0} कौशल सीखता है। सीज़न पैक में भी है, या खेल के आख़िर में कमाएँ (पालतू मेनू, फ़ार्म के नाम के पास पंजे वाला बटन)।",
+  "Pick your Commune name": "अपने कम्यून का नाम चुनें",
+  "This is your name in your Commune. Right now your team are practice farmers on this phone, so no real player sees it yet. Keep it friendly: names with unkind words are not allowed. Leave it empty to be {0}.": "यह कम्यून में आपका नाम है। अभी आपकी टीम इस फ़ोन पर अभ्यास वाले किसान हैं, इसलिए इसे अभी कोई असली खिलाड़ी नहीं देखता। नाम अच्छा रखें: बुरे शब्दों वाले नाम मान्य नहीं हैं। {0} रहने के लिए खाली छोड़ें।",
+  "Report names that are unkind, rude or not right for players of every age. The name is hidden on this phone straight away. Reports will be checked once online teams launch.": "जो नाम बुरे, असभ्य या हर उम्र के खिलाड़ियों के लिए ठीक नहीं हैं, उनकी शिकायत करें। नाम इस फ़ोन पर तुरंत छिप जाता है। ऑनलाइन टीमें शुरू होने पर शिकायतें जाँची जाएँगी।",
+  "Delete Commune account": "कम्यून खाता मिटाएँ",
+  "Delete your Commune account?": "अपना कम्यून खाता मिटाएँ?",
+  "This removes you from your Commune and forgets your potatoes this week. Nothing is stored online yet. It can't be undone.": "इससे आप अपने कम्यून से हट जाएँगे और इस हफ़्ते के आलू भुला दिए जाएँगे। अभी ऑनलाइन कुछ भी सहेजा नहीं जाता। इसे वापस नहीं किया जा सकता।",
+  "You left your Commune.": "आपने अपना कम्यून छोड़ दिया।",
+  "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "आपने कम्यून फ़ार्म पर कोई आलू नहीं चुना, इसलिए इस बार आपके लिए हाइब्रिडाइज़ेशन नहीं है। अगली बार का हिस्सा पाने के लिए इस हफ़्ते कुछ आलू चुनें!",
+  "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "जो आप नहीं चुनेंगे, वह अपने पालतू और कम्यून की जीतों समेत बदल जाएगा। ख़रीदी हुई पोशाकें, चीज़ें और थीम दोनों हाल में बनी रहेंगी।",
+  "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "धन्यवाद! आपका नया पालतू पालतू मेनू में है (खेत के नाम के पास पंजे वाला बटन)।",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },
@@ -11798,6 +11894,20 @@ const LANG_JA = {
   "Koala": "コアラ",
   "Pet Koala": "ペットのコアラ",
   "koala": "コアラ",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards, claimed achievements, your pets with their levels and names, your farmer's name, your Commune, Commune wins and Hybridisations.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>残るもの:</0> ショップで買った衣装、アイテム、テーマ、植え替えのごほうび、受け取ったアチーブメント、ペット(レベルと名前つき)、農夫の名前、コミューン、コミューンの勝利、ハイブリッド。[i1]<2>失うもの:</2> 現金、スキルコイン、強化、道具、スキル、農場、種いも、じゃがいもを収穫して解放したルック。クラウドセーブも置きかわります。",
+  "You earned the {0}. Wear it from the Pets menu (the paw button by the farm name).": "{0}をゲット! ペットメニュー(農場名のとなりの肉球ボタン)で着られます。",
+  "[i0] Replant tier {0} You earned the {1}. Wear it from the Pets menu (the paw button by the farm name).": "[i0] 植え替え段階 {0} {1}をゲット! ペットメニュー(農場名のとなりの肉球ボタン)で着られます。",
+  "A legendary pet that learns {0} pet skills. Also in a seasonal pack, or earn it late in the game (Pets menu, the paw button by the farm name).": "スキルを{0}つ覚えるレジェンドペット。季節パックにも入っているほか、ゲームの終盤で手に入ります(ペットメニュー、農場名のとなりの肉球ボタン)。",
+  "Pick your Commune name": "コミューンでの名前を選ぶ",
+  "This is your name in your Commune. Right now your team are practice farmers on this phone, so no real player sees it yet. Keep it friendly: names with unkind words are not allowed. Leave it empty to be {0}.": "コミューンでのあなたの名前です。今はチームのメンバーはこのスマホの練習用の農夫なので、本物のプレイヤーにはまだ見えません。やさしい名前にしてね: いやな言葉の入った名前は使えません。空のままなら{0}になります。",
+  "Report names that are unkind, rude or not right for players of every age. The name is hidden on this phone straight away. Reports will be checked once online teams launch.": "意地悪な名前、失礼な名前、どの年齢にもふさわしくない名前を報告してください。名前はこのスマホですぐに隠れます。報告は、オンラインチームが始まってから確認します。",
+  "Delete Commune account": "コミューンのアカウントを削除",
+  "Delete your Commune account?": "コミューンのアカウントを削除する?",
+  "This removes you from your Commune and forgets your potatoes this week. Nothing is stored online yet. It can't be undone.": "コミューンから抜け、今週のじゃがいもも忘れられます。オンラインにはまだ何も保存されていません。元に戻せません。",
+  "You left your Commune.": "コミューンから抜けました。",
+  "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "コミューン農場でじゃがいもを1つも収穫しなかったので、今回はハイブリッドはもらえません。今週いくつか収穫して、次に参加しよう!",
+  "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "選ばなかった方は、ペットとコミューンの勝利ごと置きかわります。買った衣装、アイテム、テーマはどちらでも残ります。",
+  "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "ありがとう! 新しいペットはペットメニュー(農場名の横の足あとボタン)にいます。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",
@@ -13354,6 +13464,20 @@ const LANG_KO = {
   "Koala": "코알라",
   "Pet Koala": "펫 코알라",
   "koala": "코알라",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards, claimed achievements, your pets with their levels and names, your farmer's name, your Commune, Commune wins and Hybridisations.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>유지되는 것:</0> 상점에서 산 옷, 아이템, 테마, 다시 심기 보상, 받은 업적, 레벨과 이름이 있는 펫, 농부 이름, 코뮌, 코뮌 승리, 교배.[i1]<2>사라지는 것:</2> 현금, 스킬 코인, 업그레이드, 도구, 스킬, 농장, 씨감자, 감자를 캐서 연 모습. 클라우드 저장도 바뀌어요.",
+  "You earned the {0}. Wear it from the Pets menu (the paw button by the farm name).": "{0} 획득! 펫 메뉴(농장 이름 옆 발바닥 버튼)에서 입어 보세요.",
+  "[i0] Replant tier {0} You earned the {1}. Wear it from the Pets menu (the paw button by the farm name).": "[i0] 다시 심기 {0}단계 {1} 획득! 펫 메뉴(농장 이름 옆 발바닥 버튼)에서 입어 보세요.",
+  "A legendary pet that learns {0} pet skills. Also in a seasonal pack, or earn it late in the game (Pets menu, the paw button by the farm name).": "펫 스킬 {0}개를 배우는 전설 펫. 시즌 팩에도 있고, 게임 후반에 얻을 수도 있어요 (펫 메뉴, 농장 이름 옆 발바닥 버튼).",
+  "Pick your Commune name": "코뮌에서 쓸 이름 정하기",
+  "This is your name in your Commune. Right now your team are practice farmers on this phone, so no real player sees it yet. Keep it friendly: names with unkind words are not allowed. Leave it empty to be {0}.": "코뮌에서 쓰는 내 이름이에요. 지금은 팀원이 이 폰 안의 연습용 농부라서 실제 플레이어에게는 아직 보이지 않아요. 다정한 이름으로 해 주세요: 나쁜 말이 든 이름은 쓸 수 없어요. 비워 두면 {0}(으)로 보여요.",
+  "Report names that are unkind, rude or not right for players of every age. The name is hidden on this phone straight away. Reports will be checked once online teams launch.": "못되거나 무례하거나 모든 연령에 맞지 않는 이름을 신고하세요. 그 이름은 이 폰에서 바로 가려져요. 신고는 온라인 팀이 시작되면 확인해요.",
+  "Delete Commune account": "코뮌 계정 삭제",
+  "Delete your Commune account?": "코뮌 계정을 삭제할까요?",
+  "This removes you from your Commune and forgets your potatoes this week. Nothing is stored online yet. It can't be undone.": "코뮌에서 나가고, 이번 주 감자 기록도 사라져요. 아직 온라인에 저장된 것은 없어요. 되돌릴 수 없어요.",
+  "You left your Commune.": "코뮌에서 나왔어요.",
+  "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "코뮌 농장에서 감자를 하나도 캐지 않아서 이번에는 교배를 받을 수 없어요. 이번 주에 조금 캐서 다음 교배를 함께 받아요!",
+  "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "고르지 않은 쪽은 펫과 코뮌 승리까지 함께 바뀌어요. 구매한 옷, 아이템, 테마는 어느 쪽이든 그대로예요.",
+  "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "고마워요! 새 펫은 펫 메뉴(농장 이름 옆 발바닥 버튼)에 있어요.",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: "이끼 낀", Whispering: "속삭이는", Crimson: "진홍빛", Golden: "황금빛", Misty: "안개 낀", Sleepy: "졸린", Thunder: "천둥", Emerald: "에메랄드", Dusty: "먼지 낀", Lonely: "외로운", Starlit: "별빛", Crooked: "구불구불" },
   _noun: { Hollow: "골짜기", Acres: "에이커", Terrace: "계단밭", Ridge: "산등성이", Basin: "분지", Glen: "계곡", Commons: "공유지", Bottoms: "저지대", Heath: "황야", Orchard: "과수원", Fen: "늪지", Steppe: "초원" },
@@ -14906,6 +15030,20 @@ const LANG_ZH = {
   "Koala": "考拉",
   "Pet Koala": "宠物考拉",
   "koala": "考拉",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards, claimed achievements, your pets with their levels and names, your farmer's name, your Commune, Commune wins and Hybridisations.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>保留：</0>在商店买的服装、物品和主题、重种奖励、已领取的成就、带等级和名字的宠物、农夫的名字、你的公社、公社胜利和杂交。[i1]<2>失去：</2>现金、技能币、升级、工具、技能、农场、种薯，以及靠挖土豆解锁的造型。云存档也会被替换。",
+  "You earned the {0}. Wear it from the Pets menu (the paw button by the farm name).": "你获得了{0}。可以在宠物菜单（农场名字旁的爪印按钮）里穿上它。",
+  "[i0] Replant tier {0} You earned the {1}. Wear it from the Pets menu (the paw button by the farm name).": "[i0] 重种第 {0} 阶 你获得了{1}。可以在宠物菜单（农场名字旁的爪印按钮）里穿上它。",
+  "A legendary pet that learns {0} pet skills. Also in a seasonal pack, or earn it late in the game (Pets menu, the paw button by the farm name).": "能学 {0} 个技能的传说宠物。季节礼包里也有，也可在游戏后期获得（宠物菜单，农场名字旁的爪印按钮）。",
+  "Pick your Commune name": "设置你的公社名字",
+  "This is your name in your Commune. Right now your team are practice farmers on this phone, so no real player sees it yet. Keep it friendly: names with unkind words are not allowed. Leave it empty to be {0}.": "这是你在公社里的名字。现在你的队友是这部手机上的练习农夫，所以还没有真人玩家看到它。请友善：不允许含有不友好词语的名字。留空就显示为 {0}。",
+  "Report names that are unkind, rude or not right for players of every age. The name is hidden on this phone straight away. Reports will be checked once online teams launch.": "请举报刻薄、粗鲁或不适合所有年龄玩家的名字。这个名字会立刻在这部手机上隐藏。在线队伍上线后，我们会检查举报。",
+  "Delete Commune account": "删除公社账号",
+  "Delete your Commune account?": "删除你的公社账号？",
+  "This removes you from your Commune and forgets your potatoes this week. Nothing is stored online yet. It can't be undone.": "这会让你退出公社，并忘掉本周的土豆。目前没有任何内容保存在网上。此操作无法撤销。",
+  "You left your Commune.": "你已退出公社。",
+  "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "你没有在公社农场挖到任何土豆，所以这次没有杂交奖励。本周挖一些，就能分到下一次！",
+  "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "没选的那个会连同宠物和公社胜利一起被替换。买来的服装、物品和主题不论怎么选都会保留。",
+  "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "谢谢你！你的新宠物在宠物菜单里（农场名字旁边的爪印按钮）。",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: '青苔', Whispering: '低语', Crimson: '赤红', Golden: '金色', Misty: '薄雾', Sleepy: '瞌睡', Thunder: '雷鸣', Emerald: '翡翠', Dusty: '尘土', Lonely: '孤独', Starlit: '星光', Crooked: '弯弯' },
   _noun: { Hollow: '山谷', Acres: '田野', Terrace: '梯田', Ridge: '山脊', Basin: '盆地', Glen: '幽谷', Commons: '公地', Bottoms: '洼地', Heath: '荒原', Orchard: '果园', Fen: '沼泽', Steppe: '草原' },
@@ -15609,7 +15747,7 @@ const SHOP = {
     ...EXTRA_PETS.filter((p) => p.shop).map((p) => ({ id: `item_pet_${p.name.toLowerCase().replace(/ /g, '')}`, name: p.name, desc: 'A rare pet that follows your farmer around the farm.', grants: [`pet:${p.val}`], price: 'A$1.49' })),
   ],
   // legendary pets on their own A$2.99 (also in the seasonal packs, and earned late in the game)
-  pets: LEGEND_PETS.map((p) => ({ id: p.id, name: p.name, desc: 'A legendary pet that learns 4 pet skills. Also in a seasonal pack, or earn it late in the game (Me > Pets).', grants: [`pet:${p.val}`], price: 'A$2.99' })),
+  pets: LEGEND_PETS.map((p) => ({ id: p.id, name: p.name, desc: 'A legendary pet that learns 4 pet skills. Also in a seasonal pack, or earn it late in the game (Pets menu, the paw button by the farm name).', grants: [`pet:${p.val}`], price: 'A$2.99' })),
   adCoins: 2,       // coins per rewarded ad
   adsPerDay: 10,    // daily cap on all rewarded ads together
   skipHours: 2,     // time-skip ad: this many hours of earnings straight away
@@ -15965,6 +16103,8 @@ const hybridBonus = (id) => hybridLevel(id) * HYBRID.find((d) => d.id === id).pe
 const freshCoFarm = () => ({ cash: 0, carried: 0, carriedCash: 0, map: 0, unlockedMax: 0, maps: {}, upg: {}, tools: {}, tune: {} });
 function toolMilestoneMult(n) { let m = 1; for (const t of MILESTONES) if (n >= t) m *= 2; return m; }
 
+// Golden Rush multiplier, with Legendary Rush (L7) on top: the banner and the toast show it
+const rushMult = () => GOLDEN.mult * Math.pow(1.05, lvl(G.s.skills, 'L7'));
 function recalc() {
   const s = G.s, st = G.st;
   const sk = (id) => lvl(s.skills, id), up = (id) => lvl(s.upg, id);
@@ -15972,7 +16112,7 @@ function recalc() {
   st.seedMult = onCo ? 1 : 1 + SEED_BONUS * (s.seeds || 0);   // Seed Potatoes stay on the home farm
   st.frenzy = onCo && (s.co.frenzyUntil || 0) > Date.now() ? CO_BOOSTS[0].mult : 1;   // Dig Frenzy sent by a Commune member
   setPriceMult(1 - hybridBonus('price'));
-  st.rush = G.rushUntil > Date.now() ? GOLDEN.mult * Math.pow(1.05, sk('L7')) : 1; // Golden Rush: tools and basket x5 (Legendary Rush adds to it)
+  st.rush = G.rushUntil > Date.now() ? rushMult() : 1; // Golden Rush: tools and basket x5 (Legendary Rush adds to it)
   const pf = petFx();
   st.pet = pf;
   // everyone's pets add a little on the Commune farm (commune.js works it out for the group)
@@ -16349,13 +16489,14 @@ function buyPetSkill(val, id) {
   recalc();
   return true;
 }
-// Name a pet. The first name is free; changing it costs one pet skill point. Returns { r, why }.
+// Name a pet. The first name is free, and so is changing only the capitals; any other change costs one pet skill point. Returns { r, why }.
 function namePet(val, name) {
   if (!petInfo(val) || !isUnlocked('pet', val)) return { r: 'none' };
   const chk = checkName(name);
   if (!chk.ok) return { r: 'bad', why: chk.why };
   const p = petRecord(val);
   if (p.name === chk.name) return { r: 'same' };
+  if (p.name && p.name.toLowerCase() === chk.name.toLowerCase()) { p.name = chk.name; return { r: 'ok', name: chk.name }; }   // only the capitals changed: free
   if (p.name) { if (petPoints(val) < 1) return { r: 'points' }; p.renames++; }
   p.name = chk.name;
   return { r: 'ok', name: chk.name };
@@ -16858,6 +16999,7 @@ function validateCo() {
   if (c.active) { s.unlockedMax = Math.min(s.unlockedMax, CO.maxLevel); s.map = Math.min(s.map, s.unlockedMax); }
   for (const k of ['pots', 'week', 'frenzyUntil', 'otherSeen', 'picks', 'joined', 'playT']) c[k] = Math.max(0, num(c[k]));
   c.picks = Math.floor(Math.min(c.picks, 52));
+  c.petBonus = Math.min(1, Math.max(0, num(c.petBonus)));   // the team's pet bonus is rebuilt within seconds (coCheck); a damaged value must not poison it
   if (!Array.isArray(c.inbox)) c.inbox = [];
   if (!Array.isArray(c.voted)) c.voted = [];
   if (!c.gifts || typeof c.gifts !== 'object') c.gifts = { frenzy: 0, sack: 0 };
@@ -16997,7 +17139,7 @@ function resetSave() {
   G.haul = null; sanitizeLook(); recalc(); mapState(0); G.ready = true;
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,CO_FIELDS,onCoFarm,homeUnlocked,mainFarms,hybridLevel,hybridBonus,freshCoFarm,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tapCoinsLeft,tap,startHaul,tick,prestigeTier,isUnlocked,legendEarned,legendProgress,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,pauseTimers,resumeTimers,goldenUnlocked,keepPets,petRecord,petLevel,bestPetLevel,petPoints,wornPet,petFx,buyPetSkill,namePet,petShownName,petGamesLeft,xpForResult,awardPetXp,customName,setName,suggestedUpgrade,seedsFor,replantReady,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,awayCap,creditSkip,coinBoost,buyCoinBoost,marketLeft,canUseCoinBoost,useCoinBoost,incomePerSec,seenNow,today,calReady,calIndex,claimCal,startWeather,weatherNow,merchantDeal,managerOn,managerBuy,patAnimal,petDig,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,nextGoal,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,boostShare,applyOffline,save,autosaves,saveSummary,exportCode,readCode,replaceSave,stopSaving,cleanHouse,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,RESET_KEEPS,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,CO_FIELDS,onCoFarm,homeUnlocked,mainFarms,hybridLevel,hybridBonus,freshCoFarm,toolMilestoneMult,rushMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tapCoinsLeft,tap,startHaul,tick,prestigeTier,isUnlocked,legendEarned,legendProgress,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,pauseTimers,resumeTimers,goldenUnlocked,keepPets,petRecord,petLevel,bestPetLevel,petPoints,wornPet,petFx,buyPetSkill,namePet,petShownName,petGamesLeft,xpForResult,awardPetXp,customName,setName,suggestedUpgrade,seedsFor,replantReady,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,awayCap,creditSkip,coinBoost,buyCoinBoost,marketLeft,canUseCoinBoost,useCoinBoost,incomePerSec,seenNow,today,calReady,calIndex,claimCal,startWeather,weatherNow,merchantDeal,managerOn,managerBuy,patAnimal,petDig,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,nextGoal,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,boostShare,applyOffline,save,autosaves,saveSummary,exportCode,readCode,replaceSave,stopSaving,cleanHouse,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,RESET_KEEPS,resetSave};
 })();
 const M_commune = (() => {
 // Communes: 4 to 6 players share a weekly potato goal. Each plays a Commune farm that starts at farm 1
@@ -17174,8 +17316,8 @@ function coCheck(now = Date.now()) {
   // clock set back can neither settle early nor settle twice). Sunday is collection day.
   if (!c.settled && (w > c.week || now >= farmEnd(c.week))) {
     const end = farmEnd(c.week) - 1, total = counted(c.pots) + shown(c.group, end).reduce((a, m) => a + counted(memberPots(m, end, c.week)), 0);
-    const won = total >= CO.target, helped = (c.playT || 0) >= CO.minPlay;
-    out.settled = { won, helped, total, week: c.week, pots: c.pots, sentHome: c.active };
+    const won = total >= CO.target, picked = c.pots > 0, helped = picked && (c.playT || 0) >= CO.minPlay;   // the prize needs time on the Commune farm and some potatoes of your own
+    out.settled = { won, helped, picked, total, week: c.week, pots: c.pots, sentHome: c.active };
     const before = G.s.coWins || 0;
     if (won && helped) { G.s.coWins = before + 1; c.picks += 1; }
     out.outfits = grantOutfits(before);
@@ -19819,7 +19961,7 @@ const M_shop = (() => {
 //   ad only ever plays after the player taps "Watch an ad".
 const { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId, productAvailable, isDaily, seasonWindow } = M_data;
 
-const { G, grantProducts, ownsProduct, creditCoinPurchase, firstDiscountAvailable, markFirstUsed, adsLeftToday, creditAdReward, useAd, creditJar, syncLedger, jarReady, addBoost, extendRush, creditOfflineDouble, creditSkip, } = M_state;
+const { G, grantProducts, ownsProduct, isUnlocked, creditCoinPurchase, firstDiscountAvailable, markFirstUsed, adsLeftToday, creditAdReward, useAd, creditJar, syncLedger, jarReady, addBoost, extendRush, creditOfflineDouble, creditSkip, } = M_state;
 
 const { isNative } = M_native;
 
@@ -19948,6 +20090,8 @@ async function buy(productId) {
   const { Purchases } = P();
   if (!Purchases || !shop.available) return { ok: false, message: isNative ? 'The Shop is offline. Check your connection and reopen it.' : 'Purchases are available in the Android app.' };
   if (COSMETIC_IDS.has(productId) && ownsProduct(productId)) return { ok: true, owned: true };
+  const cp = COSMETIC_PRODUCTS.find((p) => p.id === productId);
+  if (cp && cp.grants.length === 1 && cp.grants[0].startsWith('pet:') && isUnlocked('pet', cp.grants[0].slice(4))) return { ok: true, owned: true };   // already owned another way (pack or earned)
   const product = shop.products.get(productId);
   if (!product) return { ok: false, message: purchaseErrorMessage({ code: ERR.UNAVAILABLE }) };
   if (productId === SHOP.jar.id && !jarReady()) return { ok: false, message: `The Spud Jar opens once it holds ${SHOP.jar.min} Skill Coins.` };
@@ -20137,6 +20281,17 @@ function progressOf(s) {
   return Math.floor(Math.min(1e6, n(s.replants)) * 1e9 + farm * 1e6 + Math.min(999999, Math.log10(1 + n(s.runTotal)) * 3000));
 }
 
+// Pets and Commune wins: [wins, pet levels added up, pet XP added up]. Breaks a tie when two saves are
+// equally far along in farms (progressOf), so a save with more pet levels or wins is never treated as equal.
+function extrasOf(s) {
+  const n = (v) => (Number.isFinite(+v) && +v > 0 ? +v : 0);
+  if (!s || typeof s !== 'object') return [0, 0, 0];
+  let lv = 0, xp = 0;
+  for (const r of Object.values(s.pets && typeof s.pets === 'object' ? s.pets : {})) if (r && typeof r === 'object') { lv += Math.min(999, n(r.lvl)); xp += n(r.xp); }
+  return [n(s.coWins), lv, xp];
+}
+const extrasAhead = (a, b) => { const x = extrasOf(a), y = extrasOf(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+
 function parseCloud(text) {
   let p = null;
   try { p = JSON.parse(text); } catch (e) { return null; }
@@ -20172,7 +20327,8 @@ function decide(cloudSave, hadLocalSave) {
   if (!cloudSave) return 'keep';
   if (G.s.resetAt && !(cloudSave.at > G.s.resetAt)) return 'keep';
   if (!hadLocalSave || (G.s.total === 0 && !G.s.seenIntro)) return cloudSave.total > 0 ? 'restore' : 'keep';
-  return (cloudSave.progress ?? progressOf(cloudSave.save)) > progressOf(G.s) ? 'ask' : 'keep';
+  const cp = cloudSave.progress ?? progressOf(cloudSave.save), lp = progressOf(G.s);
+  return cp > lp || (cp === lp && extrasAhead(cloudSave.save, G.s)) ? 'ask' : 'keep';   // equal farms: more pets or Commune wins count as further along
 }
 
 // Writes the cloud save over this phone's save, then restarts the game on it.
@@ -20264,7 +20420,7 @@ async function initCloud(hadLocalSave, hooks = {}) {
   await checkCloud(hadLocalSave);
 }
 
-return {cloud,onCloudChange,cloudPayload,progressOf,parseCloud,mergeIap,decide,applyCloud,uploadNow,signInCloud,initCloud};
+return {cloud,onCloudChange,cloudPayload,progressOf,extrasOf,parseCloud,mergeIap,decide,applyCloud,uploadNow,signInCloud,initCloud};
 })();
 const M_notify = (() => {
 // Reminders (Android app only, off until the player turns them on in Settings).
@@ -21024,7 +21180,8 @@ function choice(html, buttons, opts = {}) {
     if (opts.noX) $('modalx').hidden = true;
     for (const bt of buttons) {
       const b = el('button', `big wide${bt.alt ? ' alt' : ''}${bt.danger ? ' danger' : ''}`, bt.text);
-      b.onclick = () => { close(); bt.onClick(); };
+      // bt.hold: keep waiting popups held while this answer starts a game or opens a panel (its handler releases them)
+      b.onclick = () => { if (bt.hold) holdForMiniGame(true); close(); bt.onClick(); };
       card.appendChild(b);
       if (bt.cancel) modalX = () => b.click();
     }
@@ -21241,6 +21398,7 @@ function sizeSheet() {
 window.addEventListener('resize', () => requestAnimationFrame(sizeSheet));
 const openTabName = () => (current ? current.tab : null);
 function openTab(tab, opts = {}) {
+  if (inMiniGame()) return;   // Vole Patrol is running: no sheets over the game
   coHooks.close(); petHooks.close();
   if (current && current.tab === tab && !opts.focus && !opts.tab && !opts.group) { closeSheet(); return; }
   sfx.open(); buzz('tick');
@@ -21489,7 +21647,7 @@ function replantCard() {
           toast(`Replanted! +${fmt(got)} Seed Potatoes. Hands, tools and basket are now x${seedX(G.s.seeds)} as strong.`, 'potato');
           const reward = G.s.replants <= PRESTIGE_MAX ? prestigeItem(G.s.replants) : null;
           if (reward) { celebrate('small', 'Replant reward!'); sfx.sparkle(); }
-          if (reward) modal(`<h3>${px('star')} Replant tier ${reward.tier}</h3><p>You earned the <b>${reward.name}</b>. Wear it from the Me tab.</p>`, 'Great!');
+          if (reward) modal(`<h3>${px('star')} Replant tier ${reward.tier}</h3><p>You earned the <b>${reward.name}</b>. ${reward.slot === 'pet' ? 'Wear it from the Pets menu (the paw button by the farm name).' : 'Wear it from the Me tab.'}</p>`, 'Great!');
         }
       } }, { text: 'Not yet', onClick: () => {}, alt: true, cancel: true }]);
   };
@@ -22122,7 +22280,7 @@ function buildSettings(card, done) {
   rb.onclick = () => {
     done();
     choice(`<h3>${px('close')} Reset all progress?</h3><p>This starts your farm over. It can't be undone.</p>`
-      + `<p><b>You keep:</b> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.<br><b>You lose:</b> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.</p>`,
+      + `<p><b>You keep:</b> outfits, items and themes bought in the Shop, Replant rewards, claimed achievements, your pets with their levels and names, your farmer's name, your Commune, Commune wins and Hybridisations.<br><b>You lose:</b> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.</p>`,
       [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => {
         // the fresh farm also replaces the cloud save, so the old farm does not come back at the next start
         resetSave(); G.s.resetAt = Date.now(); save();
@@ -22130,13 +22288,13 @@ function buildSettings(card, done) {
       } }]);
   };
   // Commune account: leaves the group and deletes what is stored online about this player
-  const da = el('button', 'chip', 'Delete online account');
+  const da = el('button', 'chip', 'Delete Commune account');
   da.id = 'deleteaccount';
   da.onclick = () => {
     done();
-    choice('<h3>Delete your online account?</h3><p>This removes you from your Commune and deletes everything stored online for Communes: your public name, your farmer\'s look and your potatoes this week. It can\'t be undone.</p>'
+    choice('<h3>Delete your Commune account?</h3><p>This removes you from your Commune and forgets your potatoes this week. Nothing is stored online yet. It can\'t be undone.</p>'
       + '<p><b>You keep:</b> your farms, Hybridisations, Commune wins and outfits on this phone. You can join a new Commune later with a new account.</p>',
-    [{ text: 'Keep my account', cancel: true, onClick: () => {} }, { text: 'Delete my account', danger: true, onClick: () => { deleteAccount(); save(); updateHud(); toast('Your online account was deleted.'); } }]);
+    [{ text: 'Keep my account', cancel: true, onClick: () => {} }, { text: 'Delete my account', danger: true, onClick: () => { deleteAccount(); save(); updateHud(); toast('You left your Commune.'); } }]);
   };
   danger.append(el('div', 'note', 'Danger zone'), rb, da);
   card.appendChild(danger);
@@ -22331,6 +22489,9 @@ const productTab = (item) => {
   if (slots.includes('outfit')) return 'costumes';
   return 'items';
 };
+// A pet counts as owned when it is unlocked any way (own product, seasonal pack, earned, kept after Reset)
+const petOfItem = (item) => { const g = item.grants.length === 1 && item.grants[0]; return g && g.startsWith('pet:') ? g.slice(4) : null; };
+const hasItem = (item) => ownsProduct(item.id) || (!!petOfItem(item) && isUnlocked('pet', petOfItem(item)));
 const meGroupFor = (item) => {
   const slot = item.grants[0].split(':')[0];
   return Object.keys(ME_GROUPS).find((g) => ME_GROUPS[g].includes(slot)) || 'farmer';
@@ -22354,7 +22515,7 @@ function panelShop({ focus, tab } = {}) {
   for (const [k, pn] of Object.entries(panes)) { pn.hidden = k !== active; root.appendChild(pn); }
   markSeen(`shop:${active}`);
 
-  const act = async (fn, btn) => {
+  const act = async (fn, btn, thanks) => {
     unlockAudio();
     const res = await fn();
     if (res.ok) {
@@ -22363,7 +22524,7 @@ function panelShop({ focus, tab } = {}) {
       else if (res.owned) toast('You already own this.', 'check');
       else if (res.message) toast(res.message, 'check');
       else if (res.cash) toast(`+$${fmt(res.cash)}!`, 'cash');
-      else toast('Thank you! It is yours to wear in the Me tab.', 'star');
+      else toast(thanks || 'Thank you! It is yours to wear in the Me tab.', 'star');
       updateMeIcon();
     } else if (res.message) denied(btn, res.message);
     update();
@@ -22387,11 +22548,12 @@ function panelShop({ focus, tab } = {}) {
       row.appendChild(btn);
       pane.appendChild(row);
       btn.onclick = () => {
-        if (ownsProduct(item.id)) { closeSheet(); openTab('me', { group: meGroupFor(item) }); return; }
-        act(() => buy(item.id), btn);
+        if (petOfItem(item) && hasItem(item)) { closeSheet(); petHooks.open(); return; }   // pets live in the Pets menu
+        if (hasItem(item)) { closeSheet(); openTab('me', { group: meGroupFor(item) }); return; }
+        act(() => buy(item.id), btn, petOfItem(item) ? 'Thank you! Your new pet is in the Pets menu (the paw button by the farm name).' : undefined);
       };
       rows.push(() => {
-        const owned = ownsProduct(item.id), now = shopNow(), onSale = productAvailable(item.id, now, ownsProduct);
+        const owned = hasItem(item), now = shopNow(), onSale = productAvailable(item.id, now, ownsProduct);
         // daily offers only show on their day (owned ones live in the Me tab)
         row.hidden = isDaily(item.id) ? !onSale : !owned && !onSale;
         const ends = isDaily(item.id) ? dailyEnds(now) : timed && seasonWindow(item.id, now) && seasonWindow(item.id, now).end;
@@ -22749,7 +22911,9 @@ function coTick(now = Date.now()) {
   if (r.settled) {
     save();
     const s = r.settled;
-    modal(s.won && !s.helped
+    modal(s.won && !s.helped && !s.picked
+      ? `<h3>Your Commune did it!</h3><p>Together you picked ${ico('potato')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} potatoes last week.</p><p>You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!</p>`
+      : s.won && !s.helped
       ? `<h3>Your Commune did it!</h3><p>Together you picked ${ico('potato')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} potatoes last week.</p><p>You farmed on the Commune farm for less than ${CO.minPlay / 60} minutes, so there is no Hybridisation for you this time. Help out this week to share the next one!</p>`
       : s.won
       ? `<h3>Your Commune did it!</h3><p>Together you picked ${ico('potato')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} potatoes last week.</p><p>You won a Hybridisation: pick a lasting bonus for your own farms. You have won ${G.s.coWins} weeks.</p>`
@@ -22821,13 +22985,13 @@ function joinView(p) {
 }
 // The player's name in the Commune: pick one (it goes through the name filter) or keep the made-up one
 function nameButton(small = false) {
-  const b = el('button', small ? 'buy alt' : 'chip', small ? ico('pencil') : `${ico('pencil')} Pick the name other players see`);
+  const b = el('button', small ? 'buy alt' : 'chip', small ? ico('pencil') : `${ico('pencil')} Pick your Commune name`);
   b.type = 'button';
   b.setAttribute('aria-label', 'Change my name');
   b.onclick = () => nameDialog({
     title: 'Your name',
     value: customName(),
-    note: `Other players see this name in your Commune and on the Top 100. Keep it friendly: names with unkind words are not allowed, and other players can report a name. Leave it empty to be ${publicName()}.`,
+    note: `This is your name in your Commune. Right now your team are practice farmers on this phone, so no real player sees it yet. Keep it friendly: names with unkind words are not allowed. Leave it empty to be ${publicName()}.`,
     save: (v) => {
       if (!v.trim()) { G.s.name = 'Farmer'; save(); render(true); return { r: 'ok' }; }
       const r = setName(v);
@@ -22837,13 +23001,13 @@ function nameButton(small = false) {
   });
   return b;
 }
-// Report a name that got past the filter: it's hidden on this phone at once (Stage 2 also sends it to us)
+// Report a name that got past the filter: it's hidden on this phone at once (Stage 2 will also send it to us)
 function reportMenu(m) {
   const who = el('div', ''), pn = m.pet && m.pet.name ? m.pet.name : '';
   who.append(el('p', '', pn ? "Report this player's name and their pet's name?" : "Report this player's name?"));
   const n1 = el('p', 'who', ''); n1.textContent = memberName(m); n1.setAttribute('data-noi18n', ''); who.append(n1);
   if (pn) { const n2 = el('p', 'who', ''); n2.textContent = pn; n2.setAttribute('data-noi18n', ''); who.append(n2); }
-  choice(`<h3>${ico('flag')} Report a name</h3>${who.innerHTML}<p class="note">Report names that are unkind, rude or not right for players of every age. The names are hidden for you straight away, and we check every report.</p>`,
+  choice(`<h3>${ico('flag')} Report a name</h3>${who.innerHTML}<p class="note">Report names that are unkind, rude or not right for players of every age. The name is hidden on this phone straight away. Reports will be checked once online teams launch.</p>`,
     [{ text: 'Report', danger: true, onClick: () => { if (reportName(m)) { save(); toast('Thanks for the report. That name is hidden for you now.', 'flag'); render(true); } } },
       { text: 'Cancel', alt: true, cancel: true, onClick: () => {} }]);
 }
@@ -23287,7 +23451,7 @@ function panelPets() {
 }
 
 // ---------- the drop-down menu ----------
-let open = false, touching = false, body = null;
+let open = false, touching = false, body = null, panelHold = false;   // panelHold: popups wait while the panel opened from the results is up
 const petPanelOpen = () => open;
 function togglePets(force) {
   open = force === undefined ? !open : force;
@@ -23307,7 +23471,7 @@ function togglePets(force) {
     body = panelPets();
     p.append(h, body.el);
     p.scrollTop = 0;
-  } else { sfx.close(); body = null; }
+  } else { sfx.close(); body = null; if (panelHold && !game) { panelHold = false; holdForMiniGame(false); } }
   updatePetBadge();
 }
 // the button shows a dot when the worn pet has skill points to spend
@@ -23330,11 +23494,16 @@ function renameDialog(val) {
 // ---------- Vole Patrol ----------
 let game = null, count = 0, floats = [], pet = null, hud = null;
 const miniActive = () => !!game;
+// Android Back during the game presses Stop (first press asks, second stops with no XP)
+function backMini() { if (!game) return false; $('miniquit').click(); return true; }
 const FIELD = { x: GRID.x, y: GRID.y, w: GRID.cols * GRID.tile, h: GRID.rows * GRID.tile };
+// Returns true when a game started. Popups stay held from here until the results are closed.
 function startMini() {
-  if (game || !wornPet()) return;
-  if (G.visit) { toast('Go back to your own farm to play.', 'paw'); return; }
+  if (game || !wornPet()) return false;
+  if (G.visit) { toast('Go back to your own farm to play.', 'paw'); return false; }
   unlockAudio();
+  holdForMiniGame(true);   // before anything closes, so no waiting popup slips in
+  panelHold = false;   // the game's own hold takes over from the panel's
   closeSheet(); coHooks.close(); if (open) togglePets(false);
   game = newGame();
   count = 3.4; floats = [];
@@ -23351,9 +23520,9 @@ function startMini() {
     quit._armed = performance.now(); quit.textContent = 'Stop? No XP';
     setTimeout(() => { if (performance.now() - quit._armed >= 2400) quit.textContent = 'Stop'; }, 2500);
   };
-  holdForMiniGame(true);
   updateHudText();
   sfx.open();
+  return true;
 }
 function updateHudText() {
   if (!hud || !game) return;
@@ -23424,7 +23593,7 @@ function endMini(quit) {
   else lines.push(`<p class="note">No XP for this game: ${val ? `you have had today's ${MINI.perDay} games with XP.` : 'wear a pet to earn XP.'}</p>`);
   if (a.levels > 0) lines.push(`<p>${px('star')} Your pet reached level <b>${before + a.levels}</b>! +${a.levels} pet skill point${a.levels === 1 ? '' : 's'}.</p>`);
   if (g.result !== 'great') lines.push(`<p class="note">Score ${fmt(Math.round(MINI.casual * MINI.great))} or more for x1.5 XP.</p>`);
-  const btns = [{ text: 'Pet skills', onClick: () => togglePets(true) }, { text: 'Play again', onClick: () => startMini() }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
+  const btns = [{ text: 'Pet skills', hold: true, onClick: () => { panelHold = true; togglePets(true); } }, { text: 'Play again', hold: true, onClick: () => { if (!startMini()) holdForMiniGame(false); } }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
   if (!(a.levels > 0)) btns.shift();
   if (g.result === 'great') sfx.sparkle(); else sfx.coin();
   // the result comes first, then anything that waited during the game
@@ -23449,13 +23618,13 @@ function initPets() {
   updatePetBadge();
 }
 
-return {ownedPets,petPanelOpen,togglePets,miniActive,startMini,stepMini,tapMini,drawMini,initPets};
+return {ownedPets,petPanelOpen,togglePets,miniActive,backMini,startMini,stepMini,tapMini,drawMini,initPets};
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
 const { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, petName } = M_data;
 
-const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, marketLeft, keepPets, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, today, onCoFarm, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, awayCap, } = M_state;
+const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, rushMult, goldenUnlocked, goldenTiming, boostLeft, extendRush, marketLeft, keepPets, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, today, onCoFarm, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, awayCap, } = M_state;
 
 const { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } = M_sprites;
 
@@ -23502,7 +23671,7 @@ const { initCommune, coTick, endVisit, coPanelOpen, toggle: toggleCo } = M_coui;
 
 const { frenzyLeft, myName } = M_commune;
 
-const { initPets, miniActive, stepMini, tapMini, drawMini, petPanelOpen, togglePets } = M_petui;
+const { initPets, miniActive, backMini, stepMini, tapMini, drawMini, petPanelOpen, togglePets } = M_petui;
 
 
 const $ = (id) => document.getElementById(id);
@@ -23568,6 +23737,7 @@ const actors = {};            // one hopping icon per owned item type
 let bg = null, bgMap = -1;
 let time = 0, digT = 0, visAcc = 0, lastHint = 0, lastClearToast = -99;
 // Golden potato (farm 15 on): sprouts on a plot now and then; tap it for a Golden Rush.
+const rushTxt = () => String(+rushMult().toFixed(2));   // x5, or e.g. x6.08 with Legendary Rush
 let golden = null, goldenNext = GOLDEN.every[0] / 2, goldenTipped = false;
 // Weather, the travelling merchant and pets (all decorative plus a small bonus).
 const between = ([a, b]) => a + Math.random() * (b - a);
@@ -23742,7 +23912,7 @@ function renderFarm() {
   }
   const rl = G.visit || mini ? 0 : rushLeft();
   if (rl > 0) {
-    drawPixelText(ctx, `${t('GOLDEN RUSH')} X${GOLDEN.mult}  ${Math.ceil(rl)}S`, W / 2, GRID.y - 3, Math.floor(time * 4) % 2 ? '#ffe060' : '#ffffff', '#3a2000');
+    drawPixelText(ctx, `${t('GOLDEN RUSH')} X${rushTxt()}  ${Math.ceil(rl)}S`, W / 2, GRID.y - 3, Math.floor(time * 4) % 2 ? '#ffe060' : '#ffffff', '#3a2000');
   }
   if (!G.visit) drawMini(ctx, time);   // Vole Patrol, over the field
   ctx.restore();
@@ -24050,7 +24220,7 @@ canvas.addEventListener('pointerdown', (e) => {
       startRush();
       floater(g.x, g.y - 10, t('GOLDEN RUSH!'), '#ffd84a', 1.6);
       sfx.crit(); buzz('heavy');
-      toast(`Golden Rush! Tools and basket x${GOLDEN.mult} for ${GOLDEN.rush} seconds.`, 'star');
+      toast(`Golden Rush! Tools and basket x${rushTxt()} for ${GOLDEN.rush} seconds.`, 'star');
       return;
     }
   }
@@ -24245,7 +24415,7 @@ function boot() {
       `<h3>Which farm do you want?</h3><p>Google Play Games has a save that is further along than this phone.</p>`
       + `<p><b>Cloud save:</b> ${fmt(info.cloudTotal)} potatoes picked${info.cloudAt ? `, saved ${new Date(info.cloudAt).toLocaleDateString()}` : ''}<br>`
       + `<b>This phone:</b> ${fmt(info.deviceTotal)} potatoes picked</p>`
-      + `<p class="note">The one you don't pick is replaced. Bought outfits, items and themes are kept either way.</p>`,
+      + `<p class="note">The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.</p>`,
       [{ text: 'Use cloud save', onClick: useCloud }, { text: 'Keep this phone\'s save', onClick: keepDevice, alt: true }]),
   });
 
@@ -24253,6 +24423,7 @@ function boot() {
   initNative({
     onBack: () => {
       if (document.querySelector('.fullscreen')) return true; // first-run creator: stay put
+      if (backMini()) return true;   // Vole Patrol: Back presses Stop
       if (!$('modal').hidden) return backPressed();
       if (endVisit()) return true;
       if (coPanelOpen()) { toggleCo(false); return true; }
@@ -24397,7 +24568,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '77';
+const BUILD = '78';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

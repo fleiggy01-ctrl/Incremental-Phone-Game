@@ -3,6 +3,11 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const order = ['util', 'namecheck', 'lang_es', 'lang_pt', 'lang_de', 'lang_id', 'lang_ru', 'lang_hi', 'lang_ja', 'lang_ko', 'lang_zh', 'lang', 'i18n', 'data', 'state', 'commune', 'native', 'sprites', 'daynight', 'icons', 'fx', 'life', 'title', 'pixelfont', 'themes', 'shop', 'cloud', 'notify', 'alerts', 'tutorial', 'leaderboard', 'audio', 'names', 'ui', 'coui', 'petgame', 'petui', 'main'];
+// Release guard: the RevenueCat Test Store key (test_...) must not ship.
+if (/REVENUECAT_API_KEY\s*=\s*'test_/.test(read('js/shop.js'))) {
+  console.warn('\n!!! WARNING: js/shop.js still has the RevenueCat TEST key (test_...). Purchases are not real. Put the goog_ key in before releasing. !!!\n');
+  if (process.env.RELEASE === '1') { console.error('RELEASE=1: refusing to build with a test_ RevenueCat key.'); process.exit(1); }
+}
 let code = '';
 for (const m of order) {
   let src = read(`js/${m}.js`);

@@ -1538,6 +1538,20 @@ export const LANG_RU = {
   "Koala": "Коала",
   "Pet Koala": "Питомец: Коала",
   "koala": "коала",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards, claimed achievements, your pets with their levels and names, your farmer's name, your Commune, Commune wins and Hybridisations.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>Останется:</0> наряды, вещи и темы, купленные в магазине, награды Пересадки, полученные достижения, твои питомцы с уровнями и именами, имя фермера, твоя Коммуна, победы Коммуны и гибридизации.[i1]<2>Пропадёт:</2> деньги, монеты навыков, улучшения, орудия, навыки, фермы, семенная картошка и наряды, открытые за выкопанную картошку. Облачное сохранение тоже заменится.",
+  "You earned the {0}. Wear it from the Pets menu (the paw button by the farm name).": "Ты получил: {0}. Надень это в меню «Питомцы» (кнопка с лапкой рядом с названием фермы).",
+  "[i0] Replant tier {0} You earned the {1}. Wear it from the Pets menu (the paw button by the farm name).": "[i0] Ступень Пересадки {0}. Ты получил: {1}. Надень это в меню «Питомцы» (кнопка с лапкой рядом с названием фермы).",
+  "A legendary pet that learns {0} pet skills. Also in a seasonal pack, or earn it late in the game (Pets menu, the paw button by the farm name).": "Легендарный питомец с {0} навыками. Есть и в сезонном наборе, или заслужи его в конце игры (меню «Питомцы», кнопка с лапкой рядом с названием фермы).",
+  "Pick your Commune name": "Выбери имя в Коммуне",
+  "This is your name in your Commune. Right now your team are practice farmers on this phone, so no real player sees it yet. Keep it friendly: names with unkind words are not allowed. Leave it empty to be {0}.": "Это твоё имя в Коммуне. Пока твоя команда — тренировочные фермеры на этом телефоне, так что настоящие игроки его ещё не видят. Будь вежлив: имена с грубыми словами запрещены. Оставь поле пустым, чтобы быть {0}.",
+  "Report names that are unkind, rude or not right for players of every age. The name is hidden on this phone straight away. Reports will be checked once online teams launch.": "Жалуйся на злые, грубые или неподходящие для любого возраста имена. На этом телефоне имя сразу скрывается. Жалобы проверят, когда запустятся онлайн-команды.",
+  "Delete Commune account": "Удалить аккаунт Коммуны",
+  "Delete your Commune account?": "Удалить аккаунт Коммуны?",
+  "This removes you from your Commune and forgets your potatoes this week. Nothing is stored online yet. It can't be undone.": "Ты выйдешь из Коммуны, а картошка этой недели забудется. Онлайн пока ничего не хранится. Отменить нельзя.",
+  "You left your Commune.": "Ты вышел из Коммуны.",
+  "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "Ты не выкопал ни одной картошки на ферме Коммуны, поэтому в этот раз гибридизации для тебя нет. Накопай немного на этой неделе, чтобы получить следующую!",
+  "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "Невыбранное сохранение будет заменено вместе с питомцами и победами Коммуны. Купленные наряды, вещи и темы останутся в любом случае.",
+  "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "Спасибо! Твой новый питомец в меню «Питомцы» (кнопка с лапкой рядом с названием фермы).",
   _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {

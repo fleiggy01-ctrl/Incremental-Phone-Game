@@ -4,9 +4,9 @@ import {
   GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
   CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, farmEnd, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
   PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, petInfo, petXpFor, MINI, LEGEND_PETS, FARM_PETS, PRODUCTS_FOR,
-} from './data.js?v=77';
-import { checkName } from './namecheck.js?v=77';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=77';
+} from './data.js?v=78';
+import { checkName } from './namecheck.js?v=78';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=78';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -85,6 +85,8 @@ export const hybridBonus = (id) => hybridLevel(id) * HYBRID.find((d) => d.id ===
 export const freshCoFarm = () => ({ cash: 0, carried: 0, carriedCash: 0, map: 0, unlockedMax: 0, maps: {}, upg: {}, tools: {}, tune: {} });
 export function toolMilestoneMult(n) { let m = 1; for (const t of MILESTONES) if (n >= t) m *= 2; return m; }
 
+// Golden Rush multiplier, with Legendary Rush (L7) on top: the banner and the toast show it
+export const rushMult = () => GOLDEN.mult * Math.pow(1.05, lvl(G.s.skills, 'L7'));
 export function recalc() {
   const s = G.s, st = G.st;
   const sk = (id) => lvl(s.skills, id), up = (id) => lvl(s.upg, id);
@@ -92,7 +94,7 @@ export function recalc() {
   st.seedMult = onCo ? 1 : 1 + SEED_BONUS * (s.seeds || 0);   // Seed Potatoes stay on the home farm
   st.frenzy = onCo && (s.co.frenzyUntil || 0) > Date.now() ? CO_BOOSTS[0].mult : 1;   // Dig Frenzy sent by a Commune member
   setPriceMult(1 - hybridBonus('price'));
-  st.rush = G.rushUntil > Date.now() ? GOLDEN.mult * Math.pow(1.05, sk('L7')) : 1; // Golden Rush: tools and basket x5 (Legendary Rush adds to it)
+  st.rush = G.rushUntil > Date.now() ? rushMult() : 1; // Golden Rush: tools and basket x5 (Legendary Rush adds to it)
   const pf = petFx();
   st.pet = pf;
   // everyone's pets add a little on the Commune farm (commune.js works it out for the group)
@@ -469,13 +471,14 @@ export function buyPetSkill(val, id) {
   recalc();
   return true;
 }
-// Name a pet. The first name is free; changing it costs one pet skill point. Returns { r, why }.
+// Name a pet. The first name is free, and so is changing only the capitals; any other change costs one pet skill point. Returns { r, why }.
 export function namePet(val, name) {
   if (!petInfo(val) || !isUnlocked('pet', val)) return { r: 'none' };
   const chk = checkName(name);
   if (!chk.ok) return { r: 'bad', why: chk.why };
   const p = petRecord(val);
   if (p.name === chk.name) return { r: 'same' };
+  if (p.name && p.name.toLowerCase() === chk.name.toLowerCase()) { p.name = chk.name; return { r: 'ok', name: chk.name }; }   // only the capitals changed: free
   if (p.name) { if (petPoints(val) < 1) return { r: 'points' }; p.renames++; }
   p.name = chk.name;
   return { r: 'ok', name: chk.name };
@@ -978,6 +981,7 @@ function validateCo() {
   if (c.active) { s.unlockedMax = Math.min(s.unlockedMax, CO.maxLevel); s.map = Math.min(s.map, s.unlockedMax); }
   for (const k of ['pots', 'week', 'frenzyUntil', 'otherSeen', 'picks', 'joined', 'playT']) c[k] = Math.max(0, num(c[k]));
   c.picks = Math.floor(Math.min(c.picks, 52));
+  c.petBonus = Math.min(1, Math.max(0, num(c.petBonus)));   // the team's pet bonus is rebuilt within seconds (coCheck); a damaged value must not poison it
   if (!Array.isArray(c.inbox)) c.inbox = [];
   if (!Array.isArray(c.voted)) c.voted = [];
   if (!c.gifts || typeof c.gifts !== 'object') c.gifts = { frenzy: 0, sack: 0 };

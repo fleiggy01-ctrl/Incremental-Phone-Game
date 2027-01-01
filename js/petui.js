@@ -1,21 +1,21 @@
 // The Pets menu (the paw button at the right of the farm bar drops it down over the farm, like the Commune menu)
 // and Vole Patrol, the pet mini game drawn over the potato field.
 // Rules live in state.js (levels, XP, pet skills, names) and petgame.js (the game itself).
-import { MINI, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable, FARM_PETS } from './data.js?v=77';
+import { MINI, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable, FARM_PETS } from './data.js?v=78';
 import {
   G, save, recalc, isUnlocked, ownsProduct, petRecord, petLevel, petPoints, wornPet, buyPetSkill, namePet, petShownName, petGamesLeft, xpForResult, awardPetXp, legendProgress,
-} from './state.js?v=77';
-import { newGame, step, tapAt, holeAt, timeLeft, RISE } from './petgame.js?v=77';
-import { drawPet, drawVole, drawHole } from './sprites.js?v=77';
-import { toast, choice, closeSheet, holdForMiniGame, openShop, updateMeIcon, petHooks, nameDialog, coHooks } from './ui.js?v=77';
-import { drawPixelText } from './pixelfont.js?v=77';
-import { teamPetBonus, inCommune } from './commune.js?v=77';
-import { priceOf, shopNow } from './shop.js?v=77';
-import { t } from './i18n.js?v=77';
-import { px } from './icons.js?v=77';
-import { sfx, unlockAudio } from './audio.js?v=77';
-import { buzz } from './native.js?v=77';
-import { fmt } from './util.js?v=77';
+} from './state.js?v=78';
+import { newGame, step, tapAt, holeAt, timeLeft, RISE } from './petgame.js?v=78';
+import { drawPet, drawVole, drawHole } from './sprites.js?v=78';
+import { toast, choice, closeSheet, holdForMiniGame, openShop, updateMeIcon, petHooks, nameDialog, coHooks } from './ui.js?v=78';
+import { drawPixelText } from './pixelfont.js?v=78';
+import { teamPetBonus, inCommune } from './commune.js?v=78';
+import { priceOf, shopNow } from './shop.js?v=78';
+import { t } from './i18n.js?v=78';
+import { px } from './icons.js?v=78';
+import { sfx, unlockAudio } from './audio.js?v=78';
+import { buzz } from './native.js?v=78';
+import { fmt } from './util.js?v=78';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -166,7 +166,7 @@ function panelPets() {
 }
 
 // ---------- the drop-down menu ----------
-let open = false, touching = false, body = null;
+let open = false, touching = false, body = null, panelHold = false;   // panelHold: popups wait while the panel opened from the results is up
 export const petPanelOpen = () => open;
 export function togglePets(force) {
   open = force === undefined ? !open : force;
@@ -186,7 +186,7 @@ export function togglePets(force) {
     body = panelPets();
     p.append(h, body.el);
     p.scrollTop = 0;
-  } else { sfx.close(); body = null; }
+  } else { sfx.close(); body = null; if (panelHold && !game) { panelHold = false; holdForMiniGame(false); } }
   updatePetBadge();
 }
 // the button shows a dot when the worn pet has skill points to spend
@@ -209,11 +209,16 @@ function renameDialog(val) {
 // ---------- Vole Patrol ----------
 let game = null, count = 0, floats = [], pet = null, hud = null;
 export const miniActive = () => !!game;
+// Android Back during the game presses Stop (first press asks, second stops with no XP)
+export function backMini() { if (!game) return false; $('miniquit').click(); return true; }
 const FIELD = { x: GRID.x, y: GRID.y, w: GRID.cols * GRID.tile, h: GRID.rows * GRID.tile };
+// Returns true when a game started. Popups stay held from here until the results are closed.
 export function startMini() {
-  if (game || !wornPet()) return;
-  if (G.visit) { toast('Go back to your own farm to play.', 'paw'); return; }
+  if (game || !wornPet()) return false;
+  if (G.visit) { toast('Go back to your own farm to play.', 'paw'); return false; }
   unlockAudio();
+  holdForMiniGame(true);   // before anything closes, so no waiting popup slips in
+  panelHold = false;   // the game's own hold takes over from the panel's
   closeSheet(); coHooks.close(); if (open) togglePets(false);
   game = newGame();
   count = 3.4; floats = [];
@@ -230,9 +235,9 @@ export function startMini() {
     quit._armed = performance.now(); quit.textContent = 'Stop? No XP';
     setTimeout(() => { if (performance.now() - quit._armed >= 2400) quit.textContent = 'Stop'; }, 2500);
   };
-  holdForMiniGame(true);
   updateHudText();
   sfx.open();
+  return true;
 }
 function updateHudText() {
   if (!hud || !game) return;
@@ -303,7 +308,7 @@ function endMini(quit) {
   else lines.push(`<p class="note">No XP for this game: ${val ? `you have had today's ${MINI.perDay} games with XP.` : 'wear a pet to earn XP.'}</p>`);
   if (a.levels > 0) lines.push(`<p>${px('star')} Your pet reached level <b>${before + a.levels}</b>! +${a.levels} pet skill point${a.levels === 1 ? '' : 's'}.</p>`);
   if (g.result !== 'great') lines.push(`<p class="note">Score ${fmt(Math.round(MINI.casual * MINI.great))} or more for x1.5 XP.</p>`);
-  const btns = [{ text: 'Pet skills', onClick: () => togglePets(true) }, { text: 'Play again', onClick: () => startMini() }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
+  const btns = [{ text: 'Pet skills', hold: true, onClick: () => { panelHold = true; togglePets(true); } }, { text: 'Play again', hold: true, onClick: () => { if (!startMini()) holdForMiniGame(false); } }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
   if (!(a.levels > 0)) btns.shift();
   if (g.result === 'great') sfx.sparkle(); else sfx.coin();
   // the result comes first, then anything that waited during the game

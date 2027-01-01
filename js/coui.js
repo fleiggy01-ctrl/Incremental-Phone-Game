@@ -1,21 +1,21 @@
 // The Commune menu: a button at the left of the farm bar slides a panel down over the whole
 // farm (the farm keeps its size); a dot on the button and a popup say when it opens. Join, the week's goal, members (visit, send a
 // boost, vote), boosts the group sent you, Hybridisations and the outfits for 25 and 50 wins.
-import { CO, CO_BOOSTS, HYBRID, HYBRID_MAX, CO_OUTFITS } from './data.js?v=77';
-import { G, save, onCoFarm, mainFarms } from './state.js?v=77';
+import { CO, CO_BOOSTS, HYBRID, HYBRID_MAX, CO_OUTFITS } from './data.js?v=78';
+import { G, save, onCoFarm, mainFarms } from './state.js?v=78';
 import {
   coUnlocked, inCommune, joinCommune, coSwap, leaveCommune, members, memberPots, groupTotal, counted, weekLeft, nextWeekIn, collecting, votesOpen,
   freeLeft, paidLeft, sendBoost, useGift, frenzyLeft, vote, hybridChoices, pickHybrid, visitState, publicName, coCheck,
   myName, memberName, memberPetName, reportName, isReported,
-} from './commune.js?v=77';
-import { toast, choice, customModal, modal, closeSheet, updateHud, coHooks, petHooks, nameDialog } from './ui.js?v=77';
-import { setName, customName } from './state.js?v=77';
-import { fmt, fmtTime } from './util.js?v=77';
+} from './commune.js?v=78';
+import { toast, choice, customModal, modal, closeSheet, updateHud, coHooks, petHooks, nameDialog } from './ui.js?v=78';
+import { setName, customName } from './state.js?v=78';
+import { fmt, fmtTime } from './util.js?v=78';
 // "3d 4h" for the time left in the week
 const daysLeft = (sec) => { const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600); return d ? `${d}d ${h}h` : fmtTime(sec); };
-import { drawPlayer } from './sprites.js?v=77';
-import { px } from './icons.js?v=77';
-import { sfx, unlockAudio } from './audio.js?v=77';
+import { drawPlayer } from './sprites.js?v=78';
+import { px } from './icons.js?v=78';
+import { sfx, unlockAudio } from './audio.js?v=78';
 const ico = (n) => px(n);
 // the farmer in a small box, for the member list
 function farmerCanvas(look) { const cv = document.createElement('canvas'); cv.width = 22; cv.height = 33; drawPlayer(cv.getContext('2d'), look, 3, 6, {}); cv.className = 'pv'; return cv; }
@@ -77,7 +77,9 @@ export function coTick(now = Date.now()) {
   if (r.settled) {
     save();
     const s = r.settled;
-    modal(s.won && !s.helped
+    modal(s.won && !s.helped && !s.picked
+      ? `<h3>Your Commune did it!</h3><p>Together you picked ${ico('potato')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} potatoes last week.</p><p>You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!</p>`
+      : s.won && !s.helped
       ? `<h3>Your Commune did it!</h3><p>Together you picked ${ico('potato')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} potatoes last week.</p><p>You farmed on the Commune farm for less than ${CO.minPlay / 60} minutes, so there is no Hybridisation for you this time. Help out this week to share the next one!</p>`
       : s.won
       ? `<h3>Your Commune did it!</h3><p>Together you picked ${ico('potato')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} potatoes last week.</p><p>You won a Hybridisation: pick a lasting bonus for your own farms. You have won ${G.s.coWins} weeks.</p>`
@@ -149,13 +151,13 @@ function joinView(p) {
 }
 // The player's name in the Commune: pick one (it goes through the name filter) or keep the made-up one
 function nameButton(small = false) {
-  const b = el('button', small ? 'buy alt' : 'chip', small ? ico('pencil') : `${ico('pencil')} Pick the name other players see`);
+  const b = el('button', small ? 'buy alt' : 'chip', small ? ico('pencil') : `${ico('pencil')} Pick your Commune name`);
   b.type = 'button';
   b.setAttribute('aria-label', 'Change my name');
   b.onclick = () => nameDialog({
     title: 'Your name',
     value: customName(),
-    note: `Other players see this name in your Commune and on the Top 100. Keep it friendly: names with unkind words are not allowed, and other players can report a name. Leave it empty to be ${publicName()}.`,
+    note: `This is your name in your Commune. Right now your team are practice farmers on this phone, so no real player sees it yet. Keep it friendly: names with unkind words are not allowed. Leave it empty to be ${publicName()}.`,
     save: (v) => {
       if (!v.trim()) { G.s.name = 'Farmer'; save(); render(true); return { r: 'ok' }; }
       const r = setName(v);
@@ -165,13 +167,13 @@ function nameButton(small = false) {
   });
   return b;
 }
-// Report a name that got past the filter: it's hidden on this phone at once (Stage 2 also sends it to us)
+// Report a name that got past the filter: it's hidden on this phone at once (Stage 2 will also send it to us)
 function reportMenu(m) {
   const who = el('div', ''), pn = m.pet && m.pet.name ? m.pet.name : '';
   who.append(el('p', '', pn ? "Report this player's name and their pet's name?" : "Report this player's name?"));
   const n1 = el('p', 'who', ''); n1.textContent = memberName(m); n1.setAttribute('data-noi18n', ''); who.append(n1);
   if (pn) { const n2 = el('p', 'who', ''); n2.textContent = pn; n2.setAttribute('data-noi18n', ''); who.append(n2); }
-  choice(`<h3>${ico('flag')} Report a name</h3>${who.innerHTML}<p class="note">Report names that are unkind, rude or not right for players of every age. The names are hidden for you straight away, and we check every report.</p>`,
+  choice(`<h3>${ico('flag')} Report a name</h3>${who.innerHTML}<p class="note">Report names that are unkind, rude or not right for players of every age. The name is hidden on this phone straight away. Reports will be checked once online teams launch.</p>`,
     [{ text: 'Report', danger: true, onClick: () => { if (reportName(m)) { save(); toast('Thanks for the report. That name is hidden for you now.', 'flag'); render(true); } } },
       { text: 'Cancel', alt: true, cancel: true, onClick: () => {} }]);
 }
