@@ -626,3 +626,41 @@ body.minigame #rushad { display: none; }
 .btns .report .px { width: 12px; height: 12px; }
 .petrow.notyet canvas, .petrow.notyet .info { opacity: .7; }
 #petpanel .petrow canvas.pv { width: 40px; height: 36px; }
+
+/* ---- Harvest Fair, Heirloom Potatoes, guided Replant ---- */
+.guidepulse { animation: guidepulse 0.9s ease-in-out infinite; position: relative; z-index: 3; }
+@keyframes guidepulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 216, 74, .95); filter: brightness(1); } 50% { box-shadow: 0 0 0 6px rgba(255, 216, 74, 0); filter: brightness(1.35); } }
+@media (prefers-reduced-motion: reduce) { .guidepulse { animation: none; outline: 3px solid #ffd84a; } }
+.fairpane .row.task .ribbonpts { flex: none; min-width: 36px; text-align: center; font-family: var(--pixel); font-size: 13px; color: var(--ink); line-height: 1.1; }
+.fairpane .row.task .ribbonpts .px { width: 16px; height: 16px; }
+.fairpane .row.task.done { opacity: .75; }
+.fairpane .fairpass { margin-top: 6px; }
+.fairpane .fairpass.have { filter: none; }
+.fairpane .fairtiers { margin-top: 8px; }
+.fairtier { display: grid; grid-template-columns: 26px 1fr 1fr; gap: 4px; align-items: stretch; margin-bottom: 4px; }
+.fairtier.hdr { font-family: var(--pixel); font-size: 13px; color: var(--ink); text-align: center; position: sticky; top: -1px; background: var(--parch); z-index: 2; padding: 2px 0; }
+.fairtier .tn { display: grid; place-items: center; font-family: var(--pixel); font-size: 13px; color: var(--ink-dim); }
+.fairtier.next .tn { color: var(--ink); }
+.fcell { font: inherit; font-size: 11px; font-weight: 700; line-height: 1.15; text-align: left; padding: 5px 6px; min-height: 36px; background: var(--parch-l); color: var(--ink-dim); border: 0; clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--parch-dd); cursor: pointer; display: block; overflow-wrap: anywhere; }
+.fcell .px { width: 13px; height: 13px; vertical-align: -2px; margin-right: 2px; }
+.fcell.pass { background: #efe4ff; box-shadow: inset 0 0 0 2px #b79be8; }
+.fcell.can { color: var(--ink); background: #fff3c8; box-shadow: inset 0 0 0 2px var(--outline), inset 0 0 0 4px var(--gold); }
+.fcell.got { opacity: .6; }
+.fairlooks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 4px 0 6px; }
+.fairitem { display: grid; justify-items: center; gap: 2px; padding: 4px 0; background: var(--parch-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--parch-dd); }
+.fairitem small { font-size: 9px; color: var(--ink-dim); font-weight: 700; text-align: center; }
+.fairitem.got { box-shadow: inset 0 0 0 2px var(--gold); }
+.fairlook { width: 36px; height: 38px; display: grid; place-items: center; }
+.fairlook .px { width: 34px; height: 34px; }
+.fairlook canvas { width: 28px; height: 36px; image-rendering: pixelated; }
+.heirset { background: var(--parch-l); clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--parch-dd); padding: 6px 8px; margin: 6px 0; }
+.heirset.done { box-shadow: inset 0 0 0 2px var(--gold); }
+.heirhead b { font-family: var(--pixel); font-weight: 400; }
+.heirbonus { margin: 2px 0 4px; }
+.heirbonus .px { width: 12px; height: 12px; vertical-align: -2px; }
+.heirgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.heircell { display: grid; justify-items: center; gap: 1px; text-align: center; min-width: 0; }
+.heircell .px { width: 34px; height: 34px; }
+.heircell .hn { font-size: 10px; font-weight: 700; color: var(--ink-dim); line-height: 1.1; overflow-wrap: anywhere; }
+.heircell.got .hn { color: var(--ink); }
+.heircell small { font-size: 10px; color: var(--ink-dim); }

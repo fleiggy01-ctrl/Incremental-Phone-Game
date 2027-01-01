@@ -6,12 +6,12 @@
 //   collection MANUAL_ONLY, diagnostics off, ad tracking off.
 // - AdMob: non-personalised ads only (npa), Google's consent form where the law requires it, and an
 //   ad only ever plays after the player taps "Watch an ad".
-import { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId, productAvailable, isDaily, seasonWindow } from './data.js?v=79';
+import { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId, productAvailable, isDaily, seasonWindow, FAIR, fairSeason, fairOpen } from './data.js?v=80';
 import {
   G, grantProducts, ownsProduct, isUnlocked, creditCoinPurchase, firstDiscountAvailable, markFirstUsed,
-  adsLeftToday, creditAdReward, useAd, creditJar, syncLedger, jarReady, addBoost, extendRush, creditOfflineDouble, creditSkip,
-} from './state.js?v=79';
-import { isNative } from './native.js?v=79';
+  adsLeftToday, creditAdReward, useAd, creditJar, syncLedger, jarReady, addBoost, extendRush, creditOfflineDouble, creditSkip, creditPass, passOwned,
+} from './state.js?v=80';
+import { isNative } from './native.js?v=80';
 
 // RevenueCat public SDK key. "test_" keys use RevenueCat's Test Store (no real money).
 // Before release, replace with the Google Play key from RevenueCat (starts with "goog_").
@@ -82,7 +82,11 @@ function applyCustomerInfo(info) {
   const credited = [];
   for (const tx of txs) {
     const id = tx.productIdentifier;
-    if (COSMETIC_IDS.has(id)) owned.push(id);
+    if (id === FAIR.passId) {
+      // a Fair Pass belongs to the season it was bought in (its date), and is credited once per Google order
+      const at = Date.parse(tx.purchaseDate);
+      creditPass(fairSeason(Number.isFinite(at) ? at : shopNow()), tx.transactionIdentifier);
+    } else if (COSMETIC_IDS.has(id)) owned.push(id);
     else if (id === SHOP.jar.id) { const c = creditJar(tx.transactionIdentifier); if (c) credited.push(c); }
     else if (COIN_IDS.has(id)) {
       const coins = creditCoinPurchase(id, tx.transactionIdentifier);
@@ -137,6 +141,10 @@ export async function buy(productId) {
   const { Purchases } = P();
   if (!Purchases || !shop.available) return { ok: false, message: isNative ? 'The Shop is offline. Check your connection and reopen it.' : 'Purchases are available in the Android app.' };
   if (COSMETIC_IDS.has(productId) && ownsProduct(productId)) return { ok: true, owned: true };
+  if (productId === FAIR.passId) {
+    if (!fairOpen(shopNow())) return { ok: false, message: 'The Harvest Fair has not opened yet.' };
+    if (passOwned(fairSeason(shopNow()))) return { ok: true, owned: true };
+  }
   const cp = COSMETIC_PRODUCTS.find((p) => p.id === productId);
   if (cp && cp.grants.length === 1 && cp.grants[0].startsWith('pet:') && isUnlocked('pet', cp.grants[0].slice(4))) return { ok: true, owned: true };   // already owned another way (pack or earned)
   const product = shop.products.get(productId);
@@ -155,6 +163,10 @@ export async function buy(productId) {
     if (productId === SHOP.jar.id) {
       const txId = res.transaction && res.transaction.transactionIdentifier;
       if (txId) coins = creditJar(txId);
+    } else if (productId === FAIR.passId) {
+      // the season is the one the clock said when the player paid; the order id makes it safe to credit twice
+      const txId = res.transaction && res.transaction.transactionIdentifier;
+      if (txId) creditPass(fairSeason(shopNow()), txId);
     } else if (COIN_IDS.has(productId)) {
       // credit by Google's order id; if it is missing, the matching transaction in customerInfo credits it
       const txId = res.transaction && res.transaction.transactionIdentifier;

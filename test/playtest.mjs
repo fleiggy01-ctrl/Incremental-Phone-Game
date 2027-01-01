@@ -9,10 +9,15 @@ globalThis.Date = class extends RealDate {
   static now() { return simNow; }
 };
 
-const V = '?v=79';
+const V = '?v=80';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
+const F = await import('../js/fair.js' + V);
+const H = await import('../js/heirloom.js' + V);
 const { G } = S;
+// EXTRAS=0 plays as before the Harvest Fair (no daily gift, no Vole Patrol, no Fair claims): the same numbers as the old bots.
+const EXTRAS = process.env.EXTRAS !== '0';
+const START = Number(process.env.START || 10);   // January day the sim starts on (4 = a Monday, the first day of Fair season 1)
 
 const DAYS = Number(process.argv[2] || 14);
 const only = process.argv[3];
@@ -20,9 +25,13 @@ const only = process.argv[3];
 // sessions: [hour of day, minutes]; tapsPerSec; haulDelay (s to notice a full basket);
 // shop: 'random' | 'cheapest' | 'smart'; shopEvery (s between shop visits)
 const PROFILES = {
-  casual:   { sessions: [[8, 3], [13, 4], [20, 5]], tapsPerSec: 2, haulDelay: 3, shop: 'random', shopEvery: 45, skills: true, dailies: true },
+  // casual follows the guided first Replant (the game's popup, once a Replant clearly pays off), then the hints; casual-unguided never Replants (the old bot)
+  casual:   { sessions: [[8, 3], [13, 4], [20, 5]], tapsPerSec: 2, haulDelay: 3, shop: 'random', shopEvery: 45, skills: true, dailies: true, guided: true, replant: true },
+  'casual-unguided': { sessions: [[8, 3], [13, 4], [20, 5]], tapsPerSec: 2, haulDelay: 3, shop: 'random', shopEvery: 45, skills: true, dailies: true },
   regular:  { sessions: [[7, 10], [12, 15], [18, 10], [21, 20]], tapsPerSec: 3.5, haulDelay: 1.5, shop: 'cheapest', shopEvery: 20, skills: true, dailies: true },
   hardcore: { sessions: [[7, 30], [10, 3], [12, 20], [15, 3], [19, 90], [23, 3]], tapsPerSec: 6, haulDelay: 0.3, shop: 'smart', shopEvery: 5, skills: true, dailies: true, replant: true },
+  // regular never Replants (stalls at farm 24); regular-guided follows the guided first Replant and then the hints
+  'regular-guided': { sessions: [[7, 10], [12, 15], [18, 10], [21, 20]], tapsPerSec: 3.5, haulDelay: 1.5, shop: 'cheapest', shopEvery: 20, skills: true, dailies: true, guided: true, replant: true, heedsHints: true },
   'hardcore-no-replant': { sessions: [[7, 30], [10, 3], [12, 20], [15, 3], [19, 90], [23, 3]], tapsPerSec: 6, haulDelay: 0.3, shop: 'smart', shopEvery: 5, skills: true, dailies: true },
   'regular-reads-hints': { sessions: [[7, 10], [12, 15], [18, 10], [21, 20]], tapsPerSec: 3.5, haulDelay: 1.5, shop: 'cheapest', shopEvery: 20, skills: true, dailies: true, heedsHints: true, replant: true },
   'casual-reads-hints': { sessions: [[8, 3], [13, 4], [20, 5]], tapsPerSec: 2, haulDelay: 3, shop: 'cheapest', shopEvery: 45, skills: true, dailies: true, heedsHints: true, replant: true },
@@ -33,6 +42,8 @@ const PROFILES = {
   'idler-reads-hints': { sessions: [[8, 2], [20, 2]], tapsPerSec: 0.5, haulDelay: 10, shop: 'cheapest', shopEvery: 30, skills: true, dailies: false, heedsHints: true, replant: true },
 };
 
+// games of Vole Patrol a day (they give Fair Ribbons), and whether the bot buys the Fair Pass
+const MINIS = { casual: 1, 'casual-unguided': 1, 'casual-reads-hints': 1, regular: 3, 'regular-guided': 3, 'regular-reads-hints': 3, 'regular-pro': 3, 'regular-buys-boosts': 3, hardcore: 5, 'hardcore-no-replant': 5, idler: 0, 'idler-pro': 0, 'idler-reads-hints': 0 };
 const fmt = (n) => (n >= 1e6 ? n.toExponential(2) : Math.round(n).toLocaleString('en'));
 const unlockedLooks = () => D.UNLOCKS.filter((u) => G.s.total >= u.at).length;
 
@@ -95,12 +106,17 @@ function shopVisit(p, rnd) {
   return bought;
 }
 
+const session0 = (hour, p) => hour === p.sessions[0][0];
 function play(name, p) {
   let seed = 12345;
   const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
   Math.random = rnd;
-  simNow = new RealDate(2027, 0, 10, 0, 0, 0).getTime();
-  G.s = S.newState(); G.haul = null; G.iap.owned = []; S.recalc(); S.mapState(0);
+  simNow = new RealDate(2027, 0, START, 0, 0, 0).getTime();
+  G.s = S.newState(); G.haul = null; G.iap.owned = []; G.iap.passes = []; G.iap.credited = []; S.recalc(); S.mapState(0);
+  if (EXTRAS) G.s.look.pet = 'pet10';
+  const seasonPts = {}, heirDays = {}, tierDay = []; let guideAt = '';
+  const minis = p.minis ?? MINIS[name] ?? 0;
+  if (p.pass) S.creditPass(D.fairSeason(simNow), 'order-1');
   G.s.lastSeen = simNow;
   if (p.pro) S.grantProducts(['pro_farmer']);
   let boostsUsed = 0;
@@ -115,11 +131,15 @@ function play(name, p) {
     tapTry = 0; tapOk = 0; tapFail = {};
     if (day > 0) for (const t of G.s.daily.tasks) { const k = t.id; taskStat[k] = taskStat[k] || [0, 0]; taskStat[k][1]++; if (t.prog >= t.target) taskStat[k][0]++; }
     for (const [hour, mins] of p.sessions) {
-      const start = new RealDate(2027, 0, 10 + day, hour, 0, 0).getTime();
+      const start = new RealDate(2027, 0, START + day, hour, 0, 0).getTime();
       simNow = start;
       const off = S.applyOffline(simNow);
       if (off) offlineCash += off.cash;
       S.ensureDaily();
+      if (EXTRAS) {
+        F.ensureFair(simNow);
+        if (G.s.fair.season >= 1 && session0(hour, p)) { if (S.calReady()) S.claimCal(); for (let g = 0; g < minis; g++) S.awardPetXp('done', 900); }
+      }
       if (p.boosts && G.s.coins >= 15 && S.buyCoinBoost('market') && S.useCoinBoost('market', simNow)) boostsUsed++;
       let tapAcc = 0, fullFor = 0, shopT = 0, lastBuyT = 0;
       for (let t = 0; t < mins * 60; t += dt) {
@@ -142,13 +162,15 @@ function play(name, p) {
           shopT = 0;
           // replant once progress stalls (10 min with nothing bought, or the game's "Stuck on this farm?" tip
           // after 20 min on one farm) and it adds at least half the seeds owned
-          if (p.replant && S.replantReady() && (t - lastBuyT >= 600 || farmT >= 1200) && S.seedsFor(G.s.runTotal) >= Math.max(1, G.s.seeds / 2)) {
+          if (p.guided && S.guideDue()) { G.s.guide.step = 9; const got = S.replant(); replants.push(`day ${day + 1}: +${got} (farm ${bestRun}, guided)`); guideAt = `day ${day + 1}, farm ${bestRun}, +${got} seeds`; bestRun = 0; lastBuyT = t; }
+          else if (p.replant && (!p.guided || replants.length > 0) && S.replantReady() && (t - lastBuyT >= 600 || farmT >= 1200) && S.seedsFor(G.s.runTotal) >= Math.max(1, G.s.seeds / 2)) {
             const got = S.replant(); replants.push(`day ${day + 1}: +${got} (farm ${bestRun})`); bestRun = 0; lastBuyT = t;
           }
           bestRun = Math.max(bestRun, G.s.unlockedMax + 1);
           if (shopVisit(p, rnd) > 0) { lastBuyT = t; stall = 0; }
           else { stall = t - lastBuyT; if (stall > maxStall) { maxStall = stall; stallAt = `day ${day + 1}, ${hour}:00 session, farm ${G.s.unlockedMax + 1}`; } }
         }
+        if (EXTRAS && t % 60 < dt) { const fi = F.fairInfo(simNow); if (fi.open) { seasonPts[fi.season] = Math.max(seasonPts[fi.season] || 0, fi.tier); if (process.env.NOCLAIM !== '1') F.claimAll(simNow); } }
         if (p.dailies) G.s.daily.tasks.forEach((_, i) => { const r = S.claimDaily(i); if (r) coinsDaily += r; });
         played += dt;
         if ((G.s.tools.pitchfork || 0) > 0) mark('first tool', played);
@@ -160,6 +182,9 @@ function play(name, p) {
       G.s.lastSeen = simNow;
     }
     
+    if (process.env.DBG) console.log('day', day + 1, 'finds', G.s.heir.found, 'today', G.s.heir.today, G.s.heir.day, 'uniq', H.heirCount(), 'replants', G.s.replants, 'farm', G.s.unlockedMax + 1);
+    if (EXTRAS) tierDay.push(F.fairInfo(simNow).tier);
+    { const hc = H.heirCount(); if (hc >= 12 && !heirDays.half) heirDays.half = day + 1; if (hc >= 24 && !heirDays.all) heirDays.all = day + 1; }
     daily.push({ tapPct: tapTry ? Math.round(100 * tapOk / tapTry) : 0, fails: JSON.stringify(tapFail), day: day + 1, map: G.s.unlockedMax + 1, total: G.s.total, looks: unlockedLooks(), coins: G.s.coins, skills: Object.values(G.s.skills).reduce((a, b) => a + b, 0), played: played / 60 });
   }
   const hrs = (s) => (s < 3600 ? `${(s / 60).toFixed(1)} min` : `${(s / 3600).toFixed(1)} h`) + ' played';
@@ -178,6 +203,7 @@ function play(name, p) {
   console.log('  daily challenges done/offered: ' + Object.entries(taskStat).map(([k, [a, b]]) => `${k} ${a}/${b}`).join(', '));
   if (replants.length) console.log(`  replants (${replants.length}): ${replants.join(', ')}; seeds ${fmt(G.s.seeds)}, best farm ever ${Math.max(G.s.bestMap, G.s.unlockedMax) + 1}`);
   console.log(`  Skill Coins: ${coinsDug} from digging, ${coinsDaily} from dailies. Longest wait with nothing to buy: ${(maxStall / 60).toFixed(1)} min (${stallAt}). Offline cash: $${fmt(offlineCash)}`);
+  if (EXTRAS) console.log(`  Fair: tier on day 7/14/21/28 ${[7, 14, 21, 28].map((d) => tierDay[d - 1] ?? '-').join('/')}; best tier per season ${Object.entries(seasonPts).map(([k, v]) => `S${k}:${v}`).join(' ')}; free coins claimed ${G.s.fair.claimedFree.length} tiers now; heirlooms ${H.heirCount()}/24 (${G.s.heir.found} finds; half on day ${heirDays.half || '-'}, all on day ${heirDays.all || '-'}); Ribbons by source ${JSON.stringify(Object.fromEntries(Object.entries(F.fairStats).filter(([k]) => !k.startsWith('n:')).map(([k, v]) => [k, Math.round(v)])))}; counted per week ${JSON.stringify(Object.fromEntries(Object.entries(F.fairStats).filter(([k]) => k.startsWith('n:')).map(([k, v]) => [k.slice(2), +(v / Math.max(1, DAYS / 7)).toPrecision(2)])))}; sets ${D.HEIRLOOM_SETS.filter((_, i) => H.heirSetDone(i)).length}/6${guideAt ? `; guided Replant: ${guideAt}` : ''}`);
   return { name, ev, daily, maxStall };
 }
 

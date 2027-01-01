@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=79';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=80';
 
 export const GAME = {
   name: 'Spudillion',
@@ -56,6 +56,11 @@ export const WHATS_NEW = [
     ['star', 'Four legendary pets to earn late in the game, or find in the Shop.'],
     ['commune', 'Pick the name other players see, name your pet, and report unkind names.'],
     ['skills', 'Three new Legend skills in the Skill Tree.'],
+  ] },
+  { build: 80, items: [
+    ['ribbon', 'The Harvest Fair: a theme and tasks every week, and a season track with a reward on every tier. Find it in the Daily tab.'],
+    ['potato', 'Heirloom Potatoes: rare old varieties turn up while you dig, from farm 20. See them in the Maps tab.'],
+    ['star', 'New: a guided first Replant, and season looks for your farmer and farm.'],
   ] },
 ];
 export const MILESTONES = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 600, 700, 800, 900, 1000, 1250, 1500, 1750, 2000, 2500, 3000];
@@ -285,6 +290,8 @@ export const unlockAt = (slot, val) => {
   return FREE.has(k) ? 0 : UNLOCK_AT.get(k) ?? Infinity;
 };
 export function unlockName(key) {
+  const fl = FAIR_LOOK_BY_KEY.get(key);   // a Harvest Fair look
+  if (fl) return fl.name;
   const [slot, v] = key.split(':');
   const cap = (s) => s[0].toUpperCase() + s.slice(1);
   switch (slot) {
@@ -689,3 +696,176 @@ export const farmEnd = (w) => weekStart(w) + CO.playDays * 86400e3;
 // build up day by day (share of the week by the end of day 0..7). From test/commune-sim.mjs.
 export const CO_PROFILES = { idle: 4.7e16, casual: 1.0e23, regular: 2.94e23, hardcore: 6.97e23 };   // a week's 6 farming days on the Commune farm (test/commune-sim.mjs, 2 Jan)
 export const CO_CURVE = [0, 0.04, 0.13, 0.28, 0.48, 0.73, 1];   // share of the week by the end of farming day 0..6
+
+// ============================================================================================
+// Harvest Fair (weekly themes, a 4-week season track, the Fair Pass), Heirloom Potatoes and the
+// guided first Replant (6 Jan). Every number here can be tuned; test/fair-test.mjs and the
+// playtests (test/playtest.mjs) show what a change does.
+// ============================================================================================
+
+// What the commune's made-up members (commune.js) pick from: the looks as they were before the Fair
+// added its seasonal colours, hats, scarves and themes (so groups made from a seed stay the same).
+export const LOOK_BASE = Object.fromEntries(Object.entries(LOOK_OPTS).map(([k, v]) => [k, v.slice()]));
+
+// ---- The Fair ----
+// A season is 4 weeks (Monday 00:00 AEST). Season 1 is the 4 weeks from the first Monday on or after
+// 4 Jan 2027 (that Monday is 4 Jan). The season number comes from the week number, so no server is needed.
+export const FAIR = {
+  name: 'Harvest Fair', points: 'Ribbons', passName: 'Fair Pass',
+  passId: 'fair_pass', price: 'A$4.99',
+  weeks: 4, tiers: 30, tierPts: 140,
+  firstWeek: weekOf(aestMidnight(2027, 1, 4)),
+  // Ribbons: a daily challenge claimed, the daily gift, a Vole Patrol game (the 5 a day that give XP), each
+  // weekly task, and a few for active play (per minute of play, up to `minuteCap` a day). Rewarded ads give none.
+  pts: { daily: 12, gift: 30, mini: 6, minute: 2, minuteCap: 100 },
+  cycle: 13,                  // season sets in a year: the set is (season - 1) % 13
+};
+export const fairSeason = (now = Date.now()) => Math.max(1, Math.floor((weekOf(now) - FAIR.firstWeek) / FAIR.weeks) + 1);
+export const fairSeasonStart = (season) => weekStart(FAIR.firstWeek + (season - 1) * FAIR.weeks);
+export const fairSeasonEnd = (season) => fairSeasonStart(season + 1);
+export const fairWeekIndex = (now = Date.now()) => Math.min(FAIR.weeks - 1, Math.max(0, (weekOf(now) - FAIR.firstWeek) % FAIR.weeks));
+// (the Fair opens with season 1; before that nothing earns Ribbons and the pass can't be bought)
+export const fairOpen = (now = Date.now()) => now >= fairSeasonStart(1);
+export const fairTier = (points) => Math.min(FAIR.tiers, Math.max(0, Math.floor(points / FAIR.tierPts)));
+
+// Weekly themes, 10 in a rotation (week number mod 10). Each has 3 tasks made of things the game already counts:
+// id is the counter (taps, crit, coin, pick, buy, tool, golden, mini, daily), n the goal (a number, or a
+// function of the farm the player is on for potato counts), pts the Ribbons it pays.
+// (counters: taps, crit, coin, buy, pick, tool, golden, mini, daily)
+const potatoGoal = (share) => (lv) => Math.max(40, Math.round(mapTarget(lv) * share));
+export const FAIR_TEXT = {
+  taps: (n) => `Dig ${fmt(n)} times by hand`, crit: (n) => `Land ${fmt(n)} lucky digs`, coin: (n) => `Find ${fmt(n)} hidden Skill Coins while digging`,
+  buy: (n) => `Buy ${fmt(n)} upgrades or tools`, pick: (n) => `Pick ${fmt(n)} potatoes`,
+  tool: (n) => `Dig ${fmt(n)} potatoes with tools`, golden: (n) => `Catch ${fmt(n)} golden potatoes`, mini: (n) => `Finish ${n} Vole Patrol games`,
+  daily: (n) => `Claim ${n} daily challenges`,
+};
+// Goals were sized with the playtest bots (test/playtest.mjs): the "regular" player can finish the first kind in most weeks, and only a
+// hardcore player finishes the big ones, so a casual player earns their Ribbons from the daily things and a steady tier track.
+// (Digs, lucky digs and buys count far more for a bot than for a person; with no data collected, these are the first thing to tune.)
+export const FAIR_THEMES = [
+  { id: 'tool', name: 'Tool Week', tasks: [{ id: 'tool', n: potatoGoal(0.8), pts: 200 }, { id: 'buy', n: 3000, pts: 150 }, { id: 'crit', n: 100000, pts: 250 }] },
+  { id: 'golden', name: 'Golden Week', tasks: [{ id: 'golden', n: 150, pts: 250 }, { id: 'crit', n: 100000, pts: 200 }, { id: 'coin', n: 2000, pts: 250 }] },
+  { id: 'pet', name: 'Pet Week', tasks: [{ id: 'mini', n: 30, pts: 250 }, { id: 'daily', n: 21, pts: 150 }, { id: 'taps', n: 150000, pts: 250 }] },
+  { id: 'dig', name: 'Digging Week', tasks: [{ id: 'taps', n: 60000, pts: 200 }, { id: 'crit', n: 100000, pts: 250 }, { id: 'pick', n: potatoGoal(1), pts: 150 }] },
+  { id: 'basket', name: 'Basket Week', tasks: [{ id: 'pick', n: potatoGoal(1), pts: 200 }, { id: 'buy', n: 3000, pts: 200 }, { id: 'taps', n: 150000, pts: 250 }] },
+  { id: 'treasure', name: 'Treasure Week', tasks: [{ id: 'coin', n: 2000, pts: 250 }, { id: 'golden', n: 150, pts: 250 }, { id: 'taps', n: 60000, pts: 150 }] },
+  { id: 'market', name: 'Market Week', tasks: [{ id: 'buy', n: 3000, pts: 200 }, { id: 'daily', n: 21, pts: 150 }, { id: 'mini', n: 30, pts: 200 }] },
+  { id: 'lucky', name: 'Lucky Week', tasks: [{ id: 'crit', n: 100000, pts: 250 }, { id: 'coin', n: 2000, pts: 250 }, { id: 'golden', n: 150, pts: 200 }] },
+  { id: 'daily', name: 'Farmer Week', tasks: [{ id: 'daily', n: 21, pts: 250 }, { id: 'mini', n: 30, pts: 200 }, { id: 'pick', n: potatoGoal(2), pts: 150 }] },
+  { id: 'toolshed', name: 'Toolshed Week', tasks: [{ id: 'tool', n: potatoGoal(0.8), pts: 250 }, { id: 'buy', n: 3000, pts: 150 }, { id: 'pick', n: potatoGoal(2), pts: 150 }] },
+];
+export const fairTheme = (week) => FAIR_THEMES[((week % FAIR_THEMES.length) + FAIR_THEMES.length) % FAIR_THEMES.length];
+
+// The 13 season sets. Each gives 2 free cosmetics (hair colour at tier 15, clothing dye at tier 30) and 3 for the
+// pass (hat at tier 10, scarf at tier 20, farm theme at tier 30). All of them are colour and pattern variants of art
+// the game already has: the hat is a beanie, cap or bandana with its own colours and pattern (sprites.js), the scarf
+// is the scarf, and the farm theme mixes decorations and weather other themes already use (themes.js).
+const FAIR_SETS = [
+  { name: 'Sunny Fair', main: '#ffc83a', trim: '#ff8a2a', hat: 'beanie', pattern: 'stripes', hair: '#ffdc5a', theme: { items: [['sunflower', 16, 4], ['daisy', 14, 2]], flyers: [['butterfly', 4]], tint: 'rgba(255,200,90,0.09)' } },
+  { name: 'Berry Fair', main: '#b0305a', trim: '#f07aa0', hat: 'cap', pattern: 'dots', hair: '#c84a7a', theme: { items: [['bloom', 24, 2], ['tulip', 12, 2], ['gumdrop', 6, 2]], sky: { petals: 16, petalCol: ['#f07aa0', '#ffc0d8'] }, tint: 'rgba(200,60,120,0.07)' } },
+  { name: 'Honey Fair', main: '#e8a81a', trim: '#7a4a10', hat: 'bandana', pattern: 'check', hair: '#f0b830', theme: { items: [['hive', 4, 5], ['honeypot', 4, 3], ['wildflower', 22, 2]], flyers: [['bee', 7]], tint: 'rgba(255,190,60,0.08)' } },
+  { name: 'Maple Fair', main: '#c8501e', trim: '#f0b040', hat: 'beanie', pattern: 'stripes', hair: '#d8602a', theme: { items: [['bale', 4, 6], ['gourd', 8, 3], ['applecrate', 3, 4]], sky: { leaves: 30 }, tint: 'rgba(255,130,40,0.08)' } },
+  { name: 'Mist Fair', main: '#8aa8c0', trim: '#e8f0f8', hat: 'cap', pattern: 'dots', hair: '#a8c0d8', theme: { items: [['puddle', 8, 5], ['fern', 10, 3], ['glowshroom', 6, 2]], sky: { rain: 24 }, tint: 'rgba(110,140,170,0.16)' } },
+  { name: 'Lantern Fair', main: '#d83a3a', trim: '#ffd84a', hat: 'bandana', pattern: 'check', hair: '#e85a4a', theme: { items: [['lantern', 7, 4], ['goldcoin', 10, 2], ['plumtree', 2, 7]], flyers: [['skylantern', 4]], tint: 'rgba(255,60,40,0.06)' } },
+  { name: 'Starlight Fair', main: '#2a2a7a', trim: '#ffe07a', hat: 'beanie', pattern: 'dots', hair: '#4a4ab0', theme: { items: [['moon', 1, 8, 'sky'], ['glowshroom', 8, 2], ['lantern', 3, 4]], sky: { stars: 36, fireflies: 10 }, tint: 'rgba(20,20,80,0.28)' } },
+  { name: 'Pumpkin Fair', main: '#e87a1a', trim: '#3a2a1a', hat: 'cap', pattern: 'stripes', hair: '#f08a2a', theme: { items: [['pumpkin', 10, 5], ['gourd', 6, 3], ['bale', 3, 6]], tint: 'rgba(255,120,30,0.09)' } },
+  { name: 'Frost Fair', main: '#7ac0e8', trim: '#ffffff', hat: 'beanie', pattern: 'dots', hair: '#9ad0f0', theme: { items: [['snow', 20, 4], ['pine', 2, 9, 'top'], ['candle', 4, 2]], sky: { flakes: 34 }, tint: 'rgba(120,180,240,0.10)' } },
+  { name: 'Candy Fair', main: '#ff7ab8', trim: '#7ae0e8', hat: 'bandana', pattern: 'stripes', hair: '#ff8ac8', theme: { items: [['lollipop', 6, 3], ['candycane', 6, 3], ['gumdrop', 10, 2], ['cupcake', 3, 3]], tint: 'rgba(255,120,200,0.07)' } },
+  { name: 'Meadow Fair', main: '#4aa04a', trim: '#f0e060', hat: 'cap', pattern: 'check', hair: '#5ab85a', theme: { items: [['tallgrass', 14, 3], ['daisy', 16, 2], ['wildflower', 14, 2]], flyers: [['butterfly', 5]], tint: 'rgba(120,220,90,0.06)' } },
+  { name: 'Ember Fair', main: '#c83a1a', trim: '#ffb030', hat: 'beanie', pattern: 'dots', hair: '#e04a22', theme: { items: [['torch', 5, 3], ['lantern', 4, 4], ['candle', 6, 2]], sky: { fireflies: 22 }, tint: 'rgba(255,90,30,0.12)' } },
+  { name: 'Lilac Fair', main: '#9a6ad8', trim: '#f0d0ff', hat: 'cap', pattern: 'stripes', hair: '#b08ae8', theme: { items: [['bloom', 18, 2], ['glowshroom', 8, 2], ['tulip', 10, 2]], sky: { petals: 22, petalCol: ['#c8a0f0', '#f0d0ff'] }, tint: 'rgba(150,90,220,0.09)' } },
+].map((s, i) => ({ ...s, i, id: String(i + 1).padStart(2, '0') }));
+export const fairSet = (season) => FAIR_SETS[(((season - 1) % FAIR.cycle) + FAIR.cycle) % FAIR.cycle];
+export const FAIR_SET_LIST = FAIR_SETS;
+
+// Look values the sets add. Every list only ever gets added to (saves store the index or the name).
+// (a hair colour and a clothing dye are colours; a hat, scarf and farm theme are named looks)
+export const FAIR_LOOKS = [];       // { id, set, kind, slot, val, name }
+export const FAIR_HAT = {};         // hat value -> { base, main, trim, pattern }
+export const FAIR_SCARF = {};       // extra value -> { main, trim }
+export const FAIR_THEME_DEFS = {};  // theme value -> a themes.js definition
+export const FAIR_LOOK_BY_KEY = new Map();   // look key ('hat:fhat03') -> entry
+const FAIR_KINDS = { hair: 'hair colour', dye: 'clothing dye', hat: 'hat', scarf: 'scarf', theme: 'farm' };
+for (const s of FAIR_SETS) {
+  const add = (kind, slot, val) => {
+    const e = { id: `${s.id}:${kind}`, set: s.i, kind, slot, val, key: lookKey(slot, val), name: kind === 'theme' ? `${s.name} farm` : `${s.name} ${FAIR_KINDS[kind]}` };
+    FAIR_LOOKS.push(e); FAIR_LOOK_BY_KEY.set(e.key, e);
+  };
+  LOOK_OPTS.hairColor.push(s.hair); HAIR_NAMES.push(s.name); add('hair', 'hairColor', LOOK_OPTS.hairColor.length - 1);
+  LOOK_OPTS.shirt.push(s.main); DYE_NAMES.push(s.name); add('dye', 'shirt', LOOK_OPTS.shirt.length - 1);   // (shirt, overalls and hat colour share one list of dyes)
+  LOOK_OPTS.hat.push(`fhat${s.id}`); FAIR_HAT[`fhat${s.id}`] = { base: s.hat, main: s.main, trim: s.trim, pattern: s.pattern }; add('hat', 'hat', `fhat${s.id}`);
+  LOOK_OPTS.extra.push(`fscarf${s.id}`); FAIR_SCARF[`fscarf${s.id}`] = { main: s.main, trim: s.trim }; add('scarf', 'extra', `fscarf${s.id}`);
+  LOOK_OPTS.theme.push(`fair${s.id}`); FAIR_THEME_DEFS[`fair${s.id}`] = s.theme; add('theme', 'theme', `fair${s.id}`);
+}
+export const fairLookFor = (season, kind) => FAIR_LOOKS.find((e) => e.set === fairSet(season).i && e.kind === kind);
+
+// Rewards. k: coins | cash (minutes of income) | boost (hours of cash x2) | rush (a Golden Rush) | market (a Market Rush
+// to use later) | warp (a Time Warp to use later) | petxp (XP for the worn pet; it doesn't use up the 5 games a day) | look.
+const F = (k, n) => ({ k, n });
+export const FAIR_FREE = [
+  F('cash', 10), F('coins', 5), F('petxp', 60), F('boost', 2), F('coins', 5), F('rush'), F('cash', 20), F('coins', 5), F('petxp', 100), F('market'),
+  F('coins', 5), F('boost', 2), F('cash', 30), F('coins', 5), { k: 'look', kind: 'hair' }, F('petxp', 120), F('coins', 5), F('rush'), F('cash', 45), F('warp'),
+  F('coins', 5), F('petxp', 150), F('boost', 2), F('coins', 5), F('cash', 60), F('market'), F('coins', 5), F('petxp', 200), F('coins', 5), { k: 'look', kind: 'dye' },
+];
+// the pass: 5 Skill Coins on every tier (3 times the free track's 50), and a hat, a scarf and a farm theme on tiers 10, 20 and 30
+export const FAIR_PAID_COINS = 5;
+export const FAIR_PAID_LOOKS = { 10: 'hat', 20: 'scarf', 30: 'theme' };
+export const fairPaidReward = (tier) => [F('coins', FAIR_PAID_COINS), ...(FAIR_PAID_LOOKS[tier] ? [{ k: 'look', kind: FAIR_PAID_LOOKS[tier] }] : [])];
+export const fairFreeReward = (tier) => [FAIR_FREE[tier - 1]];
+
+// ---- Heirloom Potatoes ----
+// Rare finds while digging (by hand and by tools) from the first Replant or farm 20, whichever comes first. 24 in 6 sets
+// of 4, real potato varieties. Each adds `per` to the value of every potato; a finished set adds its own bonus.
+// Finds: a dig (hand) or a second of tools digging rolls `hand` / `tool`; at most `perDay` finds a day (AEST day of the phone), so
+// a long session does not finish the collection. A find is a new one with chance `fresh`, else any of the 24 (so a duplicate
+// can come up: this is what makes the last ones take a while).
+// A duplicate pays Seed Potatoes (`dupeSeeds` of the player's Seed Potatoes, at least 1), or coins before the first Replant.
+export const HEIR = {
+  fromFarm: 20, per: 0.02, hand: 1 / 27000, tool: 1 / 9500, perDay: 1, fresh: 0.27, dupeSeeds: 0.01, dupeCoins: 3,
+};
+// col: [skin, shade, light, mark]; shape: round | long | finger; mark: none | eyes | speckle | stripe
+export const HEIRLOOM_SETS = [
+  { id: 'purple', name: 'Purple Patch', bonus: { tools: 0.1 }, desc: 'Tools dig 10% more' },
+  { id: 'rosy', name: 'Rosy Reds', bonus: { hand: 0.1 }, desc: 'Hand digging finds 10% more' },
+  { id: 'butter', name: 'Butter Yellows', bonus: { value: 0.1 }, desc: 'Potatoes sell for 10% more' },
+  { id: 'baker', name: 'Good Bakers', bonus: { basket: 0.1 }, desc: 'Baskets hold 10% more' },
+  { id: 'finger', name: 'Fingerlings', bonus: { luck: 0.02 }, desc: 'Lucky digs come up 2% more often' },
+  { id: 'old', name: 'Old Timers', bonus: { hand: 0.05, tools: 0.05, value: 0.05, basket: 0.05 }, desc: 'Hand digs, tools, value and baskets +5%' },
+];
+export const HEIRLOOMS = [
+  ['Purple Majesty', 0, ['#5a2a80', '#3a1a58', '#8a5ab0', '#2a0f40'], 'round', 'eyes'],
+  ['Blue Congo', 0, ['#2a3a90', '#1a2468', '#5a6ac0', '#10184a'], 'long', 'speckle'],
+  ['Vitelotte', 0, ['#3a1a50', '#260f38', '#6a4a88', '#a070c0'], 'long', 'stripe'],
+  ['Purple Peruvian', 0, ['#6a3a90', '#482868', '#9a6ac0', '#d0a0f0'], 'finger', 'none'],
+  ['Pink Fir Apple', 1, ['#e8a0a0', '#b87070', '#f8d0c8', '#a85050'], 'finger', 'eyes'],
+  ['Desiree', 1, ['#d05a5a', '#a03a3a', '#f09090', '#f0d890'], 'round', 'eyes'],
+  ['Red Duke of York', 1, ['#b82a2a', '#8a1a1a', '#e06060', '#f0d0a0'], 'long', 'none'],
+  ['Red Pontiac', 1, ['#c03a4a', '#902030', '#e87080', '#701020'], 'round', 'speckle'],
+  ['Yukon Gold', 2, ['#e8c860', '#b89a38', '#f8e8a0', '#8a6a20'], 'round', 'eyes'],
+  ['Yellow Finn', 2, ['#f0d070', '#c0a040', '#fff0b0', '#a08030'], 'long', 'none'],
+  ['Bintje', 2, ['#e0c060', '#b09a40', '#f4e090', '#c8a030'], 'long', 'speckle'],
+  ['Charlotte', 2, ['#ecd480', '#c0a858', '#fcf0b8', '#d0b040'], 'finger', 'none'],
+  ['Russet Burbank', 3, ['#b08050', '#80582e', '#d0a878', '#5a3a1a'], 'long', 'speckle'],
+  ['King Edward', 3, ['#e0c0a8', '#b89078', '#f8e4d0', '#d07070'], 'round', 'stripe'],
+  ['Maris Piper', 3, ['#d0b070', '#a08848', '#ecd498', '#7a5a28'], 'round', 'none'],
+  ["Kerr's Pink", 3, ['#d88080', '#a85858', '#f0b0a8', '#8a3a3a'], 'round', 'speckle'],
+  ['La Ratte', 4, ['#d8b060', '#a88438', '#f0d090', '#806020'], 'finger', 'speckle'],
+  ['Russian Banana', 4, ['#e0c070', '#b09440', '#f8e4a0', '#90702a'], 'finger', 'stripe'],
+  ['Rose Finn Apple', 4, ['#e09080', '#b06050', '#f8c0b0', '#903a30'], 'finger', 'eyes'],
+  ['Ozette', 4, ['#d0a870', '#a07c48', '#ecd098', '#704a20'], 'finger', 'none'],
+  ['Irish Cobbler', 5, ['#c8a070', '#987048', '#e4c898', '#684020'], 'round', 'eyes'],
+  ['Green Mountain', 5, ['#b89868', '#887040', '#d8c090', '#584020'], 'round', 'speckle'],
+  ['Early Rose', 5, ['#c86060', '#983838', '#e89898', '#701818'], 'long', 'stripe'],
+  ['Katahdin', 5, ['#d8c090', '#a89058', '#f4e4b8', '#806838'], 'long', 'none'],
+].map(([name, set, col, shape, mark], i) => ({ id: `h${String(i + 1).padStart(2, '0')}`, i, name, set, col, shape, mark }));
+export const HEIR_BY_ID = new Map(HEIRLOOMS.map((h) => [h.id, h]));
+export const heirloomsOf = (set) => HEIRLOOMS.filter((h) => h.set === set);
+
+// ---- Guided first Replant (Spudillion) ----
+// For a player who has never Replanted, once they are on farm `fromMap` + 1 or later and a Replant would give at least
+// `minSeeds` Seed Potatoes (each seed is +10%, so 1000 seeds make everything x101; in the playtests a first Replant at 40 or 300
+// seeds left casual players behind those who kept going, and from about 1000 it paid off): one friendly popup, then the Maps tab and
+// the Replant button pulse for `pulseMin` minutes, then a tip after the Replant. It shows once and can be skipped.
+export const GUIDE = { fromMap: 14, minSeeds: 1000, pulseMin: 6 };
+// The Fair Pass is a consumable product like a coin pack (credited once per Google order, for one season)
+ALL_PRODUCT_IDS.push(FAIR.passId);

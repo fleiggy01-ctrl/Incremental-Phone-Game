@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=79';
-import { rng } from './util.js?v=79';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS, FAIR_HAT, FAIR_SCARF } from './data.js?v=80';
+import { rng } from './util.js?v=80';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -87,6 +87,24 @@ const lum = (hex) => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n 
 // Hats with an open top or a low band: a bun or mohawk still shows above them.
 const LOW_HATS = new Set(['cap', 'bandana', 'flowercrown', 'crown', 'straw', 'goldstraw', 'sunhat', 'earmuffs', 'fairyband', 'visor', 'captain']);
 
+// Harvest Fair hats: the beanie, cap or bandana drawn in the season's colours, then its pattern laid over every pixel
+// of the hat colour (stripes, dots or checks in the trim colour). No new drawing, only colour.
+const rgbOf = (col) => (col.startsWith('#') ? [parseInt(col.slice(1, 3), 16), parseInt(col.slice(3, 5), 16), parseInt(col.slice(5, 7), 16)] : col.match(/\d+/g).slice(0, 3).map(Number));
+const PATTERNS = { stripes: (x) => x % 3 === 0, dots: (x, y) => x % 3 === 1 && y % 2 === 0, check: (x, y) => (x + y) % 2 === 0 };
+function patternHat(c, hv) {
+  const img = c.getImageData(0, 0, BUF_W, PAD_Y + 6), d = img.data;
+  const M = rgbOf(hv.main), MD = rgbOf(shade(hv.main, -0.25)), T = rgbOf(hv.trim), TD = rgbOf(shade(hv.trim, -0.25));
+  const same = (i, q) => d[i] === q[0] && d[i + 1] === q[1] && d[i + 2] === q[2];
+  const on = PATTERNS[hv.pattern] || PATTERNS.stripes;
+  for (let y = 0; y < PAD_Y + 6; y++) for (let x = 0; x < BUF_W; x++) {
+    const i = (y * BUF_W + x) * 4;
+    if (!d[i + 3]) continue;
+    const isM = same(i, M), isD = !isM && same(i, MD);
+    if ((isM || isD) && on(x - PAD_X, y - PAD_Y)) { const q = isM ? T : TD; d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; }
+  }
+  c.putImageData(img, 0, 0);
+}
+
 function buildPlayer(look, frame, carry) {
   const cv = document.createElement('canvas');
   cv.width = BUF_W; cv.height = BUF_H;
@@ -97,11 +115,12 @@ function buildPlayer(look, frame, carry) {
   const hair = O.hairColor[look.hairColor], hairD = shade(hair, -0.3), hairL = shade(hair, 0.25);
   const shirt = O.shirt[look.shirt], shirtD = shade(shirt, -0.25);
   const ov = O.overalls[look.overalls], ovD = shade(ov, -0.25);
-  const acc = O.hatColor[look.hatColor], accD = shade(acc, -0.25);
+  const hv = look.noHat ? null : FAIR_HAT[look.hat], sv = FAIR_SCARF[look.extra];   // a Harvest Fair hat or scarf
+  const acc = hv ? hv.main : O.hatColor[look.hatColor], accD = shade(acc, -0.25);
   const eye = '#2a1a12';
   const outfit = look.outfit && look.outfit !== 'none' ? look.outfit : null;
   // noHat: preview the hair with nothing on the head (no hat and no outfit helmet)
-  const hat = look.noHat ? 'none' : outfit ? 'outfit' : look.hat, hs = look.hair;
+  const hat = look.noHat ? 'none' : outfit ? 'outfit' : hv ? hv.base : look.hat, hs = look.hair;
   const tx = fem ? 5 : 4, tw = fem ? 6 : 8, ax = fem ? [3, 11] : [2, 12];
   const legs = [[4, frame === 1 ? 1 : 0], [9, frame === 3 ? 1 : 0]];
 
@@ -211,6 +230,7 @@ function buildPlayer(look, frame, carry) {
   }
   if (look.extra === 'shades') { R('#111', 4, 7, 3, 2); R('#111', 9, 7, 3, 2); R('#111', 7, 7, 2, 1); R('#5a6a8a', 4, 7, 1, 1); R('#5a6a8a', 9, 7, 1, 1); }
   if (look.extra === 'scarf') { R(acc, 4, 11, 8, 2); R(accD, 4, 12, 8, 1); R(acc, 10, 13, 2, 3); }
+  if (sv) { const sd = shade(sv.main, -0.25); R(sv.main, 4, 11, 8, 2); R(sd, 4, 12, 8, 1); R(sv.main, 10, 13, 2, 3); for (const x of [5, 7, 9, 11]) R(sv.trim, x - 1, 11, 1, 1); R(sv.trim, 10, 14, 2, 1); }
   if (look.extra === 'eyepatch') { R('#111', 3, 5, 10, 1); R('#111', 9, 6, 3, 3); R('#3a3a3a', 10, 7, 1, 1); }
   if (look.extra === 'bowtie' && !outfit) { R('#c83a3a', 5, 11, 2, 2); R('#c83a3a', 9, 11, 2, 2); R('#8a2028', 7, 11, 2, 2); R('#e86a6a', 5, 11, 1, 1); R('#e86a6a', 10, 11, 1, 1); }
   if (look.extra === 'flower') { R('#ff6a9a', 12, 4, 2, 2); R('#ff6a9a', 13, 3, 1, 1); R('#ffd84a', 12, 4, 1, 1); R('#3f9a3a', 12, 6, 1, 1); }
@@ -329,6 +349,7 @@ function buildPlayer(look, frame, carry) {
       R('#c8a020', 4, 2, 8, 1); R('#e03a3a', 7, 1, 2, 1); R('#3a8ae0', 5, 1, 1, 1); R('#3a8ae0', 10, 1, 1, 1); break;
     default: break;
   }
+  if (hv && hat === hv.base) patternHat(c, hv);
 
   if (mohawkTop) { const top = hat === 'straw' || hat === 'goldstraw' || hat === 'sunhat' ? -4 : hat === 'crown' ? -4 : -3; R(hair, 7, top, 2, 3); R(hairL, 7, top, 1, 1); }
 
