@@ -1,0 +1,10 @@
+# GitHub Pages (the web version of the game) builds this repo with Jekyll.
+# The iOS project has a link into node_modules that only exists after `npm install`, which made the Pages
+# build fail, so Jekyll skips the native app folders. They are not part of the website.
+exclude:
+  - ios
+  - android
+  - node_modules
+  - vendor
+  - Gemfile
+  - Gemfile.lock
