@@ -3,6 +3,7 @@
 These are things only the owner (fleiggy01-ctrl) can do. At the start of a session, briefly remind them of any items still open, and move items to "Done" when they confirm.
 
 ## Open
+- [ ] Harvest Fair (feature/fair-season): create the `fair_pass` consumable (A$4.99) in Play Console (the *Play products* Action does it) and import it in RevenueCat like a coin pack; copy the changed `privacy.html` into the website repo and merge; playtest the Fair on a phone (DEVICE-TEST.md) and check the task goals (`FAIR_THEMES` in js/data.js), which were sized from the bots, not from real players.
 - [x] RevenueCat account created (owner confirmed).
 - [ ] RevenueCat: after the Play Console app exists, connect it (Google Play service account credentials) and send Kiro the `goog_` public API key.
 - [x] Studio site merged in `fleiggy01-ctrl/Spudillion-Webpage`; Pages is on with custom domain bustedpluggerstudios.com.

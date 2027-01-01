@@ -114,3 +114,25 @@ Send Kiro anything that looks wrong, with the phone model.
 ## Pets stay (2 Jan)
 - [ ] The Brown dog unlocks when you reach farm 2, with a "New pet" message. Every unlocked pet is listed in the Pets menu under Your pets.
 - [ ] Pets stay unlocked for good, also after Reset all progress.
+
+## Harvest Fair and the Fair Pass (needs the Play test build and a licence-tester account; the first season opens Mon 4 Jan 2027)
+- [ ] Daily tab > Fair: the week's theme and 3 tasks, the tier bar, the pass card and the two rows of rewards all fit at 1x, 1.15x and 1.3x text size, in portrait and landscape.
+- [ ] Before Mon 4 Jan 2027 (or with the phone date earlier): the Fair says when the first season starts and the Store's pass button is greyed.
+- [ ] Finish a daily challenge, open the daily gift and play a Vole Patrol game: Ribbons go up by 12, 30 and 6. Watch a rewarded ad: no Ribbons.
+- [ ] A tier you reach has a gold tap target; tapping it gives the reward once. "Claim all" claims every free tier. The Daily tab shows a red dot while something can be claimed.
+- [ ] Shop > Coins > Fair Pass > Buy (A$4.99, test card): the pass is owned straight away, the pass row can be claimed for every tier already reached, and 5 Skill Coins arrive per tier. Reopen the game: still owned.
+- [ ] Clear the app's data, reopen and sign in again (or Settings > Restore purchases): the pass comes back for this season only, and is not credited twice (Skill Coins do not change).
+- [ ] Settings > Reset all progress: the Ribbons, earned season looks and the pass are still there; Heirloom Potatoes are gone. The Reset popup says so.
+- [ ] Me tab: a look earned in the Fair shows up (hair colour, clothing dye, hat, scarf, farm theme) and can be worn. Unearned season looks are not listed.
+- [ ] Change the phone date to the first Monday of the next season (AEST): on opening, one popup lists what was given automatically. Change the phone date back: the Fair does not go back.
+- [ ] Cloud save on two phones: claim a tier on phone A, open the game on phone B (older save): B keeps the higher Ribbons and both phones' claims.
+- [ ] No popup appears during a Vole Patrol game; messages about the Fair and heirlooms wait until it ends.
+
+## Heirloom Potatoes
+- [ ] Maps tab: the Heirloom Potatoes card (from farm 6) opens the collection: 6 sets of 4, found ones in colour with their name, the rest dark with ???.
+- [ ] From farm 20 (or after the first Replant) an heirloom turns up now and then while digging or with tools running (at most one a day): sparkle, a sound and a message. Keep digging all evening: no second one the same day.
+- [ ] A duplicate gives Seed Potatoes (3 Skill Coins before the first Replant). Completing a set shows a popup.
+
+## Guided first Replant (a save that has never Replanted, farm 15 or later, 1000+ seeds on offer)
+- [ ] One popup offers the Replant with the seed count. "Show me" pulses the Maps tab, then the Replant button. "Not now" never asks again.
+- [ ] After the first Replant a tip says the Seed Potatoes work by themselves.
