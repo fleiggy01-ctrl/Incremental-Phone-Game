@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=81';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=82';
 
 export const GAME = {
   name: 'Spudillion',
@@ -732,27 +732,28 @@ export const fairTier = (points) => Math.min(FAIR.tiers, Math.max(0, Math.floor(
 // id is the counter (taps, crit, coin, pick, buy, tool, golden, mini, daily), n the goal (a number, or a
 // function of the farm the player is on for potato counts), pts the Ribbons it pays.
 // (counters: taps, crit, coin, buy, pick, tool, golden, mini, daily)
-const potatoGoal = (share) => (lv) => Math.max(40, Math.round(mapTarget(lv) * share));
+const potatoGoal = (share) => (lv) => Math.max(20, Math.round(mapTarget(lv) * share));
 export const FAIR_TEXT = {
   taps: (n) => `Dig ${fmt(n)} times by hand`, crit: (n) => `Land ${fmt(n)} lucky digs`, coin: (n) => `Find ${fmt(n)} hidden Skill Coins while digging`,
   buy: (n) => `Buy ${fmt(n)} upgrades or tools`, pick: (n) => `Pick ${fmt(n)} potatoes`,
   tool: (n) => `Dig ${fmt(n)} potatoes with tools`, golden: (n) => `Catch ${fmt(n)} golden potatoes`, mini: (n) => `Finish ${n} Vole Patrol games`,
   daily: (n) => `Claim ${n} daily challenges`,
 };
-// Goals were sized with the playtest bots (test/playtest.mjs): the "regular" player can finish the first kind in most weeks, and only a
+// Goals were halved on 2 Jan at the owner's request (they were sized with the bots, which dig and buy far more than people).
+// Before that they were sized with the playtest bots (test/playtest.mjs): the "regular" player can finish the first kind in most weeks, and only a
 // hardcore player finishes the big ones, so a casual player earns their Ribbons from the daily things and a steady tier track.
 // (Digs, lucky digs and buys count far more for a bot than for a person; with no data collected, these are the first thing to tune.)
 export const FAIR_THEMES = [
-  { id: 'tool', name: 'Tool Week', tasks: [{ id: 'tool', n: potatoGoal(0.8), pts: 200 }, { id: 'buy', n: 3000, pts: 150 }, { id: 'crit', n: 100000, pts: 250 }] },
-  { id: 'golden', name: 'Golden Week', tasks: [{ id: 'golden', n: 150, pts: 250 }, { id: 'crit', n: 100000, pts: 200 }, { id: 'coin', n: 2000, pts: 250 }] },
-  { id: 'pet', name: 'Pet Week', tasks: [{ id: 'mini', n: 30, pts: 250 }, { id: 'daily', n: 21, pts: 150 }, { id: 'taps', n: 150000, pts: 250 }] },
-  { id: 'dig', name: 'Digging Week', tasks: [{ id: 'taps', n: 60000, pts: 200 }, { id: 'crit', n: 100000, pts: 250 }, { id: 'pick', n: potatoGoal(1), pts: 150 }] },
-  { id: 'basket', name: 'Basket Week', tasks: [{ id: 'pick', n: potatoGoal(1), pts: 200 }, { id: 'buy', n: 3000, pts: 200 }, { id: 'taps', n: 150000, pts: 250 }] },
-  { id: 'treasure', name: 'Treasure Week', tasks: [{ id: 'coin', n: 2000, pts: 250 }, { id: 'golden', n: 150, pts: 250 }, { id: 'taps', n: 60000, pts: 150 }] },
-  { id: 'market', name: 'Market Week', tasks: [{ id: 'buy', n: 3000, pts: 200 }, { id: 'daily', n: 21, pts: 150 }, { id: 'mini', n: 30, pts: 200 }] },
-  { id: 'lucky', name: 'Lucky Week', tasks: [{ id: 'crit', n: 100000, pts: 250 }, { id: 'coin', n: 2000, pts: 250 }, { id: 'golden', n: 150, pts: 200 }] },
-  { id: 'daily', name: 'Farmer Week', tasks: [{ id: 'daily', n: 21, pts: 250 }, { id: 'mini', n: 30, pts: 200 }, { id: 'pick', n: potatoGoal(2), pts: 150 }] },
-  { id: 'toolshed', name: 'Toolshed Week', tasks: [{ id: 'tool', n: potatoGoal(0.8), pts: 250 }, { id: 'buy', n: 3000, pts: 150 }, { id: 'pick', n: potatoGoal(2), pts: 150 }] },
+  { id: 'tool', name: 'Tool Week', tasks: [{ id: 'tool', n: potatoGoal(0.4), pts: 200 }, { id: 'buy', n: 1500, pts: 150 }, { id: 'crit', n: 50000, pts: 250 }] },
+  { id: 'golden', name: 'Golden Week', tasks: [{ id: 'golden', n: 75, pts: 250 }, { id: 'crit', n: 50000, pts: 200 }, { id: 'coin', n: 1000, pts: 250 }] },
+  { id: 'pet', name: 'Pet Week', tasks: [{ id: 'mini', n: 15, pts: 250 }, { id: 'daily', n: 11, pts: 150 }, { id: 'taps', n: 75000, pts: 250 }] },
+  { id: 'dig', name: 'Digging Week', tasks: [{ id: 'taps', n: 30000, pts: 200 }, { id: 'crit', n: 50000, pts: 250 }, { id: 'pick', n: potatoGoal(0.5), pts: 150 }] },
+  { id: 'basket', name: 'Basket Week', tasks: [{ id: 'pick', n: potatoGoal(0.5), pts: 200 }, { id: 'buy', n: 1500, pts: 200 }, { id: 'taps', n: 75000, pts: 250 }] },
+  { id: 'treasure', name: 'Treasure Week', tasks: [{ id: 'coin', n: 1000, pts: 250 }, { id: 'golden', n: 75, pts: 250 }, { id: 'taps', n: 30000, pts: 150 }] },
+  { id: 'market', name: 'Market Week', tasks: [{ id: 'buy', n: 1500, pts: 200 }, { id: 'daily', n: 11, pts: 150 }, { id: 'mini', n: 15, pts: 200 }] },
+  { id: 'lucky', name: 'Lucky Week', tasks: [{ id: 'crit', n: 50000, pts: 250 }, { id: 'coin', n: 1000, pts: 250 }, { id: 'golden', n: 75, pts: 200 }] },
+  { id: 'daily', name: 'Farmer Week', tasks: [{ id: 'daily', n: 11, pts: 250 }, { id: 'mini', n: 15, pts: 200 }, { id: 'pick', n: potatoGoal(1), pts: 150 }] },
+  { id: 'toolshed', name: 'Toolshed Week', tasks: [{ id: 'tool', n: potatoGoal(0.4), pts: 250 }, { id: 'buy', n: 1500, pts: 150 }, { id: 'pick', n: potatoGoal(1), pts: 150 }] },
 ];
 export const fairTheme = (week) => FAIR_THEMES[((week % FAIR_THEMES.length) + FAIR_THEMES.length) % FAIR_THEMES.length];
 
