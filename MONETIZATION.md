@@ -18,15 +18,15 @@ Product titles in the Play Console should say **Skill Coins** (e.g. "120 Skill C
 | `coins_*_first` | Consumable | 10% off | First purchase of each pack |
 | `spud_jar` | Consumable | A$2.99 | Opens the Spud Jar: the Skill Coins it has collected (60 to open; 300 max, +50 and +10% bonus per opening) |
 | `starter_pack` | Non-consumable | A$4.99 | Cash per potato x2 forever + Golden straw hat; shown from farm 2 |
-| `season_christmas` | Non-consumable | A$9.99 | Snowy farm theme + Santa suit |
-| `season_easter` | Non-consumable | A$9.99 | Easter egg farm theme + bunny suit |
-| `season_halloween` | Non-consumable | A$9.99 | Halloween farm theme + witch costume |
-| `season_summer` | Non-consumable | A$9.99 | Sunflower farm theme + beach outfit |
+| `season_christmas` | Non-consumable | A$8.99 | Snowy farm theme + Santa suit + legendary Pegasus |
+| `season_easter` | Non-consumable | A$8.99 | Easter egg farm theme + bunny suit + legendary Unicorn |
+| `season_halloween` | Non-consumable | A$8.99 | Halloween farm theme + witch costume + legendary Dragon |
+| `season_summer` | Non-consumable | A$8.99 | Sunflower farm theme + beach outfit + legendary Phoenix |
 
 Seasonal packs only show in the shop near their holiday (AEST): Easter from 14 days before Easter Sunday to the end of Easter Monday; Halloween 17-31 October; Summer 17 November to 31 December; Christmas 11-25 December. Owners keep them forever. Keep the products **active** in the Play Console all year (the game hides them, Google doesn't need to).
-| `theme_space` | Non-consumable | A$9.99 | Space Farm theme (goes with the Astronaut) |
-| `theme_castle` | Non-consumable | A$9.99 | Castle Farm theme (goes with the Knight) |
-| `theme_bees` | Non-consumable | A$9.99 | Bee Farm theme (goes with the Beekeeper) |
+| `theme_space` | Non-consumable | A$7.49 | Space Farm theme (goes with the Astronaut) |
+| `theme_castle` | Non-consumable | A$7.49 | Castle Farm theme (goes with the Knight) |
+| `theme_bees` | Non-consumable | A$7.49 | Bee Farm theme (goes with the Beekeeper) |
 | `outfit_astronaut` | Non-consumable | A$4.99 | Astronaut outfit |
 | `outfit_knight` | Non-consumable | A$4.99 | Knight armour |
 | `outfit_beekeeper` | Non-consumable | A$4.99 | Beekeeper suit |
@@ -47,6 +47,10 @@ Seasonal packs only show in the shop near their holiday (AEST): Easter from 14 d
 | `item_pet_penguin` | Non-consumable | A$1.49 | Penguin (pet) |
 | `item_pet_axolotl` | Non-consumable | A$1.49 | Axolotl (pet) |
 | `item_pet_hedgehog` | Non-consumable | A$1.49 | Hedgehog (pet) |
+| `pet_dragon` | Non-consumable | A$2.99 | Dragon (legendary pet; also earned at farm 50, and in the Halloween pack) |
+| `pet_phoenix` | Non-consumable | A$2.99 | Phoenix (legendary pet; also earned with 50 Replants, and in the Summer pack) |
+| `pet_pegasus` | Non-consumable | A$2.99 | Pegasus (legendary pet; also earned with 25 Commune wins, and in the Christmas pack) |
+| `pet_unicorn` | Non-consumable | A$2.99 | Unicorn (legendary pet; also earned when a pet reaches level 25, and in the Easter pack) |
 
 The IDs are fixed in `js/data.js` (`SHOP`). Shop cosmetics can never be unlocked by picking potatoes, and
 outfit/seasonal pieces are not sold separately.
@@ -72,7 +76,7 @@ price for every other country, then puts it on sale. Running it again updates th
 4. **Store the key in GitHub, not anywhere else:** this repository > *Settings > Secrets and variables > Actions >
    New repository secret*, name `PLAY_SERVICE_ACCOUNT_JSON`, paste the whole key file.
 5. **Create the products:** *Actions > Play products > Run workflow*. Run it once with *apply* off to see the list,
-   then again with *apply* on (empty product box = all 84). On a computer: `node tools/play-products.mjs --apply`
+   then again with *apply* on (empty product box = all 88). On a computer: `node tools/play-products.mjs --apply`
    with the key in `PLAY_SERVICE_ACCOUNT_FILE`. Keep every product active all year; the game decides what shows.
 6. **Setup → License testing**: add your Google account so test purchases are free.
 
@@ -129,7 +133,7 @@ Every day at 00:00 AEST (UTC+10, all year) the shop swaps in one farm theme (A$4
 - **Holiday themes** skip the rotation and go on sale from 14 days before their real date until the end of the day after it (AEST): `dtheme_lunar` for Lunar New Year (dates listed to 2050 in `js/data.js`; extend the table after that) and `dtheme_solstice` for the Australian winter solstice (21 June). They show with the seasonal packs.
 - The game uses RevenueCat's server time (`customerInfo.requestDate`) for the rotation once the shop is online, and checks the offer again right before payment, so changing the phone's clock doesn't unlock other days' items.
 - Every theme and cosmetic is made for all ages: friendly animals, nothing scary or violent, and no brand names (Shark Splash, Dino Days, Lunar New Year, Sweet Treats).
-- **Setup:** all 84 products (coin packs, seasonal packs, themes, outfits, items, the daily shop and Pro Farmer) are created by the *Play products* GitHub Action (section 1). Keep every product active all year; the game decides what shows. Create one RevenueCat entitlement per non-consumable (cosmetics, Starter Pack, Pro Farmer) with the same ID (71); `node tools/products.mjs` lists them.
+- **Setup:** all 88 products (coin packs, seasonal packs, themes, outfits, items, the daily shop and Pro Farmer) are created by the *Play products* GitHub Action (section 1). Keep every product active all year; the game decides what shows. Create one RevenueCat entitlement per non-consumable (cosmetics, Starter Pack, Pro Farmer) with the same ID (75); `node tools/products.mjs` lists them.
 
 ## Rewarded ads (all optional, all share the 10-a-day cap)
 
@@ -147,6 +151,7 @@ Every day at 00:00 AEST (UTC+10, all year) the shop swaps in one farm theme (A$4
 
 ## Value of Skill Coins (reviewed against AdVenture Capitalist, Idle Miner Tycoon, Egg, Inc.)
 
+- Themes and packs (2 Jan): themes are A$7.49 and seasonal packs A$8.99. A pack holds a theme, a full outfit and a legendary pet (A$7.49 + A$4.99 + A$2.99 = A$15.47 bought one by one), so both are good value next to single items at A$1.49.
 - Coin packs (1 Jan): the ladder follows the usual store price points (US$0.99 to US$49.99 converted to AUD) and is sized against free play. An engaged free player earns about 60 Skill Coins a day, so A$2.99 (120) is about two days and A$7.99 (350) about a week; bigger packs give up to 40% more coins per dollar. After launch, Play Console price experiments can test these against a control price.
 - Free coins are deliberately generous (daily challenges, achievements, hidden coins): a casual player earns about a pack's worth a day. Coin packs are a helpful extra; most income is meant to come from cosmetics, themes, the Starter Pack and the Spud Jar. (Owner's choice: keep the game friendly.)
 - Legend skills cost 5% more per level and multiply by 1.05 per level, so a pack always buys a real boost late in the game.

@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=69';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=70';
 
 export const GAME = {
   name: 'Spudillion',
@@ -50,6 +50,12 @@ export const WHATS_NEW = [
     ['star', 'Day and night follow your clock, with lit windows and fireflies after dark.'],
     ['check', 'New in Settings: high contrast, and day and night on or off.'],
     ['fullscreen', 'Turn your phone on its side to play in landscape.'],
+  ] },
+  { build: 70, items: [
+    ['paw', 'Pets! Play Vole Patrol (Me > Pets) to level your pet up and learn pet skills.'],
+    ['star', 'Four legendary pets to earn late in the game, or find in the Shop.'],
+    ['commune', 'Pick the name other players see, name your pet, and report unkind names.'],
+    ['skills', 'Three new Legend skills in the Skill Tree.'],
   ] },
 ];
 export const MILESTONES = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 600, 700, 800, 900, 1000, 1250, 1500, 1750, 2000, 2500, 3000];
@@ -105,6 +111,10 @@ export const SKILLS = [
   { id: 'M1', b: 'legend', name: 'Grand Harvest',  desc: 'Cash per potato x1.1 per level',     max: 10, base: 150, growth: 1.3, replant: 25 },
   { id: 'M2', b: 'legend', name: 'Bumper Crops',   desc: 'All tools x1.1 per level',           max: 10, base: 150, growth: 1.3, replant: 25 },
   { id: 'L5', b: 'legend', name: 'Farm Manager', desc: 'Buys upgrades and tools for you (switch it on or off in Upgrades)', max: 1, base: 100, growth: 1, replant: true },
+  // 2 Jan: three more Legend skills, so late-game Skill Coins always have somewhere useful to go
+  { id: 'L6', b: 'legend', name: 'Legendary Luck',   desc: 'Lucky dig payout x1.05 per level',   max: Infinity, base: 15, growth: 1.05, replant: true },
+  { id: 'L7', b: 'legend', name: 'Legendary Rush',   desc: 'Golden Rush power x1.05 per level',  max: Infinity, base: 15, growth: 1.05, replant: true },
+  { id: 'L8', b: 'legend', name: 'Legendary Stride', desc: 'Trip time x0.97 per level (past the fastest trip it adds basket size)', max: Infinity, base: 15, growth: 1.05, replant: true },
   { id: 'f4', b: 'luck',  name: 'Daily Grind',     desc: '+20% Skill Coins from daily challenges', max: 5, base: 4, growth: 1.7, req: 'f2' },
   { id: 'f5', b: 'luck',  name: 'Long Nap',        desc: '+1 hour of away time (8 hours to start)', max: 16, base: 3, growth: 1.3, req: 'f3' },
 ];
@@ -184,7 +194,55 @@ export const EXTRA_PETS = [
   { val: 'pet14', name: 'Parrot', shop: true }, { val: 'pet15', name: 'Tortoise', shop: true }, { val: 'pet16', name: 'Red panda', shop: true },
   { val: 'pet17', name: 'Penguin', shop: true }, { val: 'pet18', name: 'Axolotl', shop: true }, { val: 'pet19', name: 'Hedgehog', shop: true },
 ];
-LOOK_OPTS.pet.push(...EXTRA_PETS.map((p) => p.val));
+// Legendary pets (2 Jan): earned late in the game, or from the Shop on their own or in a seasonal pack
+export const LEGEND_PETS = [
+  { val: 'pet20', name: 'Dragon', id: 'pet_dragon', earn: { farm: 50 } },
+  { val: 'pet21', name: 'Phoenix', id: 'pet_phoenix', earn: { replants: 50 } },
+  { val: 'pet22', name: 'Pegasus', id: 'pet_pegasus', earn: { coWins: 25 } },
+  { val: 'pet23', name: 'Unicorn', id: 'pet_unicorn', earn: { petLevel: 25 } },
+];
+LOOK_OPTS.pet.push(...EXTRA_PETS.map((p) => p.val), ...LEGEND_PETS.map((p) => p.val));
+
+// ---- Pets: Vole Patrol, pet levels and pet skills (2 Jan) ----
+// Every pet has a rarity. Normal pets learn 2 skills, rare pets 3 and legendary pets 4. A worn pet's skills
+// work on the farm, and every member's pet adds a little to everyone's Commune farm (team).
+export const PET_RARITY = {
+  normal: { name: 'Normal', skills: 2, team: 0.01 },
+  rare: { name: 'Rare', skills: 3, team: 0.02 },
+  legendary: { name: 'Legendary', skills: 4, team: 0.03 },
+};
+// per: the effect of one level. Each pet skill goes to level 10.
+export const PET_SKILL_MAX = 10;
+export const PET_SKILLS = [
+  { id: 'farmhand', name: 'Farmhand', desc: 'Helps carry potatoes: +4% basket size', per: 0.04 },
+  { id: 'digger', name: 'Digger', desc: 'Digs beside you: +5% hand dig power', per: 0.05 },
+  { id: 'guard', name: 'Guard', desc: 'Keeps voles off the tools: tools dig 3% more', per: 0.03 },
+  { id: 'charm', name: 'Charmer', desc: 'Buyers love it: potatoes sell for 3% more', per: 0.03 },
+  { id: 'lucky', name: 'Lucky Paws', desc: '+1% lucky dig chance', per: 0.01 },
+  { id: 'nose', name: 'Keen Nose', desc: 'Lucky digs pay +x0.2', per: 0.2 },
+  { id: 'swift', name: 'Quick Feet', desc: 'Trips are 2% faster', per: 0.02 },
+  { id: 'gold', name: 'Gold Sniffer', desc: 'Golden potatoes sprout 3% sooner', per: 0.03 },
+];
+const NORMAL = 'normal', RARE = 'rare', LEGEND = 'legendary';
+// val -> [rarity, skills]. Replant pets are pet0-9, dogs and cats pet10-13, Shop pets pet14-19, legendary pet20-23.
+const PET_TABLE = {
+  pet0: [NORMAL, ['farmhand', 'lucky']], pet1: [NORMAL, ['digger', 'guard']], pet2: [NORMAL, ['lucky', 'swift']], pet3: [NORMAL, ['swift', 'farmhand']],
+  pet4: [NORMAL, ['nose', 'digger']], pet5: [NORMAL, ['farmhand', 'charm']], pet6: [NORMAL, ['guard', 'nose']], pet7: [NORMAL, ['gold', 'lucky']],
+  pet8: [RARE, ['charm', 'farmhand', 'guard']], pet9: [LEGEND, ['guard', 'gold', 'digger', 'charm']],
+  pet10: [NORMAL, ['digger', 'farmhand']], pet11: [NORMAL, ['guard', 'swift']], pet12: [NORMAL, ['lucky', 'charm']], pet13: [NORMAL, ['nose', 'gold']],
+  pet14: [RARE, ['charm', 'lucky', 'gold']], pet15: [RARE, ['guard', 'farmhand', 'nose']], pet16: [RARE, ['digger', 'swift', 'lucky']],
+  pet17: [RARE, ['swift', 'farmhand', 'charm']], pet18: [RARE, ['lucky', 'nose', 'gold']], pet19: [RARE, ['guard', 'digger', 'nose']],
+  pet20: [LEGEND, ['guard', 'digger', 'charm', 'nose']], pet21: [LEGEND, ['gold', 'lucky', 'charm', 'swift']],
+  pet22: [LEGEND, ['swift', 'farmhand', 'guard', 'gold']], pet23: [LEGEND, ['lucky', 'charm', 'farmhand', 'digger']],
+};
+export const petName = (val) => { const i = +String(val).slice(3); if (i < 10) return PRESTIGE_PETS[i]; const p = [...EXTRA_PETS, ...LEGEND_PETS].find((x) => x.val === val); return p ? p.name : val; };
+export const petInfo = (val) => { const r = PET_TABLE[val]; return r ? { val, name: petName(val), rarity: r[0], skills: r[1] } : null; };
+export const PET_VALS = Object.keys(PET_TABLE);
+// Vole Patrol: the mini game. XP from the first MINI.perDay games each AEST day. Failing gives half the XP;
+// a score of 1.5x what a casual player usually gets (test/vole-sim.mjs) gives 1.5x.
+export const MINI = { secs: 40, lives: 10, xp: 100, perDay: 5, fail: 0.5, great: 1.5, casual: 1070 };   // casual: test/vole-sim.mjs (2 Jan)
+// XP from level L to L + 1; every level gives one pet skill point
+export const petXpFor = (L) => 100 + 50 * (L - 1);
 const NO_PRESTIGE = Object.fromEntries(PRESTIGE_SLOTS.map((s) => [s, 'none']));
 
 // The default outfit for each body. Body and skin tone are always free.
@@ -237,7 +295,7 @@ export function unlockName(key) {
     case 'length': return 'Short overalls';
     case 'extra': return { scarf: 'Scarf', glasses: 'Glasses', freckles: 'Freckles', shades: 'Sunglasses', eyepatch: 'Eye patch', bowtie: 'Bow tie', flower: 'Flower behind the ear', ...DAILY_EXTRA_NAMES }[v];
     case 'held': return { pitchfork: 'Pitchfork', shovel: 'Shovel', rake: 'Rake', wateringcan: 'Watering can', lantern: 'Lantern', sunflower: 'Sunflower' }[v];
-    case 'pet': { const p = EXTRA_PETS.find((x) => x.val === v); return p ? p.name : key; }
+    case 'pet': return petName(v);
     case 'outfit': return { astronaut: 'Astronaut outfit', knight: 'Knight armour', beekeeper: 'Beekeeper suit', santa: 'Santa suit', bunny: 'Easter bunny suit', witch: 'Witch costume', beach: 'Beach outfit', champion: 'Champion outfit', legend: 'Legend outfit', scarecrow: 'Scarecrow costume', ninja: 'Ninja outfit', firefighter: 'Firefighter gear', superhero: 'Superhero suit' }[v];
     case 'theme': return { christmas: 'Snowy Christmas farm', easter: 'Easter egg farm', halloween: 'Halloween farm', summer: 'Summer sunflower farm', space: 'Space Farm', castle: 'Castle Farm', bees: 'Bee Farm', ...Object.fromEntries(DAILY_THEMES.map((t) => [t.theme, t.name])) }[v];
     default: return key;
@@ -328,15 +386,16 @@ export const SHOP = {
   jar: { id: 'spud_jar', price: 'A$2.99', min: 60, cap: 300, capPerLevel: 50, bonusPerLevel: 0.1 },
 
   seasons: [
-    { id: 'season_christmas', name: 'Christmas', desc: 'A snowy farm with twinkling lights, plus a Santa suit.', grants: ['outfit:santa', 'theme:christmas'], price: 'A$9.99' },
-    { id: 'season_easter', name: 'Easter', desc: 'Painted eggs and spring flowers, plus an Easter bunny suit.', grants: ['outfit:bunny', 'theme:easter'], price: 'A$9.99' },
-    { id: 'season_halloween', name: 'Halloween', desc: 'Jack-o\'-lanterns, bats and a spooky dusk, plus a witch costume.', grants: ['outfit:witch', 'theme:halloween'], price: 'A$9.99' },
-    { id: 'season_summer', name: 'Summer', desc: 'Sunflowers and butterflies, plus a beach outfit.', grants: ['outfit:beach', 'theme:summer'], price: 'A$9.99' },
+    // seasonal packs A$8.99 and themes A$7.49 (2 Jan); each pack also has a legendary pet
+    { id: 'season_christmas', name: 'Christmas', desc: 'A snowy farm with twinkling lights, a Santa suit and a legendary Pegasus.', grants: ['outfit:santa', 'theme:christmas', 'pet:pet22'], price: 'A$8.99' },
+    { id: 'season_easter', name: 'Easter', desc: 'Painted eggs and spring flowers, an Easter bunny suit and a legendary Unicorn.', grants: ['outfit:bunny', 'theme:easter', 'pet:pet23'], price: 'A$8.99' },
+    { id: 'season_halloween', name: 'Halloween', desc: 'Jack-o\'-lanterns, bats and a spooky dusk, a witch costume and a legendary Dragon.', grants: ['outfit:witch', 'theme:halloween', 'pet:pet20'], price: 'A$8.99' },
+    { id: 'season_summer', name: 'Summer', desc: 'Sunflowers and butterflies, a beach outfit and a legendary Phoenix.', grants: ['outfit:beach', 'theme:summer', 'pet:pet21'], price: 'A$8.99' },
   ],
   themes: [
-    { id: 'theme_space', name: 'Space Farm', desc: 'Starry skies, a rocket, moon cows and little green aliens. Goes with the Astronaut.', grants: ['theme:space'], price: 'A$9.99' },
-    { id: 'theme_castle', name: 'Castle Farm', desc: 'Banners, stone walls, torches and horses. Goes with the Knight.', grants: ['theme:castle'], price: 'A$9.99' },
-    { id: 'theme_bees', name: 'Bee Farm', desc: 'Hives, honey pots, wildflowers and busy bees. Goes with the Beekeeper.', grants: ['theme:bees'], price: 'A$9.99' },
+    { id: 'theme_space', name: 'Space Farm', desc: 'Starry skies, a rocket, moon cows and little green aliens. Goes with the Astronaut.', grants: ['theme:space'], price: 'A$7.49' },
+    { id: 'theme_castle', name: 'Castle Farm', desc: 'Banners, stone walls, torches and horses. Goes with the Knight.', grants: ['theme:castle'], price: 'A$7.49' },
+    { id: 'theme_bees', name: 'Bee Farm', desc: 'Hives, honey pots, wildflowers and busy bees. Goes with the Beekeeper.', grants: ['theme:bees'], price: 'A$7.49' },
   ],
   outfits: [
     // full costumes A$4.99 (1 Jan)
@@ -357,8 +416,10 @@ export const SHOP = {
     { id: 'item_hair_flame', name: 'Flame hair colour', grants: ['hairColor:12'], price: 'A$1.49' },
     { id: 'item_eyepatch', name: 'Eye patch', grants: ['extra:eyepatch'], price: 'A$1.49' },
     // exotic pets (dogs and cats are earned by picking)
-    ...EXTRA_PETS.filter((p) => p.shop).map((p) => ({ id: `item_pet_${p.name.toLowerCase().replace(/ /g, '')}`, name: p.name, desc: 'A pet that follows your farmer around the farm.', grants: [`pet:${p.val}`], price: 'A$1.49' })),
+    ...EXTRA_PETS.filter((p) => p.shop).map((p) => ({ id: `item_pet_${p.name.toLowerCase().replace(/ /g, '')}`, name: p.name, desc: 'A rare pet that follows your farmer around the farm.', grants: [`pet:${p.val}`], price: 'A$1.49' })),
   ],
+  // legendary pets on their own A$2.99 (also in the seasonal packs, and earned late in the game)
+  pets: LEGEND_PETS.map((p) => ({ id: p.id, name: p.name, desc: 'A legendary pet that learns 4 pet skills. Also in a seasonal pack, or earn it late in the game (Me > Pets).', grants: [`pet:${p.val}`], price: 'A$2.99' })),
   adCoins: 2,       // coins per rewarded ad
   adsPerDay: 10,    // daily cap on all rewarded ads together
   skipHours: 2,     // time-skip ad: this many hours of earnings straight away
@@ -374,7 +435,7 @@ export const SHOP = {
 };
 export const firstId = (packId) => packId + '_first';
 // (Pro Farmer gives no looks but is kept forever like them, so it lives in the same list)
-export const COSMETIC_PRODUCTS = [...SHOP.seasons, ...SHOP.themes, ...SHOP.outfits, ...SHOP.items, ...DAILY_THEMES, ...DAILY_ITEMS, SHOP.starter, SHOP.pro];
+export const COSMETIC_PRODUCTS = [...SHOP.seasons, ...SHOP.themes, ...SHOP.outfits, ...SHOP.items, ...SHOP.pets, ...DAILY_THEMES, ...DAILY_ITEMS, SHOP.starter, SHOP.pro];
 
 // ---- When seasonal packs are on sale (AEST): from 14 days before the holiday to its end ----
 // Returns { start, end } in ms for the window that is open at `now` or the next one to open.
@@ -402,7 +463,11 @@ export function productAvailable(id, now = Date.now(), owns = () => false) {
   return true;
 }
 // look key ('hat:pirate') -> product that grants it
+// (a legendary pet is in a seasonal pack and sold on its own: PREMIUM names the one sold on its own, and
+// PRODUCTS_FOR lists every product that grants a look)
 export const PREMIUM = new Map(COSMETIC_PRODUCTS.flatMap((p) => p.grants.map((g) => [g, p.id])));
+export const PRODUCTS_FOR = new Map();
+for (const p of COSMETIC_PRODUCTS) for (const g of p.grants) PRODUCTS_FOR.set(g, [...(PRODUCTS_FOR.get(g) || []), p.id]);
 export const ALL_PRODUCT_IDS = [...SHOP.coinPacks.flatMap((p) => [p.id, firstId(p.id)]), SHOP.jar.id, ...COSMETIC_PRODUCTS.map((p) => p.id)];
 
 // ---- Hidden coins: a flat 1% chance on every hand dig. Nothing changes the chance. ----
@@ -579,7 +644,7 @@ export const CO = {
   unlockMap: 4,            // map index reached before the Commune opens (farm 5)
   minMembers: 4, maxMembers: 6,
   maxLevel: 99,            // farms 1..100 (map index 0..99)
-  target: 5.3e23,          // potatoes the whole group needs in a week's 6 farming days: 5 sensible casual players (12 min a day, test/commune-sim.mjs, 1 Jan)
+  target: 5.0e23,          // potatoes the whole group needs in a week's 6 farming days: 5 sensible casual players (12 min a day, test/commune-sim.mjs, 2 Jan: with the new Legend skills)
   shareCap: 0.4,           // one player's potatoes count up to 40% of the target, so it takes at least three players
   voteAfterDays: 2,        // votes open on day 3 of the week
   playDays: 6,             // farming runs Monday to Saturday; Sunday is collection day (results and prizes)
@@ -619,5 +684,5 @@ export const weekStart = (w) => Date.UTC(2026, 0, 1) + (w * 7 - 3) * 86400e3 - 1
 export const farmEnd = (w) => weekStart(w) + CO.playDays * 86400e3;
 // Stage 1 members: potatoes a week on the Commune farm for each play style, and how a week's potatoes
 // build up day by day (share of the week by the end of day 0..7). From test/commune-sim.mjs.
-export const CO_PROFILES = { idle: 4.7e16, casual: 1.07e23, regular: 3.3e23, hardcore: 7.6e23 };   // a week's 6 farming days on the Commune farm (test/commune-sim.mjs, 1 Jan)
+export const CO_PROFILES = { idle: 4.7e16, casual: 1.0e23, regular: 2.94e23, hardcore: 6.97e23 };   // a week's 6 farming days on the Commune farm (test/commune-sim.mjs, 2 Jan)
 export const CO_CURVE = [0, 0.04, 0.13, 0.28, 0.48, 0.73, 1];   // share of the week by the end of farming day 0..6

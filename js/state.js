@@ -3,8 +3,10 @@ import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
   CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, farmEnd, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
-} from './data.js?v=69';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=69';
+  PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, petInfo, petXpFor, MINI, LEGEND_PETS, PRODUCTS_FOR,
+} from './data.js?v=70';
+import { checkName } from './namecheck.js?v=70';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=70';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -49,6 +51,10 @@ export function newState() {
     coWins: 0,              // Commune weeks won
     coIntro: false,           // the "you can join" popup has been shown
     coSeen: false,            // the menu has been opened since it opened up (hides its alert dot)
+    pets: {},                 // pet progress: { pet10: { xp, lvl, sk: { farmhand: 2 }, name, renames } }
+    petGames: { day: '', n: 0 },  // Vole Patrol games with XP today
+    petBest: 0,               // best Vole Patrol score
+    reported: [],             // Commune members whose names this player reported: hidden from then on
   };
 }
 
@@ -85,28 +91,32 @@ export function recalc() {
   st.seedMult = onCo ? 1 : 1 + SEED_BONUS * (s.seeds || 0);   // Seed Potatoes stay on the home farm
   st.frenzy = onCo && (s.co.frenzyUntil || 0) > Date.now() ? CO_BOOSTS[0].mult : 1;   // Dig Frenzy sent by a Commune member
   setPriceMult(1 - hybridBonus('price'));
-  st.rush = G.rushUntil > Date.now() ? GOLDEN.mult : 1; // Golden Rush: tools and basket x5
+  st.rush = G.rushUntil > Date.now() ? GOLDEN.mult * Math.pow(1.05, sk('L7')) : 1; // Golden Rush: tools and basket x5 (Legendary Rush adds to it)
+  const pf = petFx();
+  st.pet = pf;
+  // everyone's pets add a little on the Commune farm (commune.js works it out for the group)
+  st.teamPet = onCo ? 1 + (s.co.petBonus || 0) : 1;
   const w = G.weather && G.weather.until > Date.now() ? WEATHER[G.weather.kind] : null;
   st.weatherHand = (w && w.hand) || 1; st.weatherTools = (w && w.tools) || 1;
   st.merchant = G.merchantUntil > Date.now() ? MERCHANT.boostMult : 1;
-  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult * Math.pow(1.05, sk('L1')) * st.weatherHand * (1 + hybridBonus('hand'));
-  st.critChance = Math.min(0.75, 0.03 + 0.02 * up('lucky') + 0.03 * sk('h2'));
-  st.critMult = 5 + sk('h3');
-  const rawTrip = 5 * Math.pow(0.9, up('boots')) * Math.pow(0.85, up('conveyor')) * Math.pow(0.94, sk('c2'));
+  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult * Math.pow(1.05, sk('L1')) * st.weatherHand * (1 + hybridBonus('hand')) * (1 + pf.digger) * st.teamPet;
+  st.critChance = Math.min(0.75, 0.03 + 0.02 * up('lucky') + 0.03 * sk('h2') + pf.lucky);
+  st.critMult = (5 + sk('h3') + pf.nose) * Math.pow(1.05, sk('L6'));
+  const rawTrip = 5 * Math.pow(0.9, up('boots')) * Math.pow(0.85, up('conveyor')) * Math.pow(0.94, sk('c2')) * Math.pow(0.97, sk('L8')) * (1 - pf.swift);
   st.trip = Math.max(TRIP_MIN, rawTrip);
   st.tripCapped = rawTrip <= TRIP_MIN;
   // past the fastest trip, extra speed becomes basket size: carrying per second keeps growing
   // exactly as if the trip had got faster, so Sturdy Boots, the Chute and Swift Feet can all be maxed
   st.tripBonus = TRIP_MIN / Math.min(TRIP_MIN, rawTrip);
-  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult * Math.pow(1.05, sk('L3')) * st.rush * st.tripBonus * (1 + basketBonus(s.map)) * (1 + hybridBonus('basket')));
+  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult * Math.pow(1.05, sk('L3')) * st.rush * st.tripBonus * (1 + basketBonus(s.map)) * (1 + hybridBonus('basket')) * (1 + pf.farmhand));
   st.dual = sk('c3') > 0;
   // most potatoes per second the basket and trips can carry to the storehouse
   st.hauler = up('hauler') > 0;
   st.boost = (s.boostUntil || 0) > Date.now() ? SHOP.boost.mult : 1;
   st.starter = ownsProduct(SHOP.starter.id) ? SHOP.starter.cashMult : 1;
   st.market = (s.marketUntil || 0) > Date.now() ? SHOP.coinBoosts[0].mult : 1;
-  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2')) * Math.pow(1.05, sk('L4')) * Math.pow(1.1, sk('M1')) * st.boost * st.starter * st.market * (1 + hybridBonus('value'));
-  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * Math.pow(1.05, sk('L2')) * Math.pow(1.1, sk('M2')) * st.rush * st.weatherTools * st.merchant * (1 + hybridBonus('tools')) * st.frenzy;
+  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2')) * Math.pow(1.05, sk('L4')) * Math.pow(1.1, sk('M1')) * st.boost * st.starter * st.market * (1 + hybridBonus('value')) * (1 + pf.charm);
+  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * Math.pow(1.05, sk('L2')) * Math.pow(1.1, sk('M2')) * st.rush * st.weatherTools * st.merchant * (1 + hybridBonus('tools')) * st.frenzy * (1 + pf.guard) * st.teamPet;
   st.toolRates = {};
   st.toolRate = 0;
   TOOLS.forEach((t, idx) => {
@@ -259,9 +269,26 @@ export function isUnlocked(slot, val) {
   if (co) return (G.s.coWins || 0) >= co.wins;
   const pr = prestigeFor(slot, val);
   if (pr) return prestigeTier() >= pr.tier;
-  const product = PREMIUM.get(lookKey(slot, val));
-  if (product) return ownsProduct(product); // shop-only looks: owned or not
+  if (slot === 'pet') { const lp = LEGEND_PETS.find((p) => p.val === val); if (lp && legendEarned(lp)) return true; }
+  const products = PRODUCTS_FOR.get(lookKey(slot, val));
+  if (products) return products.some(ownsProduct); // shop-only looks: owned or not (a legendary pet can also be earned)
   return G.s.total >= unlockAt(slot, val);
+}
+// legendary pets earned late in the game (data.js LEGEND_PETS)
+export function legendEarned(lp) {
+  const e = lp.earn, s = G.s;
+  if (e.farm) return mainFarms() + 1 >= e.farm;
+  if (e.replants) return (s.replants || 0) >= e.replants;
+  if (e.coWins) return (s.coWins || 0) >= e.coWins;
+  if (e.petLevel) return bestPetLevel() >= e.petLevel;
+  return false;
+}
+export function legendProgress(lp) {
+  const e = lp.earn, s = G.s;
+  if (e.farm) return [mainFarms() + 1, e.farm];
+  if (e.replants) return [s.replants || 0, e.replants];
+  if (e.coWins) return [s.coWins || 0, e.coWins];
+  return [bestPetLevel(), e.petLevel];
 }
 export const unlockedCount = () => UNLOCKS.filter((u) => G.s.total >= u.at).length;
 export const nextUnlock = () => UNLOCKS.find((u) => G.s.total < u.at) || null;
@@ -371,7 +398,8 @@ export function extendRush(now = Date.now()) {
 // how often golden potatoes sprout (seconds), and from which farm: the festival doubles it
 export function goldenTiming(now = Date.now()) {
   const fest = eventNow(now) && eventNow(now).id === 'golden';
-  return { every: fest ? GOLDEN.every.map((x) => x / 2) : GOLDEN.every, fromMap: fest ? 0 : GOLDEN.fromMap };
+  const sooner = 1 - ((G.st.pet && G.st.pet.gold) || 0);   // the pet skill Gold Sniffer
+  return { every: (fest ? GOLDEN.every.map((x) => x / 2) : GOLDEN.every).map((x) => x * sooner), fromMap: fest ? 0 : GOLDEN.fromMap };
 }
 export const rushLeft = (now = Date.now()) => Math.max(0, (G.rushUntil - now) / 1000);
 
@@ -391,6 +419,79 @@ export function resumeTimers(now = Date.now()) {
   recalc();
 }
 export const goldenUnlocked = (now = Date.now()) => G.s.unlockedMax >= goldenTiming(now).fromMap;
+
+// ---------- pets ----------
+// Each pet has its own level. Vole Patrol (petgame.js) gives XP to the pet being worn; every level gives
+// a pet skill point. The worn pet's skills work on whichever farm the player is on.
+export const petRecord = (val) => {
+  if (!petInfo(val)) return null;
+  const p = G.s.pets[val] || (G.s.pets[val] = { xp: 0, lvl: 1, sk: {}, name: '', renames: 0 });
+  return p;
+};
+const peekPet = (val) => G.s.pets[val] || { xp: 0, lvl: 1, sk: {}, name: '', renames: 0 };
+export const petLevel = (val) => peekPet(val).lvl;
+export const bestPetLevel = () => Object.values(G.s.pets || {}).reduce((m, p) => Math.max(m, p.lvl || 1), 1);
+// skill points to spend: one per level, less the ones spent on skills and on renaming
+export function petPoints(val) {
+  const p = peekPet(val);
+  return Math.max(0, p.lvl - 1 - Object.values(p.sk).reduce((a, b) => a + b, 0) - p.renames);
+}
+export const wornPet = () => (petInfo(G.s.look.pet) ? G.s.look.pet : null);
+export function petFx() {
+  const out = {};
+  for (const k of PET_SKILLS) out[k.id] = 0;
+  const val = wornPet();
+  if (!val) return out;
+  const info = petInfo(val), p = peekPet(val);
+  for (const id of info.skills) out[id] = (p.sk[id] || 0) * PET_SKILLS.find((k) => k.id === id).per;
+  return out;
+}
+export function buyPetSkill(val, id) {
+  const info = petInfo(val);
+  if (!info || !info.skills.includes(id) || !isUnlocked('pet', val)) return false;
+  const p = petRecord(val);
+  if (petPoints(val) < 1 || (p.sk[id] || 0) >= PET_SKILL_MAX) return false;
+  p.sk[id] = (p.sk[id] || 0) + 1;
+  recalc();
+  return true;
+}
+// Name a pet. The first name is free; changing it costs one pet skill point. Returns { r, why }.
+export function namePet(val, name) {
+  if (!petInfo(val) || !isUnlocked('pet', val)) return { r: 'none' };
+  const chk = checkName(name);
+  if (!chk.ok) return { r: 'bad', why: chk.why };
+  const p = petRecord(val);
+  if (p.name === chk.name) return { r: 'same' };
+  if (p.name) { if (petPoints(val) < 1) return { r: 'points' }; p.renames++; }
+  p.name = chk.name;
+  return { r: 'ok', name: chk.name };
+}
+export const petShownName = (val) => peekPet(val).name || (petInfo(val) || {}).name || '';
+// Vole Patrol: XP for the worn pet from the first MINI.perDay games of each day
+export const petGamesLeft = () => (G.s.petGames.day === today() ? Math.max(0, MINI.perDay - G.s.petGames.n) : MINI.perDay);
+export const xpForResult = (res) => Math.round(MINI.xp * (res === 'fail' ? MINI.fail : res === 'great' ? MINI.great : 1));
+export function awardPetXp(res, score = 0) {
+  G.s.petBest = Math.max(G.s.petBest || 0, Math.floor(score));
+  const val = wornPet();
+  if (!val || petGamesLeft() < 1) return { xp: 0, levels: 0, val };
+  if (G.s.petGames.day !== today()) G.s.petGames = { day: today(), n: 0 };
+  G.s.petGames.n++;
+  const p = petRecord(val), xp = xpForResult(res);
+  let levels = 0;
+  p.xp += xp;
+  while (p.xp >= petXpFor(p.lvl) && p.lvl < 999) { p.xp -= petXpFor(p.lvl); p.lvl++; levels++; }
+  recalc();
+  return { xp, levels, val, lvl: p.lvl };
+}
+// The name other players see. A typed name goes through the filter; until the player picks one it's made
+// from word lists (commune.js publicName).
+export const customName = () => (G.s.name && G.s.name !== 'Farmer' && checkName(G.s.name).ok ? G.s.name : '');
+export function setName(name) {
+  const chk = checkName(name);
+  if (!chk.ok) return { r: 'bad', why: chk.why };
+  G.s.name = chk.name;
+  return { r: 'ok', name: chk.name };
+}
 
 // ---------- suggested upgrade ----------
 // The one upgrade most worth buying next, with a reason, or null. Used for the Upgrades alert.
@@ -799,6 +900,8 @@ function validate() {
   s.maps = maps;
   if (typeof s.name !== 'string' || !s.name.trim()) s.name = base.name;
   s.name = s.name.slice(0, 16);
+  if (s.name !== base.name && !checkName(s.name).ok) s.name = base.name;   // names from before the filter are checked too
+  validatePets();
   const st = s.settings;
   for (const k of ['master', 'music', 'sfx']) st[k] = Math.min(1, Math.max(0, num(st[k], base.settings[k])));
   st.muted = !!st.muted;
@@ -818,6 +921,24 @@ function validate() {
   if (typeof d.day !== 'string') d.day = '';
 }
 
+function validatePets() {
+  const s = G.s, src = s.pets && typeof s.pets === 'object' ? s.pets : {};
+  s.pets = {};
+  for (const val of PET_VALS) {
+    const p = src[val];
+    if (!p || typeof p !== 'object') continue;
+    const info = petInfo(val), sk = {};
+    for (const id of info.skills) { const n = Math.min(PET_SKILL_MAX, Math.max(0, Math.floor(num((p.sk || {})[id])))); if (n) sk[id] = n; }
+    const q = { xp: Math.max(0, num(p.xp)), lvl: Math.min(999, Math.max(1, Math.floor(num(p.lvl, 1)))), sk, name: typeof p.name === 'string' && checkName(p.name).ok ? checkName(p.name).name : '', renames: Math.max(0, Math.floor(num(p.renames))) };
+    // points can't be spent twice: an odd save loses skill levels rather than gaining them
+    while (Object.values(q.sk).reduce((a, b) => a + b, 0) + q.renames > q.lvl - 1) { const k = Object.keys(q.sk).find((x) => q.sk[x] > 0); if (!k) { q.renames = Math.max(0, q.lvl - 1); break; } q.sk[k]--; if (!q.sk[k]) delete q.sk[k]; }
+    s.pets[val] = q;
+  }
+  const g = s.petGames;
+  s.petGames = g && typeof g === 'object' && typeof g.day === 'string' ? { day: g.day, n: Math.max(0, Math.floor(num(g.n))) } : { day: '', n: 0 };
+  s.petBest = Math.max(0, Math.floor(num(s.petBest)));
+  s.reported = Array.isArray(s.reported) ? s.reported.filter((x) => typeof x === 'string').slice(-200) : [];
+}
 // Commune data from a save: anything odd is dropped rather than trusted.
 function validateCo() {
   const s = G.s;
@@ -971,7 +1092,7 @@ function migrate(p) {
 // settings, achievements already claimed and Replant tier rewards. Shop purchases live in their own
 // ledger, so bought outfits, items and themes stay too. Looks unlocked by picking potatoes go back
 // to locked (sanitizeLook takes off anything no longer unlocked).
-export const RESET_KEEPS = ['co', 'hybrid', 'coWins', 'coPicks', 'maxNow', 'daily', 'cal', 'tapCoins', 'name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip'];
+export const RESET_KEEPS = ['pets', 'petGames', 'petBest', 'reported', 'co', 'hybrid', 'coWins', 'coPicks', 'maxNow', 'daily', 'cal', 'tapCoins', 'name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip'];
 export function resetSave() {
   if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;

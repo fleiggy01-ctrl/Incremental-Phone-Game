@@ -1,6 +1,6 @@
 // Pixel-art UI icons, drawn from text maps and given the same dark outline as the farmer.
 // Each map character is a palette colour; '.' is transparent.
-import { drawPlayer, drawIcon } from './sprites.js?v=69';
+import { drawPlayer, drawIcon } from './sprites.js?v=70';
 
 const PAL = {
   w: '#ffffff', c: '#f6e0b0', D: '#c8a878', y: '#ffd84a', Y: '#c8962a', o: '#e8a040', g: '#6cc84a', G: '#2e8a2a',
@@ -33,6 +33,9 @@ const MAPS = {
   chute: ['...yy...', '...yy...', '.yyyyyy.', '..yyyy..', '...yy...', 'bbbbbbbb', 'b......b', 'bbbbbbbb'],
   cart: ['..pp.pp...', '.pppppppp.', 'bbbbbbbbbb', 'bBbBbBbBbb', '.bbbbbbbb.', '..S....S..', '.SSS..SSS.', '..S....S..'],
   house: ['.....rr.....', '...rrrrrr...', '.rrrrrrrrrr.', 'rrrrrrrrrrrr', '.bbbbbbbbbb.', '.bllbbbBBbb.', '.bllbbbBBbb.', '.bbbbbbBBbb.'],
+  paw: ['.b..b..b.', '.b..b..b.', '.........', 'b..bbb..b', '..bbbbb..', '.bbbbbbb.', '.bbbbbbb.', '..bb.bb..'],
+  flag: ['S.........', 'Srrrrrr...', 'Srrrrrrr..', 'Srrrrrr...', 'Srrrrr....', 'S.........', 'S.........', 'S.........', 'S.........'],
+  pencil: ['......rr', '.....ryr', '....yyy.', '...yyy..', '..yyy...', '.cyy....', '.Bc.....', 'B.......'],
   star: ['....y....', '....y....', '...yyy...', 'yyyyyyyyy', '.yyyyyyy.', '..yyyyy..', '.yyy.yyy.', '.yy...yy.'],
   check: ['.......g', '......gg', '.....gg.', 'g...gg..', 'gg.gg...', '.ggg....', '..g.....'],
   commune: ['..g.....g...', '.ggg...ggg..', '.pPpp.pPpp..', 'ppppppppppp.', 'pPpppppPppp.', 'ppppppppppp.', '.ppppppppp..'],

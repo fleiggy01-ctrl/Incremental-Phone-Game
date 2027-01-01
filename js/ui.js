@@ -3,7 +3,7 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, EXTRA_PETS, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=69';
+} from './data.js?v=70';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
@@ -11,25 +11,27 @@ import {
   buyCoinBoost, useCoinBoost, canUseCoinBoost, marketLeft,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, nextGoal, claimAch, replantMult,
   calReady, calIndex, claimCal, incomePerSec, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
-} from './state.js?v=69';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=69';
-import { signCanvas } from './pixelfont.js?v=69';
-import { drawThemeSample } from './themes.js?v=69';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=69';
-import { LANGS, t, currentLang } from './i18n.js?v=69';
-import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=69';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=69';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=69';
-import { loadBoard } from './leaderboard.js?v=69';
-import { px, portraitURL } from './icons.js?v=69';
-import { isNative, buzz, applySystemBars } from './native.js?v=69';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=69';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=69';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=69';
+} from './state.js?v=70';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=70';
+import { signCanvas } from './pixelfont.js?v=70';
+import { drawThemeSample } from './themes.js?v=70';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=70';
+import { LANGS, t, currentLang } from './i18n.js?v=70';
+import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=70';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=70';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=70';
+import { loadBoard } from './leaderboard.js?v=70';
+import { px, portraitURL } from './icons.js?v=70';
+import { isNative, buzz, applySystemBars } from './native.js?v=70';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=70';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=70';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=70';
 
-import { deleteAccount, frenzyLeft } from './commune.js?v=69';
-import { onCoFarm } from './state.js?v=69';
-import { CO, CO_OUTFITS } from './data.js?v=69';
+import { deleteAccount, frenzyLeft } from './commune.js?v=70';
+import { onCoFarm } from './state.js?v=70';
+import { CO, CO_OUTFITS, LEGEND_PETS, petInfo, PET_RARITY } from './data.js?v=70';
+import { setName, legendEarned, petLevel } from './state.js?v=70';
+import { NAME_MAX, NAME_WHY, checkName } from './namecheck.js?v=70';
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -60,8 +62,11 @@ function releaseToasts() {
   const now = Date.now(), list = heldToasts.splice(0).filter((h) => now - h.at < 60e3);
   list.forEach((h, i) => setTimeout(() => toast(h.msg, h.icon, h.opts), 300 + i * 200));
 }
+// Vole Patrol (petui.js) holds every message and popup until the game ends
+const inMiniGame = () => document.body.classList.contains('minigame');
+export function holdForMiniGame(on) { modalsHeld = on; if (!on) { releaseToasts(); showNextModal(); } }
 export function toast(msg, icon, opts = {}) {
-  if (current && performance.now() - lastInput > 800) {
+  if (inMiniGame() || (current && performance.now() - lastInput > 800)) {
     if (!heldToasts.some((h) => h.msg === msg)) heldToasts.push({ msg, icon, opts, at: Date.now() });
     if (heldToasts.length > 3) heldToasts.shift();
     return;
@@ -85,7 +90,7 @@ export function toast(msg, icon, opts = {}) {
   setTimeout(close, life);
 }
 // also waits while the team menu is open or a member's farm is being visited
-setTrophyGate(() => !current && !modalOpen && !$('toasts').children.length && !document.querySelector('#copanel.open') && !$('app').classList.contains('visiting'));
+setTrophyGate(() => !current && !modalOpen && !inMiniGame() && !$('toasts').children.length && !document.querySelector('#copanel.open') && !$('app').classList.contains('visiting'));
 // Writes only when the content changes. Panels refresh 4x a second; rewriting a button's
 // contents while a finger is on it makes phones drop the tap.
 const setHTML = (e, html) => { if (e._html !== html) { e._html = html; e.innerHTML = html; } };
@@ -177,8 +182,38 @@ export function modal(html, buttonText = 'OK', onClose) {
 export function customModal(build) { modalQueue.push(build); showNextModal(); }
 // The Commune menu (coui.js) loads after this file and fills these in
 export const coHooks = { close: () => {}, isOpen: () => false };
+// ...and so does the pets screen (petui.js)
+export const petHooks = { panel: () => ({ el: el('div') }) };
+// A popup to type a name (the farmer's or a pet's). save(name) returns { r: 'ok' } or { r: 'bad', why }
+// (why is a key of NAME_WHY), or { r: 'points' } when renaming costs a pet skill point the pet doesn't have.
+export function nameDialog({ title, value = '', note = '', save: onSave, extra = null }) {
+  customModal((card, close) => {
+    card.appendChild(el('h3', '', title));
+    if (note) card.appendChild(el('p', 'note', note));
+    const inp = el('input');
+    inp.type = 'text'; inp.maxLength = NAME_MAX; inp.value = value; inp.autocomplete = 'off'; inp.spellcheck = false;
+    inp.setAttribute('data-noi18n', '');
+    card.appendChild(inp);
+    const err = card.appendChild(el('p', 'note bad', ''));
+    err.hidden = true;
+    if (extra) card.appendChild(extra(inp));
+    const ok = el('button', 'big wide', 'Save');
+    ok.onclick = () => {
+      const r = onSave(inp.value);
+      if (r && r.r === 'ok') { close(); return; }
+      err.hidden = false;
+      err.textContent = r && r.r === 'bad' ? NAME_WHY[r.why] : r && r.r === 'points' ? 'Changing a name costs 1 pet skill point. Level your pet up in Vole Patrol to get one.' : 'That name did not change.';
+      sfx.denied(); buzz('light');
+    };
+    const no = el('button', 'big wide alt', 'Cancel');
+    no.onclick = close;
+    card.append(ok, no);
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok.click(); });
+    setTimeout(() => inp.focus(), 50);
+  });
+}
 export function choice(html, buttons, opts = {}) {
-  modalQueue.push((card, close) => {
+  modalQueue[opts.first ? 'unshift' : 'push']((card, close) => {
     card.innerHTML = html;
     if (opts.noX) $('modalx').hidden = true;
     for (const bt of buttons) {
@@ -363,7 +398,7 @@ export function updateMeIcon() {
 }
 
 // ---------- panels ----------
-const TITLES = { book: 'Collection Book', shop: 'Shop', upgrades: 'Upgrades', items: 'Tools', maps: 'Maps', skills: 'Skill Tree', daily: 'Daily Challenges', ranks: 'Top 100 Pickers', me: 'My Farmer' };
+const TITLES = { pets: 'Pets', book: 'Collection Book', shop: 'Shop', upgrades: 'Upgrades', items: 'Tools', maps: 'Maps', skills: 'Skill Tree', daily: 'Daily Challenges', ranks: 'Top 100 Pickers', me: 'My Farmer' };
 
 export function initTabs() {
   $('goalbar').onclick = () => openTab('daily', { tab: 'ach' });
@@ -404,7 +439,7 @@ export function openTab(tab, opts = {}) {
   if (current && current.tab === tab && !opts.focus && !opts.tab && !opts.group) { closeSheet(); return; }
   sfx.open(); buzz('tick');
   rememberScroll();
-  const builders = { book: panelBook, shop: panelShop, upgrades: panelUpgrades, items: panelItems, maps: panelMaps, skills: panelSkills, daily: panelDaily, ranks: panelRanks, me: panelMe };
+  const builders = { pets: (o) => petHooks.panel(o), book: panelBook, shop: panelShop, upgrades: panelUpgrades, items: panelItems, maps: panelMaps, skills: panelSkills, daily: panelDaily, ranks: panelRanks, me: panelMe };
   const panel = builders[tab](opts);
   current = { tab, panel };
   $('sheettitle').textContent = TITLES[tab];
@@ -895,16 +930,27 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
 
   const nameLbl = el('label', '', 'Name');
   const name = el('input');
-  name.type = 'text'; name.maxLength = 16; name.value = G.s.name;
-  name.oninput = () => { G.s.name = name.value.trim().slice(0, 16) || 'Farmer'; };
-  paneFor('body').append(nameLbl, name);
+  name.type = 'text'; name.maxLength = NAME_MAX; name.value = G.s.name; name.setAttribute('data-noi18n', '');
+  // other players can see it (Commune, Top 100), so it goes through the name filter when typing stops
+  const nameErr = el('div', 'note bad', '');
+  nameErr.hidden = true;
+  const keepName = () => {
+    const v = name.value.trim();
+    if (!v) { G.s.name = 'Farmer'; nameErr.hidden = true; save(); return; }
+    const r = setName(v);
+    nameErr.hidden = r.r === 'ok';
+    if (r.r === 'ok') { if (name.value !== r.name) name.value = r.name; save(); } else nameErr.textContent = NAME_WHY[r.why];
+  };
+  name.oninput = () => { const c = checkName(name.value); if (c.ok || !name.value.trim()) nameErr.hidden = true; };
+  name.onchange = keepName; name.onblur = keepName;
+  paneFor('body').append(nameLbl, name, nameErr);
 
   const groups = [
     ['Farmer', 'body', O.body, 'chip'], ['Skin tone', 'skin', O.skin, 'sw'], ['Hair style', 'hair', O.hair, 'chip'],
     ['Hair colour', 'hairColor', O.hairColor, 'sw'], ['Hat', 'hat', O.hat, 'chip'], ['Accent colour: hat band, scarf & braid ties', 'hatColor', O.hatColor, 'sw'],
     ['Shirt', 'shirt', O.shirt, 'sw'], ['Shirt pattern', 'pattern', O.pattern, 'chip'], ['Overalls', 'overalls', O.overalls, 'sw'],
     ['Overalls length', 'length', O.length, 'chip'], ['Extras', 'extra', O.extra, 'chip'], ['In your hand', 'held', O.held, 'chip'],
-    ['Pet', 'pet', ['none', ...EXTRA_PETS.map((p) => p.val)], 'chip'],
+    ['Pet', 'pet', ['none', ...EXTRA_PETS.map((p) => p.val), ...LEGEND_PETS.map((p) => p.val)], 'chip'],
     ['Full outfit (replaces hat, shirt and overalls)', 'outfit', O.outfit, 'chip'], ['Farm theme', 'theme', O.theme, 'chip'],
   ];
   // daily-shop options use their shop name ("Dino hood"), older ones keep their short labels
@@ -939,6 +985,8 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
       b.onclick = () => {
         if (!isUnlocked(key, val)) {
           const product = PREMIUM.get(lookKey(key, val));
+          const lp = key === 'pet' && LEGEND_PETS.find((x) => x.val === val);
+          if (lp) { openTab('pets'); return; }   // the Pets screen says how to earn it, and has the Shop button
           if (product) { openShop(product); return; } // shop-only look: show it in the shop
           const coO = CO_OUTFITS.find((x) => x.id === val);
           if (coO) { toast(`Win ${coO.wins} weeks with your Commune to unlock the ${coO.name}.`, 'lock'); return; }
@@ -965,6 +1013,7 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
       const premium = PREMIUM.has(lookKey(key, val));
       b.classList.toggle('premium', premium);
       b.hidden = locked && premium && !productAvailable(PREMIUM.get(lookKey(key, val)), shopNow(), ownsProduct);
+      if (key === 'pet' && LEGEND_PETS.some((x) => x.val === val)) b.classList.add('legendary');
       // shop items: purple with a gold star and "Shop Exclusive"; picking unlocks: lock and potato count
       if (kind === 'chip') b.innerHTML = premium
         ? `${px('star')}${chipLabel(key, o)}${locked ? '<small>Shop Exclusive</small>' : ''}`
@@ -976,6 +1025,12 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
     refreshers.push(refresh);
     refresh();
     pane.appendChild(wrap);
+    if (key === 'pet' && !first) {
+      const pb = el('button', 'chip', `${px('paw')} Pet skills, names and Vole Patrol`);
+      pb.type = 'button';
+      pb.onclick = () => openTab('pets');
+      pane.appendChild(pb);
+    }
   }
   // Prestige rewards: the ones earned so far, plus only the next one (locked).
   if (!first) {
@@ -1447,6 +1502,14 @@ function cloudSection() {
 
 // ---------- shop ----------
 function shopPreview(grants) {
+  if (grants.length === 1 && grants[0].startsWith('pet:')) {
+    const pc = el('canvas', 'ic shopic');
+    pc.width = 22; pc.height = 33;
+    const c = pc.getContext('2d');
+    c.imageSmoothingEnabled = false; c.scale(2, 2);
+    drawPet(c, grants[0].slice(4), 0, 13, 0, 1);
+    return pc;
+  }
   if (grants.length === 1 && grants[0].startsWith('theme:')) {
     const tc = el('canvas', 'ic shopic');
     tc.width = 22; tc.height = 33;
@@ -1552,7 +1615,7 @@ function panelShop({ focus, tab } = {}) {
 
   // ---- Themes ----
   section(panes.themes, "Today's theme", 'star', ROTATING_THEMES, 'Farm theme', 'You own every daily theme. Well done!', dailyTimer('farm theme'));
-  section(panes.themes, 'Seasonal packs and holiday themes', 'star', [...SHOP.seasons, ...DATED_THEMES], 'Farm theme + outfit', 'These come to the Shop two weeks before their day: Lunar New Year, Easter, the Winter Solstice (21 June), Halloween, Summer (from 17 November) and Christmas.');
+  section(panes.themes, 'Seasonal packs and holiday themes', 'star', [...SHOP.seasons, ...DATED_THEMES], 'Farm theme, outfit and legendary pet', 'These come to the Shop two weeks before their day: Lunar New Year, Easter, the Winter Solstice (21 June), Halloween, Summer (from 17 November) and Christmas.');
   section(panes.themes, 'Farm themes', 'star', SHOP.themes, 'Farm theme');
   // ---- Costumes ----
   section(panes.costumes, 'Full outfits', 'star', SHOP.outfits, 'Full outfit');
@@ -1706,6 +1769,7 @@ function panelShop({ focus, tab } = {}) {
   // ---- Farmer items ----
   section(panes.items, "Today's items", 'star', DAILY_ITEMS, 'Farmer item', 'You own every daily item. Well done!', dailyTimer('farmer items', true));
   section(panes.items, 'Farmer items', 'star', SHOP.items, 'Wear it with any outfit');
+  section(panes.items, 'Legendary pets', 'paw', SHOP.pets, 'Legendary pet: 4 pet skills');
 
   // restore + small print (every tab)
   const restore = el('button', 'chip', `${px('check')} Restore purchases`);
@@ -1787,6 +1851,9 @@ function panelMe({ group } = {}) {
   root.appendChild(creator);
   let seen = unlockedCount();
   const update = () => { const n = unlockedCount(); if (n !== seen) { seen = n; creator.refresh(); } creator.tick(); };
+  const pets = el('button', 'chip', `${px('paw')} Pets: skills, names and Vole Patrol`);
+  pets.onclick = () => openTab('pets');
+  root.insertBefore(pets, creator);
   const stats = el('button', 'chip', `${px('chart')} My stats`);
   stats.onclick = myStats;
   root.appendChild(stats);
