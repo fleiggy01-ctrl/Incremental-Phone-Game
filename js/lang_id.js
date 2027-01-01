@@ -1537,6 +1537,19 @@ export const LANG_ID = {
   "Koala": "Koala",
   "Pet Koala": "Peliharaan Koala",
   "koala": "koala",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards, claimed achievements, your pets with their levels and names, your farmer's name, your Commune, Commune wins and Hybridisations.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>Yang tetap ada:</0> baju, item, dan tema yang dibeli di Toko, hadiah Tanam Ulang, pencapaian yang sudah diklaim, peliharaanmu beserta level dan namanya, nama petanimu, Komune-mu, kemenangan Komune, dan Hibridisasi.[i1]<2>Yang hilang:</2> uang, Koin Skill, upgrade, alat, skill, ladang, Kentang Bibit, dan penampilan yang dibuka dengan memanen kentang. Simpanan awanmu juga diganti.",
+  "You earned the {0}. Wear it from the Pets menu (the paw button by the farm name).": "Kamu mendapat {0}. Pakai dari menu Peliharaan (tombol cakar di samping nama ladang).",
+  "[i0] Replant tier {0} You earned the {1}. Wear it from the Pets menu (the paw button by the farm name).": "[i0] Tingkat Tanam Ulang {0} Kamu mendapat {1}. Pakai dari menu Peliharaan (tombol cakar di samping nama ladang).",
+  "A legendary pet that learns {0} pet skills. Also in a seasonal pack, or earn it late in the game (Pets menu, the paw button by the farm name).": "Peliharaan legendaris yang mempelajari {0} keahlian. Juga ada di paket musiman, atau dapatkan di akhir permainan (menu Peliharaan, tombol cakar di samping nama ladang).",
+  "Pick your Commune name": "Pilih nama Komune-mu",
+  "This is your name in your Commune. Right now your team are practice farmers on this phone, so no real player sees it yet. Keep it friendly: names with unkind words are not allowed. Leave it empty to be {0}.": "Ini namamu di Komune-mu. Saat ini timmu adalah petani latihan di ponsel ini, jadi belum ada pemain sungguhan yang melihatnya. Buat yang ramah: nama dengan kata kasar tidak diizinkan. Kosongkan untuk menjadi {0}.",
+  "Report names that are unkind, rude or not right for players of every age. The name is hidden on this phone straight away. Reports will be checked once online teams launch.": "Laporkan nama yang jahat, kasar, atau tidak cocok untuk semua umur. Nama itu langsung disembunyikan di ponsel ini. Laporan akan diperiksa setelah tim online diluncurkan.",
+  "Delete Commune account": "Hapus akun Komune",
+  "Delete your Commune account?": "Hapus akun Komune-mu?",
+  "This removes you from your Commune and forgets your potatoes this week. Nothing is stored online yet. It can't be undone.": "Ini mengeluarkanmu dari Komune dan melupakan kentangmu minggu ini. Belum ada yang disimpan online. Tidak bisa dibatalkan.",
+  "You left your Commune.": "Kamu keluar dari Komune.",
+  "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "Kamu belum memanen kentang di ladang Komune, jadi kali ini tidak ada Hibridisasi untukmu. Panen beberapa minggu ini untuk ikut membagi yang berikutnya!",
+  "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "Yang tidak kamu pilih akan diganti, termasuk peliharaan dan kemenangan Komune-nya. Baju, item, dan tema yang dibeli tetap aman apa pun pilihanmu.",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {

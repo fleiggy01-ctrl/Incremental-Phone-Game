@@ -1537,6 +1537,19 @@ export const LANG_ES = {
   "Koala": "Koala",
   "Pet Koala": "Mascota: koala",
   "koala": "koala",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards, claimed achievements, your pets with their levels and names, your farmer's name, your Commune, Commune wins and Hybridisations.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>Conservas:</0> trajes, artículos y temas comprados en la Tienda, recompensas de Replantar, logros reclamados, tus mascotas con sus niveles y nombres, el nombre de tu granjero, tu comuna, las victorias de la comuna y las Hibridaciones.[i1]<2>Pierdes:</2> dinero, monedas de talento, mejoras, herramientas, talentos, granjas, papas semilla y looks desbloqueados al recoger papas. Tu partida en la nube también se reemplaza.",
+  "You earned the {0}. Wear it from the Pets menu (the paw button by the farm name).": "Ganaste: {0}. Póntelo desde el menú Mascotas (el botón de la huella junto al nombre de la granja).",
+  "[i0] Replant tier {0} You earned the {1}. Wear it from the Pets menu (the paw button by the farm name).": "[i0] Nivel de Replantar {0}. Ganaste: {1}. Póntelo desde el menú Mascotas (el botón de la huella junto al nombre de la granja).",
+  "A legendary pet that learns {0} pet skills. Also in a seasonal pack, or earn it late in the game (Pets menu, the paw button by the farm name).": "Una mascota legendaria que aprende {0} habilidades. También viene en un pack de temporada, o gánala al final del juego (menú Mascotas, el botón de la huella junto al nombre de la granja).",
+  "Pick your Commune name": "Elige el nombre de tu comuna",
+  "This is your name in your Commune. Right now your team are practice farmers on this phone, so no real player sees it yet. Keep it friendly: names with unkind words are not allowed. Leave it empty to be {0}.": "Este es tu nombre en tu comuna. Por ahora tu equipo son granjeros de práctica en este teléfono, así que ningún jugador real lo ve todavía. Que sea amable: no se permiten nombres con palabras feas. Déjalo vacío para ser {0}.",
+  "Report names that are unkind, rude or not right for players of every age. The name is hidden on this phone straight away. Reports will be checked once online teams launch.": "Denuncia nombres crueles, groseros o que no sean aptos para todas las edades. El nombre se oculta al instante en este teléfono. Las denuncias se revisarán cuando se lancen los equipos en línea.",
+  "Delete Commune account": "Eliminar cuenta de comuna",
+  "Delete your Commune account?": "¿Eliminar tu cuenta de comuna?",
+  "This removes you from your Commune and forgets your potatoes this week. Nothing is stored online yet. It can't be undone.": "Esto te saca de tu comuna y olvida tus papas de esta semana. Todavía no se guarda nada en línea. No se puede deshacer.",
+  "You left your Commune.": "Saliste de tu comuna.",
+  "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "No recogiste ninguna papa en la granja de la comuna, así que esta vez no hay Hibridación para ti. ¡Recoge algunas esta semana para compartir la próxima!",
+  "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "La que no elijas se reemplaza, con sus mascotas y victorias de comuna. Los trajes, artículos y temas comprados se conservan de todos modos.",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text

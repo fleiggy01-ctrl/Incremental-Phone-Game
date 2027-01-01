@@ -1538,6 +1538,19 @@ export const LANG_PT = {
   "Koala": "Coala",
   "Pet Koala": "Mascote Coala",
   "koala": "coala",
+  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards, claimed achievements, your pets with their levels and names, your farmer's name, your Commune, Commune wins and Hybridisations.[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>Você mantém:</0> roupas, itens e temas comprados na Loja, recompensas de Replantio, conquistas resgatadas, seus bichinhos com níveis e nomes, o nome do seu fazendeiro, sua comuna, as vitórias da comuna e as Hibridizações.[i1]<2>Você perde:</2> dinheiro, Moedas de Habilidade, melhorias, ferramentas, habilidades, fazendas, Batatas-semente e visuais liberados ao colher batatas. Seu save na nuvem também é substituído.",
+  "You earned the {0}. Wear it from the Pets menu (the paw button by the farm name).": "Você ganhou: {0}. Use no menu Bichinhos (o botão da patinha ao lado do nome da fazenda).",
+  "[i0] Replant tier {0} You earned the {1}. Wear it from the Pets menu (the paw button by the farm name).": "[i0] Nível de Replantio {0} Você ganhou: {1}. Use no menu Bichinhos (o botão da patinha ao lado do nome da fazenda).",
+  "A legendary pet that learns {0} pet skills. Also in a seasonal pack, or earn it late in the game (Pets menu, the paw button by the farm name).": "Um bichinho lendário que aprende {0} habilidades. Também vem num pacote sazonal, ou ganhe no fim do jogo (menu Bichinhos, o botão da patinha ao lado do nome da fazenda).",
+  "Pick your Commune name": "Escolha o nome da sua comuna",
+  "This is your name in your Commune. Right now your team are practice farmers on this phone, so no real player sees it yet. Keep it friendly: names with unkind words are not allowed. Leave it empty to be {0}.": "Este é o seu nome na sua comuna. Por enquanto sua equipe são fazendeiros de treino neste celular, então nenhum jogador de verdade o vê ainda. Seja simpático: nomes com palavras feias não são permitidos. Deixe vazio para ser {0}.",
+  "Report names that are unkind, rude or not right for players of every age. The name is hidden on this phone straight away. Reports will be checked once online teams launch.": "Denuncie nomes maldosos, grosseiros ou impróprios para qualquer idade. O nome fica oculto neste celular na hora. As denúncias serão verificadas quando as equipes online forem lançadas.",
+  "Delete Commune account": "Excluir conta da comuna",
+  "Delete your Commune account?": "Excluir sua conta da comuna?",
+  "This removes you from your Commune and forgets your potatoes this week. Nothing is stored online yet. It can't be undone.": "Isso tira você da sua comuna e esquece suas batatas desta semana. Ainda não há nada salvo online. Não dá para desfazer.",
+  "You left your Commune.": "Você saiu da sua comuna.",
+  "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "Você não colheu nenhuma batata na fazenda da comuna, então desta vez não há Hibridização para você. Colha algumas esta semana para dividir a próxima!",
+  "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "O que você não escolher será substituído, com seus bichinhos e vitórias da comuna. Roupas, itens e temas comprados ficam com você de qualquer jeito.",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
