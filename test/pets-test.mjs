@@ -1,4 +1,4 @@
-// Pets: rarities, XP from Vole Patrol, levels and skill points, pet skills, names, legendary pets,
+// Pets: rarities, XP from the pet games, levels and skill points, pet skills, names, legendary pets,
 // the Commune pet bonus, reporting names, and saves. Usage: node test/pets-test.mjs   (prints "pets OK")
 import assert from 'node:assert/strict';
 const RealDate = Date;
@@ -7,7 +7,8 @@ globalThis.Date = class extends RealDate { constructor(...a) { if (a.length) sup
 const store = {};
 globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 
-const V = '?v=81';
+const V = '?v=82';
+const { rng: seeded } = await import('../js/util.js' + V);
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const C = await import('../js/commune.js' + V);
@@ -37,7 +38,7 @@ G.s = S.newState(); G.iap = { owned: [], credited: [], firstUsed: [], ads: { day
 // no pet worn: no XP, nothing changes
 assert.equal(S.wornPet(), null);
 assert.equal(S.awardPetXp('done', 900).xp, 0);
-assert.equal(G.s.petBest, 900, 'best score kept anyway');
+assert.equal(G.s.petBest.voles, 900, 'best score kept anyway');
 // earn the brown dog (picking), wear it
 assert.equal(S.isUnlocked('pet', 'pet10'), false);
 G.s.total = 1e15; assert.equal(S.isUnlocked('pet', 'pet10'), false, 'the brown dog comes with farm 2, not with potatoes');
@@ -61,6 +62,22 @@ assert.equal(S.petLevel('pet10'), lv);
 now += 86400e3; G.s.maxNow = 0;
 assert.equal(S.petGamesLeft(), D.MINI.perDay, 'new day, new games');
 // XP for each level: 100, 150, 200...
+// all three games share the 5 a day, and each keeps its own best score
+{
+  const best0 = { ...G.s.petBest };
+  S.awardPetXp('done', 700, 'sort'); S.awardPetXp('done', 50, 'sort');
+  assert.equal(G.s.petBest.sort, 700, 'best Sorting Shed score');
+  assert.equal(G.s.petBest.voles, best0.voles, 'the other games are untouched');
+  S.awardPetXp('great', 1500, 'tractor');
+  assert.equal(G.s.petBest.tractor, 1500); assert.equal(S.petBestOf('tractor'), 1500); assert.equal(S.petBestOf('sort'), 700);
+  assert.equal(S.petGamesLeft(), D.MINI.perDay - 3 - 0, 'games of every kind count towards the same 5');
+  assert.equal(S.awardPetXp('done', 10, 'nonsense').xp, 100, 'an unknown game counts as Vole Patrol');
+  S.awardPetXp('done', 1, 'sort');
+  assert.equal(S.petGamesLeft(), 0);
+  assert.equal(S.awardPetXp('perfect', 9999, 'tractor').xp, 0, 'no XP for any game after the 5');
+  assert.equal(G.s.petBest.tractor, 9999, 'but the best score is still kept');
+  now += 86400e3; G.s.maxNow = 0; S.ensureDaily();
+}
 assert.equal(D.petXpFor(1), 100); assert.equal(D.petXpFor(3), 200);
 // pet skills: only the pet's own, one point a level, up to 10
 assert.equal(S.buyPetSkill('pet10', 'charm'), false, 'not a brown dog skill');
@@ -129,7 +146,19 @@ raw.pets.bogus = { lvl: 99 };
 if (raw.co) raw.co.petBonus = 'lots';
 raw.name = 'fuuuck';
 store[S.SAVE_KEY] = JSON.stringify(raw);
+raw.petBest = 1234;   // an old save: one number, the Vole Patrol best
+store[S.SAVE_KEY] = JSON.stringify(raw);
 S.load();
+assert.deepEqual(G.s.petBest, { voles: 1234 }, 'the old best score moves to Vole Patrol');
+raw.petBest = { voles: 5.7, sort: -3, tractor: 'x', bogus: 9 };
+store[S.SAVE_KEY] = JSON.stringify(raw);
+S.load();
+assert.deepEqual(G.s.petBest, { voles: 5 }, 'odd best scores are cleaned');
+S.resetSave(); assert.deepEqual(G.s.petBest, { voles: 5 }, 'Reset all progress keeps the best scores');
+raw.petBest = { voles: 20, sort: 30, tractor: 40 };
+store[S.SAVE_KEY] = JSON.stringify(raw);
+S.load();
+assert.deepEqual(G.s.petBest, { voles: 20, sort: 30, tractor: 40 });
 const p10 = G.s.pets.pet10;
 assert.equal(p10.name, '', 'unkind pet name dropped');
 assert.equal(p10.xp, 0);
@@ -152,7 +181,7 @@ assert.ok(G.s.reported.includes(m.id), 'reports kept');
     if (v) { const h = P.holeAt(v.hole); if (P.tapAt(g, h.x, h.y - 6).hit) hits++; }
   }
   assert.ok(g.over && g.result !== 'fail', 'a perfect player finishes');
-  assert.ok(hits > 30 && g.score >= D.MINI.greatScore, `a perfect player scores high (${g.score})`);
+  assert.ok(hits > 30 && g.score >= D.MINIS.voles.greatScore, `a perfect player scores high (${g.score})`);
   assert.equal(g.result, g.escaped === 0 ? 'perfect' : 'great', 'no voles getting away is a perfect game');
   const g2 = P.newGame(() => 0.3);
   while (!g2.over) P.step(g2, 1 / 30);
@@ -161,5 +190,101 @@ assert.ok(G.s.reported.includes(m.id), 'reports kept');
   assert.ok(g2.t < D.MINI.secs);
   const g3 = P.newGame(() => 0.5);
   assert.ok(P.tapAt(g3, 0, 0).miss);
+}
+// Sorting Shed: sorting by size, rotten potatoes, lives, the speed-up and the end at 40 seconds
+{
+  const SH = await import('../js/shedgame.js' + V), C = D.MINIS.sort;
+  assert.ok(C.greatScore > 0 && C.casual > C.greatScore && C.lives >= 3);
+  // a perfect player: the right bin for every good potato, rotten ones left alone
+  const g = SH.newGame(seeded('shed'));
+  let sorted = 0;
+  while (!g.over) {
+    SH.step(g, 1 / 60);
+    const f = SH.front(g);
+    if (f && f.kind !== 'rotten' && g.t - 0 > 0) { if (SH.sortTo(g, f.size).points) sorted++; }
+  }
+  assert.equal(g.result, 'perfect', 'no life lost is a perfect game'); assert.equal(g.hurt, 0); assert.equal(g.lives, C.lives);
+  assert.ok(g.t >= D.MINI.secs && g.t < D.MINI.secs + 0.1, 'the game ends at 40 seconds');
+  assert.ok(g.score >= C.greatScore, `a perfect player scores high (${g.score})`); assert.equal(g.sorted, sorted); assert.ok(g.composted > 0, 'rotten ones fell in the compost');
+  assert.equal(g.lost + g.wrong, 0);
+  // a player who does nothing: good potatoes reach the end and the lives run out, before the time does
+  const idle = SH.newGame(seeded('idle'));
+  while (!idle.over) SH.step(idle, 1 / 30);
+  assert.equal(idle.result, 'fail'); assert.equal(idle.lives, 0); assert.ok(idle.t < D.MINI.secs); assert.equal(idle.lost, C.lives);
+  // single potatoes: wrong bin, rotten, right bin, gold
+  const one = (kind, size, y = 0.6) => { const h = SH.newGame(() => 0.5); h.next = 99; h.spuds.push({ id: 1, y, size, kind, state: 'belt', side: 0, at: 0 }); return h; };
+  let h = one('good', SH.BIG);
+  assert.ok(SH.sortTo(h, SH.SMALL).wrong); assert.equal(h.lives, C.lives - 1); assert.equal(h.score, 0); assert.equal(h.hurt, 1);
+  assert.ok(SH.sortTo(h, SH.SMALL).none, 'nothing left to sort');
+  h = one('rotten', SH.SMALL); assert.ok(SH.sortTo(h, SH.SMALL).wrong, 'a rotten potato goes in neither bin'); assert.equal(h.lives, C.lives - 1);
+  h = one('good', SH.SMALL); let r = SH.sortTo(h, SH.SMALL); assert.equal(r.points, C.pts); assert.equal(h.combo, 1);
+  h = one('gold', SH.BIG); r = SH.sortTo(h, SH.BIG); assert.equal(r.points, C.pts * 3, 'golden potatoes give x3');
+  h = one('good', SH.SMALL); h.combo = 10; assert.equal(SH.sortTo(h, SH.SMALL).points, Math.round(C.pts * 1.5), 'a combo adds 5% a sort');
+  h = one('good', SH.SMALL); h.combo = 50; assert.equal(SH.sortTo(h, SH.SMALL).points, C.pts * 2, 'the combo tops out at x2');
+  h = one('good', SH.BIG); h.combo = 7; SH.sortTo(h, SH.SMALL); assert.equal(h.combo, 0, 'a wrong sort ends the combo');
+  h = one('good', SH.SMALL, 0.1); assert.ok(SH.sortTo(h, SH.SMALL).none, 'too early: not on the belt far enough yet');
+  // the front potato is the one furthest along; a potato that gets to the end costs a life, a rotten one does not
+  h = one('good', SH.SMALL, 0.5); h.spuds.push({ id: 2, y: 0.8, size: SH.BIG, kind: 'good', state: 'belt', side: 0, at: 0 });
+  assert.equal(SH.front(h).id, 2);
+  h = one('good', SH.SMALL, 0.999); let out = SH.step(h, 0.1); assert.equal(out.lost.length, 1); assert.equal(h.lives, C.lives - 1);
+  h = one('rotten', SH.SMALL, 0.999); out = SH.step(h, 0.1); assert.equal(out.composted.length, 1); assert.equal(h.lives, C.lives);
+  // the last life ends the game as a fail, with half XP
+  h = one('good', SH.BIG); h.lives = 1; SH.sortTo(h, SH.SMALL); assert.ok(h.over); assert.equal(h.result, 'fail'); assert.equal(S.xpForResult(h.result), 50);
+  // it speeds up: the belt runs faster and potatoes come closer together
+  assert.ok(SH.pace(D.MINI.secs).trav < SH.pace(0).trav && SH.pace(D.MINI.secs).every < SH.pace(0).every);
+  assert.ok(SH.pace(20).trav < SH.pace(0).trav && SH.pace(20).trav > SH.pace(40).trav);
+  // a game with a life lost can still be great (a high score) or only done
+  h = SH.newGame(() => 0.5); h.hurt = 1; h.score = C.greatScore; h.t = D.MINI.secs - 0.01; h.next = 99; SH.step(h, 0.02); assert.equal(h.result, 'great');
+  h = SH.newGame(() => 0.5); h.hurt = 1; h.score = C.greatScore - 1; h.t = D.MINI.secs - 0.01; h.next = 99; SH.step(h, 0.02); assert.equal(h.result, 'done');
+}
+// Tractor Dash: lanes, piles, rocks and logs, lives, the speed-up and the end at 40 seconds
+{
+  const TR = await import('../js/tractorgame.js' + V), C = D.MINIS.tractor;
+  assert.ok(C.greatScore > 0 && C.casual > C.greatScore && C.lives >= 3);
+  // a perfect player follows the piles
+  const g = TR.newGame(seeded('tractor'));
+  while (!g.over) {
+    TR.step(g, 1 / 60);
+    const row = g.rows.filter((x) => !x.done).sort((a, b) => b.y - a.y)[0];
+    if (row && row.y < TR.TRACTOR_Y - 30 && row.y > TR.TRACTOR_Y - 60) { if (row.pile !== g.lane) TR.steer(g, Math.sign(row.pile - g.lane)); }
+  }
+  assert.equal(g.result, 'perfect'); assert.equal(g.hurt, 0); assert.equal(g.crashes, 0); assert.ok(g.t >= D.MINI.secs && g.t < D.MINI.secs + 0.1);
+  assert.ok(g.score >= C.greatScore, `a perfect player scores high (${g.score})`); assert.ok(g.piles > 30 && g.best > 10, 'a run of piles builds a combo');
+  // the piles are never more than one lane apart, and every row leaves a way through
+  const h0 = TR.newGame(seeded('rows')); h0.lives = 1e9; let prev = 1, rows = 0, hazards = 0;
+  while (!h0.over) { TR.step(h0, 1 / 30); for (const r of h0.rows) if (!r.seen) { r.seen = true; rows++; assert.ok(Math.abs(r.pile - prev) <= 1, 'the next pile is one lane away at most'); prev = r.pile; assert.ok(/pile|gold/.test(r.items[r.pile])); hazards += r.items.filter((x) => x === 'rock' || x === 'log').length; } }
+  assert.ok(rows > 30 && hazards > 5);
+  // a tractor that stays in the middle lane hits things until the lives run out, before the time does
+  const idle = TR.newGame(seeded('idle2'));
+  while (!idle.over) TR.step(idle, 1 / 30);
+  assert.equal(idle.result, 'fail'); assert.equal(idle.lives, 0); assert.ok(idle.t < D.MINI.secs);
+  // one row at a time
+  const row = (items, pile = 1) => ({ id: 1, y: TR.TRACTOR_Y - 0.5, pile, items, done: false, took: -1 });
+  const set = (items, pile, lane = 1) => { const h = TR.newGame(() => 0.5); h.dist = -1e9; h.lane = lane; h.rows.push(row(items, pile)); return h; };
+  let h = set([null, 'pile', null], 1); let o = TR.step(h, 0.1);
+  assert.equal(h.score, C.pts); assert.equal(h.combo, 1); assert.equal(o.events[0].type, 'pile');
+  h = set([null, 'gold', null], 1); TR.step(h, 0.1); assert.equal(h.score, C.pts * 3, 'golden piles give x3');
+  h = set(['rock', 'pile', 'log'], 1); h.combo = 10; TR.step(h, 0.1); assert.equal(h.score, Math.round(C.pts * 1.5), 'a combo adds 5% a pile');
+  h = set(['pile', 'rock', null], 0); h.combo = 4; o = TR.step(h, 0.1);
+  assert.equal(h.lives, C.lives - 1); assert.equal(h.hurt, 1); assert.equal(h.combo, 0); assert.equal(h.score, 0); assert.ok(o.events.some((e) => e.type === 'crash')); assert.ok(o.events.some((e) => e.type === 'missed'));
+  h = set(['pile', null, null], 0); h.combo = 4; o = TR.step(h, 0.1);
+  assert.equal(h.lives, C.lives); assert.equal(h.combo, 0, 'a missed pile ends the combo but costs no life'); assert.equal(h.missed, 1);
+  h = set([null, null, 'log'], 0, 2); TR.step(h, 0.1); assert.equal(h.lives, C.lives - 1, 'a log costs a life');
+  h = set(['rock', null, null], 1, 1); TR.step(h, 0.1); assert.equal(h.lives, C.lives, 'a rock in another lane is not a problem');
+  h.lives = 1; h.rows.push(row([null, 'rock', null])); TR.step(h, 0.1); assert.equal(h.result, 'fail'); assert.equal(S.xpForResult(h.result), 50);
+  // steering stops at the edges
+  h = TR.newGame(() => 0.5); assert.ok(TR.steer(h, -1)); assert.equal(h.lane, 0); assert.equal(TR.steer(h, -1), false); assert.equal(h.lane, 0);
+  assert.ok(TR.steer(h, 1) && TR.steer(h, 1)); assert.equal(TR.steer(h, 1), false); assert.equal(h.lane, 2);
+  // it speeds up: the field goes by faster and there are more rocks and logs
+  assert.ok(TR.speed(D.MINI.secs) > TR.speed(0) && TR.speed(20) > TR.speed(0) && TR.speed(20) < TR.speed(40));
+  assert.ok(TR.hazardChance(D.MINI.secs) > TR.hazardChance(0));
+  h = TR.newGame(() => 0.5); h.hurt = 1; h.score = C.greatScore; h.t = D.MINI.secs - 0.01; h.dist = -1e9; TR.step(h, 0.02); assert.equal(h.result, 'great');
+  h = TR.newGame(() => 0.5); h.hurt = 1; h.score = C.greatScore - 1; h.t = D.MINI.secs - 0.01; h.dist = -1e9; TR.step(h, 0.02); assert.equal(h.result, 'done');
+}
+// the result of every game gives the same XP rules
+for (const id of D.MINI_IDS) {
+  const cfg = D.MINIS[id];
+  assert.ok(cfg.name && cfg.lives >= 3 && cfg.greatScore > 0 && cfg.casual >= cfg.greatScore, id);
+  assert.ok(Math.abs(cfg.greatScore - cfg.casual * 0.75) <= cfg.casual * 0.02, `${id}: greatScore is half of 1.5x the casual score`);
 }
 console.log('pets OK');

@@ -3,16 +3,16 @@
 // farm name (and at 320 px wide a third would squeeze the name), the weekly tasks sit beside the daily ones that feed
 // them, and the Daily tab already has an alert dot, sub-tab dots and a scrolling sheet.
 // Rules are in fair.js; this file only shows them and handles taps.
-import { FAIR, FAIR_PAID_COINS, FAIR_LOOKS, fairOpen, fairFreeReward, fairPaidReward } from './data.js?v=81';
-import { G, save, on } from './state.js?v=81';
-import { ensureFair, fairInfo, claimTier, claimAll, rewardText, fairLook, fairNow } from './fair.js?v=81';
-import { toast, modal, fairHooks, updateAlerts } from './ui.js?v=81';
-import { buy, shop, priceOf } from './shop.js?v=81';
-import { drawThemeSample } from './themes.js?v=81';
-import { portraitURL, px } from './icons.js?v=81';
-import { isNative, buzz } from './native.js?v=81';
-import { sfx, unlockAudio } from './audio.js?v=81';
-import { fmt, fmtTime } from './util.js?v=81';
+import { FAIR, FAIR_PAID_COINS, FAIR_LOOKS, fairOpen, fairFreeReward, fairPaidReward } from './data.js?v=82';
+import { G, save, on } from './state.js?v=82';
+import { ensureFair, fairInfo, claimTier, claimAll, rewardText, fairLook, fairNow } from './fair.js?v=82';
+import { toast, modal, fairHooks, updateAlerts } from './ui.js?v=82';
+import { buy, shop, priceOf } from './shop.js?v=82';
+import { drawThemeSample } from './themes.js?v=82';
+import { portraitURL, px } from './icons.js?v=82';
+import { isNative, buzz } from './native.js?v=82';
+import { sfx, unlockAudio } from './audio.js?v=82';
+import { fmt, fmtTime } from './util.js?v=82';
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const setHTML = (e, html) => { if (e._html !== html) { e._html = html; e.innerHTML = html; } };
@@ -98,7 +98,7 @@ export function buildFairPane() {
         if (r.ok) { sfx.coin(); buzz('medium'); save(); for (const t of r.text) toast(t, 'ribbon'); for (const id of r.looks) newLookToast(id); update(true); updateAlerts(); }
       } else if (claimed) toast('You have claimed this one.', 'check');
       else if (paid && !info.pass) toast('The Fair Pass unlocks this row for the season.', 'lock');
-      else toast(`Reach tier ${tier} to claim this. Ribbons come from daily challenges, the daily gift, Vole Patrol, the weekly tasks and playing.`, 'lock');
+      else toast(`Reach tier ${tier} to claim this. Ribbons come from daily challenges, the daily gift, the pet games, the weekly tasks and playing.`, 'lock');
     };
     row.appendChild(b);
   };
@@ -178,7 +178,7 @@ export function buildFairPane() {
       buildTiers(info); buildLooks(info);
       if (top != null) document.getElementById('sheetbody').scrollTop = top;
     }
-    setText(foot, 'Ribbons come from daily challenges, the daily gift, Vole Patrol games (the 5 a day with XP), weekly tasks and playing. Watching ads gives none. Anything you reached and did not claim is given to you when the season ends.');
+    setText(foot, 'Ribbons come from daily challenges, the daily gift, pet games (the 5 a day with XP), weekly tasks and playing. Watching ads gives none. Anything you reached and did not claim is given to you when the season ends.');
   }
   return { el: root, update };
 }
@@ -192,7 +192,7 @@ export function fairTick() {
   if (changed) { save(); updateAlerts(); }
   if (!G.s.fairIntro) {
     G.s.fairIntro = true; save();
-    modal(`<h3>${px('ribbon')} The Harvest Fair is open!</h3><p>Each week has a theme with 3 tasks, and every season has a track of 30 tiers. Play as you like: daily challenges, the daily gift, Vole Patrol and the tasks earn <b>Ribbons</b>, and every tier has a reward for free.</p>`
+    modal(`<h3>${px('ribbon')} The Harvest Fair is open!</h3><p>Each week has a theme with 3 tasks, and every season has a track of 30 tiers. Play as you like: daily challenges, the daily gift, the pet games and the tasks earn <b>Ribbons</b>, and every tier has a reward for free.</p>`
       + '<p>You will find it in the <b>Daily</b> tab, under <b>Fair</b>. Ads give no Ribbons, and the optional Fair Pass is never needed.</p>', 'Nice!');
   }
   const sum = G.s.fairSummary;

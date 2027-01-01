@@ -8,7 +8,7 @@ const store = {};
 globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 const AEST = (s) => new RealDate(`${s}+10:00`).getTime();
 
-const V = '?v=81';
+const V = '?v=82';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const F = await import('../js/fair.js' + V);
@@ -60,8 +60,8 @@ const p0 = G.s.fair.points;
 S.claimDaily(0); assert.equal(G.s.fair.points, p0 + D.FAIR.pts.daily, 'a claimed daily challenge gives Ribbons');
 S.claimCal(); assert.equal(G.s.fair.points, p0 + D.FAIR.pts.daily + D.FAIR.pts.gift, 'the daily gift gives Ribbons');
 { G.s.look.pet = 'pet10'; G.s.pets = {}; const before = G.s.fair.points;
-  for (let i = 0; i < 7; i++) S.awardPetXp('done', 900);
-  assert.equal(G.s.fair.points, before + 5 * D.FAIR.pts.mini, 'only the 5 Vole Patrol games a day with XP give Ribbons');
+  for (let i = 0; i < 7; i++) S.awardPetXp('done', 900, D.MINI_IDS[i % 3]);
+  assert.equal(G.s.fair.points, before + 5 * D.FAIR.pts.mini, 'only the 5 pet games a day with XP give Ribbons');
   assert.equal(G.s.petGames.n, D.MINI.perDay); }
 // play time: capped each day, and a new day starts again
 { fresh(); F.ensureFair(); const cap = D.FAIR.pts.minuteCap;

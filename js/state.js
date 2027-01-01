@@ -3,12 +3,12 @@ import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
   CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, farmEnd, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
-  PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, petInfo, petXpFor, MINI, LEGEND_PETS, FARM_PETS, PRODUCTS_FOR,
+  PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, petInfo, petXpFor, MINI, MINI_IDS, LEGEND_PETS, FARM_PETS, PRODUCTS_FOR,
   FAIR_LOOK_BY_KEY, HEIRLOOMS, HEIRLOOM_SETS, HEIR, GUIDE,
-} from './data.js?v=81';
-import { newFair, cleanFair, newHeir, cleanHeir } from './fairsave.js?v=81';
-import { checkName } from './namecheck.js?v=81';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=81';
+} from './data.js?v=82';
+import { newFair, cleanFair, newHeir, cleanHeir } from './fairsave.js?v=82';
+import { checkName } from './namecheck.js?v=82';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=82';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -54,8 +54,8 @@ export function newState() {
     coIntro: false,           // the "you can join" popup has been shown
     coSeen: false,            // the menu has been opened since it opened up (hides its alert dot)
     pets: {},                 // pet progress: { pet10: { xp, lvl, sk: { farmhand: 2 }, name, renames } }
-    petGames: { day: '', n: 0 },  // Vole Patrol games with XP today
-    petBest: 0,               // best Vole Patrol score
+    petGames: { day: '', n: 0 },  // pet games (any of the three) with XP today
+    petBest: {},              // best score in each pet game: { voles, sort, tractor }
     reported: [],             // Commune members whose names this player reported: hidden from then on
     petsKept: null,           // every pet unlocked so far: they stay, whatever happens (null until the first check)
     fair: newFair(),          // Harvest Fair: this season's Ribbons, claims, the week's tasks and the looks earned (js/fair.js)
@@ -471,7 +471,7 @@ export function keepPets() {
   for (const v of PET_VALS) if (!s.petsKept.includes(v) && isUnlocked('pet', v)) { s.petsKept.push(v); fresh.push(v); }
   return first ? [] : fresh;
 }
-// Each pet has its own level. Vole Patrol (petgame.js) gives XP to the pet being worn; every level gives
+// Each pet has its own level. The pet games (petgame.js, shedgame.js, tractorgame.js) gives XP to the pet being worn; every level gives
 // a pet skill point. The worn pet's skills work on whichever farm the player is on.
 export const petRecord = (val) => {
   if (!petInfo(val)) return null;
@@ -518,7 +518,7 @@ export function namePet(val, name) {
   return { r: 'ok', name: chk.name };
 }
 export const petShownName = (val) => peekPet(val).name || (petInfo(val) || {}).name || '';
-// Vole Patrol: XP for the worn pet from the first MINI.perDay games of each day
+// Pet games: XP for the worn pet from the first MINI.perDay games of each day, shared by all three games
 export const petGamesLeft = () => (G.s.petGames.day === today() ? Math.max(0, MINI.perDay - G.s.petGames.n) : MINI.perDay);
 export const xpForResult = (res) => Math.round(MINI.xp * (res === 'fail' ? MINI.fail : res === 'great' ? MINI.great : res === 'perfect' ? MINI.perfect : 1));
 // XP for a pet (levels it up as needed). Returns how many levels it gained.
@@ -530,8 +530,11 @@ export function addPetXp(val, xp) {
   recalc();
   return levels;
 }
-export function awardPetXp(res, score = 0) {
-  G.s.petBest = Math.max(G.s.petBest || 0, Math.floor(score));
+export const petBestOf = (game) => (G.s.petBest && G.s.petBest[game]) || 0;
+export function awardPetXp(res, score = 0, game = 'voles') {
+  if (!MINI_IDS.includes(game)) game = 'voles';
+  if (!G.s.petBest || typeof G.s.petBest !== 'object') G.s.petBest = {};
+  G.s.petBest[game] = Math.max(G.s.petBest[game] || 0, Math.floor(score));
   if (hooks.fair) hooks.fair('mini', 1);   // any finished game counts for the Fair's weekly tasks
   const val = wornPet();
   if (!val || petGamesLeft() < 1) return { xp: 0, levels: 0, val };
@@ -1006,7 +1009,10 @@ function validatePets() {
   }
   const g = s.petGames;
   s.petGames = g && typeof g === 'object' && typeof g.day === 'string' ? { day: g.day, n: Math.max(0, Math.floor(num(g.n))) } : { day: '', n: 0 };
-  s.petBest = Math.max(0, Math.floor(num(s.petBest)));
+  // best score per game; an old save has one number, the Vole Patrol best
+  const pb = typeof s.petBest === 'number' ? { voles: s.petBest } : s.petBest && typeof s.petBest === 'object' ? s.petBest : {};
+  s.petBest = {};
+  for (const id of MINI_IDS) { const n = Math.max(0, Math.floor(num(pb[id]))); if (n) s.petBest[id] = n; }
   s.reported = Array.isArray(s.reported) ? s.reported.filter((x) => typeof x === 'string').slice(-200) : [];
   s.petsKept = Array.isArray(s.petsKept) ? s.petsKept.filter((v) => PET_VALS.includes(v)) : null;
 }
