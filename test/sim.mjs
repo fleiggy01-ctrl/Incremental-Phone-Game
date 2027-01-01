@@ -1,9 +1,9 @@
 // Headless economy check: a simple bot plays and we print when each map unlocks.
 import assert from 'node:assert/strict';
-import * as D from '../js/data.js?v=74';
-import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=74';
-import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=74';
-import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN, cleanHouse, resetSave, buyCoinBoost, useCoinBoost, marketLeft } from '../js/state.js?v=74';
+import * as D from '../js/data.js?v=75';
+import { decide, mergeIap, parseCloud, cloudPayload } from '../js/cloud.js?v=75';
+import { initAlerts, hasAlert, markSeen } from '../js/alerts.js?v=75';
+import { calReady, claimCal, startWeather, merchantDeal, managerBuy, patAnimal, syncLedger, creditJar, fillJar, addBoost, boostLeft, achState, claimAch, replant, replantReady, seedsFor, REPLANT_AT, startRush, rushLeft, suggestedUpgrade, buySkill, skillState, creditCoinPurchase, grantProducts, ownsProduct, firstDiscountAvailable, adsLeftToday, creditAdReward, isUnlocked, loadIap, setMap, G, newState, recalc, tick, tap, startHaul, buyTool, buyUpgrade, tuneTool, isFull, mapState, pick, applyOffline, load, save, valuePerPotato, TRIP_MIN, cleanHouse, resetSave, buyCoinBoost, useCoinBoost, marketLeft } from '../js/state.js?v=75';
 
 // data sanity
 for (let i = 0; i < 300; i++) {
@@ -37,7 +37,7 @@ console.log('look unlocks:', D.UNLOCKS.length, 'first at', D.UNLOCKS[0].at, 'las
   // further along = Replants, then the best farm; Commune potatoes in total don't count, and big numbers still compare
   assert.equal(decide(cs({ total: 1e30, runTotal: 100, co: { active: false, other: { unlockedMax: 99 }, pots: 1e30 } }), true), 'keep', 'a Commune week is not progress');
   assert.equal(decide(cs({ total: 1, replants: 1, runTotal: 1 }), true), 'ask', 'a Replant beats potatoes');
-  const Cl0 = await import('../js/cloud.js?v=74');
+  const Cl0 = await import('../js/cloud.js?v=75');
   assert.ok(Cl0.progressOf({ replants: 3, bestMap: 40, runTotal: 1e40 }) > Cl0.progressOf({ replants: 3, bestMap: 40, runTotal: 1e39 }), 'huge totals still compare');
   assert.ok(Cl0.progressOf({ replants: 1e6, bestMap: 999, runTotal: 1e300 }) < 2 ** 53, 'fits in Play Games progress');
   assert.equal(decide({ total: 900 }, false), 'restore', 'new phone: restore');
@@ -354,7 +354,7 @@ console.log('map', G.s.map, 'unlockedMax', G.s.unlockedMax, 'total', Math.round(
 
 // Long Nap (away time), the time-skip ad and the "Next goal" bar
 {
-  const S = await import('../js/state.js?v=74');
+  const S = await import('../js/state.js?v=75');
   G.s = newState(); recalc();
   assert.equal(S.awayCap(), 8 * 3600);
   G.s.skills.f5 = 16; assert.equal(S.awayCap(), 24 * 3600, 'Long Nap reaches 24 hours');
@@ -392,10 +392,10 @@ console.log('map', G.s.map, 'unlockedMax', G.s.unlockedMax, 'total', Math.round(
   assert.ok(tr.got >= G.st.toolRate * D.TAP_TOOL_SEC, 'a dig brings up some of the tools');
   G.haul = null; G.s = newState(); recalc(); G.s.carried = G.st.capacity; assert.equal(tap().r, 'full', 'before the Hired Hauler, a full basket still has to be hauled');
   // after Reset all progress, an older cloud save is not brought back
-  { const Cl = await import('../js/cloud.js?v=74'); G.s = newState(); G.s.resetAt = Date.now(); G.s.seenIntro = true;
+  { const Cl = await import('../js/cloud.js?v=75'); G.s = newState(); G.s.resetAt = Date.now(); G.s.seenIntro = true;
     assert.equal(Cl.decide({ at: G.s.resetAt - 1000, total: 1e9 }, true), 'keep'); assert.equal(Cl.decide({ at: G.s.resetAt + 1000, total: 1e9, save: { replants: 2 } }, true), 'ask'); }
   // reloading on the Commune farm keeps a home farm past 100
-  { const Co = await import('../js/commune.js?v=74'); G.s = newState(); G.s.unlockedMax = 120; G.s.map = 120; G.s.bestMap = 120; G.s.tut = 99; recalc();
+  { const Co = await import('../js/commune.js?v=75'); G.s = newState(); G.s.unlockedMax = 120; G.s.map = 120; G.s.bestMap = 120; G.s.tut = 99; recalc();
     Co.joinCommune(); Co.coSwap(); save(); load(); Co.coSwap(); assert.equal(G.s.unlockedMax, 120, 'home farm 120 survives a reload on the Commune farm'); }
 
   // ---- coin balance (1 Jan) ----
@@ -411,7 +411,7 @@ console.log('map', G.s.map, 'unlockedMax', G.s.unlockedMax, 'total', Math.round(
       if (c(p.price) >= 299) { assert.ok(rate >= last, `${p.id} gives at least as much per dollar`); last = rate; }
       assert.equal(c(p.firstPrice), Math.floor(c(p.price) * 0.9), `${p.id} first purchase is 10% off`); } }
   // daily challenges are sized for the player's own farm, even when the day starts on the Commune farm
-  { const Co = await import('../js/commune.js?v=74'); G.s = newState(); G.s.unlockedMax = 40; G.s.map = 40; G.s.bestMap = 40; G.s.tut = 99; recalc();
+  { const Co = await import('../js/commune.js?v=75'); G.s = newState(); G.s.unlockedMax = 40; G.s.map = 40; G.s.bestMap = 40; G.s.tut = 99; recalc();
     Co.joinCommune(); Co.coSwap(); G.s.daily.day = ''; S.ensureDaily(); assert.equal(G.s.daily.tasks[0].base, 3 + Math.floor(40 * 0.6), 'home farm level'); Co.coSwap(); }
   console.log('extras OK');
 }

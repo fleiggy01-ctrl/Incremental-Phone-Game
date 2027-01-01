@@ -1,8 +1,8 @@
 // Little moments of feedback: Skill Coins flying to the top bar, confetti for milestones, numbers
 // that count up. Pure DOM and canvas over the game; nothing here changes the game state.
-import { px } from './icons.js?v=74';
-import { t } from './i18n.js?v=74';
-import { buzz } from './native.js?v=74';
+import { px } from './icons.js?v=75';
+import { t } from './i18n.js?v=75';
+import { buzz } from './native.js?v=75';
 
 const $ = (id) => document.getElementById(id);
 const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

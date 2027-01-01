@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=74';
-import { rng } from './util.js?v=74';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=75';
+import { rng } from './util.js?v=75';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -332,9 +332,9 @@ function buildPlayer(look, frame, carry) {
 
   if (mohawkTop) { const top = hat === 'straw' || hat === 'goldstraw' || hat === 'sunhat' ? -4 : hat === 'crown' ? -4 : -3; R(hair, 7, top, 2, 3); R(hairL, 7, top, 1, 1); }
 
-  // --- something held in the front hand (put away while carrying the basket) ---
-  if (carry <= 0 && look.held && look.held !== 'none') {
-    const hx = ax[1] + 2, hand = gloveCol || (outfit && OUTFITS[outfit] && OUTFITS[outfit].hands) || skin;
+  // --- something held in the front hand; while the basket is in that hand it moves to the other hand ---
+  if (look.held && look.held !== 'none') {
+    const other = carry > 0, hx = other ? ax[0] - 1 : ax[1] + 2, hand = gloveCol || (outfit && OUTFITS[outfit] && OUTFITS[outfit].hands) || skin;
     const wood = '#8a5a34', woodD = '#6a4426', steel = '#b8c0c8', steelD = '#8a929c';
     switch (look.held) {
       case 'pitchfork': R(wood, hx, 5, 1, 17); R(steel, hx - 2, 4, 5, 1); for (const x of [hx - 2, hx, hx + 2]) R(steel, x, 0, 1, 4); R('#e0e6ec', hx, 0, 1, 1); break;
@@ -350,7 +350,7 @@ function buildPlayer(look, frame, carry) {
         R('#ffd84a', hx - 2, 4, 5, 4); R('#ffd84a', hx - 1, 3, 3, 6); R('#ffe880', hx - 2, 4, 1, 1); R('#6a4424', hx - 1, 5, 3, 2); break;
       default: break;
     }
-    R(hand, ax[1], 17, 2, 2);   // the hand holds it
+    R(hand, other ? ax[0] : ax[1], 17, 2, 2);   // the hand holds it
   }
 
   // --- basket of potatoes ---
