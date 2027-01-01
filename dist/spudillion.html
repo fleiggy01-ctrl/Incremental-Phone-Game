@@ -630,7 +630,8 @@ small.rarity.legendary { color: #a8741a; }
 #minihud > span { flex: 1; text-align: center; white-space: nowrap; }
 #minihud .lives .px { width: 14px; height: 14px; vertical-align: -2px; margin-right: 3px; }
 #miniquit { flex: none; background: var(--wood-l); color: var(--ink); border: 0; font-family: var(--pixel); font-size: 13px; padding: 3px 8px 4px; clip-path: var(--notch); box-shadow: inset 0 0 0 2px var(--outline); }
-body.minigame #tabs, body.minigame #haul, body.minigame #mapbar, body.minigame #rushad { pointer-events: none; opacity: .45; }
+body.minigame #tabs, body.minigame #haul, body.minigame #mapbar { pointer-events: none; opacity: .45; }
+body.minigame #rushad { display: none; }
 .corow .petname { display: block; font-size: 11px; color: var(--ink-dim); }
 .btns .report { padding: 4px 6px; }
 .btns .report .px { width: 12px; height: 12px; }
@@ -686,7 +687,7 @@ body.minigame #tabs, body.minigame #haul, body.minigame #mapbar, body.minigame #
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '71';</script>
+  <script>window.SPUD_BUILD = '72';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -23637,10 +23638,12 @@ function renderFarm() {
     const p = plotCenter(i), h = plots[i].hop > 0 ? Math.round(Math.sin((1 - plots[i].hop / HOP) * Math.PI) * 2) : 0;
     drawPlot(ctx, p.x, p.y - h, plots[i].g, def.pal, time);
   }
-  if (golden && !G.visit) drawGolden(plotCenter(golden.i), golden.life);
+  // Vole Patrol: only the field, the voles and the pet show (no tools, boosts or effects)
+  const mini = miniActive() && !G.visit;
+  if (golden && !G.visit && !mini) drawGolden(plotCenter(golden.i), golden.life);
 
   // item actors
-  TOOLS.forEach((t, idx) => {
+  if (!mini) TOOLS.forEach((t, idx) => {
     if (!(s.tools[t.id] > 0)) { delete actors[t.id]; return; }
     let a = actors[t.id];
     if (!a) { const p = plotCenter(Math.floor(Math.random() * N)); a = actors[t.id] = { x: p.x, y: p.y, tx: p.x, ty: p.y }; }
@@ -23663,7 +23666,7 @@ function renderFarm() {
   } else if (wk === 'sun') {
     ctx.fillStyle = `rgba(255,220,120,${(0.08 + 0.03 * Math.sin(time * 2)).toFixed(3)})`; ctx.fillRect(-view.ox, -view.oy, view.cw, view.ch);
   }
-  if (merchant && !G.visit) drawMerchant();
+  if (merchant && !G.visit && !mini) drawMerchant();
   // time of day (Settings > Day and night)
   if (s.settings.daynight !== false) {
     const ph = dayPhase();
@@ -23672,10 +23675,10 @@ function renderFarm() {
   }
 
   // effects
-  if (!G.visit) drawDigFx(ctx);
-  for (const p of pops) if (!G.visit) p.coin ? drawCoin(ctx, p.x, p.y) : drawPotato(ctx, Math.round(p.x), Math.round(p.y));
+  if (!G.visit && !mini) drawDigFx(ctx);
+  for (const p of pops) if (!G.visit && !mini) p.coin ? drawCoin(ctx, p.x, p.y) : drawPotato(ctx, Math.round(p.x), Math.round(p.y));
   for (const f of floaters) {
-    if (!!f.vis !== !!G.visit) continue;
+    if (!!f.vis !== !!G.visit || mini) continue;
     ctx.globalAlpha = clamp(f.life / (f.max * 0.5), 0, 1);
     const w = drawPixelText(ctx, f.text, f.x, f.y, f.color);
     if (f.coin) drawCoin(ctx, f.x + w / 2 + 4, f.y - 4);
@@ -23683,18 +23686,18 @@ function renderFarm() {
   ctx.globalAlpha = 1;
   // cash boosts (ad boost x2, Market Rush x3): the total multiplier and the time until the first one ends
   const bl = boostLeft(), ml = marketLeft();
-  if ((bl > 0 || ml > 0) && rushLeft() <= 0 && !G.visit) {
+  if ((bl > 0 || ml > 0) && rushLeft() <= 0 && !G.visit && !mini) {
     const left = Math.min(...[bl, ml].filter((x) => x > 0)), mult = (bl > 0 ? SHOP.boost.mult : 1) * (ml > 0 ? SHOP.coinBoosts[0].mult : 1);
     const h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60), sec = Math.floor(left % 60);
     drawPixelText(ctx, `${t('CASH')} X${mult}  ${h ? h + ':' + String(m).padStart(2, '0') : m}:${String(sec).padStart(2, '0')}`, W / 2, GRID.y - 3, '#9aff7a', '#103a10');
   }
   // Dig Frenzy (sent by a Commune member): tools x2
-  const fl = G.visit ? 0 : frenzyLeft();
+  const fl = G.visit || mini ? 0 : frenzyLeft();
   if (fl > 0) {
     const m = Math.floor(fl / 60), sec = Math.floor(fl % 60);
     drawPixelText(ctx, `${t('TOOLS')} X2  ${m}:${String(sec).padStart(2, '0')}`, W / 2, GRID.y - ((bl > 0 || ml > 0) ? 11 : 3), '#ffd84a', '#3a2000');
   }
-  const rl = G.visit ? 0 : rushLeft();
+  const rl = G.visit || mini ? 0 : rushLeft();
   if (rl > 0) {
     drawPixelText(ctx, `${t('GOLDEN RUSH')} X${GOLDEN.mult}  ${Math.ceil(rl)}S`, W / 2, GRID.y - 3, Math.floor(time * 4) % 2 ? '#ffe060' : '#ffffff', '#3a2000');
   }
@@ -23848,7 +23851,7 @@ function update(dt) {
     }
   }
   if (merchant) { merchant.life -= dt; if (merchant.life <= 0) { merchant = null; merchantNext = between(MERCHANT.every); } }
-  else if (playing && G.s.unlockedMax >= 1) { merchantNext -= dt; if (merchantNext <= 0) { merchant = { life: MERCHANT.stays, kind: Math.random() < 0.5 ? 'boost' : 'coins' }; toast('A travelling merchant has arrived! Tap them for a deal.', 'cart', { tip: true }); } }
+  else if (playing && G.s.unlockedMax >= 1 && !miniActive()) { merchantNext -= dt; if (merchantNext <= 0) { merchant = { life: MERCHANT.stays, kind: Math.random() < 0.5 ? 'boost' : 'coins' }; toast('A travelling merchant has arrived! Tap them for a deal.', 'cart', { tip: true }); } }
   // pets dig up a potato now and then
   if (playing && G.s.look.pet && G.s.look.pet !== 'none') {
     petNext -= dt;
@@ -23901,7 +23904,7 @@ function update(dt) {
 
   // golden potato
   if (golden) { golden.life -= dt; if (golden.life <= 0) { golden = null; goldenNext = goldenWait(); } }
-  else if (goldenUnlocked() && rushLeft() <= 0 && $('title').classList.contains('hide')) {
+  else if (goldenUnlocked() && rushLeft() <= 0 && !miniActive() && $('title').classList.contains('hide')) {
     goldenNext -= dt;
     if (goldenNext <= 0) {
       golden = { i: Math.floor(Math.random() * N), life: GOLDEN.lasts };
@@ -24301,7 +24304,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '71';
+const BUILD = '72';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

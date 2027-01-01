@@ -3,7 +3,7 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, EXTRA_PETS, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=71';
+} from './data.js?v=72';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
@@ -11,27 +11,27 @@ import {
   buyCoinBoost, useCoinBoost, canUseCoinBoost, marketLeft,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, nextGoal, claimAch, replantMult,
   calReady, calIndex, claimCal, incomePerSec, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
-} from './state.js?v=71';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=71';
-import { signCanvas } from './pixelfont.js?v=71';
-import { drawThemeSample } from './themes.js?v=71';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=71';
-import { LANGS, t, currentLang } from './i18n.js?v=71';
-import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=71';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=71';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=71';
-import { loadBoard } from './leaderboard.js?v=71';
-import { px, portraitURL } from './icons.js?v=71';
-import { isNative, buzz, applySystemBars } from './native.js?v=71';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=71';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=71';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=71';
+} from './state.js?v=72';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=72';
+import { signCanvas } from './pixelfont.js?v=72';
+import { drawThemeSample } from './themes.js?v=72';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=72';
+import { LANGS, t, currentLang } from './i18n.js?v=72';
+import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=72';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=72';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=72';
+import { loadBoard } from './leaderboard.js?v=72';
+import { px, portraitURL } from './icons.js?v=72';
+import { isNative, buzz, applySystemBars } from './native.js?v=72';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=72';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=72';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=72';
 
-import { deleteAccount, frenzyLeft } from './commune.js?v=71';
-import { onCoFarm } from './state.js?v=71';
-import { CO, CO_OUTFITS, LEGEND_PETS, petInfo, PET_RARITY } from './data.js?v=71';
-import { setName, legendEarned, petLevel } from './state.js?v=71';
-import { NAME_MAX, NAME_WHY, checkName } from './namecheck.js?v=71';
+import { deleteAccount, frenzyLeft } from './commune.js?v=72';
+import { onCoFarm } from './state.js?v=72';
+import { CO, CO_OUTFITS, LEGEND_PETS, petInfo, PET_RARITY } from './data.js?v=72';
+import { setName, legendEarned, petLevel } from './state.js?v=72';
+import { NAME_MAX, NAME_WHY, checkName } from './namecheck.js?v=72';
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
