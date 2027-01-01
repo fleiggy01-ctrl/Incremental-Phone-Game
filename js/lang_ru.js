@@ -1477,7 +1477,6 @@ export const LANG_RU = {
   "Play Vole Patrol": "Играть в Охоту на полёвок",
   "No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and legendary pets are in the Shop.": "Питомца пока нет. Выбери ниже: собак и кошек дают за сбор картошки, пересадки приносят новых, а редкие и легендарные — в магазине.",
   "Wear a pet first: it helps you chase the voles and gets the XP.": "Сначала возьми питомца: он помогает гонять полёвок и получает ОП.",
-  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, and {4} XP for {5} points or more.": "Полёвки выкапывают твою картошку! Стучи им по головам {0} секунд. ОП ещё за {1} игр сегодня: {2} ОП за игру до конца, половина, если полёвки утащат {3} картофелин, и {4} ОП за {5} очков и больше.",
   "Normal pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Обычные питомцы изучают {0} навыка. Каждый уровень даёт {1} очко навыка. Навыки работают, пока твой фермер с этим питомцем.",
   "Rare pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Редкие питомцы изучают {0} навыка. Каждый уровень даёт {1} очко навыка. Навыки работают, пока твой фермер с этим питомцем.",
   "Legendary pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Легендарные питомцы изучают {0} навыка. Каждый уровень даёт {1} очко навыка. Навыки работают, пока твой фермер с этим питомцем.",
@@ -1552,6 +1551,10 @@ export const LANG_RU = {
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "Ты не выкопал ни одной картошки на ферме Коммуны, поэтому в этот раз гибридизации для тебя нет. Накопай немного на этой неделе, чтобы получить следующую!",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "Невыбранное сохранение будет заменено вместе с питомцами и победами Коммуны. Купленные наряды, вещи и темы останутся в любом случае.",
   "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "Спасибо! Твой новый питомец в меню «Питомцы» (кнопка с лапкой рядом с названием фермы).",
+  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, {4} XP for {5} points or more, and {6} XP for a perfect game (no voles get away).": "Полёвки выкапывают твою картошку! Стучи им по головам {0} секунд. ОП ещё за {1} игр сегодня: {2} ОП за игру до конца, половина, если полёвки утащат {3} картофелин, {4} ОП за {5} очков и больше и {6} ОП за идеальную игру (ни одна полёвка не убежала).",
+  "{0} XP for your pet: {1} for a perfect game!": "{0} ОП питомцу: {1} за идеальную игру!",
+  "Perfect patrol!": "Идеальный дозор!",
+  "Let no voles get away for {0} XP.": "Не упусти ни одной полёвки, чтобы получить {0} ОП.",
   _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {

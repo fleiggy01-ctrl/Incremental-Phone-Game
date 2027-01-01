@@ -1477,7 +1477,6 @@ export const LANG_PT = {
   "Play Vole Patrol": "Jogar Patrulha dos Ratos",
   "No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and legendary pets are in the Shop.": "Nenhum bichinho ainda. Escolha um abaixo: cães e gatos vêm colhendo batatas, replantar traz mais, e os raros e lendários estão na loja.",
   "Wear a pet first: it helps you chase the voles and gets the XP.": "Use um bichinho primeiro: ele ajuda a espantar os ratos e ganha o XP.",
-  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, and {4} XP for {5} points or more.": "Os ratos estão desenterrando suas batatas! Toque na cabeça deles por {0} segundos. XP em mais {1} partidas hoje: {2} XP por terminar, metade se os ratos levarem {3} batatas, e {4} XP com {5} pontos ou mais.",
   "Normal pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Bichinhos normais aprendem {0} habilidades. Cada nível dá {1} ponto de habilidade. As habilidades funcionam enquanto seu fazendeiro estiver com este bichinho.",
   "Rare pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Bichinhos raros aprendem {0} habilidades. Cada nível dá {1} ponto de habilidade. As habilidades funcionam enquanto seu fazendeiro estiver com este bichinho.",
   "Legendary pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Bichinhos lendários aprendem {0} habilidades. Cada nível dá {1} ponto de habilidade. As habilidades funcionam enquanto seu fazendeiro estiver com este bichinho.",
@@ -1552,6 +1551,10 @@ export const LANG_PT = {
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "Você não colheu nenhuma batata na fazenda da comuna, então desta vez não há Hibridização para você. Colha algumas esta semana para dividir a próxima!",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "O que você não escolher será substituído, com seus bichinhos e vitórias da comuna. Roupas, itens e temas comprados ficam com você de qualquer jeito.",
   "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "Obrigado! Seu novo bichinho está no menu Bichinhos (o botão da patinha ao lado do nome da fazenda).",
+  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, {4} XP for {5} points or more, and {6} XP for a perfect game (no voles get away).": "Os ratos estão desenterrando suas batatas! Toque na cabeça deles por {0} segundos. XP em mais {1} partidas hoje: {2} XP por terminar, metade se os ratos levarem {3} batatas, {4} XP com {5} pontos ou mais, e {6} XP por uma partida perfeita (nenhum rato escapa).",
+  "{0} XP for your pet: {1} for a perfect game!": "{0} XP para o seu bichinho: {1} por uma partida perfeita!",
+  "Perfect patrol!": "Patrulha perfeita!",
+  "Let no voles get away for {0} XP.": "Não deixe nenhum rato escapar para {0} XP.",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text

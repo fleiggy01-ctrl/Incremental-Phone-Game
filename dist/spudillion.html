@@ -690,7 +690,7 @@ body.minigame #rushad { display: none; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '78';</script>
+  <script>window.SPUD_BUILD = '79';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -2355,7 +2355,6 @@ const LANG_ES = {
   "Play Vole Patrol": "Jugar a Patrulla de topillos",
   "No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and legendary pets are in the Shop.": "Aún no tienes mascota. Elige una abajo: los perros y gatos llegan recogiendo papas, al replantar consigues más, y las raras y legendarias están en la tienda.",
   "Wear a pet first: it helps you chase the voles and gets the XP.": "Primero lleva una mascota: te ayuda a espantar a los topillos y gana los PE.",
-  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, and {4} XP for {5} points or more.": "¡Los topillos están desenterrando tus papas! Tócales la cabeza durante {0} segundos. PE en {1} partidas más hoy: {2} PE por terminar, la mitad si los topillos se llevan {3} papas, y {4} PE con {5} puntos o más.",
   "Normal pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Las mascotas normales aprenden {0} habilidades. Cada nivel da {1} punto de habilidad. Las habilidades funcionan mientras tu granjero lleve a esta mascota.",
   "Rare pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Las mascotas raras aprenden {0} habilidades. Cada nivel da {1} punto de habilidad. Las habilidades funcionan mientras tu granjero lleve a esta mascota.",
   "Legendary pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Las mascotas legendarias aprenden {0} habilidades. Cada nivel da {1} punto de habilidad. Las habilidades funcionan mientras tu granjero lleve a esta mascota.",
@@ -2430,6 +2429,10 @@ const LANG_ES = {
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "No recogiste ninguna papa en la granja de la comuna, así que esta vez no hay Hibridación para ti. ¡Recoge algunas esta semana para compartir la próxima!",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "La que no elijas se reemplaza, con sus mascotas y victorias de comuna. Los trajes, artículos y temas comprados se conservan de todos modos.",
   "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "¡Gracias! Tu nueva mascota está en el menú Mascotas (el botón de la huella junto al nombre de la granja).",
+  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, {4} XP for {5} points or more, and {6} XP for a perfect game (no voles get away).": "¡Los topillos están desenterrando tus papas! Tócales la cabeza durante {0} segundos. PE en {1} partidas más hoy: {2} PE por terminar, la mitad si los topillos se llevan {3} papas, {4} PE con {5} puntos o más, y {6} PE por una partida perfecta (sin que escape ningún topillo).",
+  "{0} XP for your pet: {1} for a perfect game!": "{0} PE para tu mascota: ¡{1} por una partida perfecta!",
+  "Perfect patrol!": "¡Patrulla perfecta!",
+  "Let no voles get away for {0} XP.": "Que no escape ningún topillo para {0} PE.",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
@@ -3936,7 +3939,6 @@ const LANG_PT = {
   "Play Vole Patrol": "Jogar Patrulha dos Ratos",
   "No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and legendary pets are in the Shop.": "Nenhum bichinho ainda. Escolha um abaixo: cães e gatos vêm colhendo batatas, replantar traz mais, e os raros e lendários estão na loja.",
   "Wear a pet first: it helps you chase the voles and gets the XP.": "Use um bichinho primeiro: ele ajuda a espantar os ratos e ganha o XP.",
-  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, and {4} XP for {5} points or more.": "Os ratos estão desenterrando suas batatas! Toque na cabeça deles por {0} segundos. XP em mais {1} partidas hoje: {2} XP por terminar, metade se os ratos levarem {3} batatas, e {4} XP com {5} pontos ou mais.",
   "Normal pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Bichinhos normais aprendem {0} habilidades. Cada nível dá {1} ponto de habilidade. As habilidades funcionam enquanto seu fazendeiro estiver com este bichinho.",
   "Rare pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Bichinhos raros aprendem {0} habilidades. Cada nível dá {1} ponto de habilidade. As habilidades funcionam enquanto seu fazendeiro estiver com este bichinho.",
   "Legendary pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Bichinhos lendários aprendem {0} habilidades. Cada nível dá {1} ponto de habilidade. As habilidades funcionam enquanto seu fazendeiro estiver com este bichinho.",
@@ -4011,6 +4013,10 @@ const LANG_PT = {
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "Você não colheu nenhuma batata na fazenda da comuna, então desta vez não há Hibridização para você. Colha algumas esta semana para dividir a próxima!",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "O que você não escolher será substituído, com seus bichinhos e vitórias da comuna. Roupas, itens e temas comprados ficam com você de qualquer jeito.",
   "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "Obrigado! Seu novo bichinho está no menu Bichinhos (o botão da patinha ao lado do nome da fazenda).",
+  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, {4} XP for {5} points or more, and {6} XP for a perfect game (no voles get away).": "Os ratos estão desenterrando suas batatas! Toque na cabeça deles por {0} segundos. XP em mais {1} partidas hoje: {2} XP por terminar, metade se os ratos levarem {3} batatas, {4} XP com {5} pontos ou mais, e {6} XP por uma partida perfeita (nenhum rato escapa).",
+  "{0} XP for your pet: {1} for a perfect game!": "{0} XP para o seu bichinho: {1} por uma partida perfeita!",
+  "Perfect patrol!": "Patrulha perfeita!",
+  "Let no voles get away for {0} XP.": "Não deixe nenhum rato escapar para {0} XP.",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
@@ -5521,7 +5527,6 @@ const LANG_DE = {
   "Play Vole Patrol": "Wühlmaus-Wache spielen",
   "No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and legendary pets are in the Shop.": "Noch kein Haustier. Such dir unten eins aus: Hunde und Katzen gibt es fürs Kartoffelernten, Neupflanzen bringt weitere, und seltene und legendäre Haustiere gibt es im Shop.",
   "Wear a pet first: it helps you chase the voles and gets the XP.": "Nimm zuerst ein Haustier mit: Es hilft dir, die Wühlmäuse zu verjagen, und bekommt die EP.",
-  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, and {4} XP for {5} points or more.": "Wühlmäuse graben deine Kartoffeln aus! Tipp ihnen {0} Sekunden lang auf den Kopf. EP noch für {1} Spiele heute: {2} EP fürs Durchhalten, die Hälfte, wenn die Wühlmäuse {3} Kartoffeln klauen, und {4} EP ab {5} Punkten.",
   "Normal pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Normale Haustiere lernen {0} Fähigkeiten. Jede Stufe gibt {1} Fähigkeitspunkt. Die Fähigkeiten wirken, solange dein Bauer dieses Haustier dabeihat.",
   "Rare pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Seltene Haustiere lernen {0} Fähigkeiten. Jede Stufe gibt {1} Fähigkeitspunkt. Die Fähigkeiten wirken, solange dein Bauer dieses Haustier dabeihat.",
   "Legendary pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Legendäre Haustiere lernen {0} Fähigkeiten. Jede Stufe gibt {1} Fähigkeitspunkt. Die Fähigkeiten wirken, solange dein Bauer dieses Haustier dabeihat.",
@@ -5596,6 +5601,10 @@ const LANG_DE = {
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "Du hast auf dem Kommune-Hof keine Kartoffeln geerntet, darum gibt es diesmal keine Hybridisierung für dich. Ernte diese Woche welche, um die nächste zu teilen!",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "Was du nicht wählst, wird ersetzt, samt Haustieren und Kommune-Siegen. Gekaufte Outfits, Gegenstände und Themen bleiben in jedem Fall.",
   "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "Danke! Dein neues Haustier ist im Haustier-Menü (der Pfoten-Knopf neben dem Hofnamen).",
+  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, {4} XP for {5} points or more, and {6} XP for a perfect game (no voles get away).": "Wühlmäuse graben deine Kartoffeln aus! Tipp ihnen {0} Sekunden lang auf den Kopf. EP noch für {1} Spiele heute: {2} EP fürs Durchhalten, die Hälfte, wenn die Wühlmäuse {3} Kartoffeln klauen, {4} EP ab {5} Punkten und {6} EP für ein perfektes Spiel (keine Wühlmaus entkommt).",
+  "{0} XP for your pet: {1} for a perfect game!": "{0} EP für dein Haustier: {1} für ein perfektes Spiel!",
+  "Perfect patrol!": "Perfekte Patrouille!",
+  "Let no voles get away for {0} XP.": "Lass keine Wühlmaus entkommen, dann gibt es {0} EP.",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },
@@ -7084,7 +7093,6 @@ const LANG_ID = {
   "Play Vole Patrol": "Main Patroli Tikus Tanah",
   "No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and legendary pets are in the Shop.": "Belum ada peliharaan. Pilih satu di bawah: anjing dan kucing didapat dari memetik kentang, Tanam Ulang memberi lebih banyak, dan peliharaan langka serta legendaris ada di Toko.",
   "Wear a pet first: it helps you chase the voles and gets the XP.": "Pakai peliharaan dulu: ia membantu mengusir tikus tanah dan mendapat XP-nya.",
-  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, and {4} XP for {5} points or more.": "Tikus tanah menggali kentangmu! Ketuk kepala mereka selama {0} detik. XP dari {1} permainan lagi hari ini: {2} XP kalau selesai, setengahnya kalau tikus membawa kabur {3} kentang, dan {4} XP untuk skor {5} atau lebih.",
   "Normal pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Peliharaan biasa mempelajari {0} keahlian. Setiap level memberi {1} poin keahlian. Keahliannya bekerja selama petanimu memakai peliharaan ini.",
   "Rare pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Peliharaan langka mempelajari {0} keahlian. Setiap level memberi {1} poin keahlian. Keahliannya bekerja selama petanimu memakai peliharaan ini.",
   "Legendary pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Peliharaan legendaris mempelajari {0} keahlian. Setiap level memberi {1} poin keahlian. Keahliannya bekerja selama petanimu memakai peliharaan ini.",
@@ -7159,6 +7167,10 @@ const LANG_ID = {
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "Kamu belum memanen kentang di ladang Komune, jadi kali ini tidak ada Hibridisasi untukmu. Panen beberapa minggu ini untuk ikut membagi yang berikutnya!",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "Yang tidak kamu pilih akan diganti, termasuk peliharaan dan kemenangan Komune-nya. Baju, item, dan tema yang dibeli tetap aman apa pun pilihanmu.",
   "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "Terima kasih! Hewan barumu ada di menu Hewan (tombol tapak di samping nama kebun).",
+  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, {4} XP for {5} points or more, and {6} XP for a perfect game (no voles get away).": "Tikus tanah menggali kentangmu! Ketuk kepala mereka selama {0} detik. XP dari {1} permainan lagi hari ini: {2} XP kalau selesai, setengahnya kalau tikus membawa kabur {3} kentang, {4} XP untuk skor {5} atau lebih, dan {6} XP untuk permainan sempurna (tak ada tikus yang lolos).",
+  "{0} XP for your pet: {1} for a perfect game!": "{0} XP untuk peliharaanmu: {1} karena permainan sempurna!",
+  "Perfect patrol!": "Patroli sempurna!",
+  "Let no voles get away for {0} XP.": "Jangan biarkan satu tikus pun lolos untuk {0} XP.",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
@@ -8656,7 +8668,6 @@ const LANG_RU = {
   "Play Vole Patrol": "Играть в Охоту на полёвок",
   "No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and legendary pets are in the Shop.": "Питомца пока нет. Выбери ниже: собак и кошек дают за сбор картошки, пересадки приносят новых, а редкие и легендарные — в магазине.",
   "Wear a pet first: it helps you chase the voles and gets the XP.": "Сначала возьми питомца: он помогает гонять полёвок и получает ОП.",
-  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, and {4} XP for {5} points or more.": "Полёвки выкапывают твою картошку! Стучи им по головам {0} секунд. ОП ещё за {1} игр сегодня: {2} ОП за игру до конца, половина, если полёвки утащат {3} картофелин, и {4} ОП за {5} очков и больше.",
   "Normal pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Обычные питомцы изучают {0} навыка. Каждый уровень даёт {1} очко навыка. Навыки работают, пока твой фермер с этим питомцем.",
   "Rare pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Редкие питомцы изучают {0} навыка. Каждый уровень даёт {1} очко навыка. Навыки работают, пока твой фермер с этим питомцем.",
   "Legendary pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Легендарные питомцы изучают {0} навыка. Каждый уровень даёт {1} очко навыка. Навыки работают, пока твой фермер с этим питомцем.",
@@ -8731,6 +8742,10 @@ const LANG_RU = {
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "Ты не выкопал ни одной картошки на ферме Коммуны, поэтому в этот раз гибридизации для тебя нет. Накопай немного на этой неделе, чтобы получить следующую!",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "Невыбранное сохранение будет заменено вместе с питомцами и победами Коммуны. Купленные наряды, вещи и темы останутся в любом случае.",
   "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "Спасибо! Твой новый питомец в меню «Питомцы» (кнопка с лапкой рядом с названием фермы).",
+  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, {4} XP for {5} points or more, and {6} XP for a perfect game (no voles get away).": "Полёвки выкапывают твою картошку! Стучи им по головам {0} секунд. ОП ещё за {1} игр сегодня: {2} ОП за игру до конца, половина, если полёвки утащат {3} картофелин, {4} ОП за {5} очков и больше и {6} ОП за идеальную игру (ни одна полёвка не убежала).",
+  "{0} XP for your pet: {1} for a perfect game!": "{0} ОП питомцу: {1} за идеальную игру!",
+  "Perfect patrol!": "Идеальный дозор!",
+  "Let no voles get away for {0} XP.": "Не упусти ни одной полёвки, чтобы получить {0} ОП.",
   _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {
@@ -10245,7 +10260,6 @@ const LANG_HI = {
   "Play Vole Patrol": "छछूंदर गश्त खेलें",
   "No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and legendary pets are in the Shop.": "अभी कोई पालतू नहीं। नीचे से एक चुनें: कुत्ते और बिल्लियाँ आलू निकालने से मिलते हैं, रीप्लांट से और मिलते हैं, और दुर्लभ व पौराणिक पालतू दुकान में हैं।",
   "Wear a pet first: it helps you chase the voles and gets the XP.": "पहले कोई पालतू साथ रखें: वह छछूंदर भगाने में मदद करता है और XP पाता है।",
-  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, and {4} XP for {5} points or more.": "छछूंदर आपके आलू खोद रहे हैं! {0} सेकंड तक उनके सिर पर टैप करें। आज {1} और गेम से XP: पूरा खेलने पर {2} XP, छछूंदर {3} आलू ले भागें तो आधा, और {5} या ज़्यादा स्कोर पर {4} XP।",
   "Normal pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "सामान्य पालतू {0} कौशल सीखते हैं। हर स्तर पर {1} कौशल पॉइंट मिलता है। कौशल तब तक काम करते हैं जब तक आपका किसान यह पालतू साथ रखे।",
   "Rare pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "दुर्लभ पालतू {0} कौशल सीखते हैं। हर स्तर पर {1} कौशल पॉइंट मिलता है। कौशल तब तक काम करते हैं जब तक आपका किसान यह पालतू साथ रखे।",
   "Legendary pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "पौराणिक पालतू {0} कौशल सीखते हैं। हर स्तर पर {1} कौशल पॉइंट मिलता है। कौशल तब तक काम करते हैं जब तक आपका किसान यह पालतू साथ रखे।",
@@ -10320,6 +10334,10 @@ const LANG_HI = {
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "आपने कम्यून फ़ार्म पर कोई आलू नहीं चुना, इसलिए इस बार आपके लिए हाइब्रिडाइज़ेशन नहीं है। अगली बार का हिस्सा पाने के लिए इस हफ़्ते कुछ आलू चुनें!",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "जो आप नहीं चुनेंगे, वह अपने पालतू और कम्यून की जीतों समेत बदल जाएगा। ख़रीदी हुई पोशाकें, चीज़ें और थीम दोनों हाल में बनी रहेंगी।",
   "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "धन्यवाद! आपका नया पालतू पालतू मेनू में है (खेत के नाम के पास पंजे वाला बटन)।",
+  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, {4} XP for {5} points or more, and {6} XP for a perfect game (no voles get away).": "छछूंदर आपके आलू खोद रहे हैं! {0} सेकंड तक उनके सिर पर टैप करें। आज {1} और गेम से XP: पूरा खेलने पर {2} XP, छछूंदर {3} आलू ले भागें तो आधा, {5} या ज़्यादा स्कोर पर {4} XP, और परफ़ेक्ट गेम पर {6} XP (कोई छछूंदर न भागे)।",
+  "{0} XP for your pet: {1} for a perfect game!": "आपके पालतू को {0} XP: परफ़ेक्ट गेम के लिए {1}!",
+  "Perfect patrol!": "परफ़ेक्ट गश्त!",
+  "Let no voles get away for {0} XP.": "{0} XP के लिए एक भी छछूंदर को न भागने दें।",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },
@@ -11833,7 +11851,6 @@ const LANG_JA = {
   "Play Vole Patrol": "モグラ退治で遊ぶ",
   "No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and legendary pets are in the Shop.": "まだペットがいません。下から選んでね: 犬と猫はじゃがいもを掘るともらえ、植え替えでさらに増え、レアとレジェンドのペットはショップにいます。",
   "Wear a pet first: it helps you chase the voles and gets the XP.": "まずペットをつけてね: モグラを追いはらうのを手伝って、XPをもらいます。",
-  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, and {4} XP for {5} points or more.": "モグラがじゃがいもを掘り出しています! {0}秒のあいだ頭をタップしてね。今日あと{1}回XPがもらえます: 最後まで遊ぶと{2} XP、モグラにじゃがいもを{3}個取られたら半分、{5}点以上なら{4} XP。",
   "Normal pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "ノーマルペットはスキルを{0}つ覚えます。レベルが上がるたびにスキルポイント{1}。あなたの農家がこのペットをつけている間、スキルが働きます。",
   "Rare pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "レアペットはスキルを{0}つ覚えます。レベルが上がるたびにスキルポイント{1}。あなたの農家がこのペットをつけている間、スキルが働きます。",
   "Legendary pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "レジェンドペットはスキルを{0}つ覚えます。レベルが上がるたびにスキルポイント{1}。あなたの農家がこのペットをつけている間、スキルが働きます。",
@@ -11908,6 +11925,10 @@ const LANG_JA = {
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "コミューン農場でじゃがいもを1つも収穫しなかったので、今回はハイブリッドはもらえません。今週いくつか収穫して、次に参加しよう!",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "選ばなかった方は、ペットとコミューンの勝利ごと置きかわります。買った衣装、アイテム、テーマはどちらでも残ります。",
   "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "ありがとう! 新しいペットはペットメニュー(農場名の横の足あとボタン)にいます。",
+  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, {4} XP for {5} points or more, and {6} XP for a perfect game (no voles get away).": "モグラがじゃがいもを掘り出しています! {0}秒のあいだ頭をタップしてね。今日あと{1}回XPがもらえます: 最後まで遊ぶと{2} XP、モグラにじゃがいもを{3}個取られたら半分、{5}点以上なら{4} XP、パーフェクト(モグラを1匹も逃がさない)なら{6} XP。",
+  "{0} XP for your pet: {1} for a perfect game!": "ペットに{0} XP: パーフェクトで{1}!",
+  "Perfect patrol!": "パーフェクトなパトロール!",
+  "Let no voles get away for {0} XP.": "モグラを1匹も逃がさなければ{0} XP。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",
@@ -13403,7 +13424,6 @@ const LANG_KO = {
   "Play Vole Patrol": "들쥐 순찰 하기",
   "No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and legendary pets are in the Shop.": "아직 펫이 없어요. 아래에서 골라 보세요: 강아지와 고양이는 감자를 캐면 얻고, 다시 심기로 더 얻고, 희귀·전설 펫은 상점에 있어요.",
   "Wear a pet first: it helps you chase the voles and gets the XP.": "먼저 펫을 착용하세요: 들쥐를 쫓는 걸 돕고 XP를 받아요.",
-  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, and {4} XP for {5} points or more.": "들쥐가 감자를 파내고 있어요! {0}초 동안 머리를 톡톡 치세요. 오늘 XP를 받는 게임 {1}판 남음: 끝까지 하면 {2} XP, 들쥐가 감자 {3}개를 가져가면 절반, {5}점 이상이면 {4} XP.",
   "Normal pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "일반 펫은 스킬을 {0}개 배워요. 레벨마다 스킬 포인트 {1}개. 내 농부가 이 펫을 착용하면 스킬이 작동해요.",
   "Rare pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "희귀 펫은 스킬을 {0}개 배워요. 레벨마다 스킬 포인트 {1}개. 내 농부가 이 펫을 착용하면 스킬이 작동해요.",
   "Legendary pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "전설 펫은 스킬을 {0}개 배워요. 레벨마다 스킬 포인트 {1}개. 내 농부가 이 펫을 착용하면 스킬이 작동해요.",
@@ -13478,6 +13498,10 @@ const LANG_KO = {
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "코뮌 농장에서 감자를 하나도 캐지 않아서 이번에는 교배를 받을 수 없어요. 이번 주에 조금 캐서 다음 교배를 함께 받아요!",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "고르지 않은 쪽은 펫과 코뮌 승리까지 함께 바뀌어요. 구매한 옷, 아이템, 테마는 어느 쪽이든 그대로예요.",
   "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "고마워요! 새 펫은 펫 메뉴(농장 이름 옆 발바닥 버튼)에 있어요.",
+  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, {4} XP for {5} points or more, and {6} XP for a perfect game (no voles get away).": "들쥐가 감자를 파내고 있어요! {0}초 동안 머리를 톡톡 치세요. 오늘 XP를 받는 게임 {1}판 남음: 끝까지 하면 {2} XP, 들쥐가 감자 {3}개를 가져가면 절반, {5}점 이상이면 {4} XP, 퍼펙트 게임(들쥐를 한 마리도 놓치지 않기)이면 {6} XP.",
+  "{0} XP for your pet: {1} for a perfect game!": "펫에게 {0} XP: 퍼펙트 게임으로 {1}!",
+  "Perfect patrol!": "완벽한 순찰!",
+  "Let no voles get away for {0} XP.": "들쥐를 한 마리도 놓치지 않으면 {0} XP.",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: "이끼 낀", Whispering: "속삭이는", Crimson: "진홍빛", Golden: "황금빛", Misty: "안개 낀", Sleepy: "졸린", Thunder: "천둥", Emerald: "에메랄드", Dusty: "먼지 낀", Lonely: "외로운", Starlit: "별빛", Crooked: "구불구불" },
   _noun: { Hollow: "골짜기", Acres: "에이커", Terrace: "계단밭", Ridge: "산등성이", Basin: "분지", Glen: "계곡", Commons: "공유지", Bottoms: "저지대", Heath: "황야", Orchard: "과수원", Fen: "늪지", Steppe: "초원" },
@@ -14969,7 +14993,6 @@ const LANG_ZH = {
   "Play Vole Patrol": "玩田鼠巡逻",
   "No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and legendary pets are in the Shop.": "还没有宠物。在下面选一个带上：挖土豆能得到猫狗，重种能得到更多，稀有和传说宠物在商店里。",
   "Wear a pet first: it helps you chase the voles and gets the XP.": "先带上宠物：它会帮你赶田鼠，还能拿经验。",
-  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, and {4} XP for {5} points or more.": "田鼠在偷挖你的土豆！{0} 秒内点它们的脑袋。今天还有 {1} 局能拿经验：坚持到最后得 {2} 经验，被田鼠叼走 {3} 个土豆只得一半，得分达到 {5} 得 {4} 经验。",
   "Normal pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "普通宠物能学 {0} 个技能。每升一级得 {1} 个技能点。你的农夫带着这只宠物时技能才生效。",
   "Rare pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "稀有宠物能学 {0} 个技能。每升一级得 {1} 个技能点。你的农夫带着这只宠物时技能才生效。",
   "Legendary pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "传说宠物能学 {0} 个技能。每升一级得 {1} 个技能点。你的农夫带着这只宠物时技能才生效。",
@@ -15044,6 +15067,10 @@ const LANG_ZH = {
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "你没有在公社农场挖到任何土豆，所以这次没有杂交奖励。本周挖一些，就能分到下一次！",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "没选的那个会连同宠物和公社胜利一起被替换。买来的服装、物品和主题不论怎么选都会保留。",
   "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "谢谢你！你的新宠物在宠物菜单里（农场名字旁边的爪印按钮）。",
+  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, {4} XP for {5} points or more, and {6} XP for a perfect game (no voles get away).": "田鼠在偷挖你的土豆！{0} 秒内点它们的脑袋。今天还有 {1} 局能拿经验：坚持到最后得 {2} 经验，被田鼠叼走 {3} 个土豆只得一半，得分达到 {5} 得 {4} 经验，完美一局（一只田鼠都没跑掉）得 {6} 经验。",
+  "{0} XP for your pet: {1} for a perfect game!": "宠物获得 {0} 经验：完美一局奖励 {1}！",
+  "Perfect patrol!": "完美巡逻！",
+  "Let no voles get away for {0} XP.": "一只田鼠都不放跑可获得 {0} 经验。",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: '青苔', Whispering: '低语', Crimson: '赤红', Golden: '金色', Misty: '薄雾', Sleepy: '瞌睡', Thunder: '雷鸣', Emerald: '翡翠', Dusty: '尘土', Lonely: '孤独', Starlit: '星光', Crooked: '弯弯' },
   _noun: { Hollow: '山谷', Acres: '田野', Terrace: '梯田', Ridge: '山脊', Basin: '盆地', Glen: '幽谷', Commons: '公地', Bottoms: '洼地', Heath: '荒原', Orchard: '果园', Fen: '沼泽', Steppe: '草原' },
@@ -15568,7 +15595,8 @@ const petInfo = (val) => { const r = PET_TABLE[val]; return r ? { val, name: pet
 const PET_VALS = Object.keys(PET_TABLE);
 // Vole Patrol: the mini game. XP from the first MINI.perDay games each AEST day. Failing gives half the XP;
 // a score of 1.5x what a casual player usually gets (test/vole-sim.mjs) gives 1.5x.
-const MINI = { secs: 40, lives: 10, xp: 100, perDay: 5, fail: 0.5, great: 1.5, casual: 1070 };   // casual: test/vole-sim.mjs (2 Jan)
+const MINI = { secs: 40, lives: 10, xp: 100, perDay: 5, fail: 0.5, great: 1.5, greatScore: 800, perfect: 2, casual: 1070 };   // greatScore: half of 1.5x casual (2 Jan); perfect: nothing got away
+// casual: test/vole-sim.mjs (2 Jan)
 // XP from level L to L + 1; every level gives one pet skill point
 const petXpFor = (L) => 100 + 50 * (L - 1);
 const NO_PRESTIGE = Object.fromEntries(PRESTIGE_SLOTS.map((s) => [s, 'none']));
@@ -16504,7 +16532,7 @@ function namePet(val, name) {
 const petShownName = (val) => peekPet(val).name || (petInfo(val) || {}).name || '';
 // Vole Patrol: XP for the worn pet from the first MINI.perDay games of each day
 const petGamesLeft = () => (G.s.petGames.day === today() ? Math.max(0, MINI.perDay - G.s.petGames.n) : MINI.perDay);
-const xpForResult = (res) => Math.round(MINI.xp * (res === 'fail' ? MINI.fail : res === 'great' ? MINI.great : 1));
+const xpForResult = (res) => Math.round(MINI.xp * (res === 'fail' ? MINI.fail : res === 'great' ? MINI.great : res === 'perfect' ? MINI.perfect : 1));
 function awardPetXp(res, score = 0) {
   G.s.petBest = Math.max(G.s.petBest || 0, Math.floor(score));
   const val = wornPet();
@@ -23247,7 +23275,7 @@ function step(g, dt) {
   // tidy up voles that have finished ducking down or being bonked
   g.voles = g.voles.filter((v) => !((v.hit && g.t - v.hitAt > 0.5) || (v.gone && g.t - v.goneAt > RISE + 0.3)));
   if (g.lives <= 0) { g.lives = 0; g.over = true; g.result = 'fail'; }
-  else if (g.t >= MINI.secs) { g.over = true; g.result = MINI.casual > 0 && g.score >= MINI.casual * MINI.great ? 'great' : 'done'; }
+  else if (g.t >= MINI.secs) { g.over = true; g.result = g.escaped === 0 ? 'perfect' : g.score >= MINI.greatScore ? 'great' : 'done'; }
   return out;
 }
 // A tap at game position (x, y). Returns { hit: vole, points } or { miss: true }.
@@ -23362,7 +23390,7 @@ function panelPets() {
     play.onclick = () => { if (!wornPet()) { toast('Wear a pet first: it helps you chase the voles and gets the XP.', 'paw'); return; } startMini(); };
     root.appendChild(play);
     root.appendChild(el('div', 'note', left > 0
-      ? `Voles are digging up your potatoes! Tap them on the head for ${MINI.secs} seconds. XP from ${left} more games today: ${xpForResult('done')} XP for finishing, half if the voles get away with ${MINI.lives} potatoes, and ${xpForResult('great')} XP for ${fmt(Math.round(MINI.casual * MINI.great))} points or more.`
+      ? `Voles are digging up your potatoes! Tap them on the head for ${MINI.secs} seconds. XP from ${left} more games today: ${xpForResult('done')} XP for finishing, half if the voles get away with ${MINI.lives} potatoes, ${xpForResult('great')} XP for ${fmt(MINI.greatScore)} points or more, and ${xpForResult('perfect')} XP for a perfect game (no voles get away).`
       : `You have had today's ${MINI.perDay} games with XP. Play for fun, or come back tomorrow for more XP.`));
     if (G.s.petBest) root.appendChild(el('div', 'note', `Your best score: ${fmt(G.s.petBest)}`));
     if (val) {
@@ -23587,15 +23615,16 @@ function endMini(quit) {
   const a = awardPetXp(g.result, g.score);
   save();
   const name = val ? petShownName(val) : '', id0 = val;
-  const head = g.result === 'fail' ? `${px('potato')} The voles got away with ${MINI.lives} potatoes!` : g.result === 'great' ? `${px('star')} Amazing patrol!` : `${px('check')} Voles chased off!`;
+  const head = g.result === 'fail' ? `${px('potato')} The voles got away with ${MINI.lives} potatoes!` : g.result === 'perfect' ? `${px('star')} Perfect patrol!` : g.result === 'great' ? `${px('star')} Amazing patrol!` : `${px('check')} Voles chased off!`;
   const lines = [`<p>Score <b>${fmt(g.score)}</b> · ${g.hits} voles bonked · best run ${g.best}</p>`];
-  if (a.xp > 0) lines.push(`${G.s.pets[id0] && G.s.pets[id0].name ? `<p class="who" data-noi18n>${escapeHtml(name)}</p>` : ''}<p>${g.result === 'fail' ? `+${a.xp} XP for your pet. Half XP: next time, bonk the voles before they run off.` : g.result === 'great' ? `+${a.xp} XP for your pet: x1.5 for a great score!` : `+${a.xp} XP for your pet.`}</p>`);
+  if (a.xp > 0) lines.push(`${G.s.pets[id0] && G.s.pets[id0].name ? `<p class="who" data-noi18n>${escapeHtml(name)}</p>` : ''}<p>${g.result === 'fail' ? `+${a.xp} XP for your pet. Half XP: next time, bonk the voles before they run off.` : g.result === 'perfect' ? `+${a.xp} XP for your pet: x2 for a perfect game!` : g.result === 'great' ? `+${a.xp} XP for your pet: x1.5 for a great score!` : `+${a.xp} XP for your pet.`}</p>`);
   else lines.push(`<p class="note">No XP for this game: ${val ? `you have had today's ${MINI.perDay} games with XP.` : 'wear a pet to earn XP.'}</p>`);
   if (a.levels > 0) lines.push(`<p>${px('star')} Your pet reached level <b>${before + a.levels}</b>! +${a.levels} pet skill point${a.levels === 1 ? '' : 's'}.</p>`);
-  if (g.result !== 'great') lines.push(`<p class="note">Score ${fmt(Math.round(MINI.casual * MINI.great))} or more for x1.5 XP.</p>`);
+  if (g.result === 'done' || g.result === 'fail') lines.push(`<p class="note">Score ${fmt(MINI.greatScore)} or more for x1.5 XP.</p>`);
+  if (g.result !== 'perfect') lines.push(`<p class="note">Let no voles get away for x2 XP.</p>`);
   const btns = [{ text: 'Pet skills', hold: true, onClick: () => { panelHold = true; togglePets(true); } }, { text: 'Play again', hold: true, onClick: () => { if (!startMini()) holdForMiniGame(false); } }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
   if (!(a.levels > 0)) btns.shift();
-  if (g.result === 'great') sfx.sparkle(); else sfx.coin();
+  if (g.result === 'great' || g.result === 'perfect') sfx.sparkle(); else sfx.coin();
   // the result comes first, then anything that waited during the game
   choice(`<h3>${head}</h3>${lines.join('')}`, btns, { first: true });
   holdForMiniGame(false);
@@ -24568,7 +24597,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '78';
+const BUILD = '79';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

@@ -1476,7 +1476,6 @@ export const LANG_ID = {
   "Play Vole Patrol": "Main Patroli Tikus Tanah",
   "No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and legendary pets are in the Shop.": "Belum ada peliharaan. Pilih satu di bawah: anjing dan kucing didapat dari memetik kentang, Tanam Ulang memberi lebih banyak, dan peliharaan langka serta legendaris ada di Toko.",
   "Wear a pet first: it helps you chase the voles and gets the XP.": "Pakai peliharaan dulu: ia membantu mengusir tikus tanah dan mendapat XP-nya.",
-  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, and {4} XP for {5} points or more.": "Tikus tanah menggali kentangmu! Ketuk kepala mereka selama {0} detik. XP dari {1} permainan lagi hari ini: {2} XP kalau selesai, setengahnya kalau tikus membawa kabur {3} kentang, dan {4} XP untuk skor {5} atau lebih.",
   "Normal pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Peliharaan biasa mempelajari {0} keahlian. Setiap level memberi {1} poin keahlian. Keahliannya bekerja selama petanimu memakai peliharaan ini.",
   "Rare pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Peliharaan langka mempelajari {0} keahlian. Setiap level memberi {1} poin keahlian. Keahliannya bekerja selama petanimu memakai peliharaan ini.",
   "Legendary pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Peliharaan legendaris mempelajari {0} keahlian. Setiap level memberi {1} poin keahlian. Keahliannya bekerja selama petanimu memakai peliharaan ini.",
@@ -1551,6 +1550,10 @@ export const LANG_ID = {
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "Kamu belum memanen kentang di ladang Komune, jadi kali ini tidak ada Hibridisasi untukmu. Panen beberapa minggu ini untuk ikut membagi yang berikutnya!",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "Yang tidak kamu pilih akan diganti, termasuk peliharaan dan kemenangan Komune-nya. Baju, item, dan tema yang dibeli tetap aman apa pun pilihanmu.",
   "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "Terima kasih! Hewan barumu ada di menu Hewan (tombol tapak di samping nama kebun).",
+  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, {4} XP for {5} points or more, and {6} XP for a perfect game (no voles get away).": "Tikus tanah menggali kentangmu! Ketuk kepala mereka selama {0} detik. XP dari {1} permainan lagi hari ini: {2} XP kalau selesai, setengahnya kalau tikus membawa kabur {3} kentang, {4} XP untuk skor {5} atau lebih, dan {6} XP untuk permainan sempurna (tak ada tikus yang lolos).",
+  "{0} XP for your pet: {1} for a perfect game!": "{0} XP untuk peliharaanmu: {1} karena permainan sempurna!",
+  "Perfect patrol!": "Patroli sempurna!",
+  "Let no voles get away for {0} XP.": "Jangan biarkan satu tikus pun lolos untuk {0} XP.",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {

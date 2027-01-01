@@ -1476,7 +1476,6 @@ export const LANG_HI = {
   "Play Vole Patrol": "छछूंदर गश्त खेलें",
   "No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and legendary pets are in the Shop.": "अभी कोई पालतू नहीं। नीचे से एक चुनें: कुत्ते और बिल्लियाँ आलू निकालने से मिलते हैं, रीप्लांट से और मिलते हैं, और दुर्लभ व पौराणिक पालतू दुकान में हैं।",
   "Wear a pet first: it helps you chase the voles and gets the XP.": "पहले कोई पालतू साथ रखें: वह छछूंदर भगाने में मदद करता है और XP पाता है।",
-  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, and {4} XP for {5} points or more.": "छछूंदर आपके आलू खोद रहे हैं! {0} सेकंड तक उनके सिर पर टैप करें। आज {1} और गेम से XP: पूरा खेलने पर {2} XP, छछूंदर {3} आलू ले भागें तो आधा, और {5} या ज़्यादा स्कोर पर {4} XP।",
   "Normal pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "सामान्य पालतू {0} कौशल सीखते हैं। हर स्तर पर {1} कौशल पॉइंट मिलता है। कौशल तब तक काम करते हैं जब तक आपका किसान यह पालतू साथ रखे।",
   "Rare pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "दुर्लभ पालतू {0} कौशल सीखते हैं। हर स्तर पर {1} कौशल पॉइंट मिलता है। कौशल तब तक काम करते हैं जब तक आपका किसान यह पालतू साथ रखे।",
   "Legendary pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "पौराणिक पालतू {0} कौशल सीखते हैं। हर स्तर पर {1} कौशल पॉइंट मिलता है। कौशल तब तक काम करते हैं जब तक आपका किसान यह पालतू साथ रखे।",
@@ -1551,6 +1550,10 @@ export const LANG_HI = {
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "आपने कम्यून फ़ार्म पर कोई आलू नहीं चुना, इसलिए इस बार आपके लिए हाइब्रिडाइज़ेशन नहीं है। अगली बार का हिस्सा पाने के लिए इस हफ़्ते कुछ आलू चुनें!",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "जो आप नहीं चुनेंगे, वह अपने पालतू और कम्यून की जीतों समेत बदल जाएगा। ख़रीदी हुई पोशाकें, चीज़ें और थीम दोनों हाल में बनी रहेंगी।",
   "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "धन्यवाद! आपका नया पालतू पालतू मेनू में है (खेत के नाम के पास पंजे वाला बटन)।",
+  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, {4} XP for {5} points or more, and {6} XP for a perfect game (no voles get away).": "छछूंदर आपके आलू खोद रहे हैं! {0} सेकंड तक उनके सिर पर टैप करें। आज {1} और गेम से XP: पूरा खेलने पर {2} XP, छछूंदर {3} आलू ले भागें तो आधा, {5} या ज़्यादा स्कोर पर {4} XP, और परफ़ेक्ट गेम पर {6} XP (कोई छछूंदर न भागे)।",
+  "{0} XP for your pet: {1} for a perfect game!": "आपके पालतू को {0} XP: परफ़ेक्ट गेम के लिए {1}!",
+  "Perfect patrol!": "परफ़ेक्ट गश्त!",
+  "Let no voles get away for {0} XP.": "{0} XP के लिए एक भी छछूंदर को न भागने दें।",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },
