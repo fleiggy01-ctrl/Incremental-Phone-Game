@@ -1534,6 +1534,9 @@ export const LANG_JA = {
   "New pet: {0}! Tap the paw button to meet it.": "新しいペット: {0}! 肉球ボタンで会いに行こう。",
   "Pets (skill points to spend)": "ペット(使えるスキルポイントあり)",
   "In the Shop": "ショップにいます",
+  "Koala": "コアラ",
+  "Pet Koala": "ペットのコアラ",
+  "koala": "コアラ",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",

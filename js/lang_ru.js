@@ -1535,6 +1535,9 @@ export const LANG_RU = {
   "New pet: {0}! Tap the paw button to meet it.": "Новый питомец: {0}! Нажми кнопку с лапкой, чтобы познакомиться.",
   "Pets (skill points to spend)": "Питомцы (есть очки навыков)",
   "In the Shop": "В магазине",
+  "Koala": "Коала",
+  "Pet Koala": "Питомец: Коала",
+  "koala": "коала",
   _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {

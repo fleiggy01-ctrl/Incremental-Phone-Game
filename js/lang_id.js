@@ -1534,6 +1534,9 @@ export const LANG_ID = {
   "New pet: {0}! Tap the paw button to meet it.": "Peliharaan baru: {0}! Ketuk tombol cakar untuk berkenalan.",
   "Pets (skill points to spend)": "Peliharaan (ada poin keahlian)",
   "In the Shop": "Di Toko",
+  "Koala": "Koala",
+  "Pet Koala": "Peliharaan Koala",
+  "koala": "koala",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {

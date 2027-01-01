@@ -3,10 +3,10 @@ import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
   CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, farmEnd, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
-  PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, petInfo, petXpFor, MINI, LEGEND_PETS, PRODUCTS_FOR,
-} from './data.js?v=73';
-import { checkName } from './namecheck.js?v=73';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=73';
+  PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, petInfo, petXpFor, MINI, LEGEND_PETS, FARM_PETS, PRODUCTS_FOR,
+} from './data.js?v=76';
+import { checkName } from './namecheck.js?v=76';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=76';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -55,6 +55,7 @@ export function newState() {
     petGames: { day: '', n: 0 },  // Vole Patrol games with XP today
     petBest: 0,               // best Vole Patrol score
     reported: [],             // Commune members whose names this player reported: hidden from then on
+    petsKept: null,           // every pet unlocked so far: they stay, whatever happens (null until the first check)
   };
 }
 
@@ -269,7 +270,11 @@ export function isUnlocked(slot, val) {
   if (co) return (G.s.coWins || 0) >= co.wins;
   const pr = prestigeFor(slot, val);
   if (pr) return prestigeTier() >= pr.tier;
-  if (slot === 'pet') { const lp = LEGEND_PETS.find((p) => p.val === val); if (lp && legendEarned(lp)) return true; }
+  if (slot === 'pet') {
+    if ((G.s.petsKept || []).includes(val)) return true;   // a pet stays once it has been unlocked (even after Reset all progress)
+    const lp = [...LEGEND_PETS, ...FARM_PETS].find((p) => p.val === val);
+    if (lp) { if (legendEarned(lp)) return true; if (!LEGEND_PETS.includes(lp)) return false; }
+  }
   const products = PRODUCTS_FOR.get(lookKey(slot, val));
   if (products) return products.some(ownsProduct); // shop-only looks: owned or not (a legendary pet can also be earned)
   return G.s.total >= unlockAt(slot, val);
@@ -421,6 +426,15 @@ export function resumeTimers(now = Date.now()) {
 export const goldenUnlocked = (now = Date.now()) => G.s.unlockedMax >= goldenTiming(now).fromMap;
 
 // ---------- pets ----------
+// Pets stay unlocked once they have been unlocked. Called every second: returns the pets that are new since the
+// last check (the first check after an update only records what the player has, without announcing it).
+export function keepPets() {
+  const s = G.s, first = !Array.isArray(s.petsKept);
+  if (first) s.petsKept = [];
+  const fresh = [];
+  for (const v of PET_VALS) if (!s.petsKept.includes(v) && isUnlocked('pet', v)) { s.petsKept.push(v); fresh.push(v); }
+  return first ? [] : fresh;
+}
 // Each pet has its own level. Vole Patrol (petgame.js) gives XP to the pet being worn; every level gives
 // a pet skill point. The worn pet's skills work on whichever farm the player is on.
 export const petRecord = (val) => {
@@ -938,6 +952,7 @@ function validatePets() {
   s.petGames = g && typeof g === 'object' && typeof g.day === 'string' ? { day: g.day, n: Math.max(0, Math.floor(num(g.n))) } : { day: '', n: 0 };
   s.petBest = Math.max(0, Math.floor(num(s.petBest)));
   s.reported = Array.isArray(s.reported) ? s.reported.filter((x) => typeof x === 'string').slice(-200) : [];
+  s.petsKept = Array.isArray(s.petsKept) ? s.petsKept.filter((v) => PET_VALS.includes(v)) : null;
 }
 // Commune data from a save: anything odd is dropped rather than trusted.
 function validateCo() {
@@ -1092,7 +1107,7 @@ function migrate(p) {
 // settings, achievements already claimed and Replant tier rewards. Shop purchases live in their own
 // ledger, so bought outfits, items and themes stay too. Looks unlocked by picking potatoes go back
 // to locked (sanitizeLook takes off anything no longer unlocked).
-export const RESET_KEEPS = ['pets', 'petGames', 'petBest', 'reported', 'co', 'hybrid', 'coWins', 'coPicks', 'maxNow', 'daily', 'cal', 'tapCoins', 'name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip'];
+export const RESET_KEEPS = ['petsKept', 'pets', 'petGames', 'petBest', 'reported', 'co', 'hybrid', 'coWins', 'coPicks', 'maxNow', 'daily', 'cal', 'tapCoins', 'name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip'];
 export function resetSave() {
   if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;

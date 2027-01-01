@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=73';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=76';
 
 export const GAME = {
   name: 'Spudillion',
@@ -144,7 +144,7 @@ export const LOOK_OPTS = {
   overalls: CLOTH,
   length: ['long', 'short'],
   extra: ['none', 'scarf', 'glasses', 'freckles', 'shades', 'eyepatch', 'hearts', 'stars', 'monocle', 'moustache', 'facepaint', 'snorkel', 'headphones', 'bowtie', 'flower'],
-  // something in the farmer's hand (put away while carrying the basket)
+  // something in the farmer's hand (it moves to the other hand while the farmer carries the basket)
   held: ['none', 'pitchfork', 'shovel', 'rake', 'wateringcan', 'lantern', 'sunflower'],
   // shop-only: a full outfit replaces hat, shirt and overalls; a theme decorates the farm
   outfit: ['none', 'astronaut', 'knight', 'beekeeper', 'santa', 'bunny', 'witch', 'beach', 'scarecrow', 'ninja', 'firefighter', 'superhero'],
@@ -176,7 +176,7 @@ export const PRESTIGE_MATERIALS = [
   { name: 'Rainbow', c: '#ff5a8a', l: '#ffe060', rainbow: true }, { name: 'Cosmic', c: '#3a1a6a', l: '#c8a0ff', cosmic: true },
 ];
 // Pets get a different animal per lap instead of a material.
-export const PRESTIGE_PETS = ['Chick', 'Puppy', 'Kitten', 'Bunny', 'Piglet', 'Duckling', 'Fox Cub', 'Owlet', 'Panda', 'Baby Dragon'];
+export const PRESTIGE_PETS = ['Chick', 'Puppy', 'Kitten', 'Bunny', 'Piglet', 'Duckling', 'Fox Cub', 'Owlet', 'Koala', 'Baby Dragon'];
 export function prestigeItem(tier) {
   if (!(tier >= 1 && tier <= PRESTIGE_MAX)) return null;
   const f = PRESTIGE_FAMILIES[(tier - 1) % 10], m = Math.floor((tier - 1) / 10);
@@ -194,6 +194,8 @@ export const EXTRA_PETS = [
   { val: 'pet14', name: 'Parrot', shop: true }, { val: 'pet15', name: 'Tortoise', shop: true }, { val: 'pet16', name: 'Red panda', shop: true },
   { val: 'pet17', name: 'Penguin', shop: true }, { val: 'pet18', name: 'Axolotl', shop: true }, { val: 'pet19', name: 'Hedgehog', shop: true },
 ];
+// Pets earned by reaching a farm instead of by potatoes picked (2 Jan: the brown dog comes with farm 2)
+export const FARM_PETS = [{ val: 'pet10', earn: { farm: 2 } }];
 // Legendary pets (2 Jan): earned late in the game, or from the Shop on their own or in a seasonal pack
 export const LEGEND_PETS = [
   { val: 'pet20', name: 'Dragon', id: 'pet_dragon', earn: { farm: 50 } },
@@ -265,7 +267,7 @@ const UNLOCK_ORDER = [
   'hat:sunhat', 'dye:11', 'hairColor:6', 'dye:10', 'hair:bald', 'extra:shades', 'dye:12', 'hairColor:7', 'hat:tophat',
   'hairColor:9', 'dye:8', 'hairColor:8', 'hairColor:10', 'hat:crown',
   // 1 Jan: twenty more, spread much further apart so looks keep coming for weeks (farms past 24 need Replants)
-  'held:pitchfork', 'pet:pet10', 'hat:beret', 'held:shovel', 'extra:bowtie', 'hat:hardhat', 'pet:pet12', 'held:wateringcan', 'hat:sombrero', 'hat:bowler',
+  'held:pitchfork', 'hat:beret', 'held:shovel', 'extra:bowtie', 'hat:hardhat', 'pet:pet12', 'held:wateringcan', 'hat:sombrero', 'hat:bowler',
   'held:rake', 'pet:pet11', 'hat:viking', 'extra:flower', 'held:lantern', 'hat:sailor', 'pet:pet13', 'hat:gradcap', 'held:sunflower', 'hat:feathercap',
 ];
 const FIRST_LAP = 41;   // the original unlocks: x1.8 apart; the later ones about x14 apart, from 10 trillion
