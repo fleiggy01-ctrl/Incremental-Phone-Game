@@ -218,7 +218,8 @@ export function choice(html, buttons, opts = {}) {
     if (opts.noX) $('modalx').hidden = true;
     for (const bt of buttons) {
       const b = el('button', `big wide${bt.alt ? ' alt' : ''}${bt.danger ? ' danger' : ''}`, bt.text);
-      b.onclick = () => { close(); bt.onClick(); };
+      // bt.hold: keep waiting popups held while this answer starts a game or opens a panel (its handler releases them)
+      b.onclick = () => { if (bt.hold) holdForMiniGame(true); close(); bt.onClick(); };
       card.appendChild(b);
       if (bt.cancel) modalX = () => b.click();
     }
@@ -435,6 +436,7 @@ function sizeSheet() {
 window.addEventListener('resize', () => requestAnimationFrame(sizeSheet));
 export const openTabName = () => (current ? current.tab : null);
 export function openTab(tab, opts = {}) {
+  if (inMiniGame()) return;   // Vole Patrol is running: no sheets over the game
   coHooks.close(); petHooks.close();
   if (current && current.tab === tab && !opts.focus && !opts.tab && !opts.group) { closeSheet(); return; }
   sfx.open(); buzz('tick');

@@ -28,7 +28,7 @@ import { submitScore } from './leaderboard.js?v=77';
 import { numberInWords, fmt, fmtTime, clamp, dayKey } from './util.js?v=77';
 import { initCommune, coTick, endVisit, coPanelOpen, toggle as toggleCo } from './coui.js?v=77';
 import { frenzyLeft, myName } from './commune.js?v=77';
-import { initPets, miniActive, stepMini, tapMini, drawMini, petPanelOpen, togglePets } from './petui.js?v=77';
+import { initPets, miniActive, backMini, stepMini, tapMini, drawMini, petPanelOpen, togglePets } from './petui.js?v=77';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -778,6 +778,7 @@ function boot() {
   initNative({
     onBack: () => {
       if (document.querySelector('.fullscreen')) return true; // first-run creator: stay put
+      if (backMini()) return true;   // Vole Patrol: Back presses Stop
       if (!$('modal').hidden) return backPressed();
       if (endVisit()) return true;
       if (coPanelOpen()) { toggleCo(false); return true; }

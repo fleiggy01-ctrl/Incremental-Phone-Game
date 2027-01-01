@@ -166,7 +166,7 @@ function panelPets() {
 }
 
 // ---------- the drop-down menu ----------
-let open = false, touching = false, body = null;
+let open = false, touching = false, body = null, panelHold = false;   // panelHold: popups wait while the panel opened from the results is up
 export const petPanelOpen = () => open;
 export function togglePets(force) {
   open = force === undefined ? !open : force;
@@ -186,7 +186,7 @@ export function togglePets(force) {
     body = panelPets();
     p.append(h, body.el);
     p.scrollTop = 0;
-  } else { sfx.close(); body = null; }
+  } else { sfx.close(); body = null; if (panelHold && !game) { panelHold = false; holdForMiniGame(false); } }
   updatePetBadge();
 }
 // the button shows a dot when the worn pet has skill points to spend
@@ -209,11 +209,16 @@ function renameDialog(val) {
 // ---------- Vole Patrol ----------
 let game = null, count = 0, floats = [], pet = null, hud = null;
 export const miniActive = () => !!game;
+// Android Back during the game presses Stop (first press asks, second stops with no XP)
+export function backMini() { if (!game) return false; $('miniquit').click(); return true; }
 const FIELD = { x: GRID.x, y: GRID.y, w: GRID.cols * GRID.tile, h: GRID.rows * GRID.tile };
+// Returns true when a game started. Popups stay held from here until the results are closed.
 export function startMini() {
-  if (game || !wornPet()) return;
-  if (G.visit) { toast('Go back to your own farm to play.', 'paw'); return; }
+  if (game || !wornPet()) return false;
+  if (G.visit) { toast('Go back to your own farm to play.', 'paw'); return false; }
   unlockAudio();
+  holdForMiniGame(true);   // before anything closes, so no waiting popup slips in
+  panelHold = false;   // the game's own hold takes over from the panel's
   closeSheet(); coHooks.close(); if (open) togglePets(false);
   game = newGame();
   count = 3.4; floats = [];
@@ -230,9 +235,9 @@ export function startMini() {
     quit._armed = performance.now(); quit.textContent = 'Stop? No XP';
     setTimeout(() => { if (performance.now() - quit._armed >= 2400) quit.textContent = 'Stop'; }, 2500);
   };
-  holdForMiniGame(true);
   updateHudText();
   sfx.open();
+  return true;
 }
 function updateHudText() {
   if (!hud || !game) return;
@@ -303,7 +308,7 @@ function endMini(quit) {
   else lines.push(`<p class="note">No XP for this game: ${val ? `you have had today's ${MINI.perDay} games with XP.` : 'wear a pet to earn XP.'}</p>`);
   if (a.levels > 0) lines.push(`<p>${px('star')} Your pet reached level <b>${before + a.levels}</b>! +${a.levels} pet skill point${a.levels === 1 ? '' : 's'}.</p>`);
   if (g.result !== 'great') lines.push(`<p class="note">Score ${fmt(Math.round(MINI.casual * MINI.great))} or more for x1.5 XP.</p>`);
-  const btns = [{ text: 'Pet skills', onClick: () => togglePets(true) }, { text: 'Play again', onClick: () => startMini() }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
+  const btns = [{ text: 'Pet skills', hold: true, onClick: () => { panelHold = true; togglePets(true); } }, { text: 'Play again', hold: true, onClick: () => { if (!startMini()) holdForMiniGame(false); } }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
   if (!(a.levels > 0)) btns.shift();
   if (g.result === 'great') sfx.sparkle(); else sfx.coin();
   // the result comes first, then anything that waited during the game
