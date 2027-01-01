@@ -1,9 +1,9 @@
 // DOM side: HUD, tabs, panels, character creator, modals.
 import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
-  mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
+  mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, EXTRA_PETS, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily,
-} from './data.js?v=68';
+} from './data.js?v=69';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
@@ -11,25 +11,25 @@ import {
   buyCoinBoost, useCoinBoost, canUseCoinBoost, marketLeft,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, nextGoal, claimAch, replantMult,
   calReady, calIndex, claimCal, incomePerSec, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
-} from './state.js?v=68';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=68';
-import { signCanvas } from './pixelfont.js?v=68';
-import { drawThemeSample } from './themes.js?v=68';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=68';
-import { LANGS, t, currentLang } from './i18n.js?v=68';
-import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=68';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=68';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=68';
-import { loadBoard } from './leaderboard.js?v=68';
-import { px, portraitURL } from './icons.js?v=68';
-import { isNative, buzz, applySystemBars } from './native.js?v=68';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=68';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=68';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=68';
+} from './state.js?v=69';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=69';
+import { signCanvas } from './pixelfont.js?v=69';
+import { drawThemeSample } from './themes.js?v=69';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=69';
+import { LANGS, t, currentLang } from './i18n.js?v=69';
+import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=69';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=69';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=69';
+import { loadBoard } from './leaderboard.js?v=69';
+import { px, portraitURL } from './icons.js?v=69';
+import { isNative, buzz, applySystemBars } from './native.js?v=69';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=69';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=69';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=69';
 
-import { deleteAccount, frenzyLeft } from './commune.js?v=68';
-import { onCoFarm } from './state.js?v=68';
-import { CO, CO_OUTFITS } from './data.js?v=68';
+import { deleteAccount, frenzyLeft } from './commune.js?v=69';
+import { onCoFarm } from './state.js?v=69';
+import { CO, CO_OUTFITS } from './data.js?v=69';
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -903,13 +903,14 @@ export function buildCreator({ onDone, doneText, first = false, startGroup = nul
     ['Farmer', 'body', O.body, 'chip'], ['Skin tone', 'skin', O.skin, 'sw'], ['Hair style', 'hair', O.hair, 'chip'],
     ['Hair colour', 'hairColor', O.hairColor, 'sw'], ['Hat', 'hat', O.hat, 'chip'], ['Accent colour: hat band, scarf & braid ties', 'hatColor', O.hatColor, 'sw'],
     ['Shirt', 'shirt', O.shirt, 'sw'], ['Shirt pattern', 'pattern', O.pattern, 'chip'], ['Overalls', 'overalls', O.overalls, 'sw'],
-    ['Overalls length', 'length', O.length, 'chip'], ['Extras', 'extra', O.extra, 'chip'],
+    ['Overalls length', 'length', O.length, 'chip'], ['Extras', 'extra', O.extra, 'chip'], ['In your hand', 'held', O.held, 'chip'],
+    ['Pet', 'pet', ['none', ...EXTRA_PETS.map((p) => p.val)], 'chip'],
     ['Full outfit (replaces hat, shirt and overalls)', 'outfit', O.outfit, 'chip'], ['Farm theme', 'theme', O.theme, 'chip'],
   ];
   // daily-shop options use their shop name ("Dino hood"), older ones keep their short labels
   const chipLabel = (key, o) => {
     const short = chipText(o);
-    if (short !== o || !['hat', 'extra', 'theme'].includes(key) || o === 'none') return short;
+    if (short !== o || !['hat', 'extra', 'theme', 'held', 'pet'].includes(key) || o === 'none') return short;
     const nm = unlockName(lookKey(key, o));
     return nm && nm !== lookKey(key, o) && !OLD_CHIPS.has(o) ? nm.replace(/ Farm$/, '').toLowerCase() : short;
   };

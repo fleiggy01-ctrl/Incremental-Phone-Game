@@ -1,7 +1,7 @@
 // Guided first five minutes: a bouncing arrow and a short tip for each step.
 // Steps advance on their own when the player does the thing. G.s.tut: 0..5, then 99 when done.
-import { G, save } from './state.js?v=68';
-import { UPGRADES, upgCost } from './data.js?v=68';
+import { G, save } from './state.js?v=69';
+import { UPGRADES, upgCost } from './data.js?v=69';
 
 const $ = (id) => document.getElementById(id);
 // target: CSS selector, or 'field' for the potato field. done(): has the player done it?

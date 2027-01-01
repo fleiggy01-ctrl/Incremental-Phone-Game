@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=68';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=69';
 
 export const GAME = {
   name: 'Spudillion',
@@ -126,15 +126,18 @@ export const LOOK_OPTS = {
   hair: ['short', 'long', 'ponytail', 'bun', 'curly', 'braids', 'mohawk', 'bald'],
   hairColor: HAIRC,
   hat: ['none', 'straw', 'cap', 'beanie', 'bandana', 'cowboy', 'sunhat', 'tophat', 'crown', 'pirate', 'chef', 'wizard', 'flowercrown',
-    'goldstraw', 'dragonhat', 'earmuffs', 'sharkhood', 'dinohood', 'captain', 'fairyband', 'acorn', 'safari', 'propeller', 'rainhat', 'visor', 'nightcap', 'bunnyears', 'robohelm'],
+    'goldstraw', 'dragonhat', 'earmuffs', 'sharkhood', 'dinohood', 'captain', 'fairyband', 'acorn', 'safari', 'propeller', 'rainhat', 'visor', 'nightcap', 'bunnyears', 'robohelm',
+    'beret', 'hardhat', 'sombrero', 'bowler', 'viking', 'gradcap', 'sailor', 'feathercap'],
   hatColor: CLOTH,
   shirt: CLOTH,
   pattern: ['plain', 'plaid', 'stripes'],
   overalls: CLOTH,
   length: ['long', 'short'],
-  extra: ['none', 'scarf', 'glasses', 'freckles', 'shades', 'eyepatch', 'hearts', 'stars', 'monocle', 'moustache', 'facepaint', 'snorkel', 'headphones'],
+  extra: ['none', 'scarf', 'glasses', 'freckles', 'shades', 'eyepatch', 'hearts', 'stars', 'monocle', 'moustache', 'facepaint', 'snorkel', 'headphones', 'bowtie', 'flower'],
+  // something in the farmer's hand (put away while carrying the basket)
+  held: ['none', 'pitchfork', 'shovel', 'rake', 'wateringcan', 'lantern', 'sunflower'],
   // shop-only: a full outfit replaces hat, shirt and overalls; a theme decorates the farm
-  outfit: ['none', 'astronaut', 'knight', 'beekeeper', 'santa', 'bunny', 'witch', 'beach'],
+  outfit: ['none', 'astronaut', 'knight', 'beekeeper', 'santa', 'bunny', 'witch', 'beach', 'scarecrow', 'ninja', 'firefighter', 'superhero'],
   theme: ['none', 'christmas', 'easter', 'halloween', 'summer', 'space', 'castle', 'bees',
     'lunar', 'solstice', 'shark', 'dino', 'piratecove', 'fairy', 'harvest', 'safari', 'sweets', 'rainbow', 'desert', 'moonlit', 'blossom', 'robots'],
 };
@@ -175,19 +178,26 @@ export const PRESTIGE_SLOTS = [...new Set(PRESTIGE_FAMILIES.map((f) => f.slot))]
 const PRESTIGE_BY_KEY = new Map(PRESTIGE_ITEMS.map((it) => [`${it.slot}:${it.val}`, it]));
 export const prestigeFor = (slot, val) => PRESTIGE_BY_KEY.get(`${slot}:${val}`) || null;
 for (const slot of PRESTIGE_SLOTS) LOOK_OPTS[slot] = ['none', ...PRESTIGE_ITEMS.filter((it) => it.slot === slot).map((it) => it.val)];
+// More pets after the ten Replant pets: dogs and cats are earned by picking, the exotic ones are in the Shop.
+export const EXTRA_PETS = [
+  { val: 'pet10', name: 'Brown dog' }, { val: 'pet11', name: 'Spotty dog' }, { val: 'pet12', name: 'Ginger cat' }, { val: 'pet13', name: 'Black cat' },
+  { val: 'pet14', name: 'Parrot', shop: true }, { val: 'pet15', name: 'Tortoise', shop: true }, { val: 'pet16', name: 'Red panda', shop: true },
+  { val: 'pet17', name: 'Penguin', shop: true }, { val: 'pet18', name: 'Axolotl', shop: true }, { val: 'pet19', name: 'Hedgehog', shop: true },
+];
+LOOK_OPTS.pet.push(...EXTRA_PETS.map((p) => p.val));
 const NO_PRESTIGE = Object.fromEntries(PRESTIGE_SLOTS.map((s) => [s, 'none']));
 
 // The default outfit for each body. Body and skin tone are always free.
 export const BODY_DEFAULTS = {
-  male:   { hair: 'short', hairColor: 1, hat: 'straw', hatColor: 3, shirt: 2, pattern: 'plain', overalls: 0, length: 'long', extra: 'none', outfit: 'none', theme: 'none', ...NO_PRESTIGE },
-  female: { hair: 'long',  hairColor: 1, hat: 'straw', hatColor: 3, shirt: 2, pattern: 'plain', overalls: 0, length: 'long', extra: 'none', outfit: 'none', theme: 'none', ...NO_PRESTIGE },
+  male:   { hair: 'short', hairColor: 1, hat: 'straw', hatColor: 3, shirt: 2, pattern: 'plain', overalls: 0, length: 'long', extra: 'none', held: 'none', outfit: 'none', theme: 'none', ...NO_PRESTIGE },
+  female: { hair: 'long',  hairColor: 1, hat: 'straw', hatColor: 3, shirt: 2, pattern: 'plain', overalls: 0, length: 'long', extra: 'none', held: 'none', outfit: 'none', theme: 'none', ...NO_PRESTIGE },
 };
 export const DEFAULT_LOOK = { body: 'male', skin: 1, ...BODY_DEFAULTS.male };
 
 // Look slots that share an unlock. Dyes unlock a colour for shirt, overalls and hat at once.
-export const SLOT_KEY = { hair: 'hair', hairColor: 'hairColor', hat: 'hat', hatColor: 'dye', shirt: 'dye', overalls: 'dye', pattern: 'pattern', length: 'length', extra: 'extra', outfit: 'outfit', theme: 'theme' };
+export const SLOT_KEY = { hair: 'hair', hairColor: 'hairColor', hat: 'hat', hatColor: 'dye', shirt: 'dye', overalls: 'dye', pattern: 'pattern', length: 'length', extra: 'extra', held: 'held', outfit: 'outfit', theme: 'theme' };
 for (const slot of PRESTIGE_SLOTS) SLOT_KEY[slot] = slot;
-const FREE = new Set(['hair:short', 'hair:long', 'hairColor:1', 'hat:none', 'hat:straw', 'dye:0', 'dye:2', 'dye:3', 'pattern:plain', 'length:long', 'extra:none', 'outfit:none', 'theme:none']);
+const FREE = new Set(['hair:short', 'hair:long', 'hairColor:1', 'hat:none', 'hat:straw', 'dye:0', 'dye:2', 'dye:3', 'pattern:plain', 'length:long', 'extra:none', 'held:none', 'outfit:none', 'theme:none']);
 for (const slot of PRESTIGE_SLOTS) FREE.add(`${slot}:none`);
 // Everything else unlocks in this order as total potatoes picked grows.
 const UNLOCK_ORDER = [
@@ -196,9 +206,13 @@ const UNLOCK_ORDER = [
   'dye:13', 'hair:braids', 'hat:cowboy', 'dye:5', 'pattern:stripes', 'hairColor:5', 'dye:9', 'hair:mohawk', 'extra:freckles',
   'hat:sunhat', 'dye:11', 'hairColor:6', 'dye:10', 'hair:bald', 'extra:shades', 'dye:12', 'hairColor:7', 'hat:tophat',
   'hairColor:9', 'dye:8', 'hairColor:8', 'hairColor:10', 'hat:crown',
+  // 1 Jan: twenty more, spread much further apart so looks keep coming for weeks (farms past 24 need Replants)
+  'held:pitchfork', 'pet:pet10', 'hat:beret', 'held:shovel', 'extra:bowtie', 'hat:hardhat', 'pet:pet12', 'held:wateringcan', 'hat:sombrero', 'hat:bowler',
+  'held:rake', 'pet:pet11', 'hat:viking', 'extra:flower', 'held:lantern', 'hat:sailor', 'pet:pet13', 'hat:gradcap', 'held:sunflower', 'hat:feathercap',
 ];
+const FIRST_LAP = 41;   // the original unlocks: x1.8 apart; the later ones about x14 apart, from 10 trillion
 const nice = (n) => { const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(n)) - 1)); return Math.round(n / p) * p; };
-export const UNLOCKS = UNLOCK_ORDER.map((key, k) => ({ key, at: nice(50 * Math.pow(1.8, k)) }));
+export const UNLOCKS = UNLOCK_ORDER.map((key, k) => ({ key, at: k < FIRST_LAP ? nice(50 * Math.pow(1.8, k)) : nice(1e13 * Math.pow(10, (k - FIRST_LAP) * 1.15)) }));
 const UNLOCK_AT = new Map(UNLOCKS.map((u) => [u.key, u.at]));
 export const FREE_KEYS = FREE;
 export const lookKey = (slot, val) => `${SLOT_KEY[slot]}:${val}`;
@@ -217,11 +231,14 @@ export function unlockName(key) {
     case 'hairColor': return `${HAIR_NAMES[v]} hair colour`;
     case 'hair': return `${cap(v)} hair style`;
     case 'hat': return { cap: 'Cap', beanie: 'Beanie', bandana: 'Bandana', cowboy: 'Cowboy hat', sunhat: 'Sun hat', tophat: 'Top hat', crown: 'Potato crown',
-      pirate: 'Pirate hat', chef: "Chef's hat", wizard: 'Wizard hat', flowercrown: 'Flower crown', goldstraw: 'Golden straw hat', ...DAILY_HAT_NAMES }[v];
+      pirate: 'Pirate hat', chef: "Chef's hat", wizard: 'Wizard hat', flowercrown: 'Flower crown', goldstraw: 'Golden straw hat', ...DAILY_HAT_NAMES,
+      beret: 'Beret', hardhat: 'Hard hat', sombrero: 'Sombrero', bowler: 'Bowler hat', viking: 'Viking helmet', gradcap: 'Graduation cap', sailor: 'Sailor cap', feathercap: 'Feathered cap' }[v];
     case 'pattern': return `${cap(v)} shirt`;
     case 'length': return 'Short overalls';
-    case 'extra': return { scarf: 'Scarf', glasses: 'Glasses', freckles: 'Freckles', shades: 'Sunglasses', eyepatch: 'Eye patch', ...DAILY_EXTRA_NAMES }[v];
-    case 'outfit': return { astronaut: 'Astronaut outfit', knight: 'Knight armour', beekeeper: 'Beekeeper suit', santa: 'Santa suit', bunny: 'Easter bunny suit', witch: 'Witch costume', beach: 'Beach outfit', champion: 'Champion outfit', legend: 'Legend outfit' }[v];
+    case 'extra': return { scarf: 'Scarf', glasses: 'Glasses', freckles: 'Freckles', shades: 'Sunglasses', eyepatch: 'Eye patch', bowtie: 'Bow tie', flower: 'Flower behind the ear', ...DAILY_EXTRA_NAMES }[v];
+    case 'held': return { pitchfork: 'Pitchfork', shovel: 'Shovel', rake: 'Rake', wateringcan: 'Watering can', lantern: 'Lantern', sunflower: 'Sunflower' }[v];
+    case 'pet': { const p = EXTRA_PETS.find((x) => x.val === v); return p ? p.name : key; }
+    case 'outfit': return { astronaut: 'Astronaut outfit', knight: 'Knight armour', beekeeper: 'Beekeeper suit', santa: 'Santa suit', bunny: 'Easter bunny suit', witch: 'Witch costume', beach: 'Beach outfit', champion: 'Champion outfit', legend: 'Legend outfit', scarecrow: 'Scarecrow costume', ninja: 'Ninja outfit', firefighter: 'Firefighter gear', superhero: 'Superhero suit' }[v];
     case 'theme': return { christmas: 'Snowy Christmas farm', easter: 'Easter egg farm', halloween: 'Halloween farm', summer: 'Summer sunflower farm', space: 'Space Farm', castle: 'Castle Farm', bees: 'Bee Farm', ...Object.fromEntries(DAILY_THEMES.map((t) => [t.theme, t.name])) }[v];
     default: return key;
   }
@@ -270,7 +287,7 @@ const DAILY_EXTRAS = Object.entries(DAILY_EXTRA_NAMES).map(([v, name]) => ({ id:
 const DAILY_HAIR = [13, 14, 15, 16, 17, 18, 19].map((i) => ({ id: `ditem_hair_${i}`, name: `${HAIR_NAMES[i]} hair colour`, grants: [`hairColor:${i}`] }));
 // Alternate hats with an extra or a hair colour so two days in a row never sell the same kind of thing.
 const EXTRA_OR_HAIR = DAILY_EXTRAS.flatMap((e, i) => [e, DAILY_HAIR[i]]);
-export const DAILY_ITEMS = DAILY_HATS.flatMap((h, i) => [h, EXTRA_OR_HAIR[i]]).map((it) => ({ ...it, price: 'A$2.99' }));
+export const DAILY_ITEMS = DAILY_HATS.flatMap((h, i) => [h, EXTRA_OR_HAIR[i]]).map((it) => ({ ...it, price: 'A$1.49' }));   // single items A$1.49 (1 Jan)
 // What's on sale on a given AEST day, and when today's offers end.
 // `owns(id)` says whether the player already has a product: owned offers are skipped and the next one in the
 // rotation takes their place, so nobody is offered something they already bought.
@@ -322,18 +339,25 @@ export const SHOP = {
     { id: 'theme_bees', name: 'Bee Farm', desc: 'Hives, honey pots, wildflowers and busy bees. Goes with the Beekeeper.', grants: ['theme:bees'], price: 'A$9.99' },
   ],
   outfits: [
-    { id: 'outfit_astronaut', name: 'Astronaut', desc: 'Space suit and bubble helmet.', grants: ['outfit:astronaut'], price: 'A$9.99' },
-    { id: 'outfit_knight', name: 'Knight', desc: 'Shining armour and a plumed helm.', grants: ['outfit:knight'], price: 'A$9.99' },
-    { id: 'outfit_beekeeper', name: 'Beekeeper', desc: 'Suit, veiled hat and a friendly bee.', grants: ['outfit:beekeeper'], price: 'A$9.99' },
+    // full costumes A$4.99 (1 Jan)
+    { id: 'outfit_astronaut', name: 'Astronaut', desc: 'Space suit and bubble helmet.', grants: ['outfit:astronaut'], price: 'A$4.99' },
+    { id: 'outfit_knight', name: 'Knight', desc: 'Shining armour and a plumed helm.', grants: ['outfit:knight'], price: 'A$4.99' },
+    { id: 'outfit_beekeeper', name: 'Beekeeper', desc: 'Suit, veiled hat and a friendly bee.', grants: ['outfit:beekeeper'], price: 'A$4.99' },
+    { id: 'outfit_scarecrow', name: 'Scarecrow', desc: 'Patched burlap, a floppy straw hat and straw poking out everywhere.', grants: ['outfit:scarecrow'], price: 'A$4.99' },
+    { id: 'outfit_ninja', name: 'Ninja', desc: 'A dark suit, a hood and a red headband.', grants: ['outfit:ninja'], price: 'A$4.99' },
+    { id: 'outfit_firefighter', name: 'Firefighter', desc: 'Coat with shiny stripes and a red helmet.', grants: ['outfit:firefighter'], price: 'A$4.99' },
+    { id: 'outfit_superhero', name: 'Superhero', desc: 'A blue suit, a red cape and a mask.', grants: ['outfit:superhero'], price: 'A$4.99' },
   ],
   items: [
-    { id: 'item_hat_pirate', name: 'Pirate hat', grants: ['hat:pirate'], price: 'A$2.99' },
-    { id: 'item_hat_chef', name: "Chef's hat", grants: ['hat:chef'], price: 'A$2.99' },
-    { id: 'item_hat_wizard', name: 'Wizard hat', grants: ['hat:wizard'], price: 'A$2.99' },
-    { id: 'item_hat_flowercrown', name: 'Flower crown', grants: ['hat:flowercrown'], price: 'A$2.99' },
-    { id: 'item_hair_galaxy', name: 'Galaxy hair colour', grants: ['hairColor:11'], price: 'A$2.99' },
-    { id: 'item_hair_flame', name: 'Flame hair colour', grants: ['hairColor:12'], price: 'A$2.99' },
-    { id: 'item_eyepatch', name: 'Eye patch', grants: ['extra:eyepatch'], price: 'A$2.99' },
+    { id: 'item_hat_pirate', name: 'Pirate hat', grants: ['hat:pirate'], price: 'A$1.49' },
+    { id: 'item_hat_chef', name: "Chef's hat", grants: ['hat:chef'], price: 'A$1.49' },
+    { id: 'item_hat_wizard', name: 'Wizard hat', grants: ['hat:wizard'], price: 'A$1.49' },
+    { id: 'item_hat_flowercrown', name: 'Flower crown', grants: ['hat:flowercrown'], price: 'A$1.49' },
+    { id: 'item_hair_galaxy', name: 'Galaxy hair colour', grants: ['hairColor:11'], price: 'A$1.49' },
+    { id: 'item_hair_flame', name: 'Flame hair colour', grants: ['hairColor:12'], price: 'A$1.49' },
+    { id: 'item_eyepatch', name: 'Eye patch', grants: ['extra:eyepatch'], price: 'A$1.49' },
+    // exotic pets (dogs and cats are earned by picking)
+    ...EXTRA_PETS.filter((p) => p.shop).map((p) => ({ id: `item_pet_${p.name.toLowerCase().replace(/ /g, '')}`, name: p.name, desc: 'A pet that follows your farmer around the farm.', grants: [`pet:${p.val}`], price: 'A$1.49' })),
   ],
   adCoins: 2,       // coins per rewarded ad
   adsPerDay: 10,    // daily cap on all rewarded ads together
