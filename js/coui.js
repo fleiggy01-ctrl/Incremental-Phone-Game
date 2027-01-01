@@ -149,13 +149,13 @@ function joinView(p) {
 }
 // The player's name in the Commune: pick one (it goes through the name filter) or keep the made-up one
 function nameButton(small = false) {
-  const b = el('button', small ? 'buy alt' : 'chip', small ? ico('pencil') : `${ico('pencil')} Pick the name other players see`);
+  const b = el('button', small ? 'buy alt' : 'chip', small ? ico('pencil') : `${ico('pencil')} Pick your Commune name`);
   b.type = 'button';
   b.setAttribute('aria-label', 'Change my name');
   b.onclick = () => nameDialog({
     title: 'Your name',
     value: customName(),
-    note: `Other players see this name in your Commune and on the Top 100. Keep it friendly: names with unkind words are not allowed, and other players can report a name. Leave it empty to be ${publicName()}.`,
+    note: `This is your name in your Commune. Right now your team are practice farmers on this phone, so no real player sees it yet. Keep it friendly: names with unkind words are not allowed. Leave it empty to be ${publicName()}.`,
     save: (v) => {
       if (!v.trim()) { G.s.name = 'Farmer'; save(); render(true); return { r: 'ok' }; }
       const r = setName(v);
@@ -165,13 +165,13 @@ function nameButton(small = false) {
   });
   return b;
 }
-// Report a name that got past the filter: it's hidden on this phone at once (Stage 2 also sends it to us)
+// Report a name that got past the filter: it's hidden on this phone at once (Stage 2 will also send it to us)
 function reportMenu(m) {
   const who = el('div', ''), pn = m.pet && m.pet.name ? m.pet.name : '';
   who.append(el('p', '', pn ? "Report this player's name and their pet's name?" : "Report this player's name?"));
   const n1 = el('p', 'who', ''); n1.textContent = memberName(m); n1.setAttribute('data-noi18n', ''); who.append(n1);
   if (pn) { const n2 = el('p', 'who', ''); n2.textContent = pn; n2.setAttribute('data-noi18n', ''); who.append(n2); }
-  choice(`<h3>${ico('flag')} Report a name</h3>${who.innerHTML}<p class="note">Report names that are unkind, rude or not right for players of every age. The names are hidden for you straight away, and we check every report.</p>`,
+  choice(`<h3>${ico('flag')} Report a name</h3>${who.innerHTML}<p class="note">Report names that are unkind, rude or not right for players of every age. The name is hidden on this phone straight away. Reports will be checked once online teams launch.</p>`,
     [{ text: 'Report', danger: true, onClick: () => { if (reportName(m)) { save(); toast('Thanks for the report. That name is hidden for you now.', 'flag'); render(true); } } },
       { text: 'Cancel', alt: true, cancel: true, onClick: () => {} }]);
 }

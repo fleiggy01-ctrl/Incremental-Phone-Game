@@ -1318,7 +1318,7 @@ function buildSettings(card, done) {
   rb.onclick = () => {
     done();
     choice(`<h3>${px('close')} Reset all progress?</h3><p>This starts your farm over. It can't be undone.</p>`
-      + `<p><b>You keep:</b> outfits, items and themes bought in the Shop, Replant rewards and claimed achievements.<br><b>You lose:</b> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.</p>`,
+      + `<p><b>You keep:</b> outfits, items and themes bought in the Shop, Replant rewards, claimed achievements, your pets with their levels and names, your farmer's name, your Commune, Commune wins and Hybridisations.<br><b>You lose:</b> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.</p>`,
       [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => {
         // the fresh farm also replaces the cloud save, so the old farm does not come back at the next start
         resetSave(); G.s.resetAt = Date.now(); save();
@@ -1326,13 +1326,13 @@ function buildSettings(card, done) {
       } }]);
   };
   // Commune account: leaves the group and deletes what is stored online about this player
-  const da = el('button', 'chip', 'Delete online account');
+  const da = el('button', 'chip', 'Delete Commune account');
   da.id = 'deleteaccount';
   da.onclick = () => {
     done();
-    choice('<h3>Delete your online account?</h3><p>This removes you from your Commune and deletes everything stored online for Communes: your public name, your farmer\'s look and your potatoes this week. It can\'t be undone.</p>'
+    choice('<h3>Delete your Commune account?</h3><p>This removes you from your Commune and forgets your potatoes this week. Nothing is stored online yet. It can\'t be undone.</p>'
       + '<p><b>You keep:</b> your farms, Hybridisations, Commune wins and outfits on this phone. You can join a new Commune later with a new account.</p>',
-    [{ text: 'Keep my account', cancel: true, onClick: () => {} }, { text: 'Delete my account', danger: true, onClick: () => { deleteAccount(); save(); updateHud(); toast('Your online account was deleted.'); } }]);
+    [{ text: 'Keep my account', cancel: true, onClick: () => {} }, { text: 'Delete my account', danger: true, onClick: () => { deleteAccount(); save(); updateHud(); toast('You left your Commune.'); } }]);
   };
   danger.append(el('div', 'note', 'Danger zone'), rb, da);
   card.appendChild(danger);
