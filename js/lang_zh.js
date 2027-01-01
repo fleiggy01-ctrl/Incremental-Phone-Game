@@ -1697,6 +1697,12 @@ export const LANG_ZH = {
   "The {0}: a theme and tasks every week, and a season track with a reward on every tier. Find it in the Daily tab.": "{0}：每周有主题和任务，还有每一阶都有奖励的赛季轨道。在每日标签里可以找到。",
   "Heirloom Potatoes: rare old varieties turn up while you dig, from farm {0}. See them in the Maps tab.": "古老品种土豆：从第 {0} 个农场起，挖土时会发现珍稀的古老品种。去地图标签看看。",
   "New: a guided first Replant, and season looks for your farmer and farm.": "新增：第一次重种的引导，以及农夫和农场的赛季造型。",
+  "Payment pending. Your purchase arrives as soon as the App Store confirms it.": "付款处理中。App Store 一确认，你买的东西就会到账。",
+  "The App Store had a problem. Please try again in a moment.": "App Store 出了点问题。请稍后再试。",
+  "Payments are handled by the App Store. Skill Coins and items are tied to this game and can't be exchanged for money. Outfits and themes come back with Restore purchases on a new phone; Skill Coins are saved with your game.": "付款由 App Store 处理。技能币和物品只属于这款游戏，不能兑换成钱。换新手机后，点“恢复购买”就能找回服装和主题；技能币会随游戏存档一起保存。",
+  "Connecting to the App Store… If this stays, check your internet connection.": "正在连接 App Store…… 如果一直这样，请检查网络。",
+  "Notifications are not allowed. You can allow them in your iPhone's settings.": "通知未被允许。你可以在 iPhone 的设置里允许。",
+  "Your save could not be read and there was no backup to go back to, so a new farm has started.": "无法读取你的存档，也没有可恢复的备份，所以开始了一个新农场。",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: '青苔', Whispering: '低语', Crimson: '赤红', Golden: '金色', Misty: '薄雾', Sleepy: '瞌睡', Thunder: '雷鸣', Emerald: '翡翠', Dusty: '尘土', Lonely: '孤独', Starlit: '星光', Crooked: '弯弯' },
   _noun: { Hollow: '山谷', Acres: '田野', Terrace: '梯田', Ridge: '山脊', Basin: '盆地', Glen: '幽谷', Commons: '公地', Bottoms: '洼地', Heath: '荒原', Orchard: '果园', Fen: '沼泽', Steppe: '草原' },

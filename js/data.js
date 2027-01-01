@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=80';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=81';
 
 export const GAME = {
   name: 'Spudillion',

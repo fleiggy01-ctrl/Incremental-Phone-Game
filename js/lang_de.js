@@ -1697,6 +1697,12 @@ export const LANG_DE = {
   "The {0}: a theme and tasks every week, and a season track with a reward on every tier. Find it in the Daily tab.": "{0}: jede Woche ein Thema mit Aufgaben und eine Saisonbahn mit einer Belohnung auf jeder Stufe. Du findest es im Tab Täglich.",
   "Heirloom Potatoes: rare old varieties turn up while you dig, from farm {0}. See them in the Maps tab.": "Alte Kartoffelsorten: Beim Graben tauchen ab Hof {0} seltene alte Sorten auf. Schau sie dir im Tab Karten an.",
   "New: a guided first Replant, and season looks for your farmer and farm.": "Neu: ein geführtes erstes Neupflanzen und Saison-Looks für deinen Bauern und Hof.",
+  "Payment pending. Your purchase arrives as soon as the App Store confirms it.": "Zahlung ausstehend. Dein Kauf kommt an, sobald der App Store ihn bestätigt.",
+  "The App Store had a problem. Please try again in a moment.": "Beim App Store gab es ein Problem. Versuch es gleich nochmal.",
+  "Payments are handled by the App Store. Skill Coins and items are tied to this game and can't be exchanged for money. Outfits and themes come back with Restore purchases on a new phone; Skill Coins are saved with your game.": "Zahlungen laufen über den App Store. Skill-Münzen und Gegenstände gehören zu diesem Spiel und lassen sich nicht in Geld umtauschen. Outfits und Themen kommen auf einem neuen Handy mit „Käufe wiederherstellen“ zurück; Skill-Münzen werden mit deinem Spiel gespeichert.",
+  "Connecting to the App Store… If this stays, check your internet connection.": "Verbinde mit dem App Store… Falls das so bleibt, prüf deine Internetverbindung.",
+  "Notifications are not allowed. You can allow them in your iPhone's settings.": "Benachrichtigungen sind nicht erlaubt. Du kannst sie in den Einstellungen deines iPhones erlauben.",
+  "Your save could not be read and there was no backup to go back to, so a new farm has started.": "Dein Spielstand konnte nicht gelesen werden und es gab keine Sicherung, deshalb hat ein neuer Hof begonnen.",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },

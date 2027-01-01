@@ -1693,6 +1693,12 @@ export const LANG_ES = {
   "The {0}: a theme and tasks every week, and a season track with a reward on every tier. Find it in the Daily tab.": "La {0}: un tema y tareas cada semana, y una pista de temporada con un premio en cada nivel. La encuentras en la pestaña Diario.",
   "Heirloom Potatoes: rare old varieties turn up while you dig, from farm {0}. See them in the Maps tab.": "Papas de herencia: mientras cavas, desde la granja {0}, aparecen variedades raras y antiguas. Míralas en la pestaña Mapas.",
   "New: a guided first Replant, and season looks for your farmer and farm.": "Novedad: un primer replante guiado y looks de temporada para tu granjero y tu granja.",
+  "Payment pending. Your purchase arrives as soon as the App Store confirms it.": "Pago pendiente. Tu compra llegará en cuanto el App Store la confirme.",
+  "The App Store had a problem. Please try again in a moment.": "El App Store tuvo un problema. Inténtalo de nuevo en un momento.",
+  "Payments are handled by the App Store. Skill Coins and items are tied to this game and can't be exchanged for money. Outfits and themes come back with Restore purchases on a new phone; Skill Coins are saved with your game.": "Los pagos los gestiona el App Store. Las monedas de talento y los artículos están ligados a este juego y no se pueden cambiar por dinero. Los trajes y temas vuelven con Restaurar compras en un teléfono nuevo; las monedas de talento se guardan con tu partida.",
+  "Connecting to the App Store… If this stays, check your internet connection.": "Conectando con el App Store… Si esto no avanza, revisa tu conexión a internet.",
+  "Notifications are not allowed. You can allow them in your iPhone's settings.": "Las notificaciones no están permitidas. Puedes permitirlas en los ajustes de tu iPhone.",
+  "Your save could not be read and there was no backup to go back to, so a new farm has started.": "No se pudo leer tu partida y no había copia de seguridad, así que empezó una granja nueva.",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text

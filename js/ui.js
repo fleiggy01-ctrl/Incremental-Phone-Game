@@ -3,8 +3,8 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, EXTRA_PETS, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily, FAIR, FAIR_PAID_COINS, FAIR_LOOK_BY_KEY, fairOpen,
-} from './data.js?v=80';
-import { fairInfo } from './fair.js?v=80';
+} from './data.js?v=81';
+import { fairInfo } from './fair.js?v=81';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
@@ -12,27 +12,27 @@ import {
   buyCoinBoost, useCoinBoost, canUseCoinBoost, marketLeft,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, nextGoal, claimAch, replantMult,
   calReady, calIndex, claimCal, incomePerSec, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
-} from './state.js?v=80';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=80';
-import { signCanvas } from './pixelfont.js?v=80';
-import { drawThemeSample } from './themes.js?v=80';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=80';
-import { LANGS, t, currentLang } from './i18n.js?v=80';
-import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=80';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=80';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=80';
-import { loadBoard } from './leaderboard.js?v=80';
-import { px, portraitURL } from './icons.js?v=80';
-import { isNative, buzz, applySystemBars } from './native.js?v=80';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=80';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=80';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=80';
+} from './state.js?v=81';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=81';
+import { signCanvas } from './pixelfont.js?v=81';
+import { drawThemeSample } from './themes.js?v=81';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=81';
+import { LANGS, t, currentLang } from './i18n.js?v=81';
+import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=81';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=81';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=81';
+import { loadBoard } from './leaderboard.js?v=81';
+import { px, portraitURL } from './icons.js?v=81';
+import { isNative, isIOS, buzz, applySystemBars } from './native.js?v=81';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=81';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=81';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=81';
 
-import { deleteAccount, frenzyLeft } from './commune.js?v=80';
-import { onCoFarm } from './state.js?v=80';
-import { CO, CO_OUTFITS, LEGEND_PETS, petInfo, PET_RARITY } from './data.js?v=80';
-import { setName, legendEarned, petLevel } from './state.js?v=80';
-import { NAME_MAX, NAME_WHY, checkName } from './namecheck.js?v=80';
+import { deleteAccount, frenzyLeft } from './commune.js?v=81';
+import { onCoFarm } from './state.js?v=81';
+import { CO, CO_OUTFITS, LEGEND_PETS, petInfo, PET_RARITY } from './data.js?v=81';
+import { setName, legendEarned, petLevel } from './state.js?v=81';
+import { NAME_MAX, NAME_WHY, checkName } from './namecheck.js?v=81';
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -1298,7 +1298,7 @@ function buildSettings(card, done) {
     nt.onclick = async () => {
       if (st.notify) { st.notify = false; cancelReminders(); }
       else if (await askPermission()) { st.notify = true; toast('Reminders on: when your basket is full, and for your daily gift. Never at night.', 'check'); }
-      else toast('Android did not allow notifications. You can allow them in your phone\'s settings.');
+      else toast(isIOS() ? 'Notifications are not allowed. You can allow them in your iPhone\'s settings.' : 'Android did not allow notifications. You can allow them in your phone\'s settings.');
       ntLabel(); buzz('tick'); save();
     };
     ntLabel();
@@ -1355,6 +1355,8 @@ function buildSettings(card, done) {
 // Nothing is sent unless the player presses Send in their email app.
 function phoneModel() {
   const ua = navigator.userAgent || '';
+  const ios = isIOS() && ua.match(/(iPhone|iPad|iPod).*? OS ([\d_]+)/);
+  if (ios) return `iOS ${ios[2].replace(/_/g, '.')}, ${ios[1]}`;   // iOS hides the exact model from web pages
   const m = ua.match(/Android ([\d.]+);\s*([^;)]+)/);
   return m ? `Android ${m[1]}, ${m[2].replace(/ Build\/.*$/, '').trim()}` : ua.slice(0, 80);
 }
@@ -1809,10 +1811,10 @@ function panelShop({ focus, tab } = {}) {
     privacy.onclick = async () => { if (!(await adPrivacyOptions())) toast('No ad privacy choices are needed where you are.'); };
     root.appendChild(privacy);
   }
-  root.appendChild(el('div', 'note', 'Payments are handled by Google Play. Skill Coins and items are tied to this game and can\'t be exchanged for money. Outfits and themes come back with Restore purchases on a new phone; Skill Coins are saved with your game.'));
+  root.appendChild(el('div', 'note', isIOS() ? 'Payments are handled by the App Store. Skill Coins and items are tied to this game and can\'t be exchanged for money. Outfits and themes come back with Restore purchases on a new phone; Skill Coins are saved with your game.' : 'Payments are handled by Google Play. Skill Coins and items are tied to this game and can\'t be exchanged for money. Outfits and themes come back with Restore purchases on a new phone; Skill Coins are saved with your game.'));
 
   const update = () => {
-    setText(status, isNative ? (shop.available ? `You have ${fmt(G.s.coins)} Skill Coins.` : 'Connecting to Google Play… If this stays, check your internet connection.') : '');
+    setText(status, isNative ? (shop.available ? `You have ${fmt(G.s.coins)} Skill Coins.` : (isIOS() ? 'Connecting to the App Store… If this stays, check your internet connection.' : 'Connecting to Google Play… If this stays, check your internet connection.')) : '');
     rows.forEach((f) => f());
     markSeen(`shop:${active}`);
     tabs.refresh();

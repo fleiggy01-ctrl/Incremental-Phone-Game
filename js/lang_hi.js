@@ -1693,6 +1693,12 @@ export const LANG_HI = {
   "The {0}: a theme and tasks every week, and a season track with a reward on every tier. Find it in the Daily tab.": "{0}: हर हफ़्ते एक थीम और काम, और सीज़न का रास्ता जिसके हर स्तर पर इनाम है। इसे रोज़ाना टैब में पाएँ।",
   "Heirloom Potatoes: rare old varieties turn up while you dig, from farm {0}. See them in the Maps tab.": "विरासती आलू: खुदाई करते हुए फ़ार्म {0} से दुर्लभ पुरानी किस्में मिलती हैं। इन्हें नक्शे टैब में देखें।",
   "New: a guided first Replant, and season looks for your farmer and farm.": "नया: पहला रीप्लांट सिखाने वाला गाइड, और आपके किसान व फ़ार्म के लिए सीज़न लुक।",
+  "Payment pending. Your purchase arrives as soon as the App Store confirms it.": "भुगतान बाकी है। App Store की पुष्टि होते ही आपकी ख़रीद मिल जाएगी।",
+  "The App Store had a problem. Please try again in a moment.": "App Store में दिक़्क़त आई। कृपया थोड़ी देर में फिर कोशिश करें।",
+  "Payments are handled by the App Store. Skill Coins and items are tied to this game and can't be exchanged for money. Outfits and themes come back with Restore purchases on a new phone; Skill Coins are saved with your game.": "भुगतान App Store संभालता है। हुनर सिक्के और चीज़ें इसी गेम से जुड़े हैं और पैसों में नहीं बदले जा सकते। पोशाकें और थीम नए फ़ोन पर ख़रीद बहाल करें से वापस आ जाती हैं; हुनर सिक्के आपके गेम के साथ सेव रहते हैं।",
+  "Connecting to the App Store… If this stays, check your internet connection.": "App Store से जुड़ रहे हैं… अगर यह रुका रहे तो इंटरनेट जाँचें।",
+  "Notifications are not allowed. You can allow them in your iPhone's settings.": "नोटिफ़िकेशन की अनुमति नहीं है। आप इसे अपने iPhone की सेटिंग में दे सकते हैं।",
+  "Your save could not be read and there was no backup to go back to, so a new farm has started.": "आपका सेव पढ़ा नहीं जा सका और कोई बैकअप नहीं था, इसलिए नया फ़ार्म शुरू हुआ है।",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },

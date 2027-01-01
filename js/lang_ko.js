@@ -1693,6 +1693,12 @@ export const LANG_KO = {
   "The {0}: a theme and tasks every week, and a season track with a reward on every tier. Find it in the Daily tab.": "{0}: 매주 테마와 과제, 그리고 모든 단계에 보상이 있는 시즌 트랙. 매일 탭에서 찾아보세요.",
   "Heirloom Potatoes: rare old varieties turn up while you dig, from farm {0}. See them in the Maps tab.": "옛 품종 감자: 농장 {0}부터 땅을 파다 보면 희귀한 옛 품종이 나와요. 지도 탭에서 확인하세요.",
   "New: a guided first Replant, and season looks for your farmer and farm.": "새로 나왔어요: 안내가 있는 첫 다시 심기, 그리고 농부와 농장을 위한 시즌 모습.",
+  "Payment pending. Your purchase arrives as soon as the App Store confirms it.": "결제 대기 중이에요. App Store에서 확인되면 바로 도착해요.",
+  "The App Store had a problem. Please try again in a moment.": "App Store에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.",
+  "Payments are handled by the App Store. Skill Coins and items are tied to this game and can't be exchanged for money. Outfits and themes come back with Restore purchases on a new phone; Skill Coins are saved with your game.": "결제는 App Store에서 처리해요. 스킬 코인과 아이템은 이 게임에서만 쓸 수 있고 돈으로 바꿀 수 없어요. 옷과 테마는 새 폰에서 구매 복원으로 되찾을 수 있고, 스킬 코인은 게임과 함께 저장돼요.",
+  "Connecting to the App Store… If this stays, check your internet connection.": "App Store에 연결 중… 계속 이러면 인터넷 연결을 확인해 주세요.",
+  "Notifications are not allowed. You can allow them in your iPhone's settings.": "알림이 허용되지 않았어요. iPhone 설정에서 허용할 수 있어요.",
+  "Your save could not be read and there was no backup to go back to, so a new farm has started.": "저장 데이터를 읽을 수 없었고 되돌릴 백업도 없어서 새 농장이 시작됐어요.",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: "이끼 낀", Whispering: "속삭이는", Crimson: "진홍빛", Golden: "황금빛", Misty: "안개 낀", Sleepy: "졸린", Thunder: "천둥", Emerald: "에메랄드", Dusty: "먼지 낀", Lonely: "외로운", Starlit: "별빛", Crooked: "구불구불" },
   _noun: { Hollow: "골짜기", Acres: "에이커", Terrace: "계단밭", Ridge: "산등성이", Basin: "분지", Glen: "계곡", Commons: "공유지", Bottoms: "저지대", Heath: "황야", Orchard: "과수원", Fen: "늪지", Steppe: "초원" },

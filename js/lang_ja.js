@@ -1693,6 +1693,12 @@ export const LANG_JA = {
   "The {0}: a theme and tasks every week, and a season track with a reward on every tier. Find it in the Daily tab.": "{0}: 毎週のテーマとタスク、そしてどの段階にも報酬があるシーズントラック。毎日タブにあります。",
   "Heirloom Potatoes: rare old varieties turn up while you dig, from farm {0}. See them in the Maps tab.": "昔ながらのじゃがいも: 農場 {0} から、掘っているとめずらしい昔ながらの品種が見つかります。マップタブで見てみよう。",
   "New: a guided first Replant, and season looks for your farmer and farm.": "新登場: はじめての植え替えガイドと、農夫と農場のシーズンルック。",
+  "Payment pending. Your purchase arrives as soon as the App Store confirms it.": "お支払い確認中です。App Store が確認しだい、購入したものが届きます。",
+  "The App Store had a problem. Please try again in a moment.": "App Store でエラーが出ました。少ししてからもう一度ためしてね。",
+  "Payments are handled by the App Store. Skill Coins and items are tied to this game and can't be exchanged for money. Outfits and themes come back with Restore purchases on a new phone; Skill Coins are saved with your game.": "お支払いは App Store が行います。スキルコインとアイテムはこのゲーム専用で、お金とは交換できません。衣装とテーマは新しいスマホで「購入を復元」すると戻ります。スキルコインはゲームのセーブといっしょに保存されます。",
+  "Connecting to the App Store… If this stays, check your internet connection.": "App Store に接続中… このままならインターネットを確認してね。",
+  "Notifications are not allowed. You can allow them in your iPhone's settings.": "通知が許可されていません。iPhone の設定で許可できます。",
+  "Your save could not be read and there was no backup to go back to, so a new farm has started.": "セーブデータが読めず、戻せるバックアップもなかったため、新しい農場がはじまりました。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",

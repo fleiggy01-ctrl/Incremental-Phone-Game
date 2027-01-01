@@ -1695,6 +1695,12 @@ export const LANG_RU = {
   "The {0}: a theme and tasks every week, and a season track with a reward on every tier. Find it in the Daily tab.": "{0}: каждую неделю тема и задания, а ещё дорожка сезона с наградой на каждой ступени. Ищи во вкладке «Сегодня».",
   "Heirloom Potatoes: rare old varieties turn up while you dig, from farm {0}. See them in the Maps tab.": "Старинные сорта: пока копаешь, с фермы {0} попадаются редкие старинные сорта. Смотри во вкладке «Карты».",
   "New: a guided first Replant, and season looks for your farmer and farm.": "Новое: пошаговая первая пересадка и сезонные наряды для фермера и фермы.",
+  "Payment pending. Your purchase arrives as soon as the App Store confirms it.": "Платёж обрабатывается. Покупка придёт, как только App Store подтвердит её.",
+  "The App Store had a problem. Please try again in a moment.": "В App Store что-то пошло не так. Попробуй ещё раз чуть позже.",
+  "Payments are handled by the App Store. Skill Coins and items are tied to this game and can't be exchanged for money. Outfits and themes come back with Restore purchases on a new phone; Skill Coins are saved with your game.": "Платежи проходят через App Store. Монеты навыков и вещи привязаны к игре, их нельзя обменять на деньги. Наряды и темы вернутся на новом телефоне через «Восстановить покупки», а монеты навыков сохраняются вместе с игрой.",
+  "Connecting to the App Store… If this stays, check your internet connection.": "Подключаюсь к App Store… Если это долго, проверь интернет.",
+  "Notifications are not allowed. You can allow them in your iPhone's settings.": "Уведомления не разрешены. Ты можешь разрешить их в настройках iPhone.",
+  "Your save could not be read and there was no backup to go back to, so a new farm has started.": "Сохранение не удалось прочитать, а резервной копии не было, поэтому началась новая ферма.",
   _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {

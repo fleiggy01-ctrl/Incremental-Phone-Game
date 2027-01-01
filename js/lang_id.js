@@ -1693,6 +1693,12 @@ export const LANG_ID = {
   "The {0}: a theme and tasks every week, and a season track with a reward on every tier. Find it in the Daily tab.": "{0}: tema dan tugas setiap minggu, serta jalur musim dengan hadiah di setiap tingkat. Cari di tab Harian.",
   "Heirloom Potatoes: rare old varieties turn up while you dig, from farm {0}. See them in the Maps tab.": "Kentang Pusaka: varietas langka kuno muncul saat kamu menggali, mulai ladang {0}. Lihat di tab Peta.",
   "New: a guided first Replant, and season looks for your farmer and farm.": "Baru: Tanam Ulang pertama yang dipandu, dan penampilan musiman untuk petani dan ladangmu.",
+  "Payment pending. Your purchase arrives as soon as the App Store confirms it.": "Pembayaran tertunda. Pembelianmu akan masuk begitu App Store mengonfirmasinya.",
+  "The App Store had a problem. Please try again in a moment.": "App Store bermasalah. Coba lagi sebentar lagi.",
+  "Payments are handled by the App Store. Skill Coins and items are tied to this game and can't be exchanged for money. Outfits and themes come back with Restore purchases on a new phone; Skill Coins are saved with your game.": "Pembayaran diurus oleh App Store. Koin Skill dan item terikat pada game ini dan tidak bisa ditukar dengan uang. Baju dan tema kembali lewat Pulihkan pembelian di ponsel baru; Koin Skill tersimpan bersama gamemu.",
+  "Connecting to the App Store… If this stays, check your internet connection.": "Menghubungkan ke App Store… Jika tak kunjung selesai, periksa koneksi internetmu.",
+  "Notifications are not allowed. You can allow them in your iPhone's settings.": "Notifikasi tidak diizinkan. Kamu bisa mengizinkannya di pengaturan iPhone-mu.",
+  "Your save could not be read and there was no backup to go back to, so a new farm has started.": "Simpanan gamemu tidak bisa dibaca dan tidak ada cadangan, jadi ladang baru dimulai.",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {

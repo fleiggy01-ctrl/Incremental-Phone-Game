@@ -1694,6 +1694,12 @@ export const LANG_PT = {
   "The {0}: a theme and tasks every week, and a season track with a reward on every tier. Find it in the Daily tab.": "A {0}: um tema e tarefas toda semana, e uma trilha de temporada com um prêmio em cada nível. Você encontra na aba Diárias.",
   "Heirloom Potatoes: rare old varieties turn up while you dig, from farm {0}. See them in the Maps tab.": "Batatas ancestrais: enquanto você cava, a partir da fazenda {0}, aparecem variedades antigas e raras. Veja na aba Mapas.",
   "New: a guided first Replant, and season looks for your farmer and farm.": "Novo: um primeiro Replantio guiado e visuais de temporada para o seu fazendeiro e a sua fazenda.",
+  "Payment pending. Your purchase arrives as soon as the App Store confirms it.": "Pagamento pendente. Sua compra chega assim que a App Store confirmar.",
+  "The App Store had a problem. Please try again in a moment.": "A App Store teve um problema. Tente de novo daqui a pouco.",
+  "Payments are handled by the App Store. Skill Coins and items are tied to this game and can't be exchanged for money. Outfits and themes come back with Restore purchases on a new phone; Skill Coins are saved with your game.": "Os pagamentos são feitos pela App Store. Moedas de Habilidade e itens ficam ligados a este jogo e não podem ser trocados por dinheiro. Roupas e temas voltam com Restaurar compras em um celular novo; as Moedas de Habilidade são salvas com o seu jogo.",
+  "Connecting to the App Store… If this stays, check your internet connection.": "Conectando à App Store… Se demorar, confira sua conexão com a internet.",
+  "Notifications are not allowed. You can allow them in your iPhone's settings.": "As notificações não estão permitidas. Você pode permitir nos ajustes do iPhone.",
+  "Your save could not be read and there was no backup to go back to, so a new farm has started.": "Não foi possível ler seu jogo salvo e não havia backup, então uma nova fazenda começou.",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
