@@ -683,7 +683,7 @@ function replantCard() {
           toast(`Replanted! +${fmt(got)} Seed Potatoes. Hands, tools and basket are now x${seedX(G.s.seeds)} as strong.`, 'potato');
           const reward = G.s.replants <= PRESTIGE_MAX ? prestigeItem(G.s.replants) : null;
           if (reward) { celebrate('small', 'Replant reward!'); sfx.sparkle(); }
-          if (reward) modal(`<h3>${px('star')} Replant tier ${reward.tier}</h3><p>You earned the <b>${reward.name}</b>. Wear it from the Me tab.</p>`, 'Great!');
+          if (reward) modal(`<h3>${px('star')} Replant tier ${reward.tier}</h3><p>You earned the <b>${reward.name}</b>. ${reward.slot === 'pet' ? 'Wear it from the Pets menu (the paw button by the farm name).' : 'Wear it from the Me tab.'}</p>`, 'Great!');
         }
       } }, { text: 'Not yet', onClick: () => {}, alt: true, cancel: true }]);
   };
@@ -1525,6 +1525,9 @@ const productTab = (item) => {
   if (slots.includes('outfit')) return 'costumes';
   return 'items';
 };
+// A pet counts as owned when it is unlocked any way (own product, seasonal pack, earned, kept after Reset)
+const petOfItem = (item) => { const g = item.grants.length === 1 && item.grants[0]; return g && g.startsWith('pet:') ? g.slice(4) : null; };
+const hasItem = (item) => ownsProduct(item.id) || (!!petOfItem(item) && isUnlocked('pet', petOfItem(item)));
 const meGroupFor = (item) => {
   const slot = item.grants[0].split(':')[0];
   return Object.keys(ME_GROUPS).find((g) => ME_GROUPS[g].includes(slot)) || 'farmer';
@@ -1581,11 +1584,12 @@ function panelShop({ focus, tab } = {}) {
       row.appendChild(btn);
       pane.appendChild(row);
       btn.onclick = () => {
-        if (ownsProduct(item.id)) { closeSheet(); openTab('me', { group: meGroupFor(item) }); return; }
+        if (petOfItem(item) && hasItem(item)) { closeSheet(); petHooks.open(); return; }   // pets live in the Pets menu
+        if (hasItem(item)) { closeSheet(); openTab('me', { group: meGroupFor(item) }); return; }
         act(() => buy(item.id), btn);
       };
       rows.push(() => {
-        const owned = ownsProduct(item.id), now = shopNow(), onSale = productAvailable(item.id, now, ownsProduct);
+        const owned = hasItem(item), now = shopNow(), onSale = productAvailable(item.id, now, ownsProduct);
         // daily offers only show on their day (owned ones live in the Me tab)
         row.hidden = isDaily(item.id) ? !onSale : !owned && !onSale;
         const ends = isDaily(item.id) ? dailyEnds(now) : timed && seasonWindow(item.id, now) && seasonWindow(item.id, now).end;

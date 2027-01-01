@@ -421,7 +421,7 @@ export const SHOP = {
     ...EXTRA_PETS.filter((p) => p.shop).map((p) => ({ id: `item_pet_${p.name.toLowerCase().replace(/ /g, '')}`, name: p.name, desc: 'A rare pet that follows your farmer around the farm.', grants: [`pet:${p.val}`], price: 'A$1.49' })),
   ],
   // legendary pets on their own A$2.99 (also in the seasonal packs, and earned late in the game)
-  pets: LEGEND_PETS.map((p) => ({ id: p.id, name: p.name, desc: 'A legendary pet that learns 4 pet skills. Also in a seasonal pack, or earn it late in the game (Me > Pets).', grants: [`pet:${p.val}`], price: 'A$2.99' })),
+  pets: LEGEND_PETS.map((p) => ({ id: p.id, name: p.name, desc: 'A legendary pet that learns 4 pet skills. Also in a seasonal pack, or earn it late in the game (Pets menu, the paw button by the farm name).', grants: [`pet:${p.val}`], price: 'A$2.99' })),
   adCoins: 2,       // coins per rewarded ad
   adsPerDay: 10,    // daily cap on all rewarded ads together
   skipHours: 2,     // time-skip ad: this many hours of earnings straight away

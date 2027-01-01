@@ -8,7 +8,7 @@
 //   ad only ever plays after the player taps "Watch an ad".
 import { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId, productAvailable, isDaily, seasonWindow } from './data.js?v=77';
 import {
-  G, grantProducts, ownsProduct, creditCoinPurchase, firstDiscountAvailable, markFirstUsed,
+  G, grantProducts, ownsProduct, isUnlocked, creditCoinPurchase, firstDiscountAvailable, markFirstUsed,
   adsLeftToday, creditAdReward, useAd, creditJar, syncLedger, jarReady, addBoost, extendRush, creditOfflineDouble, creditSkip,
 } from './state.js?v=77';
 import { isNative } from './native.js?v=77';
@@ -137,6 +137,8 @@ export async function buy(productId) {
   const { Purchases } = P();
   if (!Purchases || !shop.available) return { ok: false, message: isNative ? 'The Shop is offline. Check your connection and reopen it.' : 'Purchases are available in the Android app.' };
   if (COSMETIC_IDS.has(productId) && ownsProduct(productId)) return { ok: true, owned: true };
+  const cp = COSMETIC_PRODUCTS.find((p) => p.id === productId);
+  if (cp && cp.grants.length === 1 && cp.grants[0].startsWith('pet:') && isUnlocked('pet', cp.grants[0].slice(4))) return { ok: true, owned: true };   // already owned another way (pack or earned)
   const product = shop.products.get(productId);
   if (!product) return { ok: false, message: purchaseErrorMessage({ code: ERR.UNAVAILABLE }) };
   if (productId === SHOP.jar.id && !jarReady()) return { ok: false, message: `The Spud Jar opens once it holds ${SHOP.jar.min} Skill Coins.` };
