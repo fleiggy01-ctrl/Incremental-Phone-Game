@@ -1550,6 +1550,7 @@ export const LANG_KO = {
   "You left your Commune.": "코뮌에서 나왔어요.",
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "코뮌 농장에서 감자를 하나도 캐지 않아서 이번에는 교배를 받을 수 없어요. 이번 주에 조금 캐서 다음 교배를 함께 받아요!",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "고르지 않은 쪽은 펫과 코뮌 승리까지 함께 바뀌어요. 구매한 옷, 아이템, 테마는 어느 쪽이든 그대로예요.",
+  "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "고마워요! 새 펫은 펫 메뉴(농장 이름 옆 발바닥 버튼)에 있어요.",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: "이끼 낀", Whispering: "속삭이는", Crimson: "진홍빛", Golden: "황금빛", Misty: "안개 낀", Sleepy: "졸린", Thunder: "천둥", Emerald: "에메랄드", Dusty: "먼지 낀", Lonely: "외로운", Starlit: "별빛", Crooked: "구불구불" },
   _noun: { Hollow: "골짜기", Acres: "에이커", Terrace: "계단밭", Ridge: "산등성이", Basin: "분지", Glen: "계곡", Commons: "공유지", Bottoms: "저지대", Heath: "황야", Orchard: "과수원", Fen: "늪지", Steppe: "초원" },

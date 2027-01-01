@@ -1550,6 +1550,7 @@ export const LANG_ID = {
   "You left your Commune.": "Kamu keluar dari Komune.",
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "Kamu belum memanen kentang di ladang Komune, jadi kali ini tidak ada Hibridisasi untukmu. Panen beberapa minggu ini untuk ikut membagi yang berikutnya!",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "Yang tidak kamu pilih akan diganti, termasuk peliharaan dan kemenangan Komune-nya. Baju, item, dan tema yang dibeli tetap aman apa pun pilihanmu.",
+  "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "Terima kasih! Hewan barumu ada di menu Hewan (tombol tapak di samping nama kebun).",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {

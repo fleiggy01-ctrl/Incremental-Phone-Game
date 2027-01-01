@@ -1550,6 +1550,7 @@ export const LANG_HI = {
   "You left your Commune.": "आपने अपना कम्यून छोड़ दिया।",
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "आपने कम्यून फ़ार्म पर कोई आलू नहीं चुना, इसलिए इस बार आपके लिए हाइब्रिडाइज़ेशन नहीं है। अगली बार का हिस्सा पाने के लिए इस हफ़्ते कुछ आलू चुनें!",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "जो आप नहीं चुनेंगे, वह अपने पालतू और कम्यून की जीतों समेत बदल जाएगा। ख़रीदी हुई पोशाकें, चीज़ें और थीम दोनों हाल में बनी रहेंगी।",
+  "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "धन्यवाद! आपका नया पालतू पालतू मेनू में है (खेत के नाम के पास पंजे वाला बटन)।",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },

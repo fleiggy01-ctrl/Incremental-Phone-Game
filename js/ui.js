@@ -1553,7 +1553,7 @@ function panelShop({ focus, tab } = {}) {
   for (const [k, pn] of Object.entries(panes)) { pn.hidden = k !== active; root.appendChild(pn); }
   markSeen(`shop:${active}`);
 
-  const act = async (fn, btn) => {
+  const act = async (fn, btn, thanks) => {
     unlockAudio();
     const res = await fn();
     if (res.ok) {
@@ -1562,7 +1562,7 @@ function panelShop({ focus, tab } = {}) {
       else if (res.owned) toast('You already own this.', 'check');
       else if (res.message) toast(res.message, 'check');
       else if (res.cash) toast(`+$${fmt(res.cash)}!`, 'cash');
-      else toast('Thank you! It is yours to wear in the Me tab.', 'star');
+      else toast(thanks || 'Thank you! It is yours to wear in the Me tab.', 'star');
       updateMeIcon();
     } else if (res.message) denied(btn, res.message);
     update();
@@ -1588,7 +1588,7 @@ function panelShop({ focus, tab } = {}) {
       btn.onclick = () => {
         if (petOfItem(item) && hasItem(item)) { closeSheet(); petHooks.open(); return; }   // pets live in the Pets menu
         if (hasItem(item)) { closeSheet(); openTab('me', { group: meGroupFor(item) }); return; }
-        act(() => buy(item.id), btn);
+        act(() => buy(item.id), btn, petOfItem(item) ? 'Thank you! Your new pet is in the Pets menu (the paw button by the farm name).' : undefined);
       };
       rows.push(() => {
         const owned = hasItem(item), now = shopNow(), onSale = productAvailable(item.id, now, ownsProduct);

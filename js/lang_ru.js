@@ -1551,6 +1551,7 @@ export const LANG_RU = {
   "You left your Commune.": "Ты вышел из Коммуны.",
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "Ты не выкопал ни одной картошки на ферме Коммуны, поэтому в этот раз гибридизации для тебя нет. Накопай немного на этой неделе, чтобы получить следующую!",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "Невыбранное сохранение будет заменено вместе с питомцами и победами Коммуны. Купленные наряды, вещи и темы останутся в любом случае.",
+  "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "Спасибо! Твой новый питомец в меню «Питомцы» (кнопка с лапкой рядом с названием фермы).",
   _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {

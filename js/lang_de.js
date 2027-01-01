@@ -1554,6 +1554,7 @@ export const LANG_DE = {
   "You left your Commune.": "Du hast deine Kommune verlassen.",
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "Du hast auf dem Kommune-Hof keine Kartoffeln geerntet, darum gibt es diesmal keine Hybridisierung für dich. Ernte diese Woche welche, um die nächste zu teilen!",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "Was du nicht wählst, wird ersetzt, samt Haustieren und Kommune-Siegen. Gekaufte Outfits, Gegenstände und Themen bleiben in jedem Fall.",
+  "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "Danke! Dein neues Haustier ist im Haustier-Menü (der Pfoten-Knopf neben dem Hofnamen).",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },

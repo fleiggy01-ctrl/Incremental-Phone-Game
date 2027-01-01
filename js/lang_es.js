@@ -1550,6 +1550,7 @@ export const LANG_ES = {
   "You left your Commune.": "Saliste de tu comuna.",
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "No recogiste ninguna papa en la granja de la comuna, así que esta vez no hay Hibridación para ti. ¡Recoge algunas esta semana para compartir la próxima!",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "La que no elijas se reemplaza, con sus mascotas y victorias de comuna. Los trajes, artículos y temas comprados se conservan de todos modos.",
+  "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "¡Gracias! Tu nueva mascota está en el menú Mascotas (el botón de la huella junto al nombre de la granja).",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text

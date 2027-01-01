@@ -1554,6 +1554,7 @@ export const LANG_ZH = {
   "You left your Commune.": "你已退出公社。",
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "你没有在公社农场挖到任何土豆，所以这次没有杂交奖励。本周挖一些，就能分到下一次！",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "没选的那个会连同宠物和公社胜利一起被替换。买来的服装、物品和主题不论怎么选都会保留。",
+  "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "谢谢你！你的新宠物在宠物菜单里（农场名字旁边的爪印按钮）。",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: '青苔', Whispering: '低语', Crimson: '赤红', Golden: '金色', Misty: '薄雾', Sleepy: '瞌睡', Thunder: '雷鸣', Emerald: '翡翠', Dusty: '尘土', Lonely: '孤独', Starlit: '星光', Crooked: '弯弯' },
   _noun: { Hollow: '山谷', Acres: '田野', Terrace: '梯田', Ridge: '山脊', Basin: '盆地', Glen: '幽谷', Commons: '公地', Bottoms: '洼地', Heath: '荒原', Orchard: '果园', Fen: '沼泽', Steppe: '草原' },

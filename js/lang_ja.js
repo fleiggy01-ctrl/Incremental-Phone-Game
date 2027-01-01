@@ -1550,6 +1550,7 @@ export const LANG_JA = {
   "You left your Commune.": "コミューンから抜けました。",
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "コミューン農場でじゃがいもを1つも収穫しなかったので、今回はハイブリッドはもらえません。今週いくつか収穫して、次に参加しよう!",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "選ばなかった方は、ペットとコミューンの勝利ごと置きかわります。買った衣装、アイテム、テーマはどちらでも残ります。",
+  "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "ありがとう! 新しいペットはペットメニュー(農場名の横の足あとボタン)にいます。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",
