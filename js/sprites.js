@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS, FAIR_HAT, FAIR_SCARF } from './data.js?v=82';
-import { rng } from './util.js?v=82';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS, FAIR_HAT, FAIR_SCARF, petInfo } from './data.js?v=83';
+import { rng } from './util.js?v=83';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -592,7 +592,6 @@ const PETS = [
   { g: ['...........E....', '..........MEE...', '.WW......MHHHH..', 'WWWW.....MHKGHH.', 'WWWWW...MMHHHHHN', '.WWWWW..MHHH.HH.', '..WWWW.MHHH.....', '.T.WWWMBBBB.....', 'TT.BBBBBBBB.....', 'T.BBBBBBBBB.....', 'T.BBBBBBBBB.....', '..BBBBBBBBB.....', '..L.L....L.L....', '..F.F....F.F....'], pal: {E: '#d0d8f0', M: '#a8c8ff', H: '#ffffff', B: '#f4f4ff', W: '#c8e4ff', T: '#a8c8ff', K: '#2a2a4a', G: '#ffffff', N: '#e0c0d0', L: '#e8e8f8', F: '#a8b0c8'} }, // pegasus
   { g: ['.............Y..', '...........EY...', '..........MEE...', '.........RHHHH..', '.........MHKGHH.', '........RMHHHHHN', '........MHHH.HH.', '.T.....RHHH.....', 'TR....MBBBB.....', 'R..BBBBBBBB.....', 'T.BBBBBBBBB.....', '..BBBBBBBBB.....', '..L.L....L.L....', '..Y.Y....Y.Y....'], pal: {Y: '#ffd84a', E: '#ffe0f0', M: '#ff8ad0', R: '#b08aff', H: '#ffffff', B: '#fff4fa', T: '#ff8ad0', K: '#2a1a3a', G: '#ffffff', N: '#ffc0d8', L: '#f8e8f4'} }, // unicorn
 ];
-const LEGEND_PET_IDX = new Set([9, 20, 21, 22, 23]);
 const petCache = new Map();
 export const PET_BOX = { w: 18, h: 16 };   // a pet's canvas: 16x14 plus the outline
 function petCanvas(i) {
@@ -613,17 +612,25 @@ export function drawPet(c, val, x, y, t, facing = 1, still = false) {
   if (i < 0) return;
   const cv = petCanvas(i);
   const hop = still ? 0 : Math.round(Math.max(0, Math.sin(t * 5)) * 2);
+  const info = petInfo(val), mythic = !!info && info.rarity === 'mythical';
+  if (mythic) {   // a soft purple glow behind the pet
+    const pulse = 0.14 + 0.08 * Math.sin(t * 3);
+    rect(c, `rgba(190,120,255,${pulse.toFixed(2)})`, Math.round(x) - 8, Math.round(y) - 13 - hop, 17, 13);
+    rect(c, `rgba(190,120,255,${(pulse + 0.06).toFixed(2)})`, Math.round(x) - 6, Math.round(y) - 15 - hop, 13, 16);
+  }
   rect(c, 'rgba(0,0,0,.22)', Math.round(x) - 6, Math.round(y), 13, 1);
   c.save();
   c.translate(Math.round(x), 0);
   c.scale(facing < 0 ? -1 : 1, 1);
   c.drawImage(cv, -9, Math.round(y) - 15 - hop);
   c.restore();
-  // legendary pets twinkle
-  if (LEGEND_PET_IDX.has(i)) {
+  // Mythical pets (the old legendary ones, and any pet upgraded with Treats) glow purple and twinkle in gold
+  if (mythic) {
     const k = Math.floor(t * 3) % 4, sx = Math.round(x) + [-7, 6, -3, 8][k], sy = Math.round(y) - 16 - hop + [0, 3, -1, 7][k];
     rect(c, '#fff6b0', sx, sy, 1, 1);
-    if (Math.floor(t * 6) % 2) { rect(c, 'rgba(255,246,176,.6)', sx - 1, sy, 1, 1); rect(c, 'rgba(255,246,176,.6)', sx + 1, sy, 1, 1); rect(c, 'rgba(255,246,176,.6)', sx, sy - 1, 1, 1); rect(c, 'rgba(255,246,176,.6)', sx, sy + 1, 1, 1); }
+    if (Math.floor(t * 6) % 2) { const a = 'rgba(255,214,90,.7)'; rect(c, a, sx - 1, sy, 1, 1); rect(c, a, sx + 1, sy, 1, 1); rect(c, a, sx, sy - 1, 1, 1); rect(c, a, sx, sy + 1, 1, 1); }
+    const k2 = (k + 2) % 4, tx = Math.round(x) + [6, -6, 7, -4][k2], ty = Math.round(y) - 14 - hop + [1, 5, 8, -1][k2];
+    rect(c, '#e0b0ff', tx, ty, 1, 1);
   }
 }
 // ---------- Vole Patrol: holes and voles ----------

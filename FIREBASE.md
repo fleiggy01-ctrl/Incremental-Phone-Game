@@ -36,7 +36,7 @@ The game now lets players pick the name others see, and name their pets. Both go
 - `reportName` (Cloud Function): a member reports another member of the same team. Writes `reports/{id}` once per reporter and name. When 3 different players report the same name, the function replaces it with a made-up one (`publicName` in the game's commune file) and sets `nameHidden` on the player, so it stops showing for everyone; the player sees a note to pick a new name.
 - The owner reviews reports in the Firebase console (Firestore → `reports`). To remove a name by hand, set `nameHidden: true` on `players/{uid}`. Add new words with `node tools/badwords.mjs add <word>` and redeploy the functions.
 - The phone already hides a reported name for the player who reported it (`s.reported`), so Stage 2 only needs to send the report.
-- `report` (the potatoes total) also sends the team pet bonus inputs: each member's worn pet and its rarity. The bonus is 1% for a normal pet, 2% rare and 3% legendary, added up for the whole team and applied to everyone's Commune farm (`teamPetBonus`). The function should read the pets from `players/` rather than trust the phone.
+- `report` (the potatoes total) also sends the team pet bonus inputs: each member's worn pet and its rarity. The bonus is 1% for a normal pet, 2% rare, 3% legendary and 5% mythical (Treats can upgrade a pet), added up for the whole team and applied to everyone's Commune farm (`teamPetBonus`). The function should read the pets from `players/` rather than trust the phone.
 
 ## Before launch
 - Update the Data safety form with the Communes rows already in `store/PLAY-FORMS.md`, and add the account deletion web link.

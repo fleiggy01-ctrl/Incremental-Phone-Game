@@ -100,7 +100,7 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] The result popup shows the score and the XP. Only the first 5 games a day give XP. Letting 10 voles get away ends the game early with half XP.
 - [ ] Learn a pet skill with a skill point. Its effect works only while that pet is worn.
 - [ ] Commune menu: pick your name (pencil next to "You"). Other members show their pet's name, and the flag button reports a name (it is hidden for you at once).
-- [ ] Shop → Items: four legendary pets at A$2.99. Themes are A$7.49; seasonal packs A$8.99 with a legendary pet inside.
+- [ ] Shop → Items: four mythical pets (Dragon, Phoenix, Pegasus, Unicorn) at A$2.99. Themes are A$7.49; seasonal packs A$8.99 with a mythical pet inside.
 - [ ] Pick a pet in the Pets menu (Your pets → Wear). Pets are no longer in Me → Extras. "More pets" lists the ones still to get, and how.
 - [ ] Skill Tree → Legend: three new skills (Legendary Luck, Legendary Rush, Legendary Stride) after the first Replant.
 
@@ -120,7 +120,8 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] Before Mon 4 Jan 2027 (or with the phone date earlier): the Fair says when the first season starts and the Store's pass button is greyed.
 - [ ] Finish a daily challenge, open the daily gift and play a Vole Patrol game: Ribbons go up by 12, 30 and 6. Watch a rewarded ad: no Ribbons.
 - [ ] A tier you reach has a gold tap target; tapping it gives the reward once. "Claim all" claims every free tier. The Daily tab shows a red dot while something can be claimed.
-- [ ] Shop > Coins > Fair Pass > Buy (A$4.99, test card): the pass is owned straight away, the pass row can be claimed for every tier already reached, and 5 Skill Coins arrive per tier. Reopen the game: still owned.
+- [ ] Shop > Coins > Fair Pass > Buy (A$4.99, test card): the pass is owned straight away, the pass row can be claimed for every tier already reached, and 5 Skill Coins arrive per tier (plus a Mysterious Pet Treat on tiers 3, 6, 9 ... 30). Reopen the game: still owned.
+- [ ] Pets menu (paw button): the Mysterious Pet Treats line shows your Treats. With 2 Treats a Normal pet upgrades to Rare (confirm popup, banner); with too few the button is greyed and says "From the Fair Pass". A Mythical pet (Dragon etc.) glows, and its skills go past level 10 for 1 Treat a level. Reset all progress and a Replant keep the Treats and the upgrades.
 - [ ] Clear the app's data, reopen and sign in again (or Settings > Restore purchases): the pass comes back for this season only, and is not credited twice (Skill Coins do not change).
 - [ ] Settings > Reset all progress: the Ribbons, earned season looks and the pass are still there; Heirloom Potatoes are gone. The Reset popup says so.
 - [ ] Me tab: a look earned in the Fair shows up (hair colour, clothing dye, hat, scarf, farm theme) and can be worn. Unearned season looks are not listed.

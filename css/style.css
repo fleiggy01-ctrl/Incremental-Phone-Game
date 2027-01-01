@@ -609,6 +609,7 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
 small.rarity { font-weight: bold; }
 small.rarity.rare { color: #2a6ab8; }
 small.rarity.legendary { color: #a8741a; }
+small.rarity.mythical { color: #8a2ad0; }
 .opts .chip.legendary:not(.locked) { background: #ffe07a; }
 .note.bad { color: var(--bad); font-weight: bold; }
 .petpanel > .big { margin: 6px 0 4px; }
@@ -626,6 +627,15 @@ body.minigame #rushad { display: none; }
 .btns .report .px { width: 12px; height: 12px; }
 .petrow.notyet canvas, .petrow.notyet .info { opacity: .7; }
 #petpanel .petrow canvas.pv { width: 40px; height: 36px; }
+/* Mysterious Pet Treats and the Mythical rarity */
+canvas.mythic { filter: drop-shadow(0 0 3px #c88aff) drop-shadow(0 0 1px #ffd84a); animation: mythglow 2.4s ease-in-out infinite; }
+@keyframes mythglow { 0%, 100% { filter: drop-shadow(0 0 2px #c88aff) drop-shadow(0 0 1px #ffd84a); } 50% { filter: drop-shadow(0 0 5px #d9a8ff) drop-shadow(0 0 2px #ffd84a); } }
+@media (prefers-reduced-motion: reduce) { canvas.mythic { animation: none; } }
+.treatbox { margin-bottom: 6px; }
+.treatbox .branch .px { width: 16px; height: 16px; vertical-align: -3px; }
+.treatrow .treathow { display: block; }
+.linkbtn { background: none; border: 0; padding: 0; margin: 0; font: inherit; font-size: inherit; color: #2a6ab8; text-decoration: underline; cursor: pointer; }
+.nexttreat { color: #8a2ad0; font-weight: bold; }
 
 /* ---- Harvest Fair, Heirloom Potatoes, guided Replant ---- */
 .guidepulse { animation: guidepulse 0.9s ease-in-out infinite; position: relative; z-index: 3; }

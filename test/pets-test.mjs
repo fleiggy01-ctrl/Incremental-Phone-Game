@@ -1,4 +1,4 @@
-// Pets: rarities, XP from the pet games, levels and skill points, pet skills, names, legendary pets,
+// Pets: rarities, XP from the pet games, levels and skill points, pet skills, names, mythical pets,
 // the Commune pet bonus, reporting names, and saves. Usage: node test/pets-test.mjs   (prints "pets OK")
 import assert from 'node:assert/strict';
 const RealDate = Date;
@@ -7,7 +7,7 @@ globalThis.Date = class extends RealDate { constructor(...a) { if (a.length) sup
 const store = {};
 globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 
-const V = '?v=82';
+const V = '?v=83';
 const { rng: seeded } = await import('../js/util.js' + V);
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
@@ -23,14 +23,15 @@ for (const v of D.LOOK_OPTS.pet.filter((x) => x !== 'none')) {
   assert.equal(new Set(i.skills).size, i.skills.length, `${v} skills differ`);
   for (const k of i.skills) assert.ok(D.PET_SKILLS.some((x) => x.id === k), `${v}: ${k}`);
 }
-// cats and dogs are normal, the Shop's exotic pets rare, dragons, phoenixes and pegasi legendary
+// cats and dogs are normal, the Shop's exotic pets rare, dragons, phoenixes, pegasi and unicorns (and the last Replant pet) mythical
 for (const v of ['pet10', 'pet11', 'pet12', 'pet13', 'pet1', 'pet2']) assert.equal(D.petInfo(v).rarity, 'normal', v);
 for (const p of D.EXTRA_PETS.filter((x) => x.shop)) assert.equal(D.petInfo(p.val).rarity, 'rare', p.name);
-for (const p of D.LEGEND_PETS) assert.equal(D.petInfo(p.val).rarity, 'legendary', p.name);
+for (const p of D.LEGEND_PETS) assert.equal(D.petInfo(p.val).rarity, 'mythical', p.name);
+assert.equal(D.petInfo('pet9').rarity, 'mythical', 'the last Replant pet was legendary too');
 assert.deepEqual(D.LEGEND_PETS.map((p) => p.name), ['Dragon', 'Phoenix', 'Pegasus', 'Unicorn']);
-// prices: legendary pets A$2.99 alone and in every seasonal pack (A$8.99); themes A$7.49
+// prices: mythical pets A$2.99 alone and in every seasonal pack (A$8.99); themes A$7.49
 for (const p of D.SHOP.pets) assert.equal(p.price, 'A$2.99');
-for (const p of D.SHOP.seasons) { assert.equal(p.price, 'A$8.99'); assert.ok(p.grants.some((g) => g.startsWith('pet:pet2')), `${p.id} has a legendary pet`); }
+for (const p of D.SHOP.seasons) { assert.equal(p.price, 'A$8.99'); assert.ok(p.grants.some((g) => g.startsWith('pet:pet2')), `${p.id} has a mythical pet`); }
 for (const p of D.SHOP.themes) assert.equal(p.price, 'A$7.49');
 assert.equal(new Set(D.SHOP.seasons.map((p) => p.grants.find((g) => g.startsWith('pet:')))).size, 4, 'a different pet in each pack');
 
@@ -108,7 +109,7 @@ assert.equal(S.setName('sh1t head').r, 'bad');
 assert.equal(C.myName(), C.publicName());
 assert.equal(S.setName('Tater Tot').r, 'ok');
 assert.equal(C.myName(), 'Tater Tot');
-// legendary pets: earned late, or bought (alone or in a seasonal pack)
+// mythical pets: earned late, or bought (alone or in a seasonal pack)
 const dragon = D.LEGEND_PETS[0], uni = D.LEGEND_PETS[3];
 assert.equal(S.isUnlocked('pet', dragon.val), false);
 G.s.bestMap = 49; assert.ok(S.isUnlocked('pet', dragon.val), 'farm 50 earns the Dragon');
@@ -124,7 +125,7 @@ G.s.unlockedMax = 6; G.s.map = 6; S.recalc();
 assert.ok(C.joinCommune(now));
 G.s.look.pet = 'pet20'; S.recalc();
 const mine = C.teamPetBonus(now), bots = C.members(now).reduce((a, m) => a + (D.petInfo(m.look.pet) ? D.PET_RARITY[D.petInfo(m.look.pet).rarity].team : 0), 0);
-assert.ok(Math.abs(mine - (0.03 + bots)) < 1e-9, 'a legendary pet adds 3%, plus the members\' pets');
+assert.ok(Math.abs(mine - (0.05 + bots)) < 1e-9, 'a mythical pet adds 5%, plus the members\' pets');
 C.coCheck(now);
 assert.ok(Math.abs(G.s.co.petBonus - mine) < 1e-3);
 C.coSwap(now);

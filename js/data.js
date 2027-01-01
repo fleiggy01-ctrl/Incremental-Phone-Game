@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=82';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=83';
 
 export const GAME = {
   name: 'Spudillion',
@@ -53,7 +53,7 @@ export const WHATS_NEW = [
   ] },
   { build: 70, items: [
     ['paw', 'Pets! Tap the paw button by the farm name to pick your pet, and play Vole Patrol to level it up.'],
-    ['star', 'Four legendary pets to earn late in the game, or find in the Shop.'],
+    ['star', 'Four mythical pets to earn late in the game, or find in the Shop.'],
     ['commune', 'Pick the name other players see, name your pet, and report unkind names.'],
     ['skills', 'Three new Legend skills in the Skill Tree.'],
   ] },
@@ -64,6 +64,10 @@ export const WHATS_NEW = [
   ] },
   { build: 82, items: [
     ['paw', 'Two new pet games, Sorting Shed and Tractor Dash, join Vole Patrol. Find them in the Pets menu. The games with XP each day are shared by all three.'],
+  ] },
+  { build: 83, items: [
+    ['treat', 'Mysterious Pet Treats: the Fair Pass gives them every season. Use them to upgrade a pet to its next rarity.'],
+    ['paw', 'The four legendary pets are now Mythical, with a bonus for your own farm and skills with no level limit.'],
   ] },
 ];
 export const MILESTONES = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 600, 700, 800, 900, 1000, 1250, 1500, 1750, 2000, 2500, 3000];
@@ -204,7 +208,7 @@ export const EXTRA_PETS = [
 ];
 // Pets earned by reaching a farm instead of by potatoes picked (2 Jan: the brown dog comes with farm 2)
 export const FARM_PETS = [{ val: 'pet10', earn: { farm: 2 } }];
-// Legendary pets (2 Jan): earned late in the game, or from the Shop on their own or in a seasonal pack
+// The four Mythical pets (2 Jan, called legendary until the Mysterious Pet Treat update): earned late in the game, or from the Shop on their own or in a seasonal pack
 export const LEGEND_PETS = [
   { val: 'pet20', name: 'Dragon', id: 'pet_dragon', earn: { farm: 50 } },
   { val: 'pet21', name: 'Phoenix', id: 'pet_phoenix', earn: { replants: 50 } },
@@ -214,13 +218,21 @@ export const LEGEND_PETS = [
 LOOK_OPTS.pet.push(...EXTRA_PETS.map((p) => p.val), ...LEGEND_PETS.map((p) => p.val));
 
 // ---- Pets: Vole Patrol, pet levels and pet skills (2 Jan) ----
-// Every pet has a rarity. Normal pets learn 2 skills, rare pets 3 and legendary pets 4. A worn pet's skills
-// work on the farm, and every member's pet adds a little to everyone's Commune farm (team).
+// Every pet has a rarity. Normal pets learn 2 skills, rare pets 3, legendary and mythical pets 4. A worn pet's skills
+// work on the farm, and every member's pet adds a little to everyone's Commune farm (team). A mythical pet also adds
+// `own` to the value of every potato on the player's own farm while it is worn (and its skills have no level limit).
+// Every pet starts Normal, Rare or Mythical; Mysterious Pet Treats (from the Fair Pass) upgrade a pet one rarity at a time.
 export const PET_RARITY = {
-  normal: { name: 'Normal', skills: 2, team: 0.01 },
-  rare: { name: 'Rare', skills: 3, team: 0.02 },
-  legendary: { name: 'Legendary', skills: 4, team: 0.03 },
+  normal: { name: 'Normal', skills: 2, team: 0.01, own: 0, cost: 0 },
+  rare: { name: 'Rare', skills: 3, team: 0.02, own: 0, cost: 2 },          // cost: Treats to upgrade a pet TO this rarity
+  legendary: { name: 'Legendary', skills: 4, team: 0.03, own: 0, cost: 5 },
+  mythical: { name: 'Mythical', skills: 4, team: 0.05, own: 0.05, cost: 10 },
 };
+export const RARITY_ORDER = ['normal', 'rare', 'legendary', 'mythical'];
+export const nextRarity = (r) => RARITY_ORDER[RARITY_ORDER.indexOf(r) + 1] || null;
+// Mysterious Pet Treat: a paid Fair Pass reward only. `every`: one on every 3rd paid tier (3, 6, ... 30), `per` each.
+export const TREAT = { name: 'Mysterious Pet Treat', every: 3, per: 1 };
+export const treatsPerSeason = () => Math.floor(FAIR.tiers / TREAT.every) * TREAT.per;
 // per: the effect of one level. Each pet skill goes to level 10.
 export const PET_SKILL_MAX = 10;
 export const PET_SKILLS = [
@@ -233,8 +245,8 @@ export const PET_SKILLS = [
   { id: 'swift', name: 'Quick Feet', desc: 'Trips are 2% faster', per: 0.02 },
   { id: 'gold', name: 'Gold Sniffer', desc: 'Golden potatoes sprout 3% sooner', per: 0.03 },
 ];
-const NORMAL = 'normal', RARE = 'rare', LEGEND = 'legendary';
-// val -> [rarity, skills]. Replant pets are pet0-9, dogs and cats pet10-13, Shop pets pet14-19, legendary pet20-23.
+const NORMAL = 'normal', RARE = 'rare', LEGEND = 'mythical';   // (the old legendary pets are Mythical now)
+// val -> [rarity, skills]. Replant pets are pet0-9, dogs and cats pet10-13, Shop pets pet14-19, the four earned/bought pets pet20-23 (and the last Replant pet, pet9) are mythical.
 const PET_TABLE = {
   pet0: [NORMAL, ['farmhand', 'lucky']], pet1: [NORMAL, ['digger', 'guard']], pet2: [NORMAL, ['lucky', 'swift']], pet3: [NORMAL, ['swift', 'farmhand']],
   pet4: [NORMAL, ['nose', 'digger']], pet5: [NORMAL, ['farmhand', 'charm']], pet6: [NORMAL, ['guard', 'nose']], pet7: [NORMAL, ['gold', 'lucky']],
@@ -246,7 +258,25 @@ const PET_TABLE = {
   pet22: [LEGEND, ['swift', 'farmhand', 'guard', 'gold']], pet23: [LEGEND, ['lucky', 'charm', 'farmhand', 'digger']],
 };
 export const petName = (val) => { const i = +String(val).slice(3); if (i < 10) return PRESTIGE_PETS[i]; const p = [...EXTRA_PETS, ...LEGEND_PETS].find((x) => x.val === val); return p ? p.name : val; };
-export const petInfo = (val) => { const r = PET_TABLE[val]; return r ? { val, name: petName(val), rarity: r[0], skills: r[1] } : null; };
+// The skills a pet has at a rarity: its own list, then the next ones from PET_SKILLS it doesn't have yet, starting
+// from a place that depends on the pet (so the order is fixed for each pet, and the same on every phone).
+export function petSkillsAt(val, rarity) {
+  const r = PET_TABLE[val];
+  if (!r) return [];
+  const out = r[1].slice(), want = PET_RARITY[rarity].skills, start = (+String(val).slice(3) * 3) % PET_SKILLS.length;
+  for (let i = 0; out.length < want && i < PET_SKILLS.length; i++) { const id = PET_SKILLS[(start + i) % PET_SKILLS.length].id; if (!out.includes(id)) out.push(id); }
+  return out.slice(0, Math.max(want, r[1].length));
+}
+// A pet as it was made (commune members' pets use this: only the player's own pets can be upgraded)
+export const basePetInfo = (val) => { const r = PET_TABLE[val]; return r ? { val, name: petName(val), rarity: r[0], skills: r[1] } : null; };
+// state.js plugs in the rarity a pet was upgraded to (pets[val].rarity), so everything that asks about a pet reads the real one
+export const petUpgrade = { get: null };
+export const petInfo = (val) => {
+  const b = basePetInfo(val);
+  if (!b) return null;
+  const up = petUpgrade.get && petUpgrade.get(val);
+  return up && PET_RARITY[up] && RARITY_ORDER.indexOf(up) > RARITY_ORDER.indexOf(b.rarity) ? { ...b, rarity: up, skills: petSkillsAt(val, up), base: b.rarity } : { ...b, base: b.rarity };
+};
 export const PET_VALS = Object.keys(PET_TABLE);
 // The pet mini games. XP from the first MINI.perDay games each AEST day, shared by all of them. Failing (the lives run out)
 // gives half the XP; a score of MINIS[game].greatScore or more gives 1.5x, and a perfect game (no life lost) 2x.
@@ -412,11 +442,11 @@ export const SHOP = {
   jar: { id: 'spud_jar', price: 'A$2.99', min: 60, cap: 300, capPerLevel: 50, bonusPerLevel: 0.1 },
 
   seasons: [
-    // seasonal packs A$8.99 and themes A$7.49 (2 Jan); each pack also has a legendary pet
-    { id: 'season_christmas', name: 'Christmas', desc: 'A snowy farm with twinkling lights, a Santa suit and a legendary Pegasus.', grants: ['outfit:santa', 'theme:christmas', 'pet:pet22'], price: 'A$8.99' },
-    { id: 'season_easter', name: 'Easter', desc: 'Painted eggs and spring flowers, an Easter bunny suit and a legendary Unicorn.', grants: ['outfit:bunny', 'theme:easter', 'pet:pet23'], price: 'A$8.99' },
-    { id: 'season_halloween', name: 'Halloween', desc: 'Jack-o\'-lanterns, bats and a spooky dusk, a witch costume and a legendary Dragon.', grants: ['outfit:witch', 'theme:halloween', 'pet:pet20'], price: 'A$8.99' },
-    { id: 'season_summer', name: 'Summer', desc: 'Sunflowers and butterflies, a beach outfit and a legendary Phoenix.', grants: ['outfit:beach', 'theme:summer', 'pet:pet21'], price: 'A$8.99' },
+    // seasonal packs A$8.99 and themes A$7.49 (2 Jan); each pack also has a mythical pet
+    { id: 'season_christmas', name: 'Christmas', desc: 'A snowy farm with twinkling lights, a Santa suit and a mythical Pegasus.', grants: ['outfit:santa', 'theme:christmas', 'pet:pet22'], price: 'A$8.99' },
+    { id: 'season_easter', name: 'Easter', desc: 'Painted eggs and spring flowers, an Easter bunny suit and a mythical Unicorn.', grants: ['outfit:bunny', 'theme:easter', 'pet:pet23'], price: 'A$8.99' },
+    { id: 'season_halloween', name: 'Halloween', desc: 'Jack-o\'-lanterns, bats and a spooky dusk, a witch costume and a mythical Dragon.', grants: ['outfit:witch', 'theme:halloween', 'pet:pet20'], price: 'A$8.99' },
+    { id: 'season_summer', name: 'Summer', desc: 'Sunflowers and butterflies, a beach outfit and a mythical Phoenix.', grants: ['outfit:beach', 'theme:summer', 'pet:pet21'], price: 'A$8.99' },
   ],
   themes: [
     { id: 'theme_space', name: 'Space Farm', desc: 'Starry skies, a rocket, moon cows and little green aliens. Goes with the Astronaut.', grants: ['theme:space'], price: 'A$7.49' },
@@ -444,8 +474,8 @@ export const SHOP = {
     // exotic pets (dogs and cats are earned by picking)
     ...EXTRA_PETS.filter((p) => p.shop).map((p) => ({ id: `item_pet_${p.name.toLowerCase().replace(/ /g, '')}`, name: p.name, desc: 'A rare pet that follows your farmer around the farm.', grants: [`pet:${p.val}`], price: 'A$1.49' })),
   ],
-  // legendary pets on their own A$2.99 (also in the seasonal packs, and earned late in the game)
-  pets: LEGEND_PETS.map((p) => ({ id: p.id, name: p.name, desc: 'A legendary pet that learns 4 pet skills. Also in a seasonal pack, or earn it late in the game (Pets menu, the paw button by the farm name).', grants: [`pet:${p.val}`], price: 'A$2.99' })),
+  // mythical pets on their own A$2.99 (also in the seasonal packs, and earned late in the game)
+  pets: LEGEND_PETS.map((p) => ({ id: p.id, name: p.name, desc: 'A mythical pet that learns 4 pet skills. Also in a seasonal pack, or earn it late in the game (Pets menu, the paw button by the farm name).', grants: [`pet:${p.val}`], price: 'A$2.99' })),
   adCoins: 2,       // coins per rewarded ad
   adsPerDay: 10,    // daily cap on all rewarded ads together
   skipHours: 2,     // time-skip ad: this many hours of earnings straight away
@@ -489,7 +519,7 @@ export function productAvailable(id, now = Date.now(), owns = () => false) {
   return true;
 }
 // look key ('hat:pirate') -> product that grants it
-// (a legendary pet is in a seasonal pack and sold on its own: PREMIUM names the one sold on its own, and
+// (a mythical pet is in a seasonal pack and sold on its own: PREMIUM names the one sold on its own, and
 // PRODUCTS_FOR lists every product that grants a look)
 export const PREMIUM = new Map(COSMETIC_PRODUCTS.flatMap((p) => p.grants.map((g) => [g, p.id])));
 export const PRODUCTS_FOR = new Map();
@@ -816,7 +846,7 @@ for (const s of FAIR_SETS) {
 export const fairLookFor = (season, kind) => FAIR_LOOKS.find((e) => e.set === fairSet(season).i && e.kind === kind);
 
 // Rewards. k: coins | cash (minutes of income) | boost (hours of cash x2) | rush (a Golden Rush) | market (a Market Rush
-// to use later) | warp (a Time Warp to use later) | petxp (XP for the worn pet; it doesn't use up the 5 games a day) | look.
+// to use later) | warp (a Time Warp to use later) | treat (Mysterious Pet Treats, paid row only) | petxp (XP for the worn pet; it doesn't use up the 5 games a day) | look.
 const F = (k, n) => ({ k, n });
 export const FAIR_FREE = [
   F('cash', 10), F('coins', 5), F('petxp', 60), F('boost', 2), F('coins', 5), F('rush'), F('cash', 20), F('coins', 5), F('petxp', 100), F('market'),
@@ -826,7 +856,7 @@ export const FAIR_FREE = [
 // the pass: 5 Skill Coins on every tier (3 times the free track's 50), and a hat, a scarf and a farm theme on tiers 10, 20 and 30
 export const FAIR_PAID_COINS = 5;
 export const FAIR_PAID_LOOKS = { 10: 'hat', 20: 'scarf', 30: 'theme' };
-export const fairPaidReward = (tier) => [F('coins', FAIR_PAID_COINS), ...(FAIR_PAID_LOOKS[tier] ? [{ k: 'look', kind: FAIR_PAID_LOOKS[tier] }] : [])];
+export const fairPaidReward = (tier) => [F('coins', FAIR_PAID_COINS), ...(FAIR_PAID_LOOKS[tier] ? [{ k: 'look', kind: FAIR_PAID_LOOKS[tier] }] : []), ...(tier % TREAT.every === 0 ? [F('treat', TREAT.per)] : [])];
 export const fairFreeReward = (tier) => [FAIR_FREE[tier - 1]];
 
 // ---- Heirloom Potatoes ----

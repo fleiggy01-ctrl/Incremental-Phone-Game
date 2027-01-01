@@ -1,7 +1,7 @@
 // Pixel-art UI icons, drawn from text maps and given the same dark outline as the farmer.
 // Each map character is a palette colour; '.' is transparent.
-import { drawPlayer, drawIcon } from './sprites.js?v=82';
-import { HEIR_BY_ID } from './data.js?v=82';
+import { drawPlayer, drawIcon } from './sprites.js?v=83';
+import { HEIR_BY_ID } from './data.js?v=83';
 
 const PAL = {
   w: '#ffffff', c: '#f6e0b0', D: '#c8a878', y: '#ffd84a', Y: '#c8962a', o: '#e8a040', g: '#6cc84a', G: '#2e8a2a',
@@ -94,10 +94,15 @@ function heirloomURL(id, found) {
   return fromMap(heirloomMap(h), pal);
 }
 
+// Mysterious Pet Treat: a glowing purple and gold bone biscuit with a sparkle
+const TREAT_MAP = ['.........y...', '........yyy..', '.vuu....uuy..', 'vuuuuuuuuuuu.', 'uudyyyyyydud.', 'duuuuuuuuuud.', '.duu....uud..'];
+const TREAT_PAL = { u: '#a85ad8', v: '#dcb0f8', d: '#6a2a9a', y: '#ffd84a' };
+
 export function iconURL(name) {
   if (!cache.has(name)) {
     if (name.startsWith('heir:')) cache.set(name, heirloomURL(name.slice(5), true));
     else if (name.startsWith('heirx:')) cache.set(name, heirloomURL(name.slice(6), false));
+    else if (name === 'treat') cache.set(name, fromMap(TREAT_MAP, TREAT_PAL));
     else if (MAPS[name]) cache.set(name, fromMap(MAPS[name]));
     else {
       // item icons from the game sprites (they already carry their own dark pixels)

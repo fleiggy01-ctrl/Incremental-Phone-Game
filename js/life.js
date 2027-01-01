@@ -1,6 +1,6 @@
 // Farm life: a few grazing animals and the occasional bird. Purely decorative.
 // Sprites face right and are drawn from text maps, outlined like the farmer, and cached.
-import { rng } from './util.js?v=82';
+import { rng } from './util.js?v=83';
 
 const OUTLINE = [42, 26, 18];
 const PAL = {

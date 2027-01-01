@@ -19,10 +19,10 @@ Product titles in the Play Console should say **Skill Coins** (e.g. "120 Skill C
 | `spud_jar` | Consumable | A$2.99 | Opens the Spud Jar: the Skill Coins it has collected (60 to open; 300 max, +50 and +10% bonus per opening) |
 | `fair_pass` | Consumable | A$4.99 | Fair Pass: the pass row of the Harvest Fair for the current 4-week season (see "Harvest Fair and the Fair Pass") |
 | `starter_pack` | Non-consumable | A$4.99 | Cash per potato x2 forever + Golden straw hat; shown from farm 2 |
-| `season_christmas` | Non-consumable | A$8.99 | Snowy farm theme + Santa suit + legendary Pegasus |
-| `season_easter` | Non-consumable | A$8.99 | Easter egg farm theme + bunny suit + legendary Unicorn |
-| `season_halloween` | Non-consumable | A$8.99 | Halloween farm theme + witch costume + legendary Dragon |
-| `season_summer` | Non-consumable | A$8.99 | Sunflower farm theme + beach outfit + legendary Phoenix |
+| `season_christmas` | Non-consumable | A$8.99 | Snowy farm theme + Santa suit + mythical Pegasus |
+| `season_easter` | Non-consumable | A$8.99 | Easter egg farm theme + bunny suit + mythical Unicorn |
+| `season_halloween` | Non-consumable | A$8.99 | Halloween farm theme + witch costume + mythical Dragon |
+| `season_summer` | Non-consumable | A$8.99 | Sunflower farm theme + beach outfit + mythical Phoenix |
 
 Seasonal packs only show in the shop near their holiday (AEST): Easter from 14 days before Easter Sunday to the end of Easter Monday; Halloween 17-31 October; Summer 17 November to 31 December; Christmas 11-25 December. Owners keep them forever. Keep the products **active** in the Play Console all year (the game hides them, Google doesn't need to).
 | `theme_space` | Non-consumable | A$7.49 | Space Farm theme (goes with the Astronaut) |
@@ -48,10 +48,10 @@ Seasonal packs only show in the shop near their holiday (AEST): Easter from 14 d
 | `item_pet_penguin` | Non-consumable | A$1.49 | Penguin (pet) |
 | `item_pet_axolotl` | Non-consumable | A$1.49 | Axolotl (pet) |
 | `item_pet_hedgehog` | Non-consumable | A$1.49 | Hedgehog (pet) |
-| `pet_dragon` | Non-consumable | A$2.99 | Dragon (legendary pet; also earned at farm 50, and in the Halloween pack) |
-| `pet_phoenix` | Non-consumable | A$2.99 | Phoenix (legendary pet; also earned with 50 Replants, and in the Summer pack) |
-| `pet_pegasus` | Non-consumable | A$2.99 | Pegasus (legendary pet; also earned with 25 Commune wins, and in the Christmas pack) |
-| `pet_unicorn` | Non-consumable | A$2.99 | Unicorn (legendary pet; also earned when a pet reaches level 25, and in the Easter pack) |
+| `pet_dragon` | Non-consumable | A$2.99 | Dragon (mythical pet; also earned at farm 50, and in the Halloween pack) |
+| `pet_phoenix` | Non-consumable | A$2.99 | Phoenix (mythical pet; also earned with 50 Replants, and in the Summer pack) |
+| `pet_pegasus` | Non-consumable | A$2.99 | Pegasus (mythical pet; also earned with 25 Commune wins, and in the Christmas pack) |
+| `pet_unicorn` | Non-consumable | A$2.99 | Unicorn (mythical pet; also earned when a pet reaches level 25, and in the Easter pack) |
 
 The IDs are fixed in `js/data.js` (`SHOP`). Shop cosmetics can never be unlocked by picking potatoes, and
 outfit/seasonal pieces are not sold separately.
@@ -143,8 +143,8 @@ A free weekly event and season track, with one optional purchase. Everything num
 - **Seasons:** 4 weeks, Monday 00:00 AEST, numbered from the week number (no server). Season 1 is Monday 4 Jan to Sunday 31 Jan 2027; before that the Fair shows "opens on Monday 4 January" and the pass can't be bought. 13 season sets make a year of 52 weeks (set = season mod 13), so season 14 (3 Jan 2028) brings the first set back.
 - **Ribbons** (140 per tier, 30 tiers): a claimed daily challenge 12, the daily gift 30, a Vole Patrol game that gave XP (5 a day) 6, each weekly task 150-250, and 2 a minute of play up to 100 a day. Rewarded ads give none. Tuned with the playtest profiles (casual about tier 21, regular tier 30 in 3 weeks, hardcore in 2, an idler tier 8 by day 21).
 - **Free row:** every tier has something (Skill Coins 50 in all, minutes of earnings, cash x2 hours, a Golden Rush, a Market Rush and a Time Warp for later, pet XP that does not use the 5 games a day) and two looks at tiers 15 and 30.
-- **`fair_pass` (consumable, A$4.99):** extra 5 Skill Coins on every tier (150 in all, 3 times the free row's coins) and three looks only the pass has (hat tier 10, scarf tier 20, farm theme tier 30). Buying it mid-season unlocks every paid tier already reached. It is credited once per Google order id into `iap.passes` as `season:order` (kept by Reset all progress and merged by union with the cloud save), so restores and a second phone can never give a season's pass twice. When the store history is read on a fresh install, a `fair_pass` order is credited to the season of its purchase date.
-- **End of a season:** anything reached and not claimed (free row, and the pass row if owned) is given the next time the game opens, with one summary popup. Looks are kept for good; earning one again when its season returns pays 10 Skill Coins instead.
+- **`fair_pass` (consumable, A$4.99):** extra 5 Skill Coins on every tier (150 in all, 3 times the free row's coins) three looks only the pass has (hat tier 10, scarf tier 20, farm theme tier 30), and **10 Mysterious Pet Treats** a season (1 on every 3rd paid tier: 3, 6, ... 30; `TREAT` in `js/data.js`). Treats are not sold on their own and the free row never gives them. Buying it mid-season unlocks every paid tier already reached. It is credited once per Google order id into `iap.passes` as `season:order` (kept by Reset all progress and merged by union with the cloud save), so restores and a second phone can never give a season's pass twice. When the store history is read on a fresh install, a `fair_pass` order is credited to the season of its purchase date.
+- **End of a season:** anything reached and not claimed (free row, and the pass row if owned) is given the next time the game opens, with one summary popup. Unclaimed Treats are given with the rest. Looks are kept for good; earning one again when its season returns pays 10 Skill Coins instead.
 - **Coin value check:** the pass pays about A$4 of coin packs in Skill Coins (the A$1.49 pack is 55 coins) plus 3 looks, so it is worth the price without being needed. Raise `FAIR_PAID_COINS` or lower it if this eats into coin pack sales.
 - **Setup:** create `fair_pass` as a consumable in Play (the *Play products* Action does it) and in RevenueCat import it like a coin pack (no entitlement).
 
@@ -164,7 +164,7 @@ A free weekly event and season track, with one optional purchase. Everything num
 
 ## Value of Skill Coins (reviewed against AdVenture Capitalist, Idle Miner Tycoon, Egg, Inc.)
 
-- Themes and packs (2 Jan): themes are A$7.49 and seasonal packs A$8.99. A pack holds a theme, a full outfit and a legendary pet (A$7.49 + A$4.99 + A$2.99 = A$15.47 bought one by one), so both are good value next to single items at A$1.49.
+- Themes and packs (2 Jan): themes are A$7.49 and seasonal packs A$8.99. A pack holds a theme, a full outfit and a mythical pet (A$7.49 + A$4.99 + A$2.99 = A$15.47 bought one by one), so both are good value next to single items at A$1.49.
 - Coin packs (1 Jan): the ladder follows the usual store price points (US$0.99 to US$49.99 converted to AUD) and is sized against free play. An engaged free player earns about 60 Skill Coins a day, so A$2.99 (120) is about two days and A$7.99 (350) about a week; bigger packs give up to 40% more coins per dollar. After launch, Play Console price experiments can test these against a control price.
 - Free coins are deliberately generous (daily challenges, achievements, hidden coins): a casual player earns about a pack's worth a day. Coin packs are a helpful extra; most income is meant to come from cosmetics, themes, the Starter Pack and the Spud Jar. (Owner's choice: keep the game friendly.)
 - Legend skills cost 5% more per level and multiply by 1.05 per level, so a pack always buys a real boost late in the game.
