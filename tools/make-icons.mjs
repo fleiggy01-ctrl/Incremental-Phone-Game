@@ -2,6 +2,7 @@
 //   icons/icon-192.png, icons/icon-512.png       web / PWA
 //   store/icon-512.png                           Google Play listing icon
 //   android/app/src/main/res/mipmap-*/...        Android launcher icons (legacy, round, adaptive layers)
+//   ios/App/App/Assets.xcassets/...              iOS app icon (1024, opaque RGB: the App Store rejects an alpha channel) and splash
 // Usage: node tools/make-icons.mjs
 import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
@@ -61,6 +62,17 @@ function png(size, pixel) {
   ihdr.writeUInt32BE(size, 0); ihdr.writeUInt32BE(size, 4); ihdr[8] = 8; ihdr[9] = 6;
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
+// Same, but 24-bit RGB with no alpha channel (iOS app icon). Alpha of pixel() is ignored.
+function pngRGB(size, pixel) {
+  const raw = Buffer.alloc((size * 3 + 1) * size);
+  for (let y = 0; y < size; y++) {
+    raw[y * (size * 3 + 1)] = 0;
+    for (let x = 0; x < size; x++) raw.set(pixel(x, y).slice(0, 3), y * (size * 3 + 1) + 1 + x * 3);
+  }
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(size, 0); ihdr.writeUInt32BE(size, 4); ihdr[8] = 8; ihdr[9] = 2;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
 const write = (rel, buf) => {
   const url = new URL(rel, root);
   mkdirSync(new URL('./', url), { recursive: true });
@@ -116,5 +128,13 @@ if (existsSync(new URL('android/app/src/main/res/', root))) {
     // mouth and cheeks are cut out to keep the face readable.
     write(`android/app/src/main/res/mipmap-${d}/ic_launcher_monochrome.png`, png(layer, (x, y) => monoAt(x, y, layer * 0.62, layer / 2, layer * 0.53)));
   }
+}
+
+// iOS app icon (1024, no alpha) and launch image (the game's dark brown with the potato in the middle)
+const IOS_ASSETS = 'ios/App/App/Assets.xcassets/';
+if (existsSync(new URL(IOS_ASSETS, root))) {
+  write(IOS_ASSETS + 'AppIcon.appiconset/AppIcon-512@2x.png', pngRGB(1024, (x, y) => potatoAt(x, y + 1024 * 0.06, 1024 * 0.86, 512, 512) || backgroundAt(x, y, 1024)));
+  const splash = pngRGB(2732, (x, y) => potatoAt(x, y, 640, 1366, 1366) || [45, 32, 20]);
+  for (const f of ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png']) write(IOS_ASSETS + 'Splash.imageset/' + f, splash);
 }
 console.log('icons written');
