@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=78';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=79';
 
 export const GAME = {
   name: 'Spudillion',
@@ -242,7 +242,8 @@ export const petInfo = (val) => { const r = PET_TABLE[val]; return r ? { val, na
 export const PET_VALS = Object.keys(PET_TABLE);
 // Vole Patrol: the mini game. XP from the first MINI.perDay games each AEST day. Failing gives half the XP;
 // a score of 1.5x what a casual player usually gets (test/vole-sim.mjs) gives 1.5x.
-export const MINI = { secs: 40, lives: 10, xp: 100, perDay: 5, fail: 0.5, great: 1.5, casual: 1070 };   // casual: test/vole-sim.mjs (2 Jan)
+export const MINI = { secs: 40, lives: 10, xp: 100, perDay: 5, fail: 0.5, great: 1.5, greatScore: 800, perfect: 2, casual: 1070 };   // greatScore: half of 1.5x casual (2 Jan); perfect: nothing got away
+// casual: test/vole-sim.mjs (2 Jan)
 // XP from level L to L + 1; every level gives one pet skill point
 export const petXpFor = (L) => 100 + 50 * (L - 1);
 const NO_PRESTIGE = Object.fromEntries(PRESTIGE_SLOTS.map((s) => [s, 'none']));

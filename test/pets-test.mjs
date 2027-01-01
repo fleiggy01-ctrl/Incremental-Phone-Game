@@ -7,7 +7,7 @@ globalThis.Date = class extends RealDate { constructor(...a) { if (a.length) sup
 const store = {};
 globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 
-const V = '?v=78';
+const V = '?v=79';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const C = await import('../js/commune.js' + V);
@@ -50,7 +50,7 @@ G.s.unlockedMax = 1;
 G.s.look.pet = 'pet10'; G.s.upg.basket = 12; S.recalc();
 const hand0 = G.st.handPower, cap0 = G.st.capacity;
 // XP: 100 a game, half for a fail, 1.5x for a great score; only MINI.perDay games a day
-assert.equal(S.xpForResult('done'), 100); assert.equal(S.xpForResult('fail'), 50); assert.equal(S.xpForResult('great'), 150);
+assert.equal(S.xpForResult('done'), 100); assert.equal(S.xpForResult('fail'), 50); assert.equal(S.xpForResult('great'), 150); assert.equal(S.xpForResult('perfect'), 200);
 let r = S.awardPetXp('done', 1000);
 assert.equal(r.xp, 100); assert.equal(r.levels, 1); assert.equal(S.petLevel('pet10'), 2); assert.equal(S.petPoints('pet10'), 1);
 for (let k = 1; k < D.MINI.perDay; k++) S.awardPetXp('great', 1700);
@@ -152,8 +152,8 @@ assert.ok(G.s.reported.includes(m.id), 'reports kept');
     if (v) { const h = P.holeAt(v.hole); if (P.tapAt(g, h.x, h.y - 6).hit) hits++; }
   }
   assert.ok(g.over && g.result !== 'fail', 'a perfect player finishes');
-  assert.ok(hits > 30 && g.score > D.MINI.casual * D.MINI.great, `a perfect player scores high (${g.score})`);
-  assert.equal(g.result, 'great');
+  assert.ok(hits > 30 && g.score >= D.MINI.greatScore, `a perfect player scores high (${g.score})`);
+  assert.equal(g.result, g.escaped === 0 ? 'perfect' : 'great', 'no voles getting away is a perfect game');
   const g2 = P.newGame(() => 0.3);
   while (!g2.over) P.step(g2, 1 / 30);
   assert.equal(g2.result, 'fail', 'voles left alone run off with the potatoes');

@@ -1476,7 +1476,6 @@ export const LANG_JA = {
   "Play Vole Patrol": "モグラ退治で遊ぶ",
   "No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and legendary pets are in the Shop.": "まだペットがいません。下から選んでね: 犬と猫はじゃがいもを掘るともらえ、植え替えでさらに増え、レアとレジェンドのペットはショップにいます。",
   "Wear a pet first: it helps you chase the voles and gets the XP.": "まずペットをつけてね: モグラを追いはらうのを手伝って、XPをもらいます。",
-  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, and {4} XP for {5} points or more.": "モグラがじゃがいもを掘り出しています! {0}秒のあいだ頭をタップしてね。今日あと{1}回XPがもらえます: 最後まで遊ぶと{2} XP、モグラにじゃがいもを{3}個取られたら半分、{5}点以上なら{4} XP。",
   "Normal pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "ノーマルペットはスキルを{0}つ覚えます。レベルが上がるたびにスキルポイント{1}。あなたの農家がこのペットをつけている間、スキルが働きます。",
   "Rare pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "レアペットはスキルを{0}つ覚えます。レベルが上がるたびにスキルポイント{1}。あなたの農家がこのペットをつけている間、スキルが働きます。",
   "Legendary pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "レジェンドペットはスキルを{0}つ覚えます。レベルが上がるたびにスキルポイント{1}。あなたの農家がこのペットをつけている間、スキルが働きます。",
@@ -1551,6 +1550,10 @@ export const LANG_JA = {
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "コミューン農場でじゃがいもを1つも収穫しなかったので、今回はハイブリッドはもらえません。今週いくつか収穫して、次に参加しよう!",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "選ばなかった方は、ペットとコミューンの勝利ごと置きかわります。買った衣装、アイテム、テーマはどちらでも残ります。",
   "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "ありがとう! 新しいペットはペットメニュー(農場名の横の足あとボタン)にいます。",
+  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, {4} XP for {5} points or more, and {6} XP for a perfect game (no voles get away).": "モグラがじゃがいもを掘り出しています! {0}秒のあいだ頭をタップしてね。今日あと{1}回XPがもらえます: 最後まで遊ぶと{2} XP、モグラにじゃがいもを{3}個取られたら半分、{5}点以上なら{4} XP、パーフェクト(モグラを1匹も逃がさない)なら{6} XP。",
+  "{0} XP for your pet: {1} for a perfect game!": "ペットに{0} XP: パーフェクトで{1}!",
+  "Perfect patrol!": "パーフェクトなパトロール!",
+  "Let no voles get away for {0} XP.": "モグラを1匹も逃がさなければ{0} XP。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",

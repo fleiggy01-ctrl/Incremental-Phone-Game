@@ -1480,7 +1480,6 @@ export const LANG_ZH = {
   "Play Vole Patrol": "玩田鼠巡逻",
   "No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and legendary pets are in the Shop.": "还没有宠物。在下面选一个带上：挖土豆能得到猫狗，重种能得到更多，稀有和传说宠物在商店里。",
   "Wear a pet first: it helps you chase the voles and gets the XP.": "先带上宠物：它会帮你赶田鼠，还能拿经验。",
-  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, and {4} XP for {5} points or more.": "田鼠在偷挖你的土豆！{0} 秒内点它们的脑袋。今天还有 {1} 局能拿经验：坚持到最后得 {2} 经验，被田鼠叼走 {3} 个土豆只得一半，得分达到 {5} 得 {4} 经验。",
   "Normal pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "普通宠物能学 {0} 个技能。每升一级得 {1} 个技能点。你的农夫带着这只宠物时技能才生效。",
   "Rare pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "稀有宠物能学 {0} 个技能。每升一级得 {1} 个技能点。你的农夫带着这只宠物时技能才生效。",
   "Legendary pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "传说宠物能学 {0} 个技能。每升一级得 {1} 个技能点。你的农夫带着这只宠物时技能才生效。",
@@ -1555,6 +1554,10 @@ export const LANG_ZH = {
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "你没有在公社农场挖到任何土豆，所以这次没有杂交奖励。本周挖一些，就能分到下一次！",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "没选的那个会连同宠物和公社胜利一起被替换。买来的服装、物品和主题不论怎么选都会保留。",
   "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "谢谢你！你的新宠物在宠物菜单里（农场名字旁边的爪印按钮）。",
+  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, {4} XP for {5} points or more, and {6} XP for a perfect game (no voles get away).": "田鼠在偷挖你的土豆！{0} 秒内点它们的脑袋。今天还有 {1} 局能拿经验：坚持到最后得 {2} 经验，被田鼠叼走 {3} 个土豆只得一半，得分达到 {5} 得 {4} 经验，完美一局（一只田鼠都没跑掉）得 {6} 经验。",
+  "{0} XP for your pet: {1} for a perfect game!": "宠物获得 {0} 经验：完美一局奖励 {1}！",
+  "Perfect patrol!": "完美巡逻！",
+  "Let no voles get away for {0} XP.": "一只田鼠都不放跑可获得 {0} 经验。",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: '青苔', Whispering: '低语', Crimson: '赤红', Golden: '金色', Misty: '薄雾', Sleepy: '瞌睡', Thunder: '雷鸣', Emerald: '翡翠', Dusty: '尘土', Lonely: '孤独', Starlit: '星光', Crooked: '弯弯' },
   _noun: { Hollow: '山谷', Acres: '田野', Terrace: '梯田', Ridge: '山脊', Basin: '盆地', Glen: '幽谷', Commons: '公地', Bottoms: '洼地', Heath: '荒原', Orchard: '果园', Fen: '沼泽', Steppe: '草原' },

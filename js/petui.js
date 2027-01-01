@@ -1,21 +1,21 @@
 // The Pets menu (the paw button at the right of the farm bar drops it down over the farm, like the Commune menu)
 // and Vole Patrol, the pet mini game drawn over the potato field.
 // Rules live in state.js (levels, XP, pet skills, names) and petgame.js (the game itself).
-import { MINI, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable, FARM_PETS } from './data.js?v=78';
+import { MINI, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable, FARM_PETS } from './data.js?v=79';
 import {
   G, save, recalc, isUnlocked, ownsProduct, petRecord, petLevel, petPoints, wornPet, buyPetSkill, namePet, petShownName, petGamesLeft, xpForResult, awardPetXp, legendProgress,
-} from './state.js?v=78';
-import { newGame, step, tapAt, holeAt, timeLeft, RISE } from './petgame.js?v=78';
-import { drawPet, drawVole, drawHole } from './sprites.js?v=78';
-import { toast, choice, closeSheet, holdForMiniGame, openShop, updateMeIcon, petHooks, nameDialog, coHooks } from './ui.js?v=78';
-import { drawPixelText } from './pixelfont.js?v=78';
-import { teamPetBonus, inCommune } from './commune.js?v=78';
-import { priceOf, shopNow } from './shop.js?v=78';
-import { t } from './i18n.js?v=78';
-import { px } from './icons.js?v=78';
-import { sfx, unlockAudio } from './audio.js?v=78';
-import { buzz } from './native.js?v=78';
-import { fmt } from './util.js?v=78';
+} from './state.js?v=79';
+import { newGame, step, tapAt, holeAt, timeLeft, RISE } from './petgame.js?v=79';
+import { drawPet, drawVole, drawHole } from './sprites.js?v=79';
+import { toast, choice, closeSheet, holdForMiniGame, openShop, updateMeIcon, petHooks, nameDialog, coHooks } from './ui.js?v=79';
+import { drawPixelText } from './pixelfont.js?v=79';
+import { teamPetBonus, inCommune } from './commune.js?v=79';
+import { priceOf, shopNow } from './shop.js?v=79';
+import { t } from './i18n.js?v=79';
+import { px } from './icons.js?v=79';
+import { sfx, unlockAudio } from './audio.js?v=79';
+import { buzz } from './native.js?v=79';
+import { fmt } from './util.js?v=79';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -77,7 +77,7 @@ function panelPets() {
     play.onclick = () => { if (!wornPet()) { toast('Wear a pet first: it helps you chase the voles and gets the XP.', 'paw'); return; } startMini(); };
     root.appendChild(play);
     root.appendChild(el('div', 'note', left > 0
-      ? `Voles are digging up your potatoes! Tap them on the head for ${MINI.secs} seconds. XP from ${left} more games today: ${xpForResult('done')} XP for finishing, half if the voles get away with ${MINI.lives} potatoes, and ${xpForResult('great')} XP for ${fmt(Math.round(MINI.casual * MINI.great))} points or more.`
+      ? `Voles are digging up your potatoes! Tap them on the head for ${MINI.secs} seconds. XP from ${left} more games today: ${xpForResult('done')} XP for finishing, half if the voles get away with ${MINI.lives} potatoes, ${xpForResult('great')} XP for ${fmt(MINI.greatScore)} points or more, and ${xpForResult('perfect')} XP for a perfect game (no voles get away).`
       : `You have had today's ${MINI.perDay} games with XP. Play for fun, or come back tomorrow for more XP.`));
     if (G.s.petBest) root.appendChild(el('div', 'note', `Your best score: ${fmt(G.s.petBest)}`));
     if (val) {
@@ -302,15 +302,16 @@ function endMini(quit) {
   const a = awardPetXp(g.result, g.score);
   save();
   const name = val ? petShownName(val) : '', id0 = val;
-  const head = g.result === 'fail' ? `${px('potato')} The voles got away with ${MINI.lives} potatoes!` : g.result === 'great' ? `${px('star')} Amazing patrol!` : `${px('check')} Voles chased off!`;
+  const head = g.result === 'fail' ? `${px('potato')} The voles got away with ${MINI.lives} potatoes!` : g.result === 'perfect' ? `${px('star')} Perfect patrol!` : g.result === 'great' ? `${px('star')} Amazing patrol!` : `${px('check')} Voles chased off!`;
   const lines = [`<p>Score <b>${fmt(g.score)}</b> · ${g.hits} voles bonked · best run ${g.best}</p>`];
-  if (a.xp > 0) lines.push(`${G.s.pets[id0] && G.s.pets[id0].name ? `<p class="who" data-noi18n>${escapeHtml(name)}</p>` : ''}<p>${g.result === 'fail' ? `+${a.xp} XP for your pet. Half XP: next time, bonk the voles before they run off.` : g.result === 'great' ? `+${a.xp} XP for your pet: x1.5 for a great score!` : `+${a.xp} XP for your pet.`}</p>`);
+  if (a.xp > 0) lines.push(`${G.s.pets[id0] && G.s.pets[id0].name ? `<p class="who" data-noi18n>${escapeHtml(name)}</p>` : ''}<p>${g.result === 'fail' ? `+${a.xp} XP for your pet. Half XP: next time, bonk the voles before they run off.` : g.result === 'perfect' ? `+${a.xp} XP for your pet: x2 for a perfect game!` : g.result === 'great' ? `+${a.xp} XP for your pet: x1.5 for a great score!` : `+${a.xp} XP for your pet.`}</p>`);
   else lines.push(`<p class="note">No XP for this game: ${val ? `you have had today's ${MINI.perDay} games with XP.` : 'wear a pet to earn XP.'}</p>`);
   if (a.levels > 0) lines.push(`<p>${px('star')} Your pet reached level <b>${before + a.levels}</b>! +${a.levels} pet skill point${a.levels === 1 ? '' : 's'}.</p>`);
-  if (g.result !== 'great') lines.push(`<p class="note">Score ${fmt(Math.round(MINI.casual * MINI.great))} or more for x1.5 XP.</p>`);
+  if (g.result === 'done' || g.result === 'fail') lines.push(`<p class="note">Score ${fmt(MINI.greatScore)} or more for x1.5 XP.</p>`);
+  if (g.result !== 'perfect') lines.push(`<p class="note">Let no voles get away for x2 XP.</p>`);
   const btns = [{ text: 'Pet skills', hold: true, onClick: () => { panelHold = true; togglePets(true); } }, { text: 'Play again', hold: true, onClick: () => { if (!startMini()) holdForMiniGame(false); } }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
   if (!(a.levels > 0)) btns.shift();
-  if (g.result === 'great') sfx.sparkle(); else sfx.coin();
+  if (g.result === 'great' || g.result === 'perfect') sfx.sparkle(); else sfx.coin();
   // the result comes first, then anything that waited during the game
   choice(`<h3>${head}</h3>${lines.join('')}`, btns, { first: true });
   holdForMiniGame(false);

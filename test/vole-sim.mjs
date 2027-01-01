@@ -1,8 +1,8 @@
 // Plays Vole Patrol with bots to find a casual player's usual score. MINI.casual in data.js is set from the
-// "casual" line; a game scoring 1.5x that gives 1.5x XP. Usage: node test/vole-sim.mjs [games per bot]
-import { MINI } from '../js/data.js?v=78';
-import { newGame, step, tapAt, holeAt, upVoles, RISE } from '../js/petgame.js?v=78';
-import { rng } from '../js/util.js?v=78';
+// "casual" line; MINI.greatScore (half of 1.5x casual) gives 1.5x XP and a perfect game 2x. Usage: node test/vole-sim.mjs [games per bot]
+import { MINI } from '../js/data.js?v=79';
+import { newGame, step, tapAt, holeAt, upVoles, RISE } from '../js/petgame.js?v=79';
+import { rng } from '../js/util.js?v=79';
 
 // react: seconds to notice a vole; move: seconds to get a finger there; aim: share of taps that land;
 // lapse: chance, each second, of looking away for a moment
@@ -45,10 +45,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     res[name] = mean;
     console.log(`${name.padEnd(7)} score ${mean.toFixed(0).padStart(5)}  hits ${hits.toFixed(1)}  escaped ${esc.toFixed(1)}  failed ${(fails * 100).toFixed(0)}%`);
   }
-  const great = res.casual * MINI.great;
+  const great = MINI.greatScore;
   for (const name of Object.keys(BOTS)) {
     const games = Array.from({ length: n }, (_, i) => playBot(BOTS[name], 'g' + name + i));
-    console.log(`${name.padEnd(7)} reaches 1.5x casual (${great.toFixed(0)}) in ${(games.filter((g) => g.score >= great).length / n * 100).toFixed(0)}% of games`);
+    console.log(`${name.padEnd(7)} x1.5 XP (${great} points) in ${(games.filter((g) => g.result === 'great' || g.result === 'perfect').length / n * 100).toFixed(0)}% of games, x2 XP (perfect) in ${(games.filter((g) => g.result === 'perfect').length / n * 100).toFixed(0)}%, failed ${(games.filter((g) => g.result === 'fail').length / n * 100).toFixed(0)}%`);
   }
   console.log(`casual score: ${Math.round(res.casual)} (MINI.casual is ${MINI.casual})`);
 }

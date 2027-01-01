@@ -1476,7 +1476,6 @@ export const LANG_KO = {
   "Play Vole Patrol": "들쥐 순찰 하기",
   "No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and legendary pets are in the Shop.": "아직 펫이 없어요. 아래에서 골라 보세요: 강아지와 고양이는 감자를 캐면 얻고, 다시 심기로 더 얻고, 희귀·전설 펫은 상점에 있어요.",
   "Wear a pet first: it helps you chase the voles and gets the XP.": "먼저 펫을 착용하세요: 들쥐를 쫓는 걸 돕고 XP를 받아요.",
-  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, and {4} XP for {5} points or more.": "들쥐가 감자를 파내고 있어요! {0}초 동안 머리를 톡톡 치세요. 오늘 XP를 받는 게임 {1}판 남음: 끝까지 하면 {2} XP, 들쥐가 감자 {3}개를 가져가면 절반, {5}점 이상이면 {4} XP.",
   "Normal pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "일반 펫은 스킬을 {0}개 배워요. 레벨마다 스킬 포인트 {1}개. 내 농부가 이 펫을 착용하면 스킬이 작동해요.",
   "Rare pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "희귀 펫은 스킬을 {0}개 배워요. 레벨마다 스킬 포인트 {1}개. 내 농부가 이 펫을 착용하면 스킬이 작동해요.",
   "Legendary pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "전설 펫은 스킬을 {0}개 배워요. 레벨마다 스킬 포인트 {1}개. 내 농부가 이 펫을 착용하면 스킬이 작동해요.",
@@ -1551,6 +1550,10 @@ export const LANG_KO = {
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "코뮌 농장에서 감자를 하나도 캐지 않아서 이번에는 교배를 받을 수 없어요. 이번 주에 조금 캐서 다음 교배를 함께 받아요!",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "고르지 않은 쪽은 펫과 코뮌 승리까지 함께 바뀌어요. 구매한 옷, 아이템, 테마는 어느 쪽이든 그대로예요.",
   "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "고마워요! 새 펫은 펫 메뉴(농장 이름 옆 발바닥 버튼)에 있어요.",
+  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, {4} XP for {5} points or more, and {6} XP for a perfect game (no voles get away).": "들쥐가 감자를 파내고 있어요! {0}초 동안 머리를 톡톡 치세요. 오늘 XP를 받는 게임 {1}판 남음: 끝까지 하면 {2} XP, 들쥐가 감자 {3}개를 가져가면 절반, {5}점 이상이면 {4} XP, 퍼펙트 게임(들쥐를 한 마리도 놓치지 않기)이면 {6} XP.",
+  "{0} XP for your pet: {1} for a perfect game!": "펫에게 {0} XP: 퍼펙트 게임으로 {1}!",
+  "Perfect patrol!": "완벽한 순찰!",
+  "Let no voles get away for {0} XP.": "들쥐를 한 마리도 놓치지 않으면 {0} XP.",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: "이끼 낀", Whispering: "속삭이는", Crimson: "진홍빛", Golden: "황금빛", Misty: "안개 낀", Sleepy: "졸린", Thunder: "천둥", Emerald: "에메랄드", Dusty: "먼지 낀", Lonely: "외로운", Starlit: "별빛", Crooked: "구불구불" },
   _noun: { Hollow: "골짜기", Acres: "에이커", Terrace: "계단밭", Ridge: "산등성이", Basin: "분지", Glen: "계곡", Commons: "공유지", Bottoms: "저지대", Heath: "황야", Orchard: "과수원", Fen: "늪지", Steppe: "초원" },

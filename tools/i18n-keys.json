@@ -1454,7 +1454,7 @@
  "Play Vole Patrol",
  "No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and legendary pets are in the Shop.",
  "Wear a pet first: it helps you chase the voles and gets the XP.",
- "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, and {4} XP for {5} points or more.",
+ "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, {4} XP for {5} points or more, and {6} XP for a perfect game (no voles get away).",
  "Normal pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.",
  "Rare pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.",
  "Legendary pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.",
@@ -1525,5 +1525,8 @@
  "You left your Commune.",
  "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!",
  "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.",
- "Thank you! Your new pet is in the Pets menu (the paw button by the farm name)."
+ "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).",
+ "{0} XP for your pet: {1} for a perfect game!",
+ "Perfect patrol!",
+ "Let no voles get away for {0} XP."
 ]

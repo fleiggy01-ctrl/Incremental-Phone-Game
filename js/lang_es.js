@@ -1476,7 +1476,6 @@ export const LANG_ES = {
   "Play Vole Patrol": "Jugar a Patrulla de topillos",
   "No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and legendary pets are in the Shop.": "Aún no tienes mascota. Elige una abajo: los perros y gatos llegan recogiendo papas, al replantar consigues más, y las raras y legendarias están en la tienda.",
   "Wear a pet first: it helps you chase the voles and gets the XP.": "Primero lleva una mascota: te ayuda a espantar a los topillos y gana los PE.",
-  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, and {4} XP for {5} points or more.": "¡Los topillos están desenterrando tus papas! Tócales la cabeza durante {0} segundos. PE en {1} partidas más hoy: {2} PE por terminar, la mitad si los topillos se llevan {3} papas, y {4} PE con {5} puntos o más.",
   "Normal pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Las mascotas normales aprenden {0} habilidades. Cada nivel da {1} punto de habilidad. Las habilidades funcionan mientras tu granjero lleve a esta mascota.",
   "Rare pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Las mascotas raras aprenden {0} habilidades. Cada nivel da {1} punto de habilidad. Las habilidades funcionan mientras tu granjero lleve a esta mascota.",
   "Legendary pets learn {0} skills. Every level gives {1} skill point. The skills work while your farmer wears this pet.": "Las mascotas legendarias aprenden {0} habilidades. Cada nivel da {1} punto de habilidad. Las habilidades funcionan mientras tu granjero lleve a esta mascota.",
@@ -1551,6 +1550,10 @@ export const LANG_ES = {
   "You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!": "No recogiste ninguna papa en la granja de la comuna, así que esta vez no hay Hibridación para ti. ¡Recoge algunas esta semana para compartir la próxima!",
   "The one you don't pick is replaced, with its pets and Commune wins. Bought outfits, items and themes are kept either way.": "La que no elijas se reemplaza, con sus mascotas y victorias de comuna. Los trajes, artículos y temas comprados se conservan de todos modos.",
   "Thank you! Your new pet is in the Pets menu (the paw button by the farm name).": "¡Gracias! Tu nueva mascota está en el menú Mascotas (el botón de la huella junto al nombre de la granja).",
+  "Voles are digging up your potatoes! Tap them on the head for {0} seconds. XP from {1} more games today: {2} XP for finishing, half if the voles get away with {3} potatoes, {4} XP for {5} points or more, and {6} XP for a perfect game (no voles get away).": "¡Los topillos están desenterrando tus papas! Tócales la cabeza durante {0} segundos. PE en {1} partidas más hoy: {2} PE por terminar, la mitad si los topillos se llevan {3} papas, {4} PE con {5} puntos o más, y {6} PE por una partida perfecta (sin que escape ningún topillo).",
+  "{0} XP for your pet: {1} for a perfect game!": "{0} PE para tu mascota: ¡{1} por una partida perfecta!",
+  "Perfect patrol!": "¡Patrulla perfecta!",
+  "Let no voles get away for {0} XP.": "Que no escape ningún topillo para {0} PE.",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
