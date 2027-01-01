@@ -4,9 +4,11 @@ import {
   GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
   CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, farmEnd, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
   PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, petInfo, petXpFor, MINI, LEGEND_PETS, FARM_PETS, PRODUCTS_FOR,
-} from './data.js?v=79';
-import { checkName } from './namecheck.js?v=79';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=79';
+  FAIR_LOOK_BY_KEY, HEIRLOOMS, HEIRLOOM_SETS, HEIR, GUIDE,
+} from './data.js?v=81';
+import { newFair, cleanFair, newHeir, cleanHeir } from './fairsave.js?v=81';
+import { checkName } from './namecheck.js?v=81';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=81';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -56,6 +58,11 @@ export function newState() {
     petBest: 0,               // best Vole Patrol score
     reported: [],             // Commune members whose names this player reported: hidden from then on
     petsKept: null,           // every pet unlocked so far: they stay, whatever happens (null until the first check)
+    fair: newFair(),          // Harvest Fair: this season's Ribbons, claims, the week's tasks and the looks earned (js/fair.js)
+    fairIntro: false,         // the "Harvest Fair is open" popup has been shown
+    fairSummary: null,        // what the last season gave automatically, until the player has seen the popup
+    heir: newHeir(),          // Heirloom Potatoes found: { have: { h01: 2 }, ... } (js/heirloom.js)
+    guide: { step: 0, until: 0 },   // guided first Replant: 0 not shown yet, 1 pointing at Maps, 2 pointing at Replant (until: when the pointing stops), 3 the tip after it is due, 9 done or skipped
   };
 }
 
@@ -68,6 +75,10 @@ export const G = {
 };
 export const on = (fn) => G.listeners.push(fn);
 const emit = (type, data = {}) => { for (const fn of G.listeners) fn(type, data); };
+export const emitEvent = emit;
+// The Harvest Fair (fair.js) and Heirloom Potatoes (heirloom.js) plug in here when they are loaded, so the rules below
+// don't depend on them (the older tests run without them).
+export const hooks = { fair: null, heir: null };
 
 // ---------- derived stats ----------
 const lvl = (o, id) => o[id] || 0;
@@ -87,11 +98,25 @@ export function toolMilestoneMult(n) { let m = 1; for (const t of MILESTONES) if
 
 // Golden Rush multiplier, with Legendary Rush (L7) on top: the banner and the toast show it
 export const rushMult = () => GOLDEN.mult * Math.pow(1.05, lvl(G.s.skills, 'L7'));
+// Heirloom Potatoes: what the ones found add up to. Each heirloom adds HEIR.per to potato value; a whole set adds its own bonus.
+const NO_HEIR = { hand: 0, tools: 0, value: 0, basket: 0, luck: 0, count: 0, sets: 0 };
+export function heirFx() {
+  const have = (G.s.heir && G.s.heir.have) || {}, fx = { hand: 0, tools: 0, value: 0, basket: 0, luck: 0, count: 0, sets: 0 };
+  HEIRLOOMS.forEach((h) => { if (have[h.id] > 0) fx.count++; });
+  fx.value += HEIR.per * fx.count;
+  HEIRLOOM_SETS.forEach((set, i) => {
+    if (!HEIRLOOMS.every((h) => h.set !== i || have[h.id] > 0)) return;
+    fx.sets++;
+    for (const [k, v] of Object.entries(set.bonus)) fx[k] += v;
+  });
+  return fx;
+}
 export function recalc() {
   const s = G.s, st = G.st;
   const sk = (id) => lvl(s.skills, id), up = (id) => lvl(s.upg, id);
   const onCo = onCoFarm();
   st.seedMult = onCo ? 1 : 1 + SEED_BONUS * (s.seeds || 0);   // Seed Potatoes stay on the home farm
+  const hf = st.heir = onCo ? NO_HEIR : heirFx();   // Heirloom Potatoes work on the home farm only
   st.frenzy = onCo && (s.co.frenzyUntil || 0) > Date.now() ? CO_BOOSTS[0].mult : 1;   // Dig Frenzy sent by a Commune member
   setPriceMult(1 - hybridBonus('price'));
   st.rush = G.rushUntil > Date.now() ? rushMult() : 1; // Golden Rush: tools and basket x5 (Legendary Rush adds to it)
@@ -102,8 +127,8 @@ export function recalc() {
   const w = G.weather && G.weather.until > Date.now() ? WEATHER[G.weather.kind] : null;
   st.weatherHand = (w && w.hand) || 1; st.weatherTools = (w && w.tools) || 1;
   st.merchant = G.merchantUntil > Date.now() ? MERCHANT.boostMult : 1;
-  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult * Math.pow(1.05, sk('L1')) * st.weatherHand * (1 + hybridBonus('hand')) * (1 + pf.digger) * st.teamPet;
-  st.critChance = Math.min(0.75, 0.03 + 0.02 * up('lucky') + 0.03 * sk('h2') + pf.lucky);
+  st.handPower = (1 + up('grip')) * (1 + 0.25 * sk('h1')) * st.seedMult * Math.pow(1.05, sk('L1')) * st.weatherHand * (1 + hybridBonus('hand')) * (1 + pf.digger) * st.teamPet * (1 + hf.hand);
+  st.critChance = Math.min(0.75, 0.03 + 0.02 * up('lucky') + 0.03 * sk('h2') + pf.lucky + hf.luck);
   st.critMult = (5 + sk('h3') + pf.nose) * Math.pow(1.05, sk('L6'));
   const rawTrip = 5 * Math.pow(0.9, up('boots')) * Math.pow(0.85, up('conveyor')) * Math.pow(0.94, sk('c2')) * Math.pow(0.97, sk('L8')) * (1 - pf.swift);
   st.trip = Math.max(TRIP_MIN, rawTrip);
@@ -111,15 +136,15 @@ export function recalc() {
   // past the fastest trip, extra speed becomes basket size: carrying per second keeps growing
   // exactly as if the trip had got faster, so Sturdy Boots, the Chute and Swift Feet can all be maxed
   st.tripBonus = TRIP_MIN / Math.min(TRIP_MIN, rawTrip);
-  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult * Math.pow(1.05, sk('L3')) * st.rush * st.tripBonus * (1 + basketBonus(s.map)) * (1 + hybridBonus('basket')) * (1 + pf.farmhand));
+  st.capacity = Math.floor(20 * Math.pow(1.3, up('basket')) * (1 + 0.2 * sk('c1')) * st.seedMult * Math.pow(1.05, sk('L3')) * st.rush * st.tripBonus * (1 + basketBonus(s.map)) * (1 + hybridBonus('basket')) * (1 + pf.farmhand) * (1 + hf.basket));
   st.dual = sk('c3') > 0;
   // most potatoes per second the basket and trips can carry to the storehouse
   st.hauler = up('hauler') > 0;
   st.boost = (s.boostUntil || 0) > Date.now() ? SHOP.boost.mult : 1;
   st.starter = ownsProduct(SHOP.starter.id) ? SHOP.starter.cashMult : 1;
   st.market = (s.marketUntil || 0) > Date.now() ? SHOP.coinBoosts[0].mult : 1;
-  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2')) * Math.pow(1.05, sk('L4')) * Math.pow(1.1, sk('M1')) * st.boost * st.starter * st.market * (1 + hybridBonus('value')) * (1 + pf.charm);
-  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * Math.pow(1.05, sk('L2')) * Math.pow(1.1, sk('M2')) * st.rush * st.weatherTools * st.merchant * (1 + hybridBonus('tools')) * st.frenzy * (1 + pf.guard) * st.teamPet;
+  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2')) * Math.pow(1.05, sk('L4')) * Math.pow(1.1, sk('M1')) * st.boost * st.starter * st.market * (1 + hybridBonus('value')) * (1 + pf.charm) * (1 + hf.value);
+  const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * Math.pow(1.05, sk('L2')) * Math.pow(1.1, sk('M2')) * st.rush * st.weatherTools * st.merchant * (1 + hybridBonus('tools')) * st.frenzy * (1 + pf.guard) * st.teamPet * (1 + hf.tools);
   st.toolRates = {};
   st.toolRate = 0;
   TOOLS.forEach((t, idx) => {
@@ -214,6 +239,7 @@ export function tap() {
   const sold = direct ? s.cash - cash0 : 0;
   s.taps++;
   dailyAdd('taps', 1);
+  if (hooks.heir) hooks.heir('hand', 1);
   if (crit) { s.crits++; dailyAdd('crit', 1); }
   // Hidden coin: one roll per dig, regardless of how many potatoes it turned up.
   let coin = 0, coinCash = 0;
@@ -258,7 +284,12 @@ export function tick(dt) {
     if (!G.haul.delivered && G.haul.t >= G.haul.dur / 2) { G.haul.delivered = true; deliver(); }
     if (G.haul.t >= G.haul.dur) G.haul = null;
   }
-  if (G.st.toolRate > 0 && (!G.haul || G.st.dual)) pick(G.st.toolRate * dt);
+  if (G.st.toolRate > 0 && (!G.haul || G.st.dual)) {
+    const got = pick(G.st.toolRate * dt);
+    if (hooks.fair && got > 0) hooks.fair('tool', got);
+    if (hooks.heir && got > 0) hooks.heir('tool', dt);
+  }
+  if (hooks.fair) hooks.fair('play', dt);
   if (G.st.hauler && !G.haul && isFull()) startHaul();
   if (s.co && s.co.active) s.co.playT = (s.co.playT || 0) + dt;   // time played on the Commune farm this week
   s.lastSeen = Date.now(); seenNow(s.lastSeen);
@@ -268,6 +299,8 @@ export function tick(dt) {
 // Prestige tier = number of Replants, up to 100. Each tier unlocks one reward.
 export const prestigeTier = () => Math.min(PRESTIGE_MAX, G.s.replants || 0);
 export function isUnlocked(slot, val) {
+  const fl = FAIR_LOOK_BY_KEY.get(lookKey(slot, val));   // a Harvest Fair look: only once earned
+  if (fl) return G.s.fair.own.includes(fl.id);
   const co = slot === 'outfit' && CO_OUTFITS.find((o) => o.id === val);
   if (co) return (G.s.coWins || 0) >= co.wins;
   const pr = prestigeFor(slot, val);
@@ -396,7 +429,8 @@ export function setMap(i) {
 
 // ---------- Golden Rush ----------
 G.rushUntil = 0;
-export function startRush(now = Date.now()) { G.rushUntil = now + GOLDEN.rush * 1000; G.rushExtended = false; G.s.rushes = (G.s.rushes || 0) + 1; recalc(); emit('rush'); }
+// (free: a Rush given as a reward, which isn't a golden potato caught)
+export function startRush(now = Date.now(), free = false) { G.rushUntil = now + GOLDEN.rush * 1000; G.rushExtended = false; G.s.rushes = (G.s.rushes || 0) + 1; if (!free && hooks.fair) hooks.fair('golden', 1); recalc(); emit('rush'); }
 // ad reward: one extra minute, once per rush
 export function extendRush(now = Date.now()) {
   if (G.rushUntil <= now || G.rushExtended) return false;
@@ -487,18 +521,25 @@ export const petShownName = (val) => peekPet(val).name || (petInfo(val) || {}).n
 // Vole Patrol: XP for the worn pet from the first MINI.perDay games of each day
 export const petGamesLeft = () => (G.s.petGames.day === today() ? Math.max(0, MINI.perDay - G.s.petGames.n) : MINI.perDay);
 export const xpForResult = (res) => Math.round(MINI.xp * (res === 'fail' ? MINI.fail : res === 'great' ? MINI.great : res === 'perfect' ? MINI.perfect : 1));
-export function awardPetXp(res, score = 0) {
-  G.s.petBest = Math.max(G.s.petBest || 0, Math.floor(score));
-  const val = wornPet();
-  if (!val || petGamesLeft() < 1) return { xp: 0, levels: 0, val };
-  if (G.s.petGames.day !== today()) G.s.petGames = { day: today(), n: 0 };
-  G.s.petGames.n++;
-  const p = petRecord(val), xp = xpForResult(res);
+// XP for a pet (levels it up as needed). Returns how many levels it gained.
+export function addPetXp(val, xp) {
+  const p = petRecord(val);
   let levels = 0;
   p.xp += xp;
   while (p.xp >= petXpFor(p.lvl) && p.lvl < 999) { p.xp -= petXpFor(p.lvl); p.lvl++; levels++; }
   recalc();
-  return { xp, levels, val, lvl: p.lvl };
+  return levels;
+}
+export function awardPetXp(res, score = 0) {
+  G.s.petBest = Math.max(G.s.petBest || 0, Math.floor(score));
+  if (hooks.fair) hooks.fair('mini', 1);   // any finished game counts for the Fair's weekly tasks
+  const val = wornPet();
+  if (!val || petGamesLeft() < 1) return { xp: 0, levels: 0, val };
+  if (G.s.petGames.day !== today()) G.s.petGames = { day: today(), n: 0 };
+  G.s.petGames.n++;
+  const xp = xpForResult(res), levels = addPetXp(val, xp);
+  if (hooks.fair) hooks.fair('minipts', 1);   // ...and the 5 a day that give XP also give Ribbons
+  return { xp, levels, val, lvl: petRecord(val).lvl };
 }
 // The name other players see. A typed name goes through the filter; until the player picks one it's made
 // from word lists (commune.js publicName).
@@ -532,6 +573,8 @@ export function suggestedUpgrade() {
 // lifetime potatoes are kept; cash, upgrades, tools, tune-ups and farms are not.
 export const seedsFor = (runTotal) => Math.floor(Math.sqrt(Math.max(0, runTotal) / 1e12));
 export const replantReady = () => !onCoFarm() && G.s.unlockedMax >= REPLANT_AT && seedsFor(G.s.runTotal) >= 1;
+// Guided first Replant: a player who has never Replanted, on a farm far enough along, for whom a Replant now clearly pays off
+export const guideDue = () => G.s.guide.step === 0 && !(G.s.replants > 0) && replantReady() && G.s.unlockedMax >= GUIDE.fromMap && seedsFor(G.s.runTotal) * replantMult() >= GUIDE.minSeeds;
 export const replantMult = (now = Date.now()) => (eventNow(now) && eventNow(now).id === 'seeds' ? 2 : 1);
 export function replant() {
   if (!replantReady()) return 0;
@@ -616,6 +659,7 @@ export function claimCal() {
   if (g.cash) { out.cashAmt = incomePerSec() * 60 * g.cash; s.cash += out.cashAmt; }
   if (g.boost) addBoost(Date.now(), g.boost);
   s.cal = { day: today(), n: ((s.cal && s.cal.n) || 0) + 1 };
+  if (hooks.fair) hooks.fair('gift', 1);
   return out;
 }
 
@@ -726,6 +770,7 @@ export function ensureDaily() {
 }
 export function dailyAdd(id, n) {
   for (const t of G.s.daily.tasks) if (t.id === id && t.prog < t.target) t.prog = Math.min(t.target, t.prog + n);
+  if (hooks.fair) hooks.fair(id, n);   // the Fair's weekly tasks count the same things
 }
 export const dailyReward = (t) =>
   Math.min(DAILY_MAX_COINS, Math.ceil(t.base * (1 + 0.2 * lvl(G.s.skills, 'f4'))) + Math.min(G.s.daily.streak, 7));
@@ -737,6 +782,7 @@ export function claimDaily(i) {
   const r = dailyReward(t);
   G.s.coins += r;
   fillJar(r);
+  if (hooks.fair) hooks.fair('daily', 1);
   return r;
 }
 
@@ -919,6 +965,13 @@ function validate() {
   s.name = s.name.slice(0, 16);
   if (s.name !== base.name && !checkName(s.name).ok) s.name = base.name;   // names from before the filter are checked too
   validatePets();
+  s.fair = cleanFair(s.fair);
+  s.heir = cleanHeir(s.heir, HEIRLOOMS.map((h) => h.id));
+  s.fairIntro = !!s.fairIntro;
+  const fs = s.fairSummary;
+  s.fairSummary = fs && typeof fs === 'object' && Number.isFinite(+fs.season) ? { season: Math.floor(+fs.season), free: Math.max(0, Math.floor(num(fs.free))), paid: Math.max(0, Math.floor(num(fs.paid))), coins: Math.max(0, Math.floor(num(fs.coins))), looks: Array.isArray(fs.looks) ? fs.looks.filter((x) => typeof x === 'string').slice(0, 10) : [] } : null;
+  const gd = s.guide && typeof s.guide === 'object' ? s.guide : {};
+  s.guide = { step: [0, 1, 2, 3, 9].includes(gd.step) ? gd.step : 0, until: Math.max(0, num(gd.until)) };
   const st = s.settings;
   for (const k of ['master', 'music', 'sfx']) st[k] = Math.min(1, Math.max(0, num(st[k], base.settings[k])));
   st.muted = !!st.muted;
@@ -1020,13 +1073,13 @@ export function load() {
 // Kept apart from the game save so "Reset all progress" keeps bought cosmetics and never lets a
 // coin purchase be credited twice. Holds no personal data: product ids and Google order ids only.
 export const IAP_KEY = 'spudillion_iap_v1';
-G.iap = { owned: [], credited: [], firstUsed: [], ads: { day: '', count: 0 } };
+G.iap = { owned: [], credited: [], firstUsed: [], passes: [], ads: { day: '', count: 0 } };
 export function loadIap() {
   let p = null;
   try { p = JSON.parse(localStorage.getItem(IAP_KEY) || 'null'); } catch (e) { p = null; }
   const arr = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(-500) : []);
   G.iap = {
-    owned: arr(p && p.owned), credited: arr(p && p.credited), firstUsed: arr(p && p.firstUsed),
+    owned: arr(p && p.owned), credited: arr(p && p.credited), firstUsed: arr(p && p.firstUsed), passes: arr(p && p.passes).filter((x) => /^\d+:.+/.test(x)),
     ads: p && p.ads && typeof p.ads.day === 'string' ? { day: p.ads.day, count: Math.max(0, Math.floor(num(p.ads.count))) } : { day: '', count: 0 },
     synced: !!(p && p.synced),
   };
@@ -1070,6 +1123,18 @@ export function creditCoinPurchase(productId, transactionId) {
   saveIap(); save();
   return pack.coins;
 }
+// Fair Pass bought (or found again in the store's history): it applies to one season, and is credited once per Google order.
+// passes holds 'season:order id', so a restore or a cloud merge can never give a season's pass twice or to another season.
+const passList = () => (G.iap.passes = Array.isArray(G.iap.passes) ? G.iap.passes : []);   // (older ledgers and the tests' own have none)
+export const passOwned = (season) => passList().some((x) => x.startsWith(`${season}:`));
+export function creditPass(season, orderId) {
+  if (!orderId || !(season >= 1) || G.iap.credited.includes(orderId) || passList().some((x) => x.endsWith(`:${orderId}`))) return false;
+  G.iap.credited.push(orderId);
+  if (G.iap.credited.length > 500) G.iap.credited.splice(0, G.iap.credited.length - 500);
+  if (!passOwned(season)) passList().push(`${season}:${orderId}`);   // a second pass for the same season is an extra order: nothing more to give
+  saveIap();
+  return true;
+}
 // The 10%-off first purchase is offered once per pack.
 export const firstDiscountAvailable = (packId) => !G.iap.firstUsed.includes(packId);
 export function markFirstUsed(packId) { if (!G.iap.firstUsed.includes(packId)) { G.iap.firstUsed.push(packId); saveIap(); } }
@@ -1111,7 +1176,7 @@ function migrate(p) {
 // settings, achievements already claimed and Replant tier rewards. Shop purchases live in their own
 // ledger, so bought outfits, items and themes stay too. Looks unlocked by picking potatoes go back
 // to locked (sanitizeLook takes off anything no longer unlocked).
-export const RESET_KEEPS = ['petsKept', 'pets', 'petGames', 'petBest', 'reported', 'co', 'hybrid', 'coWins', 'coPicks', 'maxNow', 'daily', 'cal', 'tapCoins', 'name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip'];
+export const RESET_KEEPS = ['petsKept', 'pets', 'petGames', 'petBest', 'reported', 'co', 'hybrid', 'coWins', 'coPicks', 'maxNow', 'daily', 'cal', 'tapCoins', 'name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip', 'fair', 'fairSummary', 'fairIntro', 'guide'];
 export function resetSave() {
   if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;

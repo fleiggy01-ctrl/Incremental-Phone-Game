@@ -6,9 +6,9 @@
 // group is the same every time the game opens. Everything they do is worked out from the clock.
 // Stage 2 (launch): `service` below is swapped for Firebase (see FIREBASE.md). The calls stay the same:
 // join, members, send, vote, leave, deleteAccount. Only made-up member code lives in this file.
-import { CO, CO_BOOSTS, CO_PROFILES, CO_CURVE, HYBRID, HYBRID_MAX, CO_OUTFITS, CO_ADJ, CO_NAMES, CO_GROUP, weekOf, weekStart, farmEnd, LOOK_OPTS, EXTRA_PETS, TOOLS, UPGRADES, mapDef, petInfo, PET_RARITY } from './data.js?v=79';
-import { G, recalc, newState, CO_FIELDS, onCoFarm, mainFarms, freshCoFarm, applyOffline, incomePerSec, customName, wornPet } from './state.js?v=79';
-import { rng, hashStr, aestDay } from './util.js?v=79';
+import { CO, CO_BOOSTS, CO_PROFILES, CO_CURVE, HYBRID, HYBRID_MAX, CO_OUTFITS, CO_ADJ, CO_NAMES, CO_GROUP, weekOf, weekStart, farmEnd, LOOK_BASE, EXTRA_PETS, TOOLS, UPGRADES, mapDef, petInfo, PET_RARITY } from './data.js?v=81';
+import { G, recalc, newState, CO_FIELDS, onCoFarm, mainFarms, freshCoFarm, applyOffline, incomePerSec, customName, wornPet } from './state.js?v=81';
+import { rng, hashStr, aestDay } from './util.js?v=81';
 
 const DAY = 86400e3;
 const dayStart = (d) => Date.UTC(2026, 0, 1) + d * DAY - 10 * 3600e3;   // AEST midnight of day d (util.js aestDay)
@@ -46,7 +46,7 @@ function updatePetBonus(now) {
 
 // ---------- made-up members (Stage 1) ----------
 function makeLook(r) {
-  const o = LOOK_OPTS, idx = (list) => Math.floor(r() * list.length), pk = (list) => list[idx(list)];
+  const o = LOOK_BASE, idx = (list) => Math.floor(r() * list.length), pk = (list) => list[idx(list)];
   const shopOutfits = o.outfit.filter((x) => x !== 'none' && !CO_OUTFITS.some((c) => c.id === x));
   return { body: pk(o.body), skin: idx(o.skin), hair: pk(o.hair), hairColor: idx(o.hairColor), hat: pk(o.hat.slice(0, 13)), hatColor: idx(o.hatColor), shirt: idx(o.shirt), pattern: pk(o.pattern),
     overalls: idx(o.overalls), length: pk(o.length), extra: r() < 0.5 ? 'none' : pk(o.extra), outfit: r() < 0.12 ? pk(shopOutfits) : 'none', theme: r() < 0.6 ? 'none' : pk(o.theme),

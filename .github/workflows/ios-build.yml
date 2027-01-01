@@ -1,0 +1,51 @@
+# OPTIONAL iOS CI check: builds an UNSIGNED app for the iOS Simulator on a GitHub macOS runner.
+# It proves the iOS project compiles (Swift Package Manager fetches the plugins); it makes no .ipa and
+# needs no Apple account or secrets. It can't upload to the App Store (that needs signing, see IOS.md).
+#
+# Manual only ("Actions > iOS build (unsigned) > Run workflow"). It has NOT been run yet (it was written
+# on Linux), so it is kept off push/pull_request so a first failure can't turn the Android checks red.
+# Once a manual run passes, add the two triggers from the commented block below.
+name: iOS build (unsigned)
+
+on:
+  workflow_dispatch:
+  # push:
+  #   branches: [main]
+  # pull_request:
+  #   paths: ['ios/**', 'js/**', 'package.json', 'capacitor.config.json', '.github/workflows/ios-build.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Game tests
+        run: node test/sim.mjs 30
+      - name: Copy web game into the iOS app
+        run: node tools/build-www.mjs && npx cap sync ios
+      - name: Build for the iOS Simulator (no signing)
+        working-directory: ios/App
+        run: |
+          xcodebuild \
+            -project App.xcodeproj \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spudillion-ios-simulator-app
+          path: ios/App/build/Build/Products/Debug-iphonesimulator/App.app

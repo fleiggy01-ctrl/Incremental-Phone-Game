@@ -1,12 +1,10 @@
 // Copies the web game into www/, the folder Capacitor packages into the Android app.
 // The app runs these files from the device, so it works fully offline.
-//   Usage: node tools/build-www.mjs
-import { cpSync, rmSync, mkdirSync, readFileSync } from 'node:fs';
-// Release guard: the RevenueCat Test Store key (test_...) must not ship. RELEASE=1 makes it fatal.
-if (/REVENUECAT_API_KEY\s*=\s*'test_/.test(readFileSync(new URL('../js/shop.js', import.meta.url), 'utf8'))) {
-  console.warn('\n!!! WARNING: js/shop.js still has the RevenueCat TEST key (test_...). Purchases are not real. Put the goog_ key in before releasing. !!!\n');
-  if (process.env.RELEASE === '1') { console.error('RELEASE=1: refusing to build with a test_ RevenueCat key.'); process.exit(1); }
-}
+//   Usage: node tools/build-www.mjs        (RELEASE=1 for a release build, PLATFORM=ios for the iOS checks)
+import { cpSync, rmSync, mkdirSync } from 'node:fs';
+// Release guard (see tools/release-guard.mjs): RELEASE=1 refuses to build with test keys; PLATFORM=ios checks the iOS keys.
+import { releaseGuard } from './release-guard.mjs';
+releaseGuard();
 const root = new URL('../', import.meta.url);
 const out = new URL('www/', root);
 rmSync(out, { recursive: true, force: true });

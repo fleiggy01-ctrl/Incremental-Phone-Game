@@ -8,6 +8,10 @@
     "captureInput": false,
     "webContentsDebuggingEnabled": false
   },
+  "ios": {
+    "backgroundColor": "#2d2014",
+    "allowsLinkPreview": false
+  },
   "plugins": {
     "SystemBars": {
       "insetsHandling": "native",

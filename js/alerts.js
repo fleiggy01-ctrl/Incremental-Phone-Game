@@ -1,10 +1,11 @@
 // Red "!" alerts on tabs whose selection changed since the player last looked.
 // Each tab has a fingerprint of what it currently offers; the tab alerts while that fingerprint
 // differs from the one saved when the player last had the tab open (G.s.seen).
-import { LOOK_OPTS, PRESTIGE_SLOTS, SHOP, DATED_THEMES, productAvailable, dailyTheme, dailyItems } from './data.js?v=79';
-import { G, isUnlocked, achState, calReady, ownsProduct, today, homeUnlocked } from './state.js?v=79';
-import { houseTier } from './sprites.js?v=79';
-import { shopNow } from './shop.js?v=79';
+import { LOOK_OPTS, PRESTIGE_SLOTS, SHOP, DATED_THEMES, productAvailable, dailyTheme, dailyItems } from './data.js?v=81';
+import { G, isUnlocked, achState, calReady, ownsProduct, today, homeUnlocked } from './state.js?v=81';
+import { houseTier } from './sprites.js?v=81';
+import { shopNow } from './shop.js?v=81';
+import { fairSig } from './fair.js?v=81';
 
 // Me tab groups: which look slots each sub-tab holds.
 export const ME_GROUPS = {
@@ -46,10 +47,10 @@ export function signature(key) {
   const [area, tab] = key.split(':');
   if (area === 'me') return tab === 'house' ? `h${houseTier(homeUnlocked())}` : meSig(tab); // House: a new farmhouse upgrade
   if (area === 'shop') return shopSig(tab, shopNow());
-  if (area === 'daily') return tab === 'ach' ? achSig() : tab === 'gift' ? (calReady() ? 'gift' + today() : 'done') : dailySig();
+  if (area === 'daily') return tab === 'ach' ? achSig() : tab === 'fair' ? hash(fairSig()) : tab === 'gift' ? (calReady() ? 'gift' + today() : 'done') : dailySig();
   return '';
 }
-export const ALL_KEYS = [...Object.keys(ME_GROUPS).map((g) => `me:${g}`), 'me:house', ...SHOP_TABS.map((t) => `shop:${t}`), 'daily:today', 'daily:ach', 'daily:gift'];
+export const ALL_KEYS = [...Object.keys(ME_GROUPS).map((g) => `me:${g}`), 'me:house', ...SHOP_TABS.map((t) => `shop:${t}`), 'daily:today', 'daily:ach', 'daily:fair', 'daily:gift'];
 // achievements: which ones are ready to claim
 const achSig = () => hash(achState().filter((r) => r.done && !r.claimed).map((r) => r.a.id).join(','));
 

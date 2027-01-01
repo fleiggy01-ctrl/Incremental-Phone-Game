@@ -17,6 +17,7 @@ Product titles in the Play Console should say **Skill Coins** (e.g. "120 Skill C
 | `coins_4500` | Consumable | A$79.99 | 4500 Skill Coins (+40% per dollar) |
 | `coins_*_first` | Consumable | 10% off | First purchase of each pack |
 | `spud_jar` | Consumable | A$2.99 | Opens the Spud Jar: the Skill Coins it has collected (60 to open; 300 max, +50 and +10% bonus per opening) |
+| `fair_pass` | Consumable | A$4.99 | Fair Pass: the pass row of the Harvest Fair for the current 4-week season (see "Harvest Fair and the Fair Pass") |
 | `starter_pack` | Non-consumable | A$4.99 | Cash per potato x2 forever + Golden straw hat; shown from farm 2 |
 | `season_christmas` | Non-consumable | A$8.99 | Snowy farm theme + Santa suit + legendary Pegasus |
 | `season_easter` | Non-consumable | A$8.99 | Easter egg farm theme + bunny suit + legendary Unicorn |
@@ -76,7 +77,7 @@ price for every other country, then puts it on sale. Running it again updates th
 4. **Store the key in GitHub, not anywhere else:** this repository > *Settings > Secrets and variables > Actions >
    New repository secret*, name `PLAY_SERVICE_ACCOUNT_JSON`, paste the whole key file.
 5. **Create the products:** *Actions > Play products > Run workflow*. Run it once with *apply* off to see the list,
-   then again with *apply* on (empty product box = all 88). On a computer: `node tools/play-products.mjs --apply`
+   then again with *apply* on (empty product box = all 89). On a computer: `node tools/play-products.mjs --apply`
    with the key in `PLAY_SERVICE_ACCOUNT_FILE`. Keep every product active all year; the game decides what shows.
 6. **Setup → License testing**: add your Google account so test purchases are free.
 
@@ -133,7 +134,19 @@ Every day at 00:00 AEST (UTC+10, all year) the shop swaps in one farm theme (A$4
 - **Holiday themes** skip the rotation and go on sale from 14 days before their real date until the end of the day after it (AEST): `dtheme_lunar` for Lunar New Year (dates listed to 2050 in `js/data.js`; extend the table after that) and `dtheme_solstice` for the Australian winter solstice (21 June). They show with the seasonal packs.
 - The game uses RevenueCat's server time (`customerInfo.requestDate`) for the rotation once the shop is online, and checks the offer again right before payment, so changing the phone's clock doesn't unlock other days' items.
 - Every theme and cosmetic is made for all ages: friendly animals, nothing scary or violent, and no brand names (Shark Splash, Dino Days, Lunar New Year, Sweet Treats).
-- **Setup:** all 88 products (coin packs, seasonal packs, themes, outfits, items, the daily shop and Pro Farmer) are created by the *Play products* GitHub Action (section 1). Keep every product active all year; the game decides what shows. Create one RevenueCat entitlement per non-consumable (cosmetics, Starter Pack, Pro Farmer) with the same ID (75); `node tools/products.mjs` lists them.
+- **Setup:** all 89 products (coin packs, seasonal packs, themes, outfits, items, the daily shop and Pro Farmer) are created by the *Play products* GitHub Action (section 1). Keep every product active all year; the game decides what shows. Create one RevenueCat entitlement per non-consumable (cosmetics, Starter Pack, Pro Farmer) with the same ID (75); `node tools/products.mjs` lists them.
+
+## Harvest Fair and the Fair Pass (6 Jan 2027)
+
+A free weekly event and season track, with one optional purchase. Everything numeric is in `js/data.js` (`FAIR`, `FAIR_THEMES`, `FAIR_FREE`, `FAIR_PAID_COINS`); the rules are in `js/fair.js`.
+
+- **Seasons:** 4 weeks, Monday 00:00 AEST, numbered from the week number (no server). Season 1 is Monday 4 Jan to Sunday 31 Jan 2027; before that the Fair shows "opens on Monday 4 January" and the pass can't be bought. 13 season sets make a year of 52 weeks (set = season mod 13), so season 14 (3 Jan 2028) brings the first set back.
+- **Ribbons** (140 per tier, 30 tiers): a claimed daily challenge 12, the daily gift 30, a Vole Patrol game that gave XP (5 a day) 6, each weekly task 150-250, and 2 a minute of play up to 100 a day. Rewarded ads give none. Tuned with the playtest profiles (casual about tier 21, regular tier 30 in 3 weeks, hardcore in 2, an idler tier 8 by day 21).
+- **Free row:** every tier has something (Skill Coins 50 in all, minutes of earnings, cash x2 hours, a Golden Rush, a Market Rush and a Time Warp for later, pet XP that does not use the 5 games a day) and two looks at tiers 15 and 30.
+- **`fair_pass` (consumable, A$4.99):** extra 5 Skill Coins on every tier (150 in all, 3 times the free row's coins) and three looks only the pass has (hat tier 10, scarf tier 20, farm theme tier 30). Buying it mid-season unlocks every paid tier already reached. It is credited once per Google order id into `iap.passes` as `season:order` (kept by Reset all progress and merged by union with the cloud save), so restores and a second phone can never give a season's pass twice. When the store history is read on a fresh install, a `fair_pass` order is credited to the season of its purchase date.
+- **End of a season:** anything reached and not claimed (free row, and the pass row if owned) is given the next time the game opens, with one summary popup. Looks are kept for good; earning one again when its season returns pays 10 Skill Coins instead.
+- **Coin value check:** the pass pays about A$4 of coin packs in Skill Coins (the A$1.49 pack is 55 coins) plus 3 looks, so it is worth the price without being needed. Raise `FAIR_PAID_COINS` or lower it if this eats into coin pack sales.
+- **Setup:** create `fair_pass` as a consumable in Play (the *Play products* Action does it) and in RevenueCat import it like a coin pack (no entitlement).
 
 ## Rewarded ads (all optional, all share the 10-a-day cap)
 
@@ -146,7 +159,7 @@ Every day at 00:00 AEST (UTC+10, all year) the shop swaps in one farm theme (A$4
 
 - Weekends (AEST Saturday and Sunday) alternate between **Double Seed Potatoes** (Replant gives x2) and the **Golden Potato Festival** (golden potatoes twice as often, on every farm).
 - 29 achievements pay one-time Skill Coins. They can be linked to Google Play Games achievements once Play Games Services is set up.
-- Reinstalls: the first time the store history is read on a fresh install, old coin pack and Spud Jar orders are recorded, not credited again.
+- Reinstalls: the first time the store history is read on a fresh install, old coin pack and Spud Jar orders are recorded, not credited again. Fair Pass orders are the exception: each is credited (once per order id) to the season it was bought in.
 
 
 ## Value of Skill Coins (reviewed against AdVenture Capitalist, Idle Miner Tycoon, Egg, Inc.)

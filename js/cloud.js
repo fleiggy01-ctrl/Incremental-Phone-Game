@@ -1,11 +1,13 @@
 // Cloud saves through Google Play Games (Android app only).
 // The save is kept in the player's own Play Games account; it never reaches the studio.
 // Everything here is a no-op in a browser or until Play Games is set up in the app.
-import { G, save, stopSaving, SAVE_KEY, IAP_KEY } from './state.js?v=79';
-import { isNative } from './native.js?v=79';
+import { G, save, stopSaving, SAVE_KEY, IAP_KEY } from './state.js?v=81';
+import { isNative, platform } from './native.js?v=81';
+import { mergeFair } from './fairsave.js?v=81';
 
 const C = typeof window !== 'undefined' ? window.Capacitor : null;
-const plugin = () => (isNative && C.Plugins && C.Plugins.PlayGamesSaves) || null;
+// Play Games is Android only: on iOS there is no cloud save (nothing offers it, nothing is called).
+const plugin = () => (isNative && platform() === 'android' && C.Plugins && C.Plugins.PlayGamesSaves) || null;
 
 const UPLOAD_EVERY_MS = 3 * 60 * 1000;
 const RESTORED_FLAG = 'spudillion_cloud_restored';
@@ -75,6 +77,7 @@ export function mergeIap(a, b) {
     owned: union(a && a.owned, b && b.owned),
     credited: union(a && a.credited, b && b.credited),
     firstUsed: union(a && a.firstUsed, b && b.firstUsed),
+    passes: union(a && a.passes, b && b.passes).filter((x) => /^\d+:.+/.test(x)),   // Fair Passes ('season:order id') from both sides
     ads,
     synced: !!((a && a.synced) || (b && b.synced)),   // the store history was already read on this phone
   };
@@ -97,10 +100,14 @@ export function decide(cloudSave, hadLocalSave) {
 // Writes the cloud save over this phone's save, then restarts the game on it.
 export function applyCloud(cloudSave) {
   const iap = mergeIap(G.iap, cloudSave.iap);
+  // the Harvest Fair is time-bound, like a purchase: the cloud's farm replaces this one, but the Fair keeps the
+  // higher Ribbons and every claim and earned look from both
+  const save = { ...cloudSave.save, fair: mergeFair(G.s.fair, cloudSave.save.fair) };
+  if (G.s.fairSummary && !save.fairSummary) save.fairSummary = G.s.fairSummary;
   stopSaving();
   try {
     localStorage.setItem(SAVE_KEY + '_bak', JSON.stringify(G.s));
-    localStorage.setItem(SAVE_KEY, JSON.stringify(cloudSave.save));
+    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
     localStorage.setItem(IAP_KEY, JSON.stringify(iap));
     sessionStorage.setItem(RESTORED_FLAG, '1');
   } catch (e) { /* storage blocked: nothing we can do */ }
@@ -145,6 +152,7 @@ async function checkCloud(hadLocalSave) {
   try { r = await p.load(); } catch (e) { cloud.error = 'Could not reach Google Play Games.'; changed(); return; }
   const cs = r && r.found ? parseCloud(r.data) : null;
   const what = decide(cs, hadLocalSave);
+  if (cs && what !== 'restore') G.s.fair = mergeFair(G.s.fair, cs.save.fair);   // keeping this phone's farm: still take the cloud's Fair claims and looks
   if (what === 'restore') { applyCloud(cs); return; }
   if (what === 'ask' && ask) {
     cloud.pending = true; changed();

@@ -18,7 +18,10 @@ After changing anything in `js/`, `css/` or `index.html`:
     node tools/bump.mjs     # new cache-busting build number, so phones never mix old and new files
     node tools/build.mjs    # rebuild dist/spudillion.html
 
-`node tools/make-icons.mjs` regenerates every icon (web, store and Android launcher) from one piece of pixel art.
+`node tools/make-icons.mjs` regenerates every icon (web, store, Android launcher and the iOS app icon) from one piece of pixel art.
+
+## iOS app (prepared, not published)
+The iOS project (`ios/`, Capacitor with Swift Package Manager) and the iOS-aware game code are ready, but nothing has been built on a Mac yet. **IOS.md** lists what is done, the Mac/Xcode steps, what the owner needs (Apple Developer account, App Store Connect products, RevenueCat and AdMob iOS keys) and the privacy policy edits needed before release. Scripts: `npm run ios:sync`, `npm run ios:release`.
 
 ## Android app (Google Play)
 The same game is packaged as an Android app with [Capacitor](https://capacitorjs.com) (`android/`). It runs from files on the device (the internet is only used by the shop and opt-in ads), and adds:

@@ -1,6 +1,7 @@
 // Pixel-art UI icons, drawn from text maps and given the same dark outline as the farmer.
 // Each map character is a palette colour; '.' is transparent.
-import { drawPlayer, drawIcon } from './sprites.js?v=79';
+import { drawPlayer, drawIcon } from './sprites.js?v=81';
+import { HEIR_BY_ID } from './data.js?v=81';
 
 const PAL = {
   w: '#ffffff', c: '#f6e0b0', D: '#c8a878', y: '#ffd84a', Y: '#c8962a', o: '#e8a040', g: '#6cc84a', G: '#2e8a2a',
@@ -39,6 +40,7 @@ const MAPS = {
   star: ['....y....', '....y....', '...yyy...', 'yyyyyyyyy', '.yyyyyyy.', '..yyyyy..', '.yyy.yyy.', '.yy...yy.'],
   check: ['.......g', '......gg', '.....gg.', 'g...gg..', 'gg.gg...', '.ggg....', '..g.....'],
   commune: ['..g.....g...', '.ggg...ggg..', '.pPpp.pPpp..', 'ppppppppppp.', 'pPpppppPppp.', 'ppppppppppp.', '.ppppppppp..'],
+  ribbon: ['..rrrr..', '.rrwwrr.', 'rrwyywrr', 'rrwyywrr', '.rrwwrr.', '..rrrr..', '.rr..rr.', 'rr....rr'],
   walk: ['....ff....', '....ff....', '...rrrr...', '..r.rr.r..', '....LL....', '...L..L...', '..L....L..'],
 };
 
@@ -59,7 +61,7 @@ function outline(c, w, h) {
 }
 
 // Every icon is centred on a square canvas so they line up in rows and buttons.
-function fromMap(rows) {
+function fromMap(rows, pal = PAL) {
   const h0 = rows.length, w0 = Math.max(...rows.map((r) => r.length));
   const size = Math.max(14, w0 + 2, h0 + 2);
   const cv = document.createElement('canvas');
@@ -67,15 +69,36 @@ function fromMap(rows) {
   const c = cv.getContext('2d');
   const ox = Math.floor((size - w0) / 2), oy = Math.floor((size - h0) / 2);
   rows.forEach((row, y) => [...row].forEach((ch, x) => {
-    if (ch !== '.' && PAL[ch]) { c.fillStyle = PAL[ch]; c.fillRect(ox + x, oy + y, 1, 1); }
+    if (ch !== '.' && pal[ch]) { c.fillStyle = pal[ch]; c.fillRect(ox + x, oy + y, 1, 1); }
   }));
   outline(c, size, size);
   return cv.toDataURL();
 }
 
+// Heirloom Potatoes: three potato shapes painted in each variety's colours, with its marks (eyes, speckles or stripes).
+// s skin, d shade, h light, m mark. 'heirx:<id>' is the same potato as a dark shape, for one not found yet.
+const HEIR_SHAPES = {
+  round: ['...ssss.....', '.shhssssss..', 'shhsssssssss', 'ssssssssssds', '.ssssssssdss', '..sssssssdd.', '...sssddd...', '....dddd....'],
+  long: ['..ssssssss....', '.shhsssssssss.', 'shhssssssssssd', 'sssssssssssssd', '.dsssssssssdd.', '..dddddddddd..'],
+  finger: ['..ssssssssss.', '.shhsssssssss.', '.sssssssssssd.', '..ddddddddddd.'],
+};
+const MARK = { eyes: (x, y) => (x * 3 + y * 5) % 11 === 0, speckle: (x, y) => (x * 7 + y * 3) % 9 === 0, stripe: (x, y) => (x + y) % 4 === 0, none: () => false };
+function heirloomMap(h) {
+  const mark = MARK[h.mark];
+  return HEIR_SHAPES[h.shape].map((row, y) => [...row].map((ch, x) => (ch === 's' && mark(x, y) ? 'm' : ch)).join(''));
+}
+function heirloomURL(id, found) {
+  const h = HEIR_BY_ID.get(id);
+  if (!h) return fromMap(MAPS.potato);
+  const pal = found ? { s: h.col[0], d: h.col[1], h: h.col[2], m: h.col[3] } : { s: '#4a3a30', d: '#3a2c24', h: '#5a4a40', m: '#4a3a30' };
+  return fromMap(heirloomMap(h), pal);
+}
+
 export function iconURL(name) {
   if (!cache.has(name)) {
-    if (MAPS[name]) cache.set(name, fromMap(MAPS[name]));
+    if (name.startsWith('heir:')) cache.set(name, heirloomURL(name.slice(5), true));
+    else if (name.startsWith('heirx:')) cache.set(name, heirloomURL(name.slice(6), false));
+    else if (MAPS[name]) cache.set(name, fromMap(MAPS[name]));
     else {
       // item icons from the game sprites (they already carry their own dark pixels)
       const cv = document.createElement('canvas');

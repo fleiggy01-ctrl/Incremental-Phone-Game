@@ -1,26 +1,37 @@
-// Shop: in-app purchases through RevenueCat (Google Play Billing underneath) and opt-in rewarded ads
-// through AdMob. Both only exist in the Android app; in a browser the shop shows but nothing is for sale.
+// Shop: in-app purchases through RevenueCat (Google Play Billing or the App Store underneath) and opt-in rewarded ads
+// through AdMob. Both only exist in the phone apps (Android, iOS); in a browser the shop shows but nothing is for sale.
 //
 // Privacy choices (keep these when changing this file):
 // - RevenueCat: anonymous App User ID only (never logIn), no customer attributes, device identifier
 //   collection MANUAL_ONLY, diagnostics off, ad tracking off.
 // - AdMob: non-personalised ads only (npa), Google's consent form where the law requires it, and an
 //   ad only ever plays after the player taps "Watch an ad".
-import { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId, productAvailable, isDaily, seasonWindow } from './data.js?v=79';
+import { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId, productAvailable, isDaily, seasonWindow, FAIR, fairSeason, fairOpen } from './data.js?v=81';
 import {
   G, grantProducts, ownsProduct, isUnlocked, creditCoinPurchase, firstDiscountAvailable, markFirstUsed,
-  adsLeftToday, creditAdReward, useAd, creditJar, syncLedger, jarReady, addBoost, extendRush, creditOfflineDouble, creditSkip,
-} from './state.js?v=79';
-import { isNative } from './native.js?v=79';
+  adsLeftToday, creditAdReward, useAd, creditJar, syncLedger, jarReady, addBoost, extendRush, creditOfflineDouble, creditSkip, creditPass, passOwned,
+} from './state.js?v=81';
+import { isNative, platform } from './native.js?v=81';
 
 // RevenueCat public SDK key. "test_" keys use RevenueCat's Test Store (no real money).
 // Before release, replace with the Google Play key from RevenueCat (starts with "goog_").
 export const REVENUECAT_API_KEY = 'test_xsybQFMuTTTwDRuEHuKMRHgpoPN';
+// iOS: the App Store key from RevenueCat (starts with "appl_"). TODO(owner): replace the placeholder, see IOS.md.
+// While it is a placeholder the iOS shop stays off (nothing is sold). A test_ key also works for testing.
+// tools/build-www.mjs refuses an iOS release build (RELEASE=1 PLATFORM=ios) until this is a real appl_ key.
+export const REVENUECAT_IOS_API_KEY = 'appl_REPLACE_WITH_REVENUECAT_IOS_KEY';
 // AdMob rewarded ad unit "Spudillion Rewarded Coins" (App ID is in android/app/src/main/AndroidManifest.xml).
 // Real ads: never tap ads on your own phone unless it is added under AdMob Settings > Test devices.
 // To go back to Google's test ads, set ADS_TESTING = true.
 export const ADMOB_REWARDED_UNIT = 'ca-app-pub-3604225147039574/7081712693';
+// iOS rewarded unit (AdMob > Apps > Spudillion iOS). TODO(owner): replace the placeholder, see IOS.md.
+// The iOS AdMob app id is GADApplicationIdentifier in ios/App/App/Info.plist. Ads stay off on iOS until both are real.
+export const ADMOB_IOS_REWARDED_UNIT = 'ca-app-pub-3604225147039574/REPLACE_WITH_IOS_UNIT';
 export const ADS_TESTING = false;
+
+const placeholder = (s) => /REPLACE/.test(s);
+const revenueCatKey = () => (platform() === 'ios' ? REVENUECAT_IOS_API_KEY : REVENUECAT_API_KEY);
+const rewardedUnit = () => (platform() === 'ios' ? ADMOB_IOS_REWARDED_UNIT : ADMOB_REWARDED_UNIT);
 
 const P = () => (isNative && window.Capacitor && window.Capacitor.Plugins) || {};
 const listeners = new Set();
@@ -56,12 +67,12 @@ const errCode = (e) => String((e && (e.code ?? (e.data && e.data.code))) ?? '');
 export function purchaseErrorMessage(e) {
   switch (errCode(e)) {
     case ERR.CANCELLED: return null; // the player backed out: say nothing
-    case ERR.PENDING: return 'Payment pending. Your purchase arrives as soon as Google Play confirms it.';
+    case ERR.PENDING: return platform() === 'ios' ? 'Payment pending. Your purchase arrives as soon as the App Store confirms it.' : 'Payment pending. Your purchase arrives as soon as Google Play confirms it.';
     case ERR.NETWORK: return 'No connection. Check your internet and try again.';
     case ERR.NOT_ALLOWED: return 'Purchases are turned off on this device or account.';
     case ERR.UNAVAILABLE: return 'That item is not available right now.';
     case ERR.ALREADY_OWNED: return 'You already own this. Tap Restore purchases to bring it back.';
-    case ERR.STORE_PROBLEM: return 'Google Play had a problem. Please try again in a moment.';
+    case ERR.STORE_PROBLEM: return platform() === 'ios' ? 'The App Store had a problem. Please try again in a moment.' : 'Google Play had a problem. Please try again in a moment.';
     case ERR.CONFIG: return 'The Shop is not set up yet.';
     default: return 'Something went wrong. You have not been charged.';
   }
@@ -82,7 +93,11 @@ function applyCustomerInfo(info) {
   const credited = [];
   for (const tx of txs) {
     const id = tx.productIdentifier;
-    if (COSMETIC_IDS.has(id)) owned.push(id);
+    if (id === FAIR.passId) {
+      // a Fair Pass belongs to the season it was bought in (its date), and is credited once per Google order
+      const at = Date.parse(tx.purchaseDate);
+      creditPass(fairSeason(Number.isFinite(at) ? at : shopNow()), tx.transactionIdentifier);
+    } else if (COSMETIC_IDS.has(id)) owned.push(id);
     else if (id === SHOP.jar.id) { const c = creditJar(tx.transactionIdentifier); if (c) credited.push(c); }
     else if (COIN_IDS.has(id)) {
       const coins = creditCoinPurchase(id, tx.transactionIdentifier);
@@ -99,10 +114,10 @@ function applyCustomerInfo(info) {
 // ---------- setup ----------
 export async function initShop() {
   const { Purchases } = P();
-  if (!Purchases) return;
+  if (!Purchases || placeholder(revenueCatKey())) return;   // iOS before the owner's appl_ key is in: the shop stays off
   try {
     await Purchases.configure({
-      apiKey: REVENUECAT_API_KEY,
+      apiKey: revenueCatKey(),
       appUserID: null,                              // anonymous: no account, no personal id
       diagnosticsEnabled: false,
       adTrackingEnabled: false,
@@ -128,7 +143,7 @@ export async function initShop() {
 let shopToast = () => {};
 export const setShopToast = (fn) => { shopToast = fn; };
 
-// Localized price from Google Play, or the list price as a fallback.
+// Localized price from the store (Google Play or the App Store), or the list price as a fallback.
 export const priceOf = (id, fallback) => (shop.products.get(id) && shop.products.get(id).priceString) || fallback;
 
 // ---------- buying ----------
@@ -137,6 +152,10 @@ export async function buy(productId) {
   const { Purchases } = P();
   if (!Purchases || !shop.available) return { ok: false, message: isNative ? 'The Shop is offline. Check your connection and reopen it.' : 'Purchases are available in the Android app.' };
   if (COSMETIC_IDS.has(productId) && ownsProduct(productId)) return { ok: true, owned: true };
+  if (productId === FAIR.passId) {
+    if (!fairOpen(shopNow())) return { ok: false, message: 'The Harvest Fair has not opened yet.' };
+    if (passOwned(fairSeason(shopNow()))) return { ok: true, owned: true };
+  }
   const cp = COSMETIC_PRODUCTS.find((p) => p.id === productId);
   if (cp && cp.grants.length === 1 && cp.grants[0].startsWith('pet:') && isUnlocked('pet', cp.grants[0].slice(4))) return { ok: true, owned: true };   // already owned another way (pack or earned)
   const product = shop.products.get(productId);
@@ -155,6 +174,10 @@ export async function buy(productId) {
     if (productId === SHOP.jar.id) {
       const txId = res.transaction && res.transaction.transactionIdentifier;
       if (txId) coins = creditJar(txId);
+    } else if (productId === FAIR.passId) {
+      // the season is the one the clock said when the player paid; the order id makes it safe to credit twice
+      const txId = res.transaction && res.transaction.transactionIdentifier;
+      if (txId) creditPass(fairSeason(shopNow()), txId);
     } else if (COIN_IDS.has(productId)) {
       // credit by Google's order id; if it is missing, the matching transaction in customerInfo credits it
       const txId = res.transaction && res.transaction.transactionIdentifier;
@@ -182,7 +205,7 @@ export function coinPackProduct(pack) {
 
 export async function restorePurchases() {
   const { Purchases } = P();
-  if (!Purchases || !shop.available) return { ok: false, message: 'Purchases are available in the Android app.' };
+  if (!Purchases || !shop.available) return { ok: false, message: platform() === 'ios' ? 'The Shop is offline. Check your connection and reopen it.' : 'Purchases are available in the Android app.' };
   if (shop.busy) return { ok: false, message: null };
   shop.busy = true; changed();
   try {
@@ -201,7 +224,7 @@ export async function restorePurchases() {
 // ---------- rewarded ads ----------
 export async function initAds() {
   const { AdMob } = P();
-  if (!AdMob) return;
+  if (!AdMob || placeholder(rewardedUnit())) return;   // iOS before the owner's AdMob ids are in: no ads
   try {
     await AdMob.initialize({ initializeForTesting: ADS_TESTING });
     // Ask for consent only where Google's consent rules apply (EEA, UK, Switzerland and similar).
@@ -218,7 +241,7 @@ async function loadAd() {
   const { AdMob } = P();
   if (!AdMob || shop.adReady) return;
   try {
-    await AdMob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_UNIT, isTesting: ADS_TESTING, npa: true, immersiveMode: !!G.s.settings.immersive });
+    await AdMob.prepareRewardVideoAd({ adId: rewardedUnit(), isTesting: ADS_TESTING, npa: true, immersiveMode: !!G.s.settings.immersive });
     shop.adReady = true;
   } catch (e) {
     shop.adReady = false;
@@ -234,7 +257,7 @@ async function rewardedAd(reward, notFinished = 'Watch the whole ad to get the r
     return { ok: true, ...reward() };
   }
   const { AdMob } = P();
-  if (!AdMob) return { ok: false, message: 'Ads are available in the Android app.' };
+  if (!AdMob || placeholder(rewardedUnit())) return { ok: false, message: platform() === 'ios' ? 'Ads are not available right now.' : 'Ads are available in the Android app.' };
   if (adsLeftToday() <= 0) return { ok: false, message: 'That is all the ads for today. Come back tomorrow!' };
   if (!shop.consentOk) return { ok: false, message: 'Ads are not available right now.' };
   if (!shop.adReady) { await loadAd(); if (!shop.adReady) return { ok: false, message: 'No ad is ready yet. Try again in a moment.' }; }
