@@ -1,21 +1,22 @@
 // The Pets menu (the paw button at the right of the farm bar drops it down over the farm, like the Commune menu)
-// and Vole Patrol, the pet mini game drawn over the potato field.
-// Rules live in state.js (levels, XP, pet skills, names) and petgame.js (the game itself).
-import { MINI, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable, FARM_PETS } from './data.js?v=81';
+// and the pet mini games (Vole Patrol, Sorting Shed, Tractor Dash) drawn over the potato field.
+// Rules live in state.js (levels, XP, pet skills, names) and petgame.js, shedgame.js and tractorgame.js (the games themselves);
+// minigames.js draws each game, and the runner below (HUD, countdown, results) is the same for all three.
+import { MINI, MINIS, MINI_IDS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable, FARM_PETS } from './data.js?v=82';
 import {
-  G, save, recalc, isUnlocked, ownsProduct, petRecord, petLevel, petPoints, wornPet, buyPetSkill, namePet, petShownName, petGamesLeft, xpForResult, awardPetXp, legendProgress,
-} from './state.js?v=81';
-import { newGame, step, tapAt, holeAt, timeLeft, RISE } from './petgame.js?v=81';
-import { drawPet, drawVole, drawHole } from './sprites.js?v=81';
-import { toast, choice, closeSheet, holdForMiniGame, openShop, updateMeIcon, petHooks, nameDialog, coHooks } from './ui.js?v=81';
-import { drawPixelText } from './pixelfont.js?v=81';
-import { teamPetBonus, inCommune } from './commune.js?v=81';
-import { priceOf, shopNow } from './shop.js?v=81';
-import { t } from './i18n.js?v=81';
-import { px } from './icons.js?v=81';
-import { sfx, unlockAudio } from './audio.js?v=81';
-import { buzz } from './native.js?v=81';
-import { fmt } from './util.js?v=81';
+  G, save, recalc, isUnlocked, ownsProduct, petRecord, petLevel, petPoints, wornPet, buyPetSkill, namePet, petShownName, petGamesLeft, xpForResult, awardPetXp, legendProgress, petBestOf,
+} from './state.js?v=82';
+import { SESSIONS, HOWTO, FIELD } from './minigames.js?v=82';
+import { drawPet } from './sprites.js?v=82';
+import { toast, choice, closeSheet, holdForMiniGame, openShop, updateMeIcon, petHooks, nameDialog, coHooks } from './ui.js?v=82';
+import { drawPixelText } from './pixelfont.js?v=82';
+import { teamPetBonus, inCommune } from './commune.js?v=82';
+import { priceOf, shopNow } from './shop.js?v=82';
+import { t } from './i18n.js?v=82';
+import { px } from './icons.js?v=82';
+import { sfx, unlockAudio } from './audio.js?v=82';
+import { buzz } from './native.js?v=82';
+import { fmt } from './util.js?v=82';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -71,15 +72,20 @@ function panelPets() {
       card.appendChild(el('div', 'note', 'No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and legendary pets are in the Shop.'));
     }
     root.appendChild(card);
-    // Vole Patrol
+    // the pet games
     const left = petGamesLeft();
-    const play = el('button', 'big wide', `${px('paw')} Play Vole Patrol`);
-    play.onclick = () => { if (!wornPet()) { toast('Wear a pet first: it helps you chase the voles and gets the XP.', 'paw'); return; } startMini(); };
-    root.appendChild(play);
+    root.appendChild(el('div', 'branch', `${px('paw')} Pet games`));
     root.appendChild(el('div', 'note', left > 0
-      ? `Voles are digging up your potatoes! Tap them on the head for ${MINI.secs} seconds. XP from ${left} more games today: ${xpForResult('done')} XP for finishing, half if the voles get away with ${MINI.lives} potatoes, ${xpForResult('great')} XP for ${fmt(MINI.greatScore)} points or more, and ${xpForResult('perfect')} XP for a perfect game (no voles get away).`
-      : `You have had today's ${MINI.perDay} games with XP. Play for fun, or come back tomorrow for more XP.`));
-    if (G.s.petBest) root.appendChild(el('div', 'note', `Your best score: ${fmt(G.s.petBest)}`));
+      ? `XP from ${left} more pet games today, shared by all three games: ${xpForResult('done')} XP for finishing, half if you run out of lives, ${xpForResult('great')} XP for a great score, and ${xpForResult('perfect')} XP for a perfect game (no lives lost).`
+      : `You have had today's ${MINI.perDay} games with XP, shared by all three games. Play for fun, or come back tomorrow for more XP.`));
+    for (const id of MINI_IDS) {
+      const m = MINIS[id], row = el('div', 'row minirow');
+      row.appendChild(el('div', 'info', `<b>${m.name}</b><small>${HOWTO[id]}</small><small>Best score: ${fmt(petBestOf(id))} · x1.5 XP at ${fmt(m.greatScore)}</small>`));
+      const play = el('button', 'buy', 'Play');
+      play.onclick = () => { if (!wornPet()) { toast('Wear a pet first: it helps you in the pet games and gets the XP.', 'paw'); return; } startMini(id); };
+      row.appendChild(play);
+      root.appendChild(row);
+    }
     if (val) {
       const info = petInfo(val), p = petRecord(val), pts = petPoints(val);
       root.appendChild(el('div', 'branch', `${px('star')} Pet skills: ${pts} point${pts === 1 ? '' : 's'} to spend`));
@@ -93,7 +99,7 @@ function panelPets() {
         b.classList.toggle('poor', pts < 1 && lv < PET_SKILL_MAX);
         b.onclick = () => {
           if (buyPetSkill(val, id)) { sfx.buy(); buzz('light'); save(); draw(); return; }
-          sfx.denied(); toast('No pet skill points yet. Play Vole Patrol to level your pet up.', 'paw');
+          sfx.denied(); toast('No pet skill points yet. Play the pet games to level your pet up.', 'paw');
         };
         row.appendChild(b);
         root.appendChild(row);
@@ -206,23 +212,21 @@ function renameDialog(val) {
   });
 }
 
-// ---------- Vole Patrol ----------
-let game = null, count = 0, floats = [], pet = null, hud = null;
+// ---------- the pet games (the part all three share) ----------
+let game = null, kind = '', count = 0, hud = null;   // game: the running session (see minigames.js)
 export const miniActive = () => !!game;
 // Android Back during the game presses Stop (first press asks, second stops with no XP)
 export function backMini() { if (!game) return false; $('miniquit').click(); return true; }
-const FIELD = { x: GRID.x, y: GRID.y, w: GRID.cols * GRID.tile, h: GRID.rows * GRID.tile };
 // Returns true when a game started. Popups stay held from here until the results are closed.
-export function startMini() {
-  if (game || !wornPet()) return false;
+export function startMini(id = 'voles') {
+  if (game || !wornPet() || !SESSIONS[id]) return false;
   if (G.visit) { toast('Go back to your own farm to play.', 'paw'); return false; }
   unlockAudio();
   holdForMiniGame(true);   // before anything closes, so no waiting popup slips in
   panelHold = false;   // the game's own hold takes over from the panel's
   closeSheet(); coHooks.close(); if (open) togglePets(false);
-  game = newGame();
-  count = 3.4; floats = [];
-  pet = { x: W / 2, y: FIELD.y + FIELD.h + 4, fx: 0, fy: 0, tx: 0, ty: 0, jump: 0, face: 1 };
+  game = SESSIONS[id](); kind = id;
+  count = 3.4;
   document.body.classList.add('minigame');
   hud = $('minihud');
   hud.hidden = false;
@@ -239,77 +243,54 @@ export function startMini() {
   sfx.open();
   return true;
 }
+const timeLeft = (g) => Math.max(0, MINI.secs - g.t);
 function updateHudText() {
   if (!hud || !game) return;
-  const set = (id, txt) => { const e = $(id); if (e._t !== txt) { e._t = txt; e.textContent = txt; } };
-  set('minitime', `${Math.ceil(timeLeft(game))}s`);
-  set('miniscore', `Score ${fmt(game.score)}`);
-  set('minilives', `${game.lives}`);
+  const g = game.g, set = (id, txt) => { const e = $(id); if (e._t !== txt) { e._t = txt; e.textContent = txt; } };
+  set('minitime', `${Math.ceil(timeLeft(g))}s`);
+  set('miniscore', `Score ${fmt(g.score)}`);
+  set('minilives', `${g.lives}`);
 }
 export function stepMini(dt) {
   if (!game) return;
-  for (const f of floats) { f.life -= dt; f.y -= 12 * dt; }
-  floats = floats.filter((f) => f.life > 0);
-  if (pet.jump > 0) { pet.jump = Math.max(0, pet.jump - dt / 0.24); const k = 1 - pet.jump; pet.x = pet.fx + (pet.tx - pet.fx) * k; pet.y = pet.fy + (pet.ty - pet.fy) * k; }
   if (count > 0) { count -= dt; if (Math.ceil(count) !== Math.ceil(count + dt) && count > 0.4) sfx.tab(); return; }
-  const out = step(game, dt);
-  for (const v of out.escaped) { const h = holeAt(v.hole); floats.push({ x: h.x, y: h.y - 12, text: '-1', col: '#ff6a5a', life: 0.9 }); sfx.full(); buzz('light'); }
+  game.step(dt);
   updateHudText();
-  if (game.over) endMini(false);
+  if (game.g.over) endMini(false);
 }
-export function tapMini(p) {
-  if (!game || count > 0) return;
-  const r = tapAt(game, p.x, p.y);
-  // the pet jumps to wherever the player tapped
-  pet.fx = pet.x; pet.fy = pet.y; pet.tx = Math.max(FIELD.x + 2, Math.min(FIELD.x + FIELD.w - 2, p.x)); pet.ty = Math.max(FIELD.y + 4, Math.min(FIELD.y + FIELD.h + 4, p.y + 6)); pet.jump = 1; pet.face = pet.tx >= pet.fx ? 1 : -1;
-  if (r.hit) {
-    const h = holeAt(r.hit.hole);
-    floats.push({ x: h.x, y: h.y - 14, text: `+${r.points}`, col: r.hit.gold ? '#ffd84a' : '#ffffff', life: 0.8 });
-    r.hit.gold ? sfx.crit() : sfx.dig();
-    buzz(r.hit.gold ? 'medium' : 'light');
-  } else sfx.denied();
-  updateHudText();
-}
+// pointer down, move and up on the field (game pixels). Tapping does nothing during the countdown.
+export function tapMini(p) { if (!game || count > 0) return; game.press(p); updateHudText(); }
+export function moveMini(p) { if (!game || count > 0) return; game.move(p); }
+// (p is null when the touch was cancelled)
+export function releaseMini(p) { if (!game) return; game.release(p); updateHudText(); }
 export function drawMini(c, time) {
   if (!game) return;
-  c.fillStyle = 'rgba(30,18,8,.55)';
-  c.fillRect(FIELD.x - 2, FIELD.y - 2, FIELD.w + 4, FIELD.h + 4);
-  for (const v of game.voles) {
-    const h = holeAt(v.hole);
-    let up;
-    if (v.hit) up = Math.max(0, 1 - Math.max(0, game.t - v.hitAt - 0.2) / RISE);
-    else if (v.gone) up = Math.max(0, 1 - (game.t - v.goneAt) / RISE);
-    else up = Math.min(1, (game.t - v.born) / RISE);
-    if (up <= 0) { drawHole(c, h.x, h.y); continue; }
-    drawVole(c, h.x, h.y, up, { gold: v.gold, dazed: v.hit, t: time });
-  }
-  const hop = pet.jump > 0 ? Math.sin(pet.jump * Math.PI) * 10 : 0;
-  drawPet(c, G.s.look.pet, pet.x, pet.y - hop, pet.jump > 0 ? 0 : time, pet.face);
-  for (const f of floats) { c.globalAlpha = Math.min(1, f.life * 2); drawPixelText(c, f.text, f.x, f.y, f.col); c.globalAlpha = 1; }
+  game.draw(c, time);
   if (count > 0) {
-    const n = Math.ceil(count - 0.4);
-    drawPixelText(c, n > 0 ? String(n) : t('GO!'), W / 2, FIELD.y + FIELD.h / 2, '#ffe07a');
-    if (count > 2.4) drawPixelText(c, t('TAP THE VOLES!'), W / 2, FIELD.y + FIELD.h / 2 - 20, '#ffffff');
+    const n = Math.ceil(count - 0.4), mid = FIELD.y + FIELD.h / 2;
+    drawPixelText(c, n > 0 ? String(n) : t('GO!'), W / 2, mid, '#ffe07a');
+    if (count > 0.4) game.hint.forEach((line, i) => drawPixelText(c, t(line), W / 2, mid - 20 - 10 * (game.hint.length - 1 - i), i ? '#ffffff' : '#ffe07a'));
   }
 }
 function endMini(quit) {
-  const g = game;
+  const s = game, id = kind;
   game = null;
   document.body.classList.remove('minigame');
   if (hud) hud.hidden = true;
-  if (quit || !g) { holdForMiniGame(false); return; }
+  if (quit || !s) { holdForMiniGame(false); return; }
+  const g = s.g, T = s.text, m = MINIS[id];
   const val = wornPet(), before = val ? petLevel(val) : 1;
-  const a = awardPetXp(g.result, g.score);
+  const a = awardPetXp(g.result, g.score, id);
   save();
   const name = val ? petShownName(val) : '', id0 = val;
-  const head = g.result === 'fail' ? `${px('potato')} The voles got away with ${MINI.lives} potatoes!` : g.result === 'perfect' ? `${px('star')} Perfect patrol!` : g.result === 'great' ? `${px('star')} Amazing patrol!` : `${px('check')} Voles chased off!`;
-  const lines = [`<p>Score <b>${fmt(g.score)}</b> · ${g.hits} voles bonked · best run ${g.best}</p>`];
-  if (a.xp > 0) lines.push(`${G.s.pets[id0] && G.s.pets[id0].name ? `<p class="who" data-noi18n>${escapeHtml(name)}</p>` : ''}<p>${g.result === 'fail' ? `+${a.xp} XP for your pet. Half XP: next time, bonk the voles before they run off.` : g.result === 'perfect' ? `+${a.xp} XP for your pet: x2 for a perfect game!` : g.result === 'great' ? `+${a.xp} XP for your pet: x1.5 for a great score!` : `+${a.xp} XP for your pet.`}</p>`);
+  const head = g.result === 'fail' ? `${px('potato')} ${T.fail.replace('{lives}', m.lives)}` : g.result === 'perfect' ? `${px('star')} ${T.perfect}` : g.result === 'great' ? `${px('star')} ${T.great}` : `${px('check')} ${T.done}`;
+  const lines = [`<p>${T.stats(g.score, fmt)}</p>`];
+  if (a.xp > 0) lines.push(`${G.s.pets[id0] && G.s.pets[id0].name ? `<p class="who" data-noi18n>${escapeHtml(name)}</p>` : ''}<p>${g.result === 'fail' ? `+${a.xp} XP for your pet. ${T.failXp}` : g.result === 'perfect' ? `+${a.xp} XP for your pet: x2 for a perfect game!` : g.result === 'great' ? `+${a.xp} XP for your pet: x1.5 for a great score!` : `+${a.xp} XP for your pet.`}</p>`);
   else lines.push(`<p class="note">No XP for this game: ${val ? `you have had today's ${MINI.perDay} games with XP.` : 'wear a pet to earn XP.'}</p>`);
   if (a.levels > 0) lines.push(`<p>${px('star')} Your pet reached level <b>${before + a.levels}</b>! +${a.levels} pet skill point${a.levels === 1 ? '' : 's'}.</p>`);
-  if (g.result === 'done' || g.result === 'fail') lines.push(`<p class="note">Score ${fmt(MINI.greatScore)} or more for x1.5 XP.</p>`);
-  if (g.result !== 'perfect') lines.push(`<p class="note">Let no voles get away for x2 XP.</p>`);
-  const btns = [{ text: 'Pet skills', hold: true, onClick: () => { panelHold = true; togglePets(true); } }, { text: 'Play again', hold: true, onClick: () => { if (!startMini()) holdForMiniGame(false); } }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
+  if (g.result === 'done' || g.result === 'fail') lines.push(`<p class="note">Score ${fmt(m.greatScore)} or more for x1.5 XP.</p>`);
+  if (g.result !== 'perfect') lines.push(`<p class="note">${T.tip}</p>`);
+  const btns = [{ text: 'Pet skills', hold: true, onClick: () => { panelHold = true; togglePets(true); } }, { text: 'Play again', hold: true, onClick: () => { if (!startMini(id)) holdForMiniGame(false); } }, { text: 'Done', alt: true, cancel: true, onClick: () => {} }];
   if (!(a.levels > 0)) btns.shift();
   if (g.result === 'great' || g.result === 'perfect') sfx.sparkle(); else sfx.coin();
   // the result comes first, then anything that waited during the game

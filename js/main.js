@@ -1,38 +1,38 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, petName } from './data.js?v=81';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, petName } from './data.js?v=82';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
   startRush, rushLeft, rushMult, goldenUnlocked, goldenTiming, boostLeft, extendRush, marketLeft,
   keepPets, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, today, onCoFarm, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, awayCap,
-} from './state.js?v=81';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } from './sprites.js?v=81';
-import { dayPhase, drawDayNight } from './daynight.js?v=81';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=81';
-import { startTitle, stopTitle } from './title.js?v=81';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=81';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=81';
-import { initAlerts } from './alerts.js?v=81';
-import { celebrate, countUp, setCoinLanding, trophy, soilPuff, stepDigFx, drawDigFx, shakeOffset } from './fx.js?v=81';
+} from './state.js?v=82';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } from './sprites.js?v=82';
+import { dayPhase, drawDayNight } from './daynight.js?v=82';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=82';
+import { startTitle, stopTitle } from './title.js?v=82';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=82';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=82';
+import { initAlerts } from './alerts.js?v=82';
+import { celebrate, countUp, setCoinLanding, trophy, soilPuff, stepDigFx, drawDigFx, shakeOffset } from './fx.js?v=82';
 setCoinLanding(() => sfx.land());
-import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js?v=81';
-import { gameNames } from './names.js?v=81';
-import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=81';
-import { px, hydrateIcons } from './icons.js?v=81';
-import { sfx, unlockAudio, suspendAudio, resumeAudio, setMusicMood, ambient, setRain } from './audio.js?v=81';
-import { isNative, isIOS, initNative, buzz, askForReview } from './native.js?v=81';
-import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=81';
-import { initCloud, uploadNow } from './cloud.js?v=81';
-import { scheduleReminders, cancelReminders } from './notify.js?v=81';
-import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=81';
-import { submitScore } from './leaderboard.js?v=81';
-import { numberInWords, fmt, fmtTime, clamp, dayKey } from './util.js?v=81';
-import { initCommune, coTick, endVisit, coPanelOpen, toggle as toggleCo } from './coui.js?v=81';
-import { frenzyLeft, myName } from './commune.js?v=81';
-import { initFair, fairTick } from './fairui.js?v=81';
-import { initHeirlooms } from './heirui.js?v=81';
-import { guideTick } from './guide.js?v=81';
-import { ensureFair } from './fair.js?v=81';
-import { initPets, miniActive, backMini, stepMini, tapMini, drawMini, petPanelOpen, togglePets } from './petui.js?v=81';
+import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js?v=82';
+import { gameNames } from './names.js?v=82';
+import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=82';
+import { px, hydrateIcons } from './icons.js?v=82';
+import { sfx, unlockAudio, suspendAudio, resumeAudio, setMusicMood, ambient, setRain } from './audio.js?v=82';
+import { isNative, isIOS, initNative, buzz, askForReview } from './native.js?v=82';
+import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=82';
+import { initCloud, uploadNow } from './cloud.js?v=82';
+import { scheduleReminders, cancelReminders } from './notify.js?v=82';
+import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=82';
+import { submitScore } from './leaderboard.js?v=82';
+import { numberInWords, fmt, fmtTime, clamp, dayKey } from './util.js?v=82';
+import { initCommune, coTick, endVisit, coPanelOpen, toggle as toggleCo } from './coui.js?v=82';
+import { frenzyLeft, myName } from './commune.js?v=82';
+import { initFair, fairTick } from './fairui.js?v=82';
+import { initHeirlooms } from './heirui.js?v=82';
+import { guideTick } from './guide.js?v=82';
+import { ensureFair } from './fair.js?v=82';
+import { initPets, miniActive, backMini, stepMini, tapMini, moveMini, releaseMini, drawMini, petPanelOpen, togglePets } from './petui.js?v=82';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -211,7 +211,7 @@ function renderFarm() {
     const p = plotCenter(i), h = plots[i].hop > 0 ? Math.round(Math.sin((1 - plots[i].hop / HOP) * Math.PI) * 2) : 0;
     drawPlot(ctx, p.x, p.y - h, plots[i].g, def.pal, time);
   }
-  // Vole Patrol: only the field, the voles and the pet show (no tools, boosts or effects)
+  // Pet games: only the field, the game and the pet show (no tools, boosts or effects)
   const mini = miniActive() && !G.visit;
   if (golden && !G.visit && !mini) drawGolden(plotCenter(golden.i), golden.life);
 
@@ -274,7 +274,7 @@ function renderFarm() {
   if (rl > 0) {
     drawPixelText(ctx, `${t('GOLDEN RUSH')} X${rushTxt()}  ${Math.ceil(rl)}S`, W / 2, GRID.y - 3, Math.floor(time * 4) % 2 ? '#ffe060' : '#ffffff', '#3a2000');
   }
-  if (!G.visit) drawMini(ctx, time);   // Vole Patrol, over the field
+  if (!G.visit) drawMini(ctx, time);   // the pet game, over the field
   ctx.restore();
   // a new farm (Maps, Replant) fades in from dark
   if (s.map !== fadeMap) { if (fadeMap >= 0) fadeT = FADE; fadeMap = s.map; }
@@ -336,7 +336,7 @@ function drawGolden(p, life) {
 
 // ---------- the pet ----------
 // It wanders the open grass (the same pastures as the farm animals, clear of the scenery), stops to sniff
-// around, and hops when patted. While Vole Patrol runs, petui.js draws it on the field instead.
+// around, and hops when patted. While a pet game runs, petui.js draws it on the field instead.
 const PETW = { w: 14, h: 14 };
 const petState = { x: null, y: 0, tx: 0, ty: 0, face: 1, wait: 1, walk: false, hop: 0, key: '' };
 function petSpot(reg, blocked, near) {
@@ -555,11 +555,15 @@ function toGame(e) {
   const sc = r.width / view.cw;
   return { x: (e.clientX - r.left) / sc - view.ox, y: (e.clientY - r.top) / sc - view.oy };
 }
+// pet games that steer by swiping (Tractor Dash) also follow the finger once it is down
+window.addEventListener('pointermove', (e) => { if (miniActive()) moveMini(toGame(e)); });
+window.addEventListener('pointerup', (e) => { if (miniActive()) releaseMini(toGame(e)); });
+window.addEventListener('pointercancel', () => { if (miniActive()) releaseMini(null); });
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   unlockAudio();
   const p = toGame(e);
-  if (miniActive()) { tapMini(p); return; }   // Vole Patrol: taps go to the voles
+  if (miniActive()) { tapMini(p); return; }   // a pet game is running: taps go to the game
   if (G.visit) {   // someone else's farm: pat the animals, nothing else
     if (!inField(p) && patPet(p)) { floater(petState.x, petState.y - 18, '♥', '#ff6a9a', 1.1, false, true); sfx.buy(); buzz('light'); return; }
     const a = !inField(p) && patAt(p.x, p.y);
@@ -787,7 +791,7 @@ function boot() {
   initNative({
     onBack: () => {
       if (document.querySelector('.fullscreen')) return true; // first-run creator: stay put
-      if (backMini()) return true;   // Vole Patrol: Back presses Stop
+      if (backMini()) return true;   // a pet game: Back presses Stop
       if (!$('modal').hidden) return backPressed();
       if (endVisit()) return true;
       if (coPanelOpen()) { toggleCo(false); return true; }
@@ -932,7 +936,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '81';
+const BUILD = '82';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

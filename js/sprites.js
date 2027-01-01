@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS, FAIR_HAT, FAIR_SCARF } from './data.js?v=81';
-import { rng } from './util.js?v=81';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS, FAIR_HAT, FAIR_SCARF } from './data.js?v=82';
+import { rng } from './util.js?v=82';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -712,6 +712,100 @@ export function drawIcon(c, id, x, y, s = 1) {
   c.imageSmoothingEnabled = false;
   c.drawImage(cv, Math.round(x), Math.round(y), 10 * s, 10 * s);
   c.imageSmoothingEnabled = smooth;
+}
+
+// ---------- Sorting Shed and Tractor Dash (2 Jan) ----------
+// A small sprite from rows of letters and a palette ('.' is empty), with the same dark outline as the pets. Built once.
+const gridCache = new Map();
+function gridSprite(key, rows, pal) {
+  let cv = gridCache.get(key);
+  if (cv) return cv;
+  const w = rows[0].length + 2, h = rows.length + 2;
+  cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const c = cv.getContext('2d');
+  rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') { c.fillStyle = pal[ch] || '#000'; c.fillRect(x + 1, y + 1, 1, 1); } }));
+  outlineCanvas(c, w, h);
+  gridCache.set(key, cv);
+  return cv;
+}
+const drawGrid = (c, cv, x, y) => c.drawImage(cv, Math.round(x - cv.width / 2), Math.round(y - cv.height / 2));
+// potatoes: body P, light L, dark D
+const SPUD_S = ['..LLLL...', '.LLPPPPP.', 'LPPPDPPPP', 'PPPPPPPPD', '.PPDPPPP.', '..PPPPP..'];
+const SPUD_B = ['....LLLLLL....', '..LLLLPPPPPP..', '.LLLPPPPPPPPP.', 'LLPPPPPDPPPPPP', 'LPPPPPPPPPPPPP', 'PPPDPPPPPPPPDP', 'PPPPPPPPPPPPPP', '.PPPPPPPDPPPP.', '..PPPPPPPPPP..', '....PPPPPP....'];
+const SPUD_PAL = {
+  good: { P: '#c89a55', L: '#e3bd78', D: '#8a6a35' },
+  gold: { P: '#f0b828', L: '#fff0a0', D: '#c8901a' },
+  rotten: { P: '#7d8a55', L: '#9aa86c', D: '#3f4a22' },
+};
+// A potato on the belt, centred on (x, y). size: 0 small, 1 big. kind: 'good', 'gold' or 'rotten'. Rotten ones get flies.
+export function drawSpud(c, x, y, size, kind = 'good', t = 0) {
+  drawGrid(c, gridSprite(`spud${size}${kind}`, size ? SPUD_B : SPUD_S, SPUD_PAL[kind]), x, y);
+  if (kind === 'rotten') {
+    for (let k = 0; k < 2; k++) { const a = t * 7 + k * 3.1; rect(c, '#1a1a1a', x + Math.cos(a) * (size ? 9 : 7), y - (size ? 8 : 6) + Math.sin(a * 1.3) * 2, 1, 1); }
+  } else if (kind === 'gold' && Math.floor(t * 5) % 2) { rect(c, '#ffffff', x + (size ? 5 : 3), y - (size ? 5 : 3), 1, 1); rect(c, '#ffffff', x - (size ? 6 : 4), y - 1, 1, 1); }
+}
+// The conveyor belt: a strip x to x + w, y to y + h, slats moving down by off pixels
+export function drawBelt(c, x, y, w, h, off) {
+  rect(c, '#2a1a10', x - 3, y, w + 6, h);
+  rect(c, '#8a8f98', x - 2, y, 2, h); rect(c, '#8a8f98', x + w, y, 2, h);
+  rect(c, '#4a4a52', x, y, w, h);
+  const o = Math.floor(off) % 8;
+  for (let yy = y - 8 + o; yy < y + h; yy += 8) { const y0 = Math.max(y, yy), y1 = Math.min(y + h, yy + 1); if (y1 > y0) rect(c, '#3a3a42', x, y0, w, y1 - y0); const y2 = Math.max(y, yy + 1); if (Math.min(y + h, yy + 2) > y2) rect(c, '#5a5a64', x, y2, w, 1); }
+  rect(c, '#b8bcc4', x - 3, y + h - 3, w + 6, 3);   // the roller at the end
+}
+// A bin (front view) with a plank on the front that shows a potato: big = the big bin
+export function drawBin(c, x, y, w, h, big) {
+  rect(c, '#2a1a10', x, y, w, h);
+  rect(c, '#1a0e08', x + 2, y + 2, w - 4, 5);                  // the dark opening
+  rect(c, '#7a4e28', x + 2, y + 7, w - 4, h - 9);
+  for (let yy = y + 9; yy < y + h - 2; yy += 6) rect(c, '#63401f', x + 2, yy + 3, w - 4, 1);
+  rect(c, '#a87444', x + 2, y + 7, w - 4, 1);
+  rect(c, '#c89a55', x + 4, y + 2, w - 8, 1);                  // potatoes heaped in the bin
+  rect(c, '#e8d8b0', x + 6, y + 11, w - 12, h - 15);           // the label plank
+  rect(c, '#8a5a30', x + 6, y + 11, w - 12, 1);
+  drawSpud(c, x + w / 2, y + 11 + (h - 15) / 2 + 1, big ? 1 : 0);
+}
+// The compost pit where rotten potatoes fall
+export function drawCompost(c, x, y, w, h, t = 0) {
+  rect(c, '#2a1a10', x, y, w, h);
+  rect(c, '#3e2a18', x + 2, y + 2, w - 4, h - 4);
+  rect(c, '#5a6a32', x + 3, y + 3, w - 6, 3); rect(c, '#7d8a55', x + 5, y + 5, 6, 2); rect(c, '#3f4a22', x + w - 12, y + 6, 7, 2);
+  rect(c, '#8a9a5a', x + w - 9, y + 3, 2, 2);
+  if (Math.floor(t * 3) % 2) rect(c, '#9aa86c', x + 8, y - 1, 1, 1); else rect(c, '#9aa86c', x + w - 10, y - 1, 1, 1);
+}
+const ROCK = ['...GGGGG....', '..GLLLGGGG..', '.GLLGGGGGGG.', 'GLGGGGGDGGGG', 'GGGGGGGGGDGG', 'GGGDGGGGGGGD', '.GGGGGGGGDD.', '..DDDDDDDD..'];
+const LOG = ['..DDDDDDDDDDDD.', '.DBBBBBBBBBBBBD', 'DRRRBBBBBBBBBBD', 'DRYRBBLBBBBBBBD', 'DRRRBBBBBBLBBBD', '.DBBBBBBBBBBBD.', '..DDDDDDDDDDD..'];
+const PILE = ['...LPP..LPP...', '..LPPPDLPPPP..', '.DPPPPPPPDPPD.', 'LPPPLPPPPPLPPP', 'PPPPPPPPPPPPPP', '.DPPPDPPPPPDD.'];
+export function drawRock(c, x, y) { drawGrid(c, gridSprite('rock', ROCK, { G: '#9a9a9a', L: '#c8c8c8', D: '#5a5a5a' }), x, y); }
+export function drawLog(c, x, y) { drawGrid(c, gridSprite('log', LOG, { B: '#8a5a30', L: '#a87444', D: '#4a2e16', R: '#d9b070', Y: '#a87444' }), x, y); }
+export function drawPile(c, x, y, gold = false, t = 0) {
+  drawGrid(c, gridSprite(`pile${gold ? 1 : 0}`, PILE, gold ? SPUD_PAL.gold : SPUD_PAL.good), x, y);
+  if (gold && Math.floor(t * 5) % 2) { rect(c, '#ffffff', x + 4, y - 4, 1, 1); rect(c, '#ffffff', x - 5, y, 1, 1); }
+}
+// The tractor seen from behind, centred on x with its rear wheels on y. frame (0 or 1) moves the tread. The pet sits on top.
+export function drawTractor(c, x, y, frame = 0, hurt = false) {
+  const key = `tractor${frame}${hurt ? 1 : 0}`;
+  let cv = gridCache.get(key);
+  if (!cv) {
+    const T = hurt ? { R: '#ffb0a0', r: '#ff8a7a', d: '#c05a4a' } : { R: '#c0392b', r: '#e05a4a', d: '#8a2418' };
+    cv = document.createElement('canvas'); cv.width = 24; cv.height = 28;
+    const k = cv.getContext('2d');
+    const R = (col, xx, yy, ww, hh) => { k.fillStyle = col; k.fillRect(xx, yy, ww, hh); };
+    // front wheels and hood
+    R('#2b2b2b', 5, 1, 3, 6); R('#2b2b2b', 16, 1, 3, 6);
+    R(T.d, 9, 0, 6, 3); R(T.R, 8, 1, 8, 9); R(T.r, 9, 1, 2, 8);
+    R('#9a9a9a', 14, 0, 2, 1);
+    // body and seat
+    R(T.R, 6, 10, 12, 13); R(T.r, 7, 10, 2, 12); R(T.d, 7, 14, 10, 1);
+    // rear wheels with a moving tread
+    R('#2b2b2b', 2, 10, 5, 16); R('#2b2b2b', 17, 10, 5, 16);
+    for (let yy = 11 + (frame ? 3 : 0); yy < 26; yy += 6) { R('#5a5a5a', 2, yy, 5, 2); R('#5a5a5a', 17, yy, 5, 2); }
+    R('#c8c8c8', 4, 15, 1, 6); R('#c8c8c8', 19, 15, 1, 6);
+    R('#1a1a1a', 8, 23, 8, 2);
+    outlineCanvas(k, 24, 28);
+    gridCache.set(key, cv);
+  }
+  c.drawImage(cv, Math.round(x) - 12, Math.round(y) - 26);
 }
 
 export function drawPotato(c, x, y) {

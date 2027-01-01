@@ -9,13 +9,13 @@ globalThis.Date = class extends RealDate {
   static now() { return simNow; }
 };
 
-const V = '?v=81';
+const V = '?v=82';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const F = await import('../js/fair.js' + V);
 const H = await import('../js/heirloom.js' + V);
 const { G } = S;
-// EXTRAS=0 plays as before the Harvest Fair (no daily gift, no Vole Patrol, no Fair claims): the same numbers as the old bots.
+// EXTRAS=0 plays as before the Harvest Fair (no daily gift, no pet games, no Fair claims): the same numbers as the old bots.
 const EXTRAS = process.env.EXTRAS !== '0';
 const START = Number(process.env.START || 10);   // January day the sim starts on (4 = a Monday, the first day of Fair season 1)
 
@@ -45,7 +45,7 @@ const PROFILES = {
   'idler-reads-hints': { sessions: [[8, 2], [20, 2]], tapsPerSec: 0.5, haulDelay: 10, shop: 'cheapest', shopEvery: 30, skills: true, dailies: false, heedsHints: true, replant: true },
 };
 
-// games of Vole Patrol a day (they give Fair Ribbons), and whether the bot buys the Fair Pass
+// pet games a day (they give Fair Ribbons), and whether the bot buys the Fair Pass
 const MINIS = { casual: 1, 'casual-unguided': 1, 'casual-sensible': 1, 'casual-sensible-guided': 1, 'casual-reads-hints': 1, regular: 3, 'regular-guided': 3, 'regular-reads-hints': 3, 'regular-pro': 3, 'regular-buys-boosts': 3, hardcore: 5, 'hardcore-no-replant': 5, idler: 0, 'idler-pro': 0, 'idler-reads-hints': 0 };
 const fmt = (n) => (n >= 1e6 ? n.toExponential(2) : Math.round(n).toLocaleString('en'));
 const unlockedLooks = () => D.UNLOCKS.filter((u) => G.s.total >= u.at).length;
@@ -141,7 +141,7 @@ function play(name, p) {
       S.ensureDaily();
       if (EXTRAS) {
         F.ensureFair(simNow);
-        if (G.s.fair.season >= 1 && session0(hour, p)) { if (S.calReady()) S.claimCal(); for (let g = 0; g < minis; g++) S.awardPetXp('done', 900); }
+        if (G.s.fair.season >= 1 && session0(hour, p)) { if (S.calReady()) S.claimCal(); for (let g = 0; g < minis; g++) S.awardPetXp('done', 900, D.MINI_IDS[g % D.MINI_IDS.length]); }
       }
       if (p.boosts && G.s.coins >= 15 && S.buyCoinBoost('market') && S.useCoinBoost('market', simNow)) boostsUsed++;
       let tapAcc = 0, fullFor = 0, shopT = 0, lastBuyT = 0;

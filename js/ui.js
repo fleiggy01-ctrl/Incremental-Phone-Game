@@ -3,8 +3,8 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, EXTRA_PETS, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily, FAIR, FAIR_PAID_COINS, FAIR_LOOK_BY_KEY, fairOpen,
-} from './data.js?v=81';
-import { fairInfo } from './fair.js?v=81';
+} from './data.js?v=82';
+import { fairInfo } from './fair.js?v=82';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
@@ -12,27 +12,27 @@ import {
   buyCoinBoost, useCoinBoost, canUseCoinBoost, marketLeft,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, nextGoal, claimAch, replantMult,
   calReady, calIndex, claimCal, incomePerSec, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
-} from './state.js?v=81';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=81';
-import { signCanvas } from './pixelfont.js?v=81';
-import { drawThemeSample } from './themes.js?v=81';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=81';
-import { LANGS, t, currentLang } from './i18n.js?v=81';
-import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=81';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=81';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=81';
-import { loadBoard } from './leaderboard.js?v=81';
-import { px, portraitURL } from './icons.js?v=81';
-import { isNative, isIOS, buzz, applySystemBars } from './native.js?v=81';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=81';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=81';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=81';
+} from './state.js?v=82';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=82';
+import { signCanvas } from './pixelfont.js?v=82';
+import { drawThemeSample } from './themes.js?v=82';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=82';
+import { LANGS, t, currentLang } from './i18n.js?v=82';
+import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=82';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=82';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=82';
+import { loadBoard } from './leaderboard.js?v=82';
+import { px, portraitURL } from './icons.js?v=82';
+import { isNative, isIOS, buzz, applySystemBars } from './native.js?v=82';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=82';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=82';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=82';
 
-import { deleteAccount, frenzyLeft } from './commune.js?v=81';
-import { onCoFarm } from './state.js?v=81';
-import { CO, CO_OUTFITS, LEGEND_PETS, petInfo, PET_RARITY } from './data.js?v=81';
-import { setName, legendEarned, petLevel } from './state.js?v=81';
-import { NAME_MAX, NAME_WHY, checkName } from './namecheck.js?v=81';
+import { deleteAccount, frenzyLeft } from './commune.js?v=82';
+import { onCoFarm } from './state.js?v=82';
+import { CO, CO_OUTFITS, LEGEND_PETS, petInfo, PET_RARITY } from './data.js?v=82';
+import { setName, legendEarned, petLevel } from './state.js?v=82';
+import { NAME_MAX, NAME_WHY, checkName } from './namecheck.js?v=82';
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -63,7 +63,7 @@ function releaseToasts() {
   const now = Date.now(), list = heldToasts.splice(0).filter((h) => now - h.at < 60e3);
   list.forEach((h, i) => setTimeout(() => toast(h.msg, h.icon, h.opts), 300 + i * 200));
 }
-// Vole Patrol (petui.js) holds every message and popup until the game ends
+// The pet games (petui.js) hold every message and popup until the game ends
 const inMiniGame = () => document.body.classList.contains('minigame');
 export function holdForMiniGame(on) { modalsHeld = on; if (!on) { releaseToasts(); showNextModal(); } }
 export function toast(msg, icon, opts = {}) {
@@ -205,7 +205,7 @@ export function nameDialog({ title, value = '', note = '', save: onSave, extra =
       const r = onSave(inp.value);
       if (r && r.r === 'ok') { close(); return; }
       err.hidden = false;
-      err.textContent = r && r.r === 'bad' ? NAME_WHY[r.why] : r && r.r === 'points' ? 'Changing a name costs 1 pet skill point. Level your pet up in Vole Patrol to get one.' : 'That name did not change.';
+      err.textContent = r && r.r === 'bad' ? NAME_WHY[r.why] : r && r.r === 'points' ? 'Changing a name costs 1 pet skill point. Level your pet up in the pet games to get one.' : 'That name did not change.';
       sfx.denied(); buzz('light');
     };
     const no = el('button', 'big wide alt', 'Cancel');
@@ -439,7 +439,7 @@ function sizeSheet() {
 window.addEventListener('resize', () => requestAnimationFrame(sizeSheet));
 export const openTabName = () => (current ? current.tab : null);
 export function openTab(tab, opts = {}) {
-  if (inMiniGame()) return;   // Vole Patrol is running: no sheets over the game
+  if (inMiniGame()) return;   // a pet game is running: no sheets over the game
   coHooks.close(); petHooks.close();
   if (current && current.tab === tab && !opts.focus && !opts.tab && !opts.group) { closeSheet(); return; }
   sfx.open(); buzz('tick');

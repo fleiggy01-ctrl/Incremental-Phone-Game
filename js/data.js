@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=81';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=82';
 
 export const GAME = {
   name: 'Spudillion',
@@ -61,6 +61,9 @@ export const WHATS_NEW = [
     ['ribbon', 'The Harvest Fair: a theme and tasks every week, and a season track with a reward on every tier. Find it in the Daily tab.'],
     ['potato', 'Heirloom Potatoes: rare old varieties turn up while you dig, from farm 20. See them in the Maps tab.'],
     ['star', 'New: a guided first Replant, and season looks for your farmer and farm.'],
+  ] },
+  { build: 82, items: [
+    ['paw', 'Two new pet games, Sorting Shed and Tractor Dash, join Vole Patrol. Find them in the Pets menu. The games with XP each day are shared by all three.'],
   ] },
 ];
 export const MILESTONES = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 600, 700, 800, 900, 1000, 1250, 1500, 1750, 2000, 2500, 3000];
@@ -245,10 +248,23 @@ const PET_TABLE = {
 export const petName = (val) => { const i = +String(val).slice(3); if (i < 10) return PRESTIGE_PETS[i]; const p = [...EXTRA_PETS, ...LEGEND_PETS].find((x) => x.val === val); return p ? p.name : val; };
 export const petInfo = (val) => { const r = PET_TABLE[val]; return r ? { val, name: petName(val), rarity: r[0], skills: r[1] } : null; };
 export const PET_VALS = Object.keys(PET_TABLE);
-// Vole Patrol: the mini game. XP from the first MINI.perDay games each AEST day. Failing gives half the XP;
-// a score of 1.5x what a casual player usually gets (test/vole-sim.mjs) gives 1.5x.
-export const MINI = { secs: 40, lives: 10, xp: 100, perDay: 5, fail: 0.5, great: 1.5, greatScore: 800, perfect: 2, casual: 1070 };   // greatScore: half of 1.5x casual (2 Jan); perfect: nothing got away
-// casual: test/vole-sim.mjs (2 Jan)
+// The pet mini games. XP from the first MINI.perDay games each AEST day, shared by all of them. Failing (the lives run out)
+// gives half the XP; a score of MINIS[game].greatScore or more gives 1.5x, and a perfect game (no life lost) 2x.
+// greatScore is half of 1.5x the score a casual player usually gets (the sims in test/: vole-sim.mjs, shed-sim.mjs,
+// tractor-sim.mjs); casual is that score. Everything a game needs to be tuned is here.
+export const MINI = { secs: 40, xp: 100, perDay: 5, fail: 0.5, great: 1.5, perfect: 2 };
+export const MINI_IDS = ['voles', 'sort', 'tractor'];
+export const MINIS = {
+  // Vole Patrol (2 Jan): tap the voles on the head before they run off with a potato
+  voles: { name: 'Vole Patrol', lives: 10, greatScore: 800, casual: 1070 },
+  // Sorting Shed (2 Jan): potatoes ride the belt; tap the left half for the small bin, the right half for the big one, and leave rotten ones.
+  // trav: seconds a potato takes to cross the belt (at the start and at the end of the game); every: seconds between potatoes;
+  // win: a potato can be sorted once it is this far along the belt (0 to 1); big/rotten/gold: shares of the potatoes; pts: points for a sort
+  sort: { name: 'Sorting Shed', lives: 6, greatScore: 664, casual: 885, trav: [3.3, 1.9], every: [1.2, 0.65], win: 0.2, big: 0.5, rotten: 0.14, gold: 0.07, pts: 16 },
+  // Tractor Dash (2 Jan): 3 lanes; tap left or right of the tractor (or swipe) to change lane. speed: pixels a second (start, end);
+  // gap: pixels between rows; hazard: chance that another lane of a row has a rock or log (start, end); gold: share of piles; pts: points for a pile
+  tractor: { name: 'Tractor Dash', lives: 5, greatScore: 829, casual: 1106, speed: [62, 125], gap: 64, hazard: [0.3, 0.75], gold: 0.08, pts: 12 },
+};
 // XP from level L to L + 1; every level gives one pet skill point
 export const petXpFor = (L) => 100 + 50 * (L - 1);
 const NO_PRESTIGE = Object.fromEntries(PRESTIGE_SLOTS.map((s) => [s, 'none']));
@@ -715,7 +731,7 @@ export const FAIR = {
   passId: 'fair_pass', price: 'A$4.99',
   weeks: 4, tiers: 30, tierPts: 140,
   firstWeek: weekOf(aestMidnight(2027, 1, 4)),
-  // Ribbons: a daily challenge claimed, the daily gift, a Vole Patrol game (the 5 a day that give XP), each
+  // Ribbons: a daily challenge claimed, the daily gift, a pet game (the 5 a day that give XP), each
   // weekly task, and a few for active play (per minute of play, up to `minuteCap` a day). Rewarded ads give none.
   pts: { daily: 12, gift: 30, mini: 6, minute: 2, minuteCap: 100 },
   cycle: 13,                  // season sets in a year: the set is (season - 1) % 13
@@ -736,7 +752,7 @@ const potatoGoal = (share) => (lv) => Math.max(40, Math.round(mapTarget(lv) * sh
 export const FAIR_TEXT = {
   taps: (n) => `Dig ${fmt(n)} times by hand`, crit: (n) => `Land ${fmt(n)} lucky digs`, coin: (n) => `Find ${fmt(n)} hidden Skill Coins while digging`,
   buy: (n) => `Buy ${fmt(n)} upgrades or tools`, pick: (n) => `Pick ${fmt(n)} potatoes`,
-  tool: (n) => `Dig ${fmt(n)} potatoes with tools`, golden: (n) => `Catch ${fmt(n)} golden potatoes`, mini: (n) => `Finish ${n} Vole Patrol games`,
+  tool: (n) => `Dig ${fmt(n)} potatoes with tools`, golden: (n) => `Catch ${fmt(n)} golden potatoes`, mini: (n) => `Finish ${n} pet games`,
   daily: (n) => `Claim ${n} daily challenges`,
 };
 // Goals were sized with the playtest bots (test/playtest.mjs): the "regular" player can finish the first kind in most weeks, and only a
