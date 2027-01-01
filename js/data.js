@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=76';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=77';
 
 export const GAME = {
   name: 'Spudillion',
@@ -144,7 +144,7 @@ export const LOOK_OPTS = {
   overalls: CLOTH,
   length: ['long', 'short'],
   extra: ['none', 'scarf', 'glasses', 'freckles', 'shades', 'eyepatch', 'hearts', 'stars', 'monocle', 'moustache', 'facepaint', 'snorkel', 'headphones', 'bowtie', 'flower'],
-  // something in the farmer's hand (it moves to the other hand while the farmer carries the basket)
+  // something in the farmer's hand (always in the hand on the left; the basket goes in the other one)
   held: ['none', 'pitchfork', 'shovel', 'rake', 'wateringcan', 'lantern', 'sunflower'],
   // shop-only: a full outfit replaces hat, shirt and overalls; a theme decorates the farm
   outfit: ['none', 'astronaut', 'knight', 'beekeeper', 'santa', 'bunny', 'witch', 'beach', 'scarecrow', 'ninja', 'firefighter', 'superhero'],
