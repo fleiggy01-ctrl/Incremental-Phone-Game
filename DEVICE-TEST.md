@@ -110,3 +110,7 @@ Send Kiro anything that looks wrong, with the phone model.
 
 ## Held items (2 Jan)
 - [ ] Wear a pitchfork (Me → Extras → In your hand). It stays visible while you play: in the front hand when the basket is empty, and in the other hand while the basket is carried or filling up.
+
+## Pets stay (2 Jan)
+- [ ] The Brown dog unlocks when you reach farm 2, with a "New pet" message. Every unlocked pet is listed in the Pets menu under Your pets.
+- [ ] Pets stay unlocked for good, also after Reset all progress.

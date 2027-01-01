@@ -1,21 +1,21 @@
 // The Pets menu (the paw button at the right of the farm bar drops it down over the farm, like the Commune menu)
 // and Vole Patrol, the pet mini game drawn over the potato field.
 // Rules live in state.js (levels, XP, pet skills, names) and petgame.js (the game itself).
-import { MINI, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable } from './data.js?v=75';
+import { MINI, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable, FARM_PETS } from './data.js?v=76';
 import {
   G, save, recalc, isUnlocked, ownsProduct, petRecord, petLevel, petPoints, wornPet, buyPetSkill, namePet, petShownName, petGamesLeft, xpForResult, awardPetXp, legendProgress,
-} from './state.js?v=75';
-import { newGame, step, tapAt, holeAt, timeLeft, RISE } from './petgame.js?v=75';
-import { drawPet, drawVole, drawHole } from './sprites.js?v=75';
-import { toast, choice, closeSheet, holdForMiniGame, openShop, updateMeIcon, petHooks, nameDialog, coHooks } from './ui.js?v=75';
-import { drawPixelText } from './pixelfont.js?v=75';
-import { teamPetBonus, inCommune } from './commune.js?v=75';
-import { priceOf, shopNow } from './shop.js?v=75';
-import { t } from './i18n.js?v=75';
-import { px } from './icons.js?v=75';
-import { sfx, unlockAudio } from './audio.js?v=75';
-import { buzz } from './native.js?v=75';
-import { fmt } from './util.js?v=75';
+} from './state.js?v=76';
+import { newGame, step, tapAt, holeAt, timeLeft, RISE } from './petgame.js?v=76';
+import { drawPet, drawVole, drawHole } from './sprites.js?v=76';
+import { toast, choice, closeSheet, holdForMiniGame, openShop, updateMeIcon, petHooks, nameDialog, coHooks } from './ui.js?v=76';
+import { drawPixelText } from './pixelfont.js?v=76';
+import { teamPetBonus, inCommune } from './commune.js?v=76';
+import { priceOf, shopNow } from './shop.js?v=76';
+import { t } from './i18n.js?v=76';
+import { px } from './icons.js?v=76';
+import { sfx, unlockAudio } from './audio.js?v=76';
+import { buzz } from './native.js?v=76';
+import { fmt } from './util.js?v=76';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -144,7 +144,8 @@ function panelPets() {
       for (const v of more) {
         const info = petInfo(v), row = el('div', 'row petrow notyet'), product = PREMIUM.get(lookKey('pet', v)), pr = prestigeFor('pet', v);
         row.appendChild(petCanvas(v, 2));
-        const how = product ? 'In the Shop' : pr ? `Tier ${pr.tier}: Replant` : `Unlocks at ${fmt(unlockAt('pet', v))} potatoes picked`;
+        const fp = FARM_PETS.find((x) => x.val === v);
+        const how = fp ? earnText(fp) : product ? 'In the Shop' : pr ? `Tier ${pr.tier}: Replant` : `Unlocks at ${fmt(unlockAt('pet', v))} potatoes picked`;
         row.appendChild(el('div', 'info', `<b>${info.name}</b><small class="rarity ${info.rarity}">${rarityName(v)}</small><small>${how}</small>`));
         if (product && productAvailable(product, shopNow(), ownsProduct)) {
           const it = SHOP.items.find((x) => x.id === product);

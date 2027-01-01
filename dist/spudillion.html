@@ -688,7 +688,7 @@ body.minigame #rushad { display: none; }
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '75';</script>
+  <script>window.SPUD_BUILD = '76';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -15382,6 +15382,8 @@ const EXTRA_PETS = [
   { val: 'pet14', name: 'Parrot', shop: true }, { val: 'pet15', name: 'Tortoise', shop: true }, { val: 'pet16', name: 'Red panda', shop: true },
   { val: 'pet17', name: 'Penguin', shop: true }, { val: 'pet18', name: 'Axolotl', shop: true }, { val: 'pet19', name: 'Hedgehog', shop: true },
 ];
+// Pets earned by reaching a farm instead of by potatoes picked (2 Jan: the brown dog comes with farm 2)
+const FARM_PETS = [{ val: 'pet10', earn: { farm: 2 } }];
 // Legendary pets (2 Jan): earned late in the game, or from the Shop on their own or in a seasonal pack
 const LEGEND_PETS = [
   { val: 'pet20', name: 'Dragon', id: 'pet_dragon', earn: { farm: 50 } },
@@ -15453,7 +15455,7 @@ const UNLOCK_ORDER = [
   'hat:sunhat', 'dye:11', 'hairColor:6', 'dye:10', 'hair:bald', 'extra:shades', 'dye:12', 'hairColor:7', 'hat:tophat',
   'hairColor:9', 'dye:8', 'hairColor:8', 'hairColor:10', 'hat:crown',
   // 1 Jan: twenty more, spread much further apart so looks keep coming for weeks (farms past 24 need Replants)
-  'held:pitchfork', 'pet:pet10', 'hat:beret', 'held:shovel', 'extra:bowtie', 'hat:hardhat', 'pet:pet12', 'held:wateringcan', 'hat:sombrero', 'hat:bowler',
+  'held:pitchfork', 'hat:beret', 'held:shovel', 'extra:bowtie', 'hat:hardhat', 'pet:pet12', 'held:wateringcan', 'hat:sombrero', 'hat:bowler',
   'held:rake', 'pet:pet11', 'hat:viking', 'extra:flower', 'held:lantern', 'hat:sailor', 'pet:pet13', 'hat:gradcap', 'held:sunflower', 'hat:feathercap',
 ];
 const FIRST_LAP = 41;   // the original unlocks: x1.8 apart; the later ones about x14 apart, from 10 trillion
@@ -15875,11 +15877,11 @@ const farmEnd = (w) => weekStart(w) + CO.playDays * 86400e3;
 const CO_PROFILES = { idle: 4.7e16, casual: 1.0e23, regular: 2.94e23, hardcore: 6.97e23 };   // a week's 6 farming days on the Commune farm (test/commune-sim.mjs, 2 Jan)
 const CO_CURVE = [0, 0.04, 0.13, 0.28, 0.48, 0.73, 1];   // share of the week by the end of farming day 0..6
 
-return {GAME,W,H,GRID,DOOR,HOME,TOOLS,WHATS_NEW,MILESTONES,TUNE_MAX,UPGRADES,setPriceMult,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,PRESTIGE_MAX,PRESTIGE_FAMILIES,PRESTIGE_MATERIALS,PRESTIGE_PETS,prestigeItem,PRESTIGE_ITEMS,PRESTIGE_SLOTS,prestigeFor,EXTRA_PETS,LEGEND_PETS,PET_RARITY,PET_SKILL_MAX,PET_SKILLS,petName,petInfo,PET_VALS,MINI,petXpFor,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,DAILY_THEMES,THEME_DATES,DATED_THEMES,DAILY_ITEMS,DAILY_ITEM_SLOTS,dailyTheme,ROTATING_THEMES,dailyItems,dailyEnds,isDaily,SHOP,firstId,COSMETIC_PRODUCTS,seasonWindow,productAvailable,PREMIUM,PRODUCTS_FOR,ALL_PRODUCT_IDS,TAP_TOOL_SEC,TAP_COINS_PER_DAY,TAP_COIN_CASH_MIN,DAILY_MAX_COINS,COIN_CHANCE,coinValue,GOLDEN,basketBonus,ADJ,NOUN,DECOR_SIZE,mapTarget,mapValue,farmLook,mapDef,DAILY_TEMPLATES,EVENTS,eventNow,ACHIEVEMENTS,CALENDAR,WEATHER,WEATHER_TIMING,MERCHANT,CO,CO_BOOSTS,HYBRID,HYBRID_MAX,CO_OUTFITS,CO_ADJ,CO_NAMES,CO_GROUP,weekOf,weekStart,farmEnd,CO_PROFILES,CO_CURVE};
+return {GAME,W,H,GRID,DOOR,HOME,TOOLS,WHATS_NEW,MILESTONES,TUNE_MAX,UPGRADES,setPriceMult,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,PRESTIGE_MAX,PRESTIGE_FAMILIES,PRESTIGE_MATERIALS,PRESTIGE_PETS,prestigeItem,PRESTIGE_ITEMS,PRESTIGE_SLOTS,prestigeFor,EXTRA_PETS,FARM_PETS,LEGEND_PETS,PET_RARITY,PET_SKILL_MAX,PET_SKILLS,petName,petInfo,PET_VALS,MINI,petXpFor,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,DAILY_THEMES,THEME_DATES,DATED_THEMES,DAILY_ITEMS,DAILY_ITEM_SLOTS,dailyTheme,ROTATING_THEMES,dailyItems,dailyEnds,isDaily,SHOP,firstId,COSMETIC_PRODUCTS,seasonWindow,productAvailable,PREMIUM,PRODUCTS_FOR,ALL_PRODUCT_IDS,TAP_TOOL_SEC,TAP_COINS_PER_DAY,TAP_COIN_CASH_MIN,DAILY_MAX_COINS,COIN_CHANCE,coinValue,GOLDEN,basketBonus,ADJ,NOUN,DECOR_SIZE,mapTarget,mapValue,farmLook,mapDef,DAILY_TEMPLATES,EVENTS,eventNow,ACHIEVEMENTS,CALENDAR,WEATHER,WEATHER_TIMING,MERCHANT,CO,CO_BOOSTS,HYBRID,HYBRID_MAX,CO_OUTFITS,CO_ADJ,CO_NAMES,CO_GROUP,weekOf,weekStart,farmEnd,CO_PROFILES,CO_CURVE};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
-const { TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS, GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX, CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, farmEnd, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, petInfo, petXpFor, MINI, LEGEND_PETS, PRODUCTS_FOR, } = M_data;
+const { TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS, GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX, CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, farmEnd, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, petInfo, petXpFor, MINI, LEGEND_PETS, FARM_PETS, PRODUCTS_FOR, } = M_data;
 
 const { checkName } = M_namecheck;
 
@@ -15933,6 +15935,7 @@ function newState() {
     petGames: { day: '', n: 0 },  // Vole Patrol games with XP today
     petBest: 0,               // best Vole Patrol score
     reported: [],             // Commune members whose names this player reported: hidden from then on
+    petsKept: null,           // every pet unlocked so far: they stay, whatever happens (null until the first check)
   };
 }
 
@@ -16147,7 +16150,11 @@ function isUnlocked(slot, val) {
   if (co) return (G.s.coWins || 0) >= co.wins;
   const pr = prestigeFor(slot, val);
   if (pr) return prestigeTier() >= pr.tier;
-  if (slot === 'pet') { const lp = LEGEND_PETS.find((p) => p.val === val); if (lp && legendEarned(lp)) return true; }
+  if (slot === 'pet') {
+    if ((G.s.petsKept || []).includes(val)) return true;   // a pet stays once it has been unlocked (even after Reset all progress)
+    const lp = [...LEGEND_PETS, ...FARM_PETS].find((p) => p.val === val);
+    if (lp) { if (legendEarned(lp)) return true; if (!LEGEND_PETS.includes(lp)) return false; }
+  }
   const products = PRODUCTS_FOR.get(lookKey(slot, val));
   if (products) return products.some(ownsProduct); // shop-only looks: owned or not (a legendary pet can also be earned)
   return G.s.total >= unlockAt(slot, val);
@@ -16299,6 +16306,15 @@ function resumeTimers(now = Date.now()) {
 const goldenUnlocked = (now = Date.now()) => G.s.unlockedMax >= goldenTiming(now).fromMap;
 
 // ---------- pets ----------
+// Pets stay unlocked once they have been unlocked. Called every second: returns the pets that are new since the
+// last check (the first check after an update only records what the player has, without announcing it).
+function keepPets() {
+  const s = G.s, first = !Array.isArray(s.petsKept);
+  if (first) s.petsKept = [];
+  const fresh = [];
+  for (const v of PET_VALS) if (!s.petsKept.includes(v) && isUnlocked('pet', v)) { s.petsKept.push(v); fresh.push(v); }
+  return first ? [] : fresh;
+}
 // Each pet has its own level. Vole Patrol (petgame.js) gives XP to the pet being worn; every level gives
 // a pet skill point. The worn pet's skills work on whichever farm the player is on.
 const petRecord = (val) => {
@@ -16816,6 +16832,7 @@ function validatePets() {
   s.petGames = g && typeof g === 'object' && typeof g.day === 'string' ? { day: g.day, n: Math.max(0, Math.floor(num(g.n))) } : { day: '', n: 0 };
   s.petBest = Math.max(0, Math.floor(num(s.petBest)));
   s.reported = Array.isArray(s.reported) ? s.reported.filter((x) => typeof x === 'string').slice(-200) : [];
+  s.petsKept = Array.isArray(s.petsKept) ? s.petsKept.filter((v) => PET_VALS.includes(v)) : null;
 }
 // Commune data from a save: anything odd is dropped rather than trusted.
 function validateCo() {
@@ -16970,7 +16987,7 @@ function migrate(p) {
 // settings, achievements already claimed and Replant tier rewards. Shop purchases live in their own
 // ledger, so bought outfits, items and themes stay too. Looks unlocked by picking potatoes go back
 // to locked (sanitizeLook takes off anything no longer unlocked).
-const RESET_KEEPS = ['pets', 'petGames', 'petBest', 'reported', 'co', 'hybrid', 'coWins', 'coPicks', 'maxNow', 'daily', 'cal', 'tapCoins', 'name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip'];
+const RESET_KEEPS = ['petsKept', 'pets', 'petGames', 'petBest', 'reported', 'co', 'hybrid', 'coWins', 'coPicks', 'maxNow', 'daily', 'cal', 'tapCoins', 'name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip'];
 function resetSave() {
   if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;
@@ -16980,7 +16997,7 @@ function resetSave() {
   G.haul = null; sanitizeLook(); recalc(); mapState(0); G.ready = true;
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,CO_FIELDS,onCoFarm,homeUnlocked,mainFarms,hybridLevel,hybridBonus,freshCoFarm,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tapCoinsLeft,tap,startHaul,tick,prestigeTier,isUnlocked,legendEarned,legendProgress,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,pauseTimers,resumeTimers,goldenUnlocked,petRecord,petLevel,bestPetLevel,petPoints,wornPet,petFx,buyPetSkill,namePet,petShownName,petGamesLeft,xpForResult,awardPetXp,customName,setName,suggestedUpgrade,seedsFor,replantReady,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,awayCap,creditSkip,coinBoost,buyCoinBoost,marketLeft,canUseCoinBoost,useCoinBoost,incomePerSec,seenNow,today,calReady,calIndex,claimCal,startWeather,weatherNow,merchantDeal,managerOn,managerBuy,patAnimal,petDig,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,nextGoal,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,boostShare,applyOffline,save,autosaves,saveSummary,exportCode,readCode,replaceSave,stopSaving,cleanHouse,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,RESET_KEEPS,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,CO_FIELDS,onCoFarm,homeUnlocked,mainFarms,hybridLevel,hybridBonus,freshCoFarm,toolMilestoneMult,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tapCoinsLeft,tap,startHaul,tick,prestigeTier,isUnlocked,legendEarned,legendProgress,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,pauseTimers,resumeTimers,goldenUnlocked,keepPets,petRecord,petLevel,bestPetLevel,petPoints,wornPet,petFx,buyPetSkill,namePet,petShownName,petGamesLeft,xpForResult,awardPetXp,customName,setName,suggestedUpgrade,seedsFor,replantReady,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,awayCap,creditSkip,coinBoost,buyCoinBoost,marketLeft,canUseCoinBoost,useCoinBoost,incomePerSec,seenNow,today,calReady,calIndex,claimCal,startWeather,weatherNow,merchantDeal,managerOn,managerBuy,patAnimal,petDig,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,nextGoal,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,boostShare,applyOffline,save,autosaves,saveSummary,exportCode,readCode,replaceSave,stopSaving,cleanHouse,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,RESET_KEEPS,resetSave};
 })();
 const M_commune = (() => {
 // Communes: 4 to 6 players share a weekly potato goal. Each plays a Commune farm that starts at farm 1
@@ -23094,7 +23111,7 @@ const M_petui = (() => {
 // The Pets menu (the paw button at the right of the farm bar drops it down over the farm, like the Commune menu)
 // and Vole Patrol, the pet mini game drawn over the potato field.
 // Rules live in state.js (levels, XP, pet skills, names) and petgame.js (the game itself).
-const { MINI, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable } = M_data;
+const { MINI, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable, FARM_PETS } = M_data;
 
 const { G, save, recalc, isUnlocked, ownsProduct, petRecord, petLevel, petPoints, wornPet, buyPetSkill, namePet, petShownName, petGamesLeft, xpForResult, awardPetXp, legendProgress, } = M_state;
 
@@ -23248,7 +23265,8 @@ function panelPets() {
       for (const v of more) {
         const info = petInfo(v), row = el('div', 'row petrow notyet'), product = PREMIUM.get(lookKey('pet', v)), pr = prestigeFor('pet', v);
         row.appendChild(petCanvas(v, 2));
-        const how = product ? 'In the Shop' : pr ? `Tier ${pr.tier}: Replant` : `Unlocks at ${fmt(unlockAt('pet', v))} potatoes picked`;
+        const fp = FARM_PETS.find((x) => x.val === v);
+        const how = fp ? earnText(fp) : product ? 'In the Shop' : pr ? `Tier ${pr.tier}: Replant` : `Unlocks at ${fmt(unlockAt('pet', v))} potatoes picked`;
         row.appendChild(el('div', 'info', `<b>${info.name}</b><small class="rarity ${info.rarity}">${rarityName(v)}</small><small>${how}</small>`));
         if (product && productAvailable(product, shopNow(), ownsProduct)) {
           const it = SHOP.items.find((x) => x.id === product);
@@ -23435,9 +23453,9 @@ return {ownedPets,petPanelOpen,togglePets,miniActive,startMini,stepMini,tapMini,
 })();
 const M_main = (() => {
 // Boot, game loop, canvas rendering and input.
-const { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN } = M_data;
+const { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, petName } = M_data;
 
-const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, marketLeft, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, today, onCoFarm, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, awayCap, } = M_state;
+const { G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX, startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, marketLeft, keepPets, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, today, onCoFarm, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, awayCap, } = M_state;
 
 const { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } = M_sprites;
 
@@ -23626,7 +23644,7 @@ function checkLookUnlocks() {
   const got = UNLOCKS.slice(G.s.lookUnlocks, n), pets = got.filter((u) => u.key.startsWith('pet:')), looks = got.filter((u) => !u.key.startsWith('pet:'));
   G.s.lookUnlocks = n;
   if (looks.length) toast(`New look unlocked: ${looks.map((u) => unlockName(u.key)).join(', ')}. Try it in the Me tab.`, 'star', { tip: true });
-  for (const u of pets) toast(`New pet: ${unlockName(u.key)}! Tap the paw button to meet it.`, 'paw', { tip: true });   // the Pets menu, at the right of the farm bar
+  void pets;   // new pets are announced by keepPets below, however they were unlocked
   sfx.unlock();
   save();
 }
@@ -24192,6 +24210,8 @@ function boot() {
   onTutorialDone(() => toast("You're a real farmer now! Keep upgrading, and hire the Hired Hauler to haul for you.", 'star', { tip: true }));
   updateAlerts();
   setInterval(checkLookUnlocks, 1000);
+  // pets stay unlocked for good once unlocked; a new one is announced (the Pets menu, at the right of the farm bar)
+  setInterval(() => { for (const v of keepPets()) { toast(`New pet: ${petName(v)}! Tap the paw button to meet it.`, 'paw', { tip: true }); sfx.unlock(); save(); } }, 1000);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { save(); pauseTimers(); return; }
     // Back from the background without a reload: pay out the time away.
@@ -24377,7 +24397,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '75';
+const BUILD = '76';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

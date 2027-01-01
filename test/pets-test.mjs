@@ -7,7 +7,7 @@ globalThis.Date = class extends RealDate { constructor(...a) { if (a.length) sup
 const store = {};
 globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 
-const V = '?v=75';
+const V = '?v=76';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const C = await import('../js/commune.js' + V);
@@ -40,7 +40,13 @@ assert.equal(S.awardPetXp('done', 900).xp, 0);
 assert.equal(G.s.petBest, 900, 'best score kept anyway');
 // earn the brown dog (picking), wear it
 assert.equal(S.isUnlocked('pet', 'pet10'), false);
-G.s.total = 1e15; assert.ok(S.isUnlocked('pet', 'pet10'));
+G.s.total = 1e15; assert.equal(S.isUnlocked('pet', 'pet10'), false, 'the brown dog comes with farm 2, not with potatoes');
+G.s.unlockedMax = 1; assert.ok(S.isUnlocked('pet', 'pet10'), 'farm 2 brings the brown dog');
+// pets stay unlocked: the first check only records, later ones announce new pets
+assert.deepEqual(S.keepPets(), []);
+assert.ok(G.s.petsKept.includes('pet10'));
+G.s.unlockedMax = 0; G.s.total = 0; assert.ok(S.isUnlocked('pet', 'pet10'), 'still unlocked after losing the farm');
+G.s.unlockedMax = 1;
 G.s.look.pet = 'pet10'; G.s.upg.basket = 12; S.recalc();
 const hand0 = G.st.handPower, cap0 = G.st.capacity;
 // XP: 100 a game, half for a fail, 1.5x for a great score; only MINI.perDay games a day
@@ -87,6 +93,8 @@ assert.equal(C.myName(), 'Tater Tot');
 const dragon = D.LEGEND_PETS[0], uni = D.LEGEND_PETS[3];
 assert.equal(S.isUnlocked('pet', dragon.val), false);
 G.s.bestMap = 49; assert.ok(S.isUnlocked('pet', dragon.val), 'farm 50 earns the Dragon');
+assert.deepEqual(S.keepPets(), [dragon.val], 'a new pet is announced once');
+assert.deepEqual(S.keepPets(), []);
 assert.equal(S.isUnlocked('pet', uni.val), false);
 S.grantProducts(['season_easter']); assert.ok(S.isUnlocked('pet', uni.val), 'the Easter pack has the Unicorn');
 assert.equal(S.isUnlocked('pet', 'pet21'), false);
@@ -126,6 +134,8 @@ assert.ok(!p10.sk.charm, 'only its own skills');
 assert.ok(p10.sk.digger <= 2, 'no more points than levels');
 assert.ok(!G.s.pets.bogus);
 assert.equal(G.s.name, 'Farmer', 'unkind farmer name dropped');
+assert.ok(G.s.petsKept.includes('pet10'), 'kept pets survive a reload');
+S.resetSave(); assert.ok(S.isUnlocked('pet', 'pet10'), 'and Reset all progress');
 assert.ok(G.s.reported.includes(m.id), 'reports kept');
 
 // Vole Patrol: a game that ends on time, bonks, misses and voles that get away
