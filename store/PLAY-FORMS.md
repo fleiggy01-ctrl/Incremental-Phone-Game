@@ -54,7 +54,7 @@ Expected result: **Everyone / PEGI 3 / USK 0**, with the "In-app purchases" noti
 - Does your app collect or share any of the required user data types? **Yes**
 - Is all of the user data collected by your app encrypted in transit? **Yes** (every SDK uses HTTPS)
 - Do you provide a way for users to request that their data is deleted? **Yes**. Players email support@bustedpluggerstudios.com, as the privacy policy explains. Game progress can also be deleted in the game (Settings → Reset all progress), and cloud saves from the player's Play Games profile.
-- **Account deletion** (accounts are created in the app when a player joins a Commune): in the app, Settings → Danger zone → Delete online account. Web link for the form: `https://bustedpluggerstudios.com/spudillion/help.html#delete-account` (it explains the in-app steps and the email option). Data deleted: everything in Firebase for that account. Nothing is kept, except Google's own backups and logs for up to 30 days.
+- **Account deletion** (accounts are created in the app when a player joins a Commune): in the app, Settings → Danger zone → Delete Commune account. Web link for the form: `https://bustedpluggerstudios.com/spudillion/help.html#delete-account` (it explains the in-app steps and the email option). Data deleted: everything in Firebase for that account. Nothing is kept, except Google's own backups and logs for up to 30 days.
 
 **Data types.** Declare these and leave every other type unticked. "Shared" means sent to a third party that uses it for its own purposes (the ads SDK). Data handled only by a service provider on the studio's behalf (RevenueCat, Play Games saves) counts as **collected, not shared**.
 
