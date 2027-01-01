@@ -103,3 +103,7 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] Shop → Items: four legendary pets at A$2.99. Themes are A$7.49; seasonal packs A$8.99 with a legendary pet inside.
 - [ ] Pick a pet in the Pets menu (Your pets → Wear). Pets are no longer in Me → Extras. "More pets" lists the ones still to get, and how.
 - [ ] Skill Tree → Legend: three new skills (Legendary Luck, Legendary Rush, Legendary Stride) after the first Replant.
+
+## Pet art and wandering (2 Jan)
+- [ ] Pets are drawn with twice the pixels (16x14). Check the Fox Cub, Panda, Red Panda, Pegasus and Unicorn in the Pets menu.
+- [ ] The worn pet wanders the open grass on its own, stops now and then, and hops with a heart when tapped. It no longer walks glued to the farmer.
