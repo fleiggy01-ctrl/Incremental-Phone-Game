@@ -1,21 +1,21 @@
 // The Pets menu (the paw button at the right of the farm bar drops it down over the farm, like the Commune menu)
 // and Vole Patrol, the pet mini game drawn over the potato field.
 // Rules live in state.js (levels, XP, pet skills, names) and petgame.js (the game itself).
-import { MINI, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable } from './data.js?v=72';
+import { MINI, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable } from './data.js?v=73';
 import {
   G, save, recalc, isUnlocked, ownsProduct, petRecord, petLevel, petPoints, wornPet, buyPetSkill, namePet, petShownName, petGamesLeft, xpForResult, awardPetXp, legendProgress,
-} from './state.js?v=72';
-import { newGame, step, tapAt, holeAt, timeLeft, RISE } from './petgame.js?v=72';
-import { drawPet, drawVole, drawHole } from './sprites.js?v=72';
-import { toast, choice, closeSheet, holdForMiniGame, openShop, updateMeIcon, petHooks, nameDialog, coHooks } from './ui.js?v=72';
-import { drawPixelText } from './pixelfont.js?v=72';
-import { teamPetBonus, inCommune } from './commune.js?v=72';
-import { priceOf, shopNow } from './shop.js?v=72';
-import { t } from './i18n.js?v=72';
-import { px } from './icons.js?v=72';
-import { sfx, unlockAudio } from './audio.js?v=72';
-import { buzz } from './native.js?v=72';
-import { fmt } from './util.js?v=72';
+} from './state.js?v=73';
+import { newGame, step, tapAt, holeAt, timeLeft, RISE } from './petgame.js?v=73';
+import { drawPet, drawVole, drawHole } from './sprites.js?v=73';
+import { toast, choice, closeSheet, holdForMiniGame, openShop, updateMeIcon, petHooks, nameDialog, coHooks } from './ui.js?v=73';
+import { drawPixelText } from './pixelfont.js?v=73';
+import { teamPetBonus, inCommune } from './commune.js?v=73';
+import { priceOf, shopNow } from './shop.js?v=73';
+import { t } from './i18n.js?v=73';
+import { px } from './icons.js?v=73';
+import { sfx, unlockAudio } from './audio.js?v=73';
+import { buzz } from './native.js?v=73';
+import { fmt } from './util.js?v=73';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -28,10 +28,10 @@ const rarityName = (val) => PET_RARITY[petInfo(val).rarity].name;
 // a pet on a little canvas, scale x its pixel size
 function petCanvas(val, scale = 3, cls = 'pv') {
   const cv = document.createElement('canvas');
-  cv.width = 12 * scale; cv.height = 11 * scale; cv.className = cls;
+  cv.width = 20 * scale; cv.height = 18 * scale; cv.className = cls;
   const c = cv.getContext('2d');
   c.imageSmoothingEnabled = false; c.scale(scale, scale);
-  drawPet(c, val, 1, 10, 0, 1);
+  drawPet(c, val, 10, 16, 0, 1, true);
   return cv;
 }
 // how a legendary pet is earned, with how far along the player is
@@ -54,7 +54,7 @@ function panelPets() {
     const card = el('div', 'petcard');
     if (val) {
       const info = petInfo(val), p = petRecord(val);
-      card.appendChild(petCanvas(val, 5, 'petbig'));
+      card.appendChild(petCanvas(val, 4, 'petbig'));
       const meta = el('div', 'info');
       const nm = el('b', '');
       nm.appendChild(petNameEl(val));
@@ -216,7 +216,7 @@ export function startMini() {
   closeSheet(); coHooks.close(); if (open) togglePets(false);
   game = newGame();
   count = 3.4; floats = [];
-  pet = { x: W / 2 - 5, y: FIELD.y + FIELD.h + 4, fx: 0, fy: 0, tx: 0, ty: 0, jump: 0, face: 1 };
+  pet = { x: W / 2, y: FIELD.y + FIELD.h + 4, fx: 0, fy: 0, tx: 0, ty: 0, jump: 0, face: 1 };
   document.body.classList.add('minigame');
   hud = $('minihud');
   hud.hidden = false;
@@ -255,7 +255,7 @@ export function tapMini(p) {
   if (!game || count > 0) return;
   const r = tapAt(game, p.x, p.y);
   // the pet jumps to wherever the player tapped
-  pet.fx = pet.x; pet.fy = pet.y; pet.tx = Math.max(FIELD.x - 6, Math.min(FIELD.x + FIELD.w - 4, p.x - 5)); pet.ty = Math.max(FIELD.y + 4, Math.min(FIELD.y + FIELD.h + 4, p.y + 6)); pet.jump = 1; pet.face = pet.tx >= pet.fx ? 1 : -1;
+  pet.fx = pet.x; pet.fy = pet.y; pet.tx = Math.max(FIELD.x + 2, Math.min(FIELD.x + FIELD.w - 2, p.x)); pet.ty = Math.max(FIELD.y + 4, Math.min(FIELD.y + FIELD.h + 4, p.y + 6)); pet.jump = 1; pet.face = pet.tx >= pet.fx ? 1 : -1;
   if (r.hit) {
     const h = holeAt(r.hit.hole);
     floats.push({ x: h.x, y: h.y - 14, text: `+${r.points}`, col: r.hit.gold ? '#ffd84a' : '#ffffff', life: 0.8 });

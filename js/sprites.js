@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=72';
-import { rng } from './util.js?v=72';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=73';
+import { rng } from './util.js?v=73';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -543,69 +543,66 @@ export function drawPlayer(c, look, px, py, o = {}) {
 }
 export const PLAYER_BOX = { w: BUF_W, h: BUF_H, padX: PAD_X, padY: PAD_Y };
 
-// ---------- prestige pets (8x7, facing right) ----------
-// Letters: B body, H head, E ears, K eyes, N nose/beak, T tail, L legs, W wing, P patch.
-const QUAD = ['.....E.E', '....HHHH', 'T...HKHK', '.BBBBHHN', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'];
-const BIRD = ['...HHH..', '..HHHHH.', '..HHKHNN', 'BBBBBBB.', '.BBWBBB.', '..BBBB..', '...L.L..'];
+// ---------- pets (16x14, facing right; 2 Jan: twice the pixels of the first 8x7 pets) ----------
+// Letters are each pet's own palette; the dark outline is added around the whole sprite.
 const PETS = [
-  { g: BIRD, pal: { B: '#ffd84a', H: '#ffe070', K: '#2a1a10', N: '#ff8a2a', L: '#ff8a2a', W: '#f0c030' } },             // chick
-  { g: QUAD, pal: { B: '#b07a44', H: '#c08a50', E: '#6a4424', K: '#2a1a10', N: '#2a1a10', T: '#b07a44', L: '#6a4424' } }, // puppy
-  { g: QUAD, pal: { B: '#9a9aa8', H: '#aaaab8', E: '#9a9aa8', K: '#3a8a3a', N: '#ff9ab0', T: '#9a9aa8', L: '#f0f0f0' } }, // kitten
-  { g: ['.....E.E', '.....E.E', '....HHHH', 'T...HKHN', '.BBBBHH.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#f4f0f2', H: '#ffffff', E: '#ffc0d0', K: '#2a1a10', N: '#ff8aa8', T: '#ffffff', L: '#e8e0e4' } }, // bunny
-  { g: QUAD, pal: { B: '#ffa8b8', H: '#ffb8c8', E: '#ff90a8', K: '#2a1a10', N: '#e87090', T: '#ff90a8', L: '#e87090' } }, // piglet
-  { g: BIRD, pal: { B: '#ffe060', H: '#ffe878', K: '#2a1a10', N: '#ff9a2a', L: '#ff9a2a', W: '#f0c838' } },             // duckling
-  { g: QUAD, pal: { B: '#e8782a', H: '#f08a3a', E: '#2a1a10', K: '#2a1a10', N: '#2a1a10', T: '#ffffff', L: '#2a1a10' } }, // fox cub
-  { g: ['..E..E..', '..HHHH..', '.HKHHKH.', '.HHNNHH.', '.BBWWBB.', '..BBBB..', '..L..L..'], pal: { B: '#8a6a4a', H: '#a07a50', E: '#6a4a2a', K: '#ffd84a', N: '#e8a040', L: '#e8a040', W: '#c8a070' } }, // owlet
-  { g: ['.....E.E', '....HHHH', 'T...PKPK', '.PBBBHHN', '.PBBBBB.', '.BBBBBP.', '.L.L.L.L'], pal: { B: '#f4f4f4', H: '#ffffff', E: '#222222', K: '#ffffff', P: '#222222', N: '#222222', T: '#f4f4f4', L: '#222222' } }, // panda
-  { g: ['.....E.E', '...WHHHH', 'T.WWHKHK', 'TBBBBHHN', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#4ac06a', H: '#5ad07a', E: '#ffd84a', K: '#2a1a10', N: '#ff6a4a', T: '#3aa05a', L: '#2a8a4a', W: '#8ae0a0' } }, // baby dragon
-  // 1 Jan: dogs and cats earned by picking (pet10-13), exotic pets from the Shop (pet14-19)
-  { g: ['.....E.E', '....HHHH', 'T...HKHK', '.BBBBHHN', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#9a6a3a', H: '#a87848', E: '#5a3a1a', K: '#1a1a1a', N: '#1a1a1a', T: '#9a6a3a', L: '#5a3a1a' } }, // brown dog
-  { g: ['.....E.E', '....HHHH', 'T...HKHK', '.BPBBHHN', '.BBBPBB.', '.PBBBBP.', '.L.L.L.L'], pal: { B: '#f4f4f4', H: '#ffffff', E: '#2a2a2a', K: '#1a1a1a', N: '#1a1a1a', T: '#f4f4f4', L: '#e0e0e0', P: '#2a2a2a' } }, // spotty dog
-  { g: ['....E..E', '....HHHH', 'T...HKHK', 'TBSBSHHN', '.BBBBBB.', '.BSBSBB.', '.L.L.L.L'], pal: { B: '#e8902a', H: '#f0a040', E: '#e8902a', K: '#3a8a3a', N: '#ff9ab0', T: '#e8902a', L: '#f8e0c0', S: '#c06a18' } }, // ginger cat
-  { g: ['....E..E', '....HHHH', 'T...HKHK', 'TBBBBHHN', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#2a2a32', H: '#34343c', E: '#2a2a32', K: '#ffd84a', N: '#ff9ab0', T: '#2a2a32', L: '#3a3a44' } }, // black cat
-  { g: ['...HHH..', '..HHHHH.', '..HHKHNN', 'TBBBBBB.', 'TTBWWBB.', '..BBBB..', '...L.L..'], pal: { H: '#e83a3a', B: '#e83a3a', W: '#3a8ae0', T: '#ffd84a', K: '#1a1a1a', N: '#f0e0c0', L: '#6a6a6a' } }, // parrot
-  { g: ['........', '........', '..SSSS..', '.SPSSPS.', '.SSSSSHH', '.SSSSSHK', '.LL..LL.'], pal: { S: '#5a8a3a', P: '#8ab05a', H: '#a8b870', K: '#1a1a1a', L: '#8a9a60' } }, // tortoise
-  { g: ['.....E.E', '....HHHH', 'T...WKWK', 'TBBBBHHN', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#c8502a', H: '#d8642e', E: '#f4f0e8', K: '#1a1a1a', N: '#1a1a1a', T: '#8a3a1a', L: '#2a1a1a', W: '#f4f0e8' } }, // red panda
-  { g: ['...HHH..', '..HHHHH.', '..HWKWN.', '.BBWWBB.', '.BBWWBB.', '..BWWB..', '..L..L..'], pal: { H: '#2a2a3a', B: '#2a2a3a', W: '#f4f4f4', K: '#1a1a1a', N: '#ff9a2a', L: '#ff9a2a' } }, // penguin
-  { g: ['...G.G.G', '..GG.G.G', '...GHHHG', 'TBBBHKHK', 'TBBBBHHN', '.BBBBBB.', '.L.L.L.L'], pal: { G: '#d83a7a', H: '#ffb0c8', B: '#ffa0bc', K: '#1a1a1a', N: '#e86a8a', T: '#ff90b0', L: '#ff90b0' } }, // axolotl
-  { g: ['........', '..PQPP..', '.PPPQPP.', 'PQPPPPHH', 'PPPQPHKH', '.PPPPHHN', '..L..L..'], pal: { P: '#6a4a2a', Q: '#a8805a', H: '#e0c090', K: '#1a1a1a', N: '#1a1a1a', L: '#a8805a' } }, // hedgehog
-  // 2 Jan: legendary pets (pet20-23), with a twinkle
-  { g: ['.....E.E', '...WHHHH', '.WWWHKHK', 'TBBBBHHN', 'TBBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#d8402a', H: '#e85a3a', E: '#ffd84a', W: '#ffb040', T: '#a82a1a', L: '#8a2010', K: '#1a1a1a', N: '#ffd84a' } }, // dragon
-  { g: ['...YHH..', '..HHHHH.', '..HHKHNN', 'TBBBBBB.', 'TTBWWBB.', 'T.BBBB..', '...L.L..'], pal: { H: '#ff7a1a', Y: '#ffd84a', B: '#e84a1a', W: '#ffd84a', T: '#ffb020', N: '#ffe080', K: '#1a1a1a', L: '#a83a10' } }, // phoenix
-  { g: ['.....E..', '....HHH.', 'T.W.HKHN', 'TBWWBHH.', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#f4f4ff', H: '#ffffff', E: '#d0d8f0', W: '#a8d8ff', T: '#c8d0ff', K: '#2a2a4a', N: '#e0c0d0', L: '#c0c8e0' } }, // pegasus
-  { g: ['......Y.', '....MHH.', 'T..MHKHN', 'TBBMBHH.', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#fff4fa', H: '#ffffff', Y: '#ffd84a', M: '#ff8ad0', T: '#b08aff', K: '#2a1a3a', N: '#ffc0d8', L: '#e8d8f0' } }, // unicorn
+  { g: ['................', '................', '................', '................', '.........HHH....', '........HHHHH...', '........HHKGHOO.', '...BB...HHHHHOO.', '..BBBBBBBHHHH...', '..BBBWWBBBBB....', '...BBBWWBBBB....', '....BBBBBBB.....', '......L..L......', '.....LL.LL......'], pal: {H: '#ffe46a', B: '#ffd84a', W: '#f0b828', K: '#1a1a1a', G: '#ffffff', O: '#ff8a2a', L: '#ff8a2a'} }, // chick
+  { g: ['................', '................', '...........EE...', '..........EHHHE.', '..........HHHHHH', '.T........HKGHHH', 'TT........HHHHNN', 'T...BBBBBBBHHMN.', 'T..BBBBBBBBBHH..', '.TBBBBBBBBBBB...', '..BBWWWBBBBBB...', '..BBBBBBBBBBB...', '..LL.LL...LL.LL.', '..PP.PP...PP.PP.'], pal: {E: '#6a4424', H: '#c08a50', B: '#b07a44', W: '#e8c890', T: '#b07a44', K: '#1a1a1a', G: '#ffffff', N: '#2a1a10', M: '#e87090', L: '#b07a44', P: '#6a4424'} }, // puppy
+  { g: ['................', '..........E...E.', '..........EE.EE.', '..........HHHHH.', '.........HHHHHHH', '.T.......HKGHKGH', 'TT.......HHHNHHH', 'T........HHMMHH.', 'T..BBBBBBBBBHH..', 'T.BBBBBBBBBBB...', '.TBBBBBBBBBBB...', '..BBWWWWBBBBB...', '..LL.LL...LL.LL.', '..PP.PP...PP.PP.'], pal: {E: '#9a9aa8', H: '#aaaab8', B: '#9a9aa8', W: '#e8e8f0', T: '#9a9aa8', K: '#2a7a3a', G: '#ffffff', N: '#ff9ab0', M: '#e8e8f0', L: '#9a9aa8', P: '#f0f0f0'} }, // kitten
+  { g: ['................', '..........EE.EE.', '..........EI.EI.', '..........EI.EI.', '..........EE.EE.', '.........HHHHHH.', '.........HHHKGHH', '.........HHHHHHN', '...BBBBBBBHHHHH.', '.TTBBBBBBBBBHH..', 'TTTBBBBBBBBBB...', '.TTBBBBBBBBBB...', '...LL.....LLL...', '..LLL.....LL....'], pal: {E: '#f4f0f2', I: '#ffc0d0', H: '#ffffff', B: '#f4f0f2', T: '#ffffff', K: '#1a1a1a', G: '#8a6a7a', N: '#ff8aa8', L: '#e8e0e4'} }, // bunny
+  { g: ['................', '................', '................', '................', '...........EE...', '..........HHHHE.', '.........HHHKHHH', '.T.......HHHHHNN', 'TT.BBBBBBHHHHHNN', 'T.BBBBBBBBBHHHH.', '..BBBBBBBBBBBB..', '..BBBBBBBBBBBB..', '..LL.LL...LL.LL.', '..DD.DD...DD.DD.'], pal: {E: '#ff90a8', H: '#ffb8c8', B: '#ffa8b8', T: '#ff90a8', K: '#1a1a1a', N: '#e87090', L: '#ffa8b8', D: '#c86080'} }, // piglet
+  { g: ['................', '................', '................', '................', '.........HHH....', '........HHHHH...', '........HHKGHOOO', '........HHHHHOO.', '.BB.....HHHH....', '.BBBBBBBBBBB....', '..BBBWWWBBBB....', '...BBBBBBBB.....', '.....OO.OO......', '....OOO.OOO.....'], pal: {H: '#fff08a', B: '#ffe060', W: '#f0c030', K: '#1a1a1a', G: '#ffffff', O: '#ff9a2a'} }, // duckling
+  { g: ['................', '..........E...E.', '..........EE.EE.', '..........HHHHH.', '.........HHHHHHH', '.........HKGHHHH', 'TT.......WHHHHNN', 'TTT......WWWWW..', 'TTTTBBBBBBWWHH..', '.TTBBBBBBBBBB...', '..WBBBBBBBBBB...', '...BBWWWWBBBB...', '...LL.LL..LL.LL.', '...PP.PP..PP.PP.'], pal: {E: '#2a1a10', H: '#f08a3a', B: '#e8782a', W: '#fff4e8', T: '#e8782a', K: '#1a1a1a', G: '#ffffff', N: '#1a1a1a', L: '#e8782a', P: '#2a1a10'} }, // foxcub
+  { g: ['................', '................', '....E......E....', '....EHHHHHHE....', '....HHHHHHHH....', '...HWWHHHHWWH...', '...HWKWHHWKWH...', '...HWWHNNHWWH...', '...BBHHNNHHBB...', '...BVBFFFFBVB...', '...BVBFCFCBVB...', '....BBFFFFBB....', '.....BBBBBB.....', '.....OO..OO.....'], pal: {E: '#6a4a2a', H: '#a07a50', B: '#8a6a4a', V: '#6a4a2a', W: '#ffe8b0', K: '#1a1a1a', N: '#e8a040', F: '#e8d0a0', C: '#c8a070', O: '#e8a040'} }, // owlet
+  { g: ['................', '.........PP..PP.', '.........PWWWWP.', '........WWWWWWWW', '........WPPWWPPW', '........WPGWWPGW', '........WWWNNWWW', '.........WWMMWW.', '..WWWWWPPPWWW...', '.WWWWWPPPPPW....', '.WWWWWWPPPWW....', '.WWWWWWWWWWW....', '.PP.PP...PP.PP..', '.PP.PP...PP.PP..'], pal: {W: '#f4f4f4', P: '#2a2a2e', G: '#ffffff', N: '#2a2a2e', M: '#d8d8d8'} }, // panda
+  { g: ['................', '..........E..E..', '..........EHHE..', '...W.....HHHHHH.', '..WWW....HKGHHHH', '.WWWWW...HHHHHNN', '.WWWWWW..HHHHHH.', 'T.WWWBBBBBHHH...', 'TT.BBBBBBBBB....', '.TBBVVVVVBBB....', '..BBVVVVVBBB....', '..BBBBBBBBBB....', '..LL.LL..LL.LL..', '..CC.CC..CC.CC..'], pal: {E: '#ffd84a', H: '#5ad07a', B: '#4ac06a', V: '#c8f0a0', W: '#8ae0a0', T: '#3aa05a', K: '#1a1a1a', G: '#ffffff', N: '#2a8a4a', L: '#3aa05a', C: '#ffffff'} }, // babydragon
+  { g: ['................', '................', '...........EE...', '..........EHHHE.', '..........HHHHHH', '.T........HKGHHH', 'TT........HHHHNN', 'T...BBBBBBBHHMN.', 'T..BBBBBBBBBHH..', '.TBBBBBBBBBBB...', '..BBWWWBBBBBB...', '..BBBBBBBBBBB...', '..LL.LL...LL.LL.', '..PP.PP...PP.PP.'], pal: {E: '#5a3a1a', H: '#a87848', B: '#9a6a3a', W: '#d8b088', T: '#9a6a3a', K: '#1a1a1a', G: '#ffffff', N: '#1a1a1a', M: '#e87090', L: '#9a6a3a', P: '#5a3a1a'} }, // browndog
+  { g: ['................', '................', '...........EE...', '..........EHHHE.', '..........HHSHHH', '.T........HKGHHH', 'TT........HHHHNN', 'T...BBSSBBBHHMN.', 'T..BBSSBBBBBHH..', '.TBBBBBBBSSBB...', '..BSSBBBBSSBB...', '..BSSBBBBBBBB...', '..LL.LL...LL.LL.', '..PP.PP...PP.PP.'], pal: {E: '#2a2a2a', H: '#ffffff', B: '#f4f4f4', S: '#2a2a2a', T: '#f4f4f4', K: '#1a1a1a', G: '#ffffff', N: '#1a1a1a', M: '#e87090', L: '#f0f0f0', P: '#c8c8c8'} }, // spottydog
+  { g: ['................', '..........E...E.', '..........EE.EE.', '..........HSHSH.', '.........HHHHHHH', '.T.......HKGHKGH', 'TS.......HHHNHHH', 'T........HHMMHH.', 'S..BSBSBBSBBHH..', 'T.BBSBBSBBSBB...', '.SBBSBBSBBSBB...', '..BBWWWWBBBBB...', '..LL.LL...LL.LL.', '..PP.PP...PP.PP.'], pal: {E: '#e8902a', H: '#f0a040', B: '#e8902a', S: '#c06a18', W: '#f8e0c0', T: '#e8902a', K: '#2a7a3a', G: '#ffffff', N: '#ff9ab0', M: '#f8e0c0', L: '#e8902a', P: '#f8e0c0'} }, // gingercat
+  { g: ['................', '..........E...E.', '..........EE.EE.', '..........HHHHH.', '.........HHHHHHH', '.T.......HKGHKGH', 'TT.......HHHNHHH', 'T........HHMMHH.', 'T..BBBBBBBBBHH..', 'T.BBBBBBBBBBB...', '.TBBBBBBBBBBB...', '..BBWWWWBBBBB...', '..LL.LL...LL.LL.', '..PP.PP...PP.PP.'], pal: {E: '#2a2a32', H: '#34343c', B: '#2a2a32', W: '#44444e', T: '#2a2a32', K: '#ffd84a', G: '#fff6b0', N: '#ff9ab0', M: '#44444e', L: '#2a2a32', P: '#3a3a44'} }, // blackcat
+  { g: ['................', '........YY......', '.......HHHH.....', '......HHHHHH....', '......HHGKHHNN..', '......HHKKHHNNN.', '......HHHHHHNN..', '.....BBBBBBH....', '....BBWWWBBB....', '...BBWWUUWBB....', '..TTBWWUUWB.....', '.TTT.BBBBB......', 'TTT....L.L......', 'TT.....LL.LL....'], pal: {Y: '#ffd84a', H: '#e83a3a', B: '#d82a2a', W: '#3a8ae0', U: '#2a6ac0', T: '#ffd84a', N: '#f0e0c0', K: '#1a1a1a', G: '#ffffff', L: '#6a6a6a'} }, // parrot
+  { g: ['................', '................', '................', '................', '................', '.....SSSSSS.....', '...SSPSSSSPSS...', '..SPPPSPPSPPPS..', '.SSPSSSPPSSSPSHH', '.SSSSPSSSSPSSHKH', '..SSSSSSSSSSSHHH', '..DDDDDDDDDDD...', '..LLL.....LLL...', '..LL.......LL...'], pal: {S: '#5a8a3a', P: '#8ab05a', D: '#3a6a2a', H: '#a8b870', K: '#1a1a1a', L: '#8a9a60'} }, // tortoise
+  { g: ['................', '..........E...E.', '..........EI.EI.', '..........HHHHH.', '.........HWHHHWH', '.........HKGHKGH', '.........WWWNWWW', 'TT.......HWWWWH.', 'SSS.BBBBBBBHH...', 'TTTBBBBBBBBBB...', 'SSSBBBBBBBBBB...', '.TTDDBBBBBBDD...', '...DD.DD..DD.DD.', '...DD.DD..DD.DD.'], pal: {E: '#c8502a', I: '#f4f0e8', H: '#d8642e', W: '#f4f0e8', B: '#c8502a', S: '#8a3a1a', T: '#d8642e', D: '#2a1a1a', K: '#1a1a1a', G: '#ffffff', N: '#1a1a1a'} }, // redpanda
+  { g: ['................', '................', '.......HHHH.....', '......HHHHHH....', '......HWWKGHO...', '......HWWWWHOO..', '.....BBWWWWB....', '....BBWWWWWWB...', '....BBWWWWWWB...', '....BBWWWWWWB...', '....BBWWWWWWB...', '.....BBWWWWB....', '......BBBBB.....', '.....OOO.OOO....'], pal: {H: '#2a2a3a', B: '#2a2a3a', W: '#f4f4f4', K: '#1a1a1a', G: '#8a8aa8', O: '#ff9a2a'} }, // penguin
+  { g: ['................', '................', '................', '................', '...........G.G..', '..........GHHHG.', '.........GHHHHHG', '.........HHKHHKH', 'TT.BBBBBBHHHHHHH', 'TTBBBBBBBBHHMMH.', '.TTBBBBBBBBHH...', '..TTBBBBBBBB....', '....LL...LL.....', '...LL...LL......'], pal: {G: '#d83a7a', H: '#ffb0c8', B: '#ffa0bc', K: '#1a1a1a', M: '#e86a8a', T: '#ff90b0', L: '#ff90b0'} }, // axolotl
+  { g: ['................', '................', '................', '................', '....PQPQPQP.....', '...PQPQPQPQP....', '..PQPQPQPQPQFF..', '.PQPQPQPQPQFFFF.', '.QPQPQPQPQFFKGF.', '.PQPQPQPQPFFFFFN', '..PQPQPQPQFFFF..', '...PPPPPPPPFF...', '....LL....LL....', '....LL....LL....'], pal: {P: '#6a4a2a', Q: '#a8805a', F: '#f0d0a0', K: '#1a1a1a', G: '#ffffff', N: '#2a1a10', L: '#a8805a'} }, // hedgehog
+  { g: ['..........E..E..', '..........EE.EE.', '.W.......HHHHHH.', 'WWW......HKGHHHH', 'WWWW.....HHHHHNN', 'WWWWW....HHHHHHH', '.WWWWW..HHHHHFF.', 'T.WWWBBBBBHHH...', 'TT.BBBBBBBBBB...', 'TTBBVVVVVVBBB...', '.TBBVVVVVVBBB...', '..BBBBBBBBBBB...', '..LL.LL...LL.LL.', '..CC.CC...CC.CC.'], pal: {E: '#ffd84a', H: '#e85a3a', B: '#d8402a', V: '#ffb040', W: '#ffb040', T: '#a82a1a', K: '#1a1a1a', G: '#ffffff', N: '#ffd84a', F: '#ff9a2a', L: '#a82a1a', C: '#ffffff'} }, // dragon
+  { g: ['.......Y..Y.....', '........YYY.....', '.......HHHH.....', '......HHHHHH....', '......HHGKHHNN..', '......HHKKHHNNN.', '.R....HHHHHH....', 'RRR..BBBBBBB....', 'RYRRBBWWWWBBB...', '.RYRRBWWWWWBB...', '.RRYRRWWWWWB....', 'RYYRRRRBBBB.....', 'RRY.RR..L.L.....', '.R.....LL.LL....'], pal: {Y: '#ffe060', H: '#ff7a1a', B: '#e84a1a', W: '#ffb020', R: '#ff5a1a', N: '#ffe080', K: '#1a1a1a', G: '#ffffff', L: '#a83a10'} }, // phoenix
+  { g: ['...........E....', '..........MEE...', '.WW......MHHHH..', 'WWWW.....MHKGHH.', 'WWWWW...MMHHHHHN', '.WWWWW..MHHH.HH.', '..WWWW.MHHH.....', '.T.WWWMBBBB.....', 'TT.BBBBBBBB.....', 'T.BBBBBBBBB.....', 'T.BBBBBBBBB.....', '..BBBBBBBBB.....', '..L.L....L.L....', '..F.F....F.F....'], pal: {E: '#d0d8f0', M: '#a8c8ff', H: '#ffffff', B: '#f4f4ff', W: '#c8e4ff', T: '#a8c8ff', K: '#2a2a4a', G: '#ffffff', N: '#e0c0d0', L: '#e8e8f8', F: '#a8b0c8'} }, // pegasus
+  { g: ['.............Y..', '...........EY...', '..........MEE...', '.........RHHHH..', '.........MHKGHH.', '........RMHHHHHN', '........MHHH.HH.', '.T.....RHHH.....', 'TR....MBBBB.....', 'R..BBBBBBBB.....', 'T.BBBBBBBBB.....', '..BBBBBBBBB.....', '..L.L....L.L....', '..Y.Y....Y.Y....'], pal: {Y: '#ffd84a', E: '#ffe0f0', M: '#ff8ad0', R: '#b08aff', H: '#ffffff', B: '#fff4fa', T: '#ff8ad0', K: '#2a1a3a', G: '#ffffff', N: '#ffc0d8', L: '#f8e8f4'} }, // unicorn
 ];
 const LEGEND_PET_IDX = new Set([9, 20, 21, 22, 23]);
 const petCache = new Map();
+export const PET_BOX = { w: 18, h: 16 };   // a pet's canvas: 16x14 plus the outline
 function petCanvas(i) {
   let cv = petCache.get(i);
   if (cv) return cv;
   cv = document.createElement('canvas');
-  cv.width = 10; cv.height = 9;
+  cv.width = 18; cv.height = 16;
   const c = cv.getContext('2d');
   const pet = PETS[i];
   pet.g.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') { c.fillStyle = pet.pal[ch] || '#000'; c.fillRect(x + 1, y + 1, 1, 1); } }));
-  outlineCanvas(c, 10, 9);
+  outlineCanvas(c, 18, 16);
   petCache.set(i, cv);
   return cv;
 }
-// Pet standing with its feet on y, hopping a little. facing: 1 right, -1 left.
-export function drawPet(c, val, x, y, t, facing = 1) {
+// Pet standing with its feet on y, centred on x, hopping a little. facing: 1 right, -1 left.
+export function drawPet(c, val, x, y, t, facing = 1, still = false) {
   const i = lvlOf(val, 'pet');
   if (i < 0) return;
   const cv = petCanvas(i);
-  const hop = Math.round(Math.max(0, Math.sin(t * 5)) * 2);
-  rect(c, 'rgba(0,0,0,.22)', Math.round(x) + 1, Math.round(y), 8, 1);
+  const hop = still ? 0 : Math.round(Math.max(0, Math.sin(t * 5)) * 2);
+  rect(c, 'rgba(0,0,0,.22)', Math.round(x) - 6, Math.round(y), 13, 1);
   c.save();
-  c.translate(Math.round(x) + 5, 0);
+  c.translate(Math.round(x), 0);
   c.scale(facing < 0 ? -1 : 1, 1);
-  c.drawImage(cv, -5, Math.round(y) - 8 - hop);
+  c.drawImage(cv, -9, Math.round(y) - 15 - hop);
   c.restore();
   // legendary pets twinkle
   if (LEGEND_PET_IDX.has(i)) {
-    const k = Math.floor(t * 3) % 4, sx = Math.round(x) + [1, 8, 3, 9][k], sy = Math.round(y) - 9 - hop + [0, 2, -1, 4][k];
+    const k = Math.floor(t * 3) % 4, sx = Math.round(x) + [-7, 6, -3, 8][k], sy = Math.round(y) - 16 - hop + [0, 3, -1, 7][k];
     rect(c, '#fff6b0', sx, sy, 1, 1);
-    if (Math.floor(t * 6) % 2) { rect(c, 'rgba(255,246,176,.6)', sx - 1, sy, 1, 1); rect(c, 'rgba(255,246,176,.6)', sx + 1, sy, 1, 1); }
+    if (Math.floor(t * 6) % 2) { rect(c, 'rgba(255,246,176,.6)', sx - 1, sy, 1, 1); rect(c, 'rgba(255,246,176,.6)', sx + 1, sy, 1, 1); rect(c, 'rgba(255,246,176,.6)', sx, sy - 1, 1, 1); rect(c, 'rgba(255,246,176,.6)', sx, sy + 1, 1, 1); }
   }
 }
 // ---------- Vole Patrol: holes and voles ----------

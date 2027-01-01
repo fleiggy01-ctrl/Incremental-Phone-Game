@@ -1,34 +1,34 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN } from './data.js?v=72';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN } from './data.js?v=73';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
   startRush, rushLeft, goldenUnlocked, goldenTiming, boostLeft, extendRush, marketLeft,
   startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, today, onCoFarm, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, awayCap,
-} from './state.js?v=72';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } from './sprites.js?v=72';
-import { dayPhase, drawDayNight } from './daynight.js?v=72';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=72';
-import { startTitle, stopTitle } from './title.js?v=72';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=72';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=72';
-import { initAlerts } from './alerts.js?v=72';
-import { celebrate, countUp, setCoinLanding, trophy, soilPuff, stepDigFx, drawDigFx, shakeOffset } from './fx.js?v=72';
+} from './state.js?v=73';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } from './sprites.js?v=73';
+import { dayPhase, drawDayNight } from './daynight.js?v=73';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=73';
+import { startTitle, stopTitle } from './title.js?v=73';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=73';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=73';
+import { initAlerts } from './alerts.js?v=73';
+import { celebrate, countUp, setCoinLanding, trophy, soilPuff, stepDigFx, drawDigFx, shakeOffset } from './fx.js?v=73';
 setCoinLanding(() => sfx.land());
-import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js?v=72';
-import { gameNames } from './names.js?v=72';
-import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=72';
-import { px, hydrateIcons } from './icons.js?v=72';
-import { sfx, unlockAudio, suspendAudio, resumeAudio, setMusicMood, ambient, setRain } from './audio.js?v=72';
-import { isNative, initNative, buzz, askForReview } from './native.js?v=72';
-import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=72';
-import { initCloud, uploadNow } from './cloud.js?v=72';
-import { scheduleReminders, cancelReminders } from './notify.js?v=72';
-import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=72';
-import { submitScore } from './leaderboard.js?v=72';
-import { numberInWords, fmt, fmtTime, clamp, dayKey } from './util.js?v=72';
-import { initCommune, coTick, endVisit, coPanelOpen, toggle as toggleCo } from './coui.js?v=72';
-import { frenzyLeft, myName } from './commune.js?v=72';
-import { initPets, miniActive, stepMini, tapMini, drawMini, petPanelOpen, togglePets } from './petui.js?v=72';
+import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js?v=73';
+import { gameNames } from './names.js?v=73';
+import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=73';
+import { px, hydrateIcons } from './icons.js?v=73';
+import { sfx, unlockAudio, suspendAudio, resumeAudio, setMusicMood, ambient, setRain } from './audio.js?v=73';
+import { isNative, initNative, buzz, askForReview } from './native.js?v=73';
+import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=73';
+import { initCloud, uploadNow } from './cloud.js?v=73';
+import { scheduleReminders, cancelReminders } from './notify.js?v=73';
+import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=73';
+import { submitScore } from './leaderboard.js?v=73';
+import { numberInWords, fmt, fmtTime, clamp, dayKey } from './util.js?v=73';
+import { initCommune, coTick, endVisit, coPanelOpen, toggle as toggleCo } from './coui.js?v=73';
+import { frenzyLeft, myName } from './commune.js?v=73';
+import { initPets, miniActive, stepMini, tapMini, drawMini, petPanelOpen, togglePets } from './petui.js?v=73';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -199,6 +199,7 @@ function renderFarm() {
   if (theme && theme !== 'none') { setupTheme(theme, def.seed, bounds, scenery(def)); drawThemeBack(ctx, theme, time); }
   setAnimalTheme(themeAnimals(theme));
   drawAnimals(ctx);
+  drawWanderingPet();
 
   // plots
   for (let i = 0; i < N; i++) {
@@ -328,6 +329,55 @@ function drawGolden(p, life) {
   for (const [dx, dy] of [[-7, -5], [6, -6], [7, 3], [-6, 4]].filter((_, i) => i !== k)) R('#ffffff', x + dx, y + dy, 1, 1);
 }
 
+// ---------- the pet ----------
+// It wanders the open grass (the same pastures as the farm animals, clear of the scenery), stops to sniff
+// around, and hops when patted. While Vole Patrol runs, petui.js draws it on the field instead.
+const PETW = { w: 14, h: 14 };
+const petState = { x: null, y: 0, tx: 0, ty: 0, face: 1, wait: 1, walk: false, hop: 0, key: '' };
+function petSpot(reg, blocked, near) {
+  for (let k = 0; k < 14; k++) {
+    const x = near ? Math.min(reg.x1 - 7, Math.max(reg.x0 + 7, near.x + (Math.random() - 0.5) * 80)) : reg.x0 + 7 + Math.random() * Math.max(1, reg.x1 - reg.x0 - 14);
+    const y = near ? Math.min(reg.y1, Math.max(reg.y0 + 4, near.y + (Math.random() - 0.5) * 30)) : reg.y0 + 4 + Math.random() * Math.max(1, reg.y1 - reg.y0 - 4);
+    if (blocked.every((b) => x + PETW.w / 2 < b.x0 || x - PETW.w / 2 > b.x1 || y < b.y0 || y - PETW.h > b.y1)) return { x, y };
+  }
+  return null;
+}
+function updatePet(dt) {
+  const ps = petState, def = mapDef(G.s.map), regs = pastures(), reg = regs[0];
+  const key = `${def.i}|${reg.x0}|${reg.y0}|${reg.x1}|${reg.y1}`;
+  if (ps.key !== key || ps.x === null) {   // a new farm or screen size: start somewhere clear
+    ps.key = key;
+    const at = petSpot(reg, scenery(def)) || { x: (reg.x0 + reg.x1) / 2, y: reg.y1 };
+    ps.x = ps.tx = at.x; ps.y = ps.ty = at.y; ps.walk = false; ps.wait = 1 + Math.random() * 2;
+  }
+  ps.hop = Math.max(0, ps.hop - dt);
+  if (!ps.walk) {
+    ps.wait -= dt;
+    if (ps.wait <= 0) {
+      const to = petSpot(reg, scenery(def), ps);
+      if (to) { ps.tx = to.x; ps.ty = to.y; ps.walk = true; } else ps.wait = 1.5;
+    }
+    return;
+  }
+  const dx = ps.tx - ps.x, dy = ps.ty - ps.y, d = Math.hypot(dx, dy), step = 16 * dt;
+  if (d <= step) { ps.x = ps.tx; ps.y = ps.ty; ps.walk = false; ps.wait = 1.5 + Math.random() * 4; }
+  else { ps.x += (dx / d) * step; ps.y += (dy / d) * step; if (Math.abs(dx) > 0.5) ps.face = dx > 0 ? 1 : -1; }
+}
+function drawWanderingPet() {
+  const ps = petState;
+  if (ps.x === null || !G.s.look.pet || G.s.look.pet === 'none' || (miniActive() && !G.visit)) return;
+  const patHop = ps.hop > 0 ? Math.round(Math.sin((0.5 - ps.hop) * Math.PI * 2) * 3) : 0;
+  drawPet(ctx, G.s.look.pet, ps.x, ps.y - Math.max(0, patHop), time * 1.6, ps.face, !ps.walk);
+}
+// tapping the pet: a little hop and a heart
+function patPet(p) {
+  const ps = petState;
+  if (ps.x === null || !G.s.look.pet || G.s.look.pet === 'none') return false;
+  if (Math.abs(p.x - ps.x) > 9 || p.y > ps.y + 3 || p.y < ps.y - 17) return false;
+  ps.hop = 0.5;
+  return true;
+}
+
 // c: where to draw (the farm, or the night-light layer, which uses the shape to keep windows behind the farmer)
 function drawFarmer(c = ctx) {
   const s = G.s;
@@ -336,10 +386,8 @@ function drawFarmer(c = ctx) {
     if (cyc < TRIP) {
       const p = cyc / TRIP, out = p < 0.5, k = out ? p * 2 : (p - 0.5) * 2, facing = out ? 1 : -1;
       const x = out ? fx + (tx - fx) * k : tx + (fx - tx) * k, y = out ? fy + (ty - fy) * k : ty + (fy - ty) * k;
-      drawPet(c, miniActive() && !G.visit ? 'none' : s.look.pet, x - facing * 11, y + 24, time * 1.6, facing);
       drawPlayer(c, s.look, x, y, { frame: Math.floor(time * 8) % 4, carry: out ? 0.6 : 0, facing });
     } else {
-      drawPet(c, miniActive() && !G.visit ? 'none' : s.look.pet, fx - 11, fy + 24, time * 0.5, 1);
       drawPlayer(c, s.look, fx, fy, { frame: 0, carry: (cyc - TRIP) / REST * 0.6, facing: 1 });
     }
     return;
@@ -352,11 +400,9 @@ function drawFarmer(c = ctx) {
     const x = out ? fx + (tx - fx) * k : tx + (fx - tx) * k, y = out ? fy + (ty - fy) * k : ty + (fy - ty) * k;
     const facing = out ? 1 : -1;
     drawTrail(c, s.look.trail, x + 8, y + 23, time);
-    drawPet(c, miniActive() && !G.visit ? 'none' : s.look.pet, x - facing * 11, y + 24, time * 1.6, facing);
     drawPlayer(c, s.look, x, y, { frame: Math.floor(time * 8) % 4, carry: out ? Math.max(0.01, carry || 0.3) : 0, facing });
   } else {
     drawTrail(c, s.look.trail, fx + 8, fy + 23, time);
-    drawPet(c, miniActive() && !G.visit ? 'none' : s.look.pet, fx - 11, fy + 24, time * 0.5, 1);
     drawPlayer(c, s.look, fx, fy, { frame: 0, carry, facing: 1, dig: digT });
   }
 }
@@ -399,6 +445,7 @@ function update(dt) {
   const def = mapDef(G.s.map);
   setupAnimals(def, pastures(), scenery(def));
   updateAnimals(dt);
+  updatePet(dt);
   const tree = def.decor.find((d) => d.type === 'tree');
   updateBirds(dt, tree && { x: tree.x + 10, y: tree.y + 5 }, { x0: -view.ox, x1: view.cw - view.ox, y0: -view.oy });
 
@@ -422,7 +469,7 @@ function update(dt) {
   // pets dig up a potato now and then
   if (playing && G.s.look.pet && G.s.look.pet !== 'none') {
     petNext -= dt;
-    if (petNext <= 0) { petNext = 25 + Math.random() * 15; const got = petDig(); if (got > 0) floater(HOME.x - 14, 46, `+${fmt(got)}`, '#ffe07a'); }
+    if (petNext <= 0) { petNext = 25 + Math.random() * 15; const got = petDig(); if (got > 0 && petState.x !== null) floater(petState.x, petState.y - 18, `+${fmt(got)}`, '#ffe07a'); }
   }
   // stuck on a farm for 20 minutes of play with a worthwhile Replant ready: say so, once per farm
   if (playing) {
@@ -509,12 +556,14 @@ canvas.addEventListener('pointerdown', (e) => {
   const p = toGame(e);
   if (miniActive()) { tapMini(p); return; }   // Vole Patrol: taps go to the voles
   if (G.visit) {   // someone else's farm: pat the animals, nothing else
+    if (!inField(p) && patPet(p)) { floater(petState.x, petState.y - 18, '♥', '#ff6a9a', 1.1, false, true); sfx.buy(); buzz('light'); return; }
     const a = !inField(p) && patAt(p.x, p.y);
     if (a) { floater(a.x, a.y - 14, '♥', '#ff6a9a', 1.1, false, true); sfx.buy(); buzz('light'); }
     return;
   }
   if (merchant && p.x >= MERCH_X - 4 && p.x <= MERCH_X + 22 && p.y >= MERCH_Y - 30 && p.y <= MERCH_Y + 3) { tapMerchant(); return; }
   if (!inField(p)) {
+    if (patPet(p)) { floater(petState.x, petState.y - 18, '♥', '#ff6a9a', 1.1); sfx.buy(); buzz('light'); return; }
     const a = patAt(p.x, p.y);
     if (a) { const c = patAnimal(); floater(a.x, a.y - 14, '♥', '#ff6a9a', 1.1); floater(a.x, a.y - 22, `+$${fmt(c)}`, '#8fe070'); sfx.buy(); buzz('light'); }
     return; // only the potato field digs
@@ -871,7 +920,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '72';
+const BUILD = '73';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }
