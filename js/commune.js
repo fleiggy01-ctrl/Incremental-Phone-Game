@@ -6,9 +6,9 @@
 // group is the same every time the game opens. Everything they do is worked out from the clock.
 // Stage 2 (launch): `service` below is swapped for Firebase (see FIREBASE.md). The calls stay the same:
 // join, members, send, vote, leave, deleteAccount. Only made-up member code lives in this file.
-import { CO, CO_BOOSTS, CO_PROFILES, CO_CURVE, HYBRID, HYBRID_MAX, CO_OUTFITS, CO_ADJ, CO_NAMES, CO_GROUP, weekOf, weekStart, farmEnd, LOOK_OPTS, EXTRA_PETS, TOOLS, UPGRADES, mapDef } from './data.js?v=69';
-import { G, recalc, newState, CO_FIELDS, onCoFarm, mainFarms, freshCoFarm, applyOffline, incomePerSec } from './state.js?v=69';
-import { rng, hashStr, aestDay } from './util.js?v=69';
+import { CO, CO_BOOSTS, CO_PROFILES, CO_CURVE, HYBRID, HYBRID_MAX, CO_OUTFITS, CO_ADJ, CO_NAMES, CO_GROUP, weekOf, weekStart, farmEnd, LOOK_OPTS, EXTRA_PETS, TOOLS, UPGRADES, mapDef, petInfo, PET_RARITY } from './data.js?v=70';
+import { G, recalc, newState, CO_FIELDS, onCoFarm, mainFarms, freshCoFarm, applyOffline, incomePerSec, customName, wornPet } from './state.js?v=70';
+import { rng, hashStr, aestDay } from './util.js?v=70';
 
 const DAY = 86400e3;
 const dayStart = (d) => Date.UTC(2026, 0, 1) + d * DAY - 10 * 3600e3;   // AEST midnight of day d (util.js aestDay)
@@ -17,6 +17,32 @@ export const coUnlocked = () => mainFarms() >= CO.unlockMap;
 export const inCommune = () => !!G.s.co;
 // The name other players see. Made from word lists, never typed in.
 export const publicName = (seed = G.s.seed) => { const h = hashStr('name' + seed); return `${CO_ADJ[h % CO_ADJ.length]} ${CO_NAMES[(h >>> 5) % CO_NAMES.length]}`; };
+// The player's name in the Commune: the one they picked (it has passed the name filter), or the made-up one
+export const myName = () => customName() || publicName();
+// ---------- names other players picked ----------
+// A player can report a name (a member's, or their pet's) that got past the filter. It's hidden on this
+// phone straight away, with a made-up name in its place. Stage 2 also sends the report (FIREBASE.md).
+export const isReported = (m) => (G.s.reported || []).includes(m.id);
+export const memberName = (m) => (isReported(m) ? publicName('r' + m.id) : m.name);
+export const memberPetName = (m) => (m.pet && m.pet.name && !isReported(m) ? m.pet.name : m.look.pet && petInfo(m.look.pet) ? petInfo(m.look.pet).name : '');
+export function reportName(m) {
+  if (!m || m.id === 'me' || isReported(m)) return false;
+  G.s.reported.push(m.id);
+  if (G.s.reported.length > 200) G.s.reported.shift();
+  return true;
+}
+// ---------- pets help the whole group ----------
+// Every member's pet adds a little to everyone's Commune farm: 1% for a normal pet, 2% rare, 3% legendary.
+const petTeam = (val) => { const i = petInfo(val); return i ? PET_RARITY[i.rarity].team : 0; };
+export function teamPetBonus(now = Date.now()) {
+  if (!G.s.co) return 0;
+  return petTeam(wornPet()) + shown(G.s.co.group, now).reduce((a, m) => a + petTeam(m.look.pet), 0);
+}
+// kept on the save so recalc (state.js) can use it; checked every few seconds (coCheck)
+function updatePetBonus(now) {
+  const c = G.s.co, b = Math.round(teamPetBonus(now) * 1000) / 1000;
+  if (c.petBonus !== b) { c.petBonus = b; recalc(); }
+}
 
 // ---------- made-up members (Stage 1) ----------
 function makeLook(r) {
@@ -34,7 +60,9 @@ function makeMember(seed, slotIdx, joined, myLevel) {
   const level = Math.max(CO.unlockMap + 1, Math.min(100, Math.round(myLevel * (1 + spread * (0.6 + 0.8 * r())) + (r() - 0.5) * 6)));
   const prof = level > 60 ? pick(r, ['casual', 'regular', 'hardcore']) : level > 25 ? pick(r, ['idle', 'casual', 'casual', 'regular']) : pick(r, ['idle', 'idle', 'casual', 'casual', 'casual', 'casual', 'regular']);
   const h = hashStr('m' + seed);
-  return { id: 'm' + (h % 1e8), name: `${CO_ADJ[h % CO_ADJ.length]} ${CO_NAMES[(h >>> 5) % CO_NAMES.length]}`, level, prof, form: 0.7 + 0.6 * r(), joined, bonus: 0, look: makeLook(r), bot: true };
+  const look = makeLook(r);
+  const pet = look.pet !== 'none' ? { name: r() < 0.6 ? CO_NAMES[(h >>> 9) % CO_NAMES.length] : '', lvl: 1 + Math.floor(r() * 12) } : null;
+  return { id: 'm' + (h % 1e8), name: `${CO_ADJ[h % CO_ADJ.length]} ${CO_NAMES[(h >>> 5) % CO_NAMES.length]}`, level, prof, form: 0.7 + 0.6 * r(), joined, bonus: 0, look, pet, bot: true };
 }
 // Potatoes a made-up member has picked this week by `now`: their play style's week, shaped by how a fresh
 // Commune farm grows (slow at first, faster later), from the time they joined.
@@ -44,7 +72,7 @@ export function memberPots(m, now = Date.now(), week = G.s.co.week) {
   const from = Math.max(m.joined, weekStart(week)), t = Math.max(0, Math.min(now, farmEnd(week)) - from) / DAY;
   if (t <= 0) return m.bonus || 0;
   const d = Math.floor(Math.min(t, CO.playDays - 0.001)), f = CO_CURVE[d] + (CO_CURVE[d + 1] - CO_CURVE[d]) * (t - d);
-  return Math.floor(CO_PROFILES[m.prof] * m.form * f + (m.bonus || 0));
+  return Math.floor(CO_PROFILES[m.prof] * m.form * f * (1 + (G.s.co.petBonus || 0)) + (m.bonus || 0));   // the group's pets help them too
 }
 
 // ---------- service: Stage 1 runs on the phone ----------
@@ -156,6 +184,7 @@ export function coCheck(now = Date.now()) {
     c.group.members = c.group.members.filter((m) => m.joined <= now);
     while (c.group.members.length < CO.maxMembers - 1) { const m = service.newcomer(c.group, weekStart(w)); c.group.members.push(m); }
   }
+  updatePetBonus(now);
   for (const m of shown(c.group, now)) if (c.seenAt && m.joined > c.seenAt) out.joinedNew.push(m);
   c.seenAt = now;
   for (const gft of service.gifts(c.group, now, c.joined)) { c.gifts[gft.kind] = (c.gifts[gft.kind] || 0) + 1; c.inbox.push(gft); out.gifts.push(gft); }
@@ -211,7 +240,7 @@ export function vote(memberId, now = Date.now()) {
     c.group.members = c.group.members.filter((x) => x.id !== memberId);
     c.group.members.push(service.newcomer(c.group, now));
   }
-  return { r: passed ? 'out' : 'stays', ...v, name: m.name };
+  return { r: passed ? 'out' : 'stays', ...v, name: memberName(m) };
 }
 
 // ---------- Hybridisations and outfits ----------
@@ -231,7 +260,7 @@ export function grantOutfits(before = 0) { return CO_OUTFITS.filter((o) => befor
 // A member's home farm to look at: their rooster, theme and farmhouse. Read-only: nothing here is saved.
 export function visitState(m) {
   const s = newState(), r = rng('visit' + m.id), lv = Math.max(0, m.level - 1);
-  s.look = { ...m.look }; s.name = m.name; s.map = lv; s.unlockedMax = lv; s.bestMap = lv; s.settings = G.s.settings; s.house = null;
+  s.look = { ...m.look }; s.name = memberName(m); s.map = lv; s.unlockedMax = lv; s.bestMap = lv; s.settings = G.s.settings; s.house = null;
   s.maps = { [lv]: { picked: mapDef(lv).target * (0.2 + 0.6 * r()), clears: 0 } };
   for (const u of UPGRADES) s.upg[u.id] = Math.min(u.max, Math.floor(lv * 4 * (0.5 + r())));
   TOOLS.forEach((t, i) => { if (i <= Math.min(TOOLS.length - 1, Math.floor(lv / 3))) s.tools[t.id] = 10 + Math.floor(r() * 40 + lv * 3); });

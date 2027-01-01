@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=69';
-import { rng } from './util.js?v=69';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=70';
+import { rng } from './util.js?v=70';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -569,7 +569,13 @@ const PETS = [
   { g: ['...HHH..', '..HHHHH.', '..HWKWN.', '.BBWWBB.', '.BBWWBB.', '..BWWB..', '..L..L..'], pal: { H: '#2a2a3a', B: '#2a2a3a', W: '#f4f4f4', K: '#1a1a1a', N: '#ff9a2a', L: '#ff9a2a' } }, // penguin
   { g: ['...G.G.G', '..GG.G.G', '...GHHHG', 'TBBBHKHK', 'TBBBBHHN', '.BBBBBB.', '.L.L.L.L'], pal: { G: '#d83a7a', H: '#ffb0c8', B: '#ffa0bc', K: '#1a1a1a', N: '#e86a8a', T: '#ff90b0', L: '#ff90b0' } }, // axolotl
   { g: ['........', '..PQPP..', '.PPPQPP.', 'PQPPPPHH', 'PPPQPHKH', '.PPPPHHN', '..L..L..'], pal: { P: '#6a4a2a', Q: '#a8805a', H: '#e0c090', K: '#1a1a1a', N: '#1a1a1a', L: '#a8805a' } }, // hedgehog
+  // 2 Jan: legendary pets (pet20-23), with a twinkle
+  { g: ['.....E.E', '...WHHHH', '.WWWHKHK', 'TBBBBHHN', 'TBBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#d8402a', H: '#e85a3a', E: '#ffd84a', W: '#ffb040', T: '#a82a1a', L: '#8a2010', K: '#1a1a1a', N: '#ffd84a' } }, // dragon
+  { g: ['...YHH..', '..HHHHH.', '..HHKHNN', 'TBBBBBB.', 'TTBWWBB.', 'T.BBBB..', '...L.L..'], pal: { H: '#ff7a1a', Y: '#ffd84a', B: '#e84a1a', W: '#ffd84a', T: '#ffb020', N: '#ffe080', K: '#1a1a1a', L: '#a83a10' } }, // phoenix
+  { g: ['.....E..', '....HHH.', 'T.W.HKHN', 'TBWWBHH.', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#f4f4ff', H: '#ffffff', E: '#d0d8f0', W: '#a8d8ff', T: '#c8d0ff', K: '#2a2a4a', N: '#e0c0d0', L: '#c0c8e0' } }, // pegasus
+  { g: ['......Y.', '....MHH.', 'T..MHKHN', 'TBBMBHH.', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#fff4fa', H: '#ffffff', Y: '#ffd84a', M: '#ff8ad0', T: '#b08aff', K: '#2a1a3a', N: '#ffc0d8', L: '#e8d8f0' } }, // unicorn
 ];
+const LEGEND_PET_IDX = new Set([9, 20, 21, 22, 23]);
 const petCache = new Map();
 function petCanvas(i) {
   let cv = petCache.get(i);
@@ -595,6 +601,47 @@ export function drawPet(c, val, x, y, t, facing = 1) {
   c.scale(facing < 0 ? -1 : 1, 1);
   c.drawImage(cv, -5, Math.round(y) - 8 - hop);
   c.restore();
+  // legendary pets twinkle
+  if (LEGEND_PET_IDX.has(i)) {
+    const k = Math.floor(t * 3) % 4, sx = Math.round(x) + [1, 8, 3, 9][k], sy = Math.round(y) - 9 - hop + [0, 2, -1, 4][k];
+    rect(c, '#fff6b0', sx, sy, 1, 1);
+    if (Math.floor(t * 6) % 2) { rect(c, 'rgba(255,246,176,.6)', sx - 1, sy, 1, 1); rect(c, 'rgba(255,246,176,.6)', sx + 1, sy, 1, 1); }
+  }
+}
+// ---------- Vole Patrol: holes and voles ----------
+// A hole in the field (x, y = centre of its front edge)
+export function drawHole(c, x, y) {
+  rect(c, '#2a1a10', Math.round(x) - 5, Math.round(y) - 2, 10, 3);
+  rect(c, '#3e2818', Math.round(x) - 4, Math.round(y) - 3, 8, 1);
+  rect(c, '#1a0e08', Math.round(x) - 3, Math.round(y) - 1, 6, 1);
+}
+const VOLE = ['..E....E..', '.EBBBBBBE.', '.BBBBBBBB.', 'BBKBBBBKBB', 'BBBBNNBBBB', 'BWBBBBBBWB', '.BBBBBBBB.', '.BBBBBBBB.'];
+const VOLE_PAL = { B: '#8a6448', E: '#6a4832', K: '#1a1a1a', N: '#ff9ab0', W: '#f4e8d8' };
+const VOLE_GOLD = { B: '#f0b828', E: '#c8901a', K: '#1a1a1a', N: '#ff9ab0', W: '#fff4c0' };
+const voleCache = {};
+function voleCanvas(gold, dazed) {
+  const key = `${gold ? 1 : 0}${dazed ? 1 : 0}`;
+  if (voleCache[key]) return voleCache[key];
+  const cv = document.createElement('canvas');
+  cv.width = 12; cv.height = 10;
+  const c = cv.getContext('2d'), pal = gold ? VOLE_GOLD : VOLE_PAL;
+  VOLE.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch === '.') return;
+    c.fillStyle = dazed && ch === 'K' ? '#ffffff' : pal[ch]; c.fillRect(x + 1, y + 1, 1, 1);
+  }));
+  if (dazed) { c.fillStyle = '#1a1a1a'; c.fillRect(3, 4, 1, 1); c.fillRect(9, 4, 1, 1); }   // little x eyes
+  outlineCanvas(c, 12, 10);
+  voleCache[key] = cv;
+  return cv;
+}
+// A vole's head poking out of a hole. up: 0 (hidden) to 1 (all the way up). dazed: just bonked.
+export function drawVole(c, x, y, up, { gold = false, dazed = false, t = 0 } = {}) {
+  const cv = voleCanvas(gold, dazed), h = Math.round(10 * Math.max(0, Math.min(1, up)));
+  if (h <= 0) return;
+  const bx = Math.round(x) - 6, by = Math.round(y) - 1 - h;
+  c.drawImage(cv, 0, 0, 12, h, bx, by, 12, h);
+  drawHole(c, x, y);
+  if (dazed) for (let k = 0; k < 3; k++) { const a = t * 6 + k * 2.1; rect(c, '#ffe07a', Math.round(x + Math.cos(a) * 6), Math.round(by - 2 + Math.sin(a) * 1.5), 1, 1); }
 }
 // Sparkle trail: twinkling pixels around the farmer's feet (x, y = feet centre).
 export function drawTrail(c, val, x, y, t) {

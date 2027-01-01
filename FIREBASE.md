@@ -10,10 +10,11 @@ Stage 1 is in the game now. The whole feature runs on the phone, and the other t
 5. **App Check** with Play Integrity, so only the real app can call the functions.
 
 ## Data (Firestore)
-- `players/{uid}`: public name (generated), look, home farm number, the team, last seen, and this week's potatoes with the time of the last report.
+- `players/{uid}`: public name (made up, or picked by the player and filtered), look, the worn pet, its rarity and its name, home farm number, the team, last seen, and this week's potatoes with the time of the last report.
 - `teams/{teamId}`: week number, member uids (4 to 6), the target, the total so far, and the free and paid boost counts per member per day.
 - `teams/{teamId}/events/{id}`: boosts sent, votes, joins and leaves (kept 2 weeks).
-- Nothing else. No typed names and no chat.
+- `reports/{reportId}`: a name report: the reported uid, the reporter's uid, which name (player or pet), the name as it was, and the time. Kept 90 days.
+- Nothing else. No chat; the only typed text is the public name and pet names, both filtered.
 
 ## Cloud Functions (all writes go through these; the rules let clients read their own team only)
 - `join`: finds a team that has room and whose farm numbers are mixed: one member below the player's farm, one near it and one above it if it can, otherwise the team with the most room. If none fits, it starts a new team.
@@ -28,6 +29,14 @@ Stage 1 is in the game now. The whole feature runs on the phone, and the other t
 - The new `service` in `js/commune.js` makes the same calls: `join`, `members`, `sendBoost`, `vote`, `leave`, `deleteAccount`. While the phone is offline, it keeps using the last team snapshot and sends its total when it is back online.
 - `memberEggs`/`memberPots` reads the reported totals instead of the play-style curves. The practice-member code stays for testing.
 - Remove the "practice farmers" note in the menu once the teams are real.
+
+## Names, pets and reports (2 Jan)
+The game now lets players pick the name others see, and name their pets. Both go through `js/namecheck.js` on the phone (ten languages, look-alike letters, spaced-out letters, web addresses and long numbers). The server has to check them too, because a changed app could skip the phone's check:
+- `setName` (Cloud Function): takes the public name and the worn pet's name, runs the same `checkName` from `js/namecheck.js` (it has no DOM, so it runs in Node as it is), and stores them on `players/{uid}` only if they pass. Rules: clients can't write `name` or `petName` directly. Rate limit: 10 changes a day.
+- `reportName` (Cloud Function): a member reports another member of the same team. Writes `reports/{id}` once per reporter and name. When 3 different players report the same name, the function replaces it with a made-up one (`publicName` in the game's commune file) and sets `nameHidden` on the player, so it stops showing for everyone; the player sees a note to pick a new name.
+- The owner reviews reports in the Firebase console (Firestore → `reports`). To remove a name by hand, set `nameHidden: true` on `players/{uid}`. Add new words with `node tools/badwords.mjs add <word>` and redeploy the functions.
+- The phone already hides a reported name for the player who reported it (`s.reported`), so Stage 2 only needs to send the report.
+- `report` (the potatoes total) also sends the team pet bonus inputs: each member's worn pet and its rarity. The bonus is 1% for a normal pet, 2% rare and 3% legendary, added up for the whole team and applied to everyone's Commune farm (`teamPetBonus`). The function should read the pets from `players/` rather than trust the phone.
 
 ## Before launch
 - Update the Data safety form with the Communes rows already in `store/PLAY-FORMS.md`, and add the account deletion web link.
