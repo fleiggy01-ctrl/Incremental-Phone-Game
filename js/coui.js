@@ -77,7 +77,9 @@ export function coTick(now = Date.now()) {
   if (r.settled) {
     save();
     const s = r.settled;
-    modal(s.won && !s.helped
+    modal(s.won && !s.helped && !s.picked
+      ? `<h3>Your Commune did it!</h3><p>Together you picked ${ico('potato')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} potatoes last week.</p><p>You did not pick any potatoes on the Commune farm, so there is no Hybridisation for you this time. Pick some this week to share the next one!</p>`
+      : s.won && !s.helped
       ? `<h3>Your Commune did it!</h3><p>Together you picked ${ico('potato')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} potatoes last week.</p><p>You farmed on the Commune farm for less than ${CO.minPlay / 60} minutes, so there is no Hybridisation for you this time. Help out this week to share the next one!</p>`
       : s.won
       ? `<h3>Your Commune did it!</h3><p>Together you picked ${ico('potato')} <b>${fmt(s.total)}</b> of ${fmt(CO.target)} potatoes last week.</p><p>You won a Hybridisation: pick a lasting bonus for your own farms. You have won ${G.s.coWins} weeks.</p>`

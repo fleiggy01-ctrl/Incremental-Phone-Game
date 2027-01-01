@@ -169,8 +169,8 @@ export function coCheck(now = Date.now()) {
   // clock set back can neither settle early nor settle twice). Sunday is collection day.
   if (!c.settled && (w > c.week || now >= farmEnd(c.week))) {
     const end = farmEnd(c.week) - 1, total = counted(c.pots) + shown(c.group, end).reduce((a, m) => a + counted(memberPots(m, end, c.week)), 0);
-    const won = total >= CO.target, helped = (c.playT || 0) >= CO.minPlay;
-    out.settled = { won, helped, total, week: c.week, pots: c.pots, sentHome: c.active };
+    const won = total >= CO.target, picked = c.pots > 0, helped = picked && (c.playT || 0) >= CO.minPlay;   // the prize needs time on the Commune farm and some potatoes of your own
+    out.settled = { won, helped, picked, total, week: c.week, pots: c.pots, sentHome: c.active };
     const before = G.s.coWins || 0;
     if (won && helped) { G.s.coWins = before + 1; c.picks += 1; }
     out.outfits = grantOutfits(before);

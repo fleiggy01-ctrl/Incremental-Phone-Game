@@ -76,6 +76,13 @@ for (const x of G.s.co.group.members) x.bonus = D.CO.target;
 // a phone clock set back to the week before settles nothing
 assert.equal(C.coCheck(new RealDate(2027, 0, 3, 9).getTime()).settled, null, 'a clock set back does not settle a week');
 // the player has to farm on the Commune farm to share the prize
+// ...and pick at least some potatoes there: a team that wins without you gives you nothing
+G.s.co.playT = D.CO.minPlay;
+{ const snap = JSON.stringify(G.s.co), w0 = G.s.coWins;
+  G.s.co.pots = 0;
+  const r0 = C.coCheck(new RealDate(2027, 0, 18, 9).getTime());
+  assert.ok(r0.settled.won && !r0.settled.helped && !r0.settled.picked && G.s.coWins === w0 && G.s.co.picks === 0, 'no prize with 0 potatoes picked, even with enough play time');
+  G.s.co = JSON.parse(snap); }
 G.s.co.playT = D.CO.minPlay - 1;
 { const snap = JSON.stringify(G.s.co), w0 = G.s.coWins;
   const r0 = C.coCheck(new RealDate(2027, 0, 18, 9).getTime());
