@@ -88,3 +88,8 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] Monday to Saturday the Commune menu says "Farming ends in …". At Saturday midnight (AEST) the week's result pops up and you are moved back to your own farm.
 - [ ] On Sunday the menu says "Collection day", the Commune farm can't be entered, there are no Boost or Vote buttons, and a won Hybridisation can be picked.
 - [ ] On Monday a fresh Commune farm opens.
+
+## More looks (1 Jan)
+- [ ] Me → Extras: "In your hand" (pitchfork, shovel, rake, watering can, lantern, sunflower) and "Pet" (dogs and cats, plus shop pets). The held item shows in the farmer's hand and disappears while carrying the basket.
+- [ ] A pet follows the farmer on the farm.
+- [ ] Shop: costumes are A$4.99 (Scarecrow, Ninja, Firefighter and Superhero are new), single items A$1.49, six exotic pets A$1.49.

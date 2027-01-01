@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=68';
-import { rng } from './util.js?v=68';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS } from './data.js?v=69';
+import { rng } from './util.js?v=69';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -212,6 +212,8 @@ function buildPlayer(look, frame, carry) {
   if (look.extra === 'shades') { R('#111', 4, 7, 3, 2); R('#111', 9, 7, 3, 2); R('#111', 7, 7, 2, 1); R('#5a6a8a', 4, 7, 1, 1); R('#5a6a8a', 9, 7, 1, 1); }
   if (look.extra === 'scarf') { R(acc, 4, 11, 8, 2); R(accD, 4, 12, 8, 1); R(acc, 10, 13, 2, 3); }
   if (look.extra === 'eyepatch') { R('#111', 3, 5, 10, 1); R('#111', 9, 6, 3, 3); R('#3a3a3a', 10, 7, 1, 1); }
+  if (look.extra === 'bowtie' && !outfit) { R('#c83a3a', 5, 11, 2, 2); R('#c83a3a', 9, 11, 2, 2); R('#8a2028', 7, 11, 2, 2); R('#e86a6a', 5, 11, 1, 1); R('#e86a6a', 10, 11, 1, 1); }
+  if (look.extra === 'flower') { R('#ff6a9a', 12, 4, 2, 2); R('#ff6a9a', 13, 3, 1, 1); R('#ffd84a', 12, 4, 1, 1); R('#3f9a3a', 12, 6, 1, 1); }
   // daily shop extras
   switch (look.extra) {
     case 'hearts': for (const x of [4, 9]) { R('#ff4a8a', x, 6, 1, 1); R('#ff4a8a', x + 2, 6, 1, 1); R('#ff4a8a', x, 7, 3, 1); R('#ff4a8a', x + 1, 8, 1, 1); } R('#ff4a8a', 7, 7, 2, 1); R('#ffc0d8', 4, 7, 1, 1); R('#ffc0d8', 9, 7, 1, 1); break;
@@ -298,6 +300,29 @@ function buildPlayer(look, frame, carry) {
     case 'robohelm':
       R('#b8c4d0', 3, -1, 10, 5); R('#d8e0ea', 4, -1, 3, 1); R('#3a4450', 3, 2, 10, 1); R('#7ae0ff', 4, 2, 8, 1);
       R('#8a96a4', 7, -4, 1, 3); R('#ff5a5a', 7, -5, 1, 1); R('#5a6470', 3, 3, 1, 1); R('#5a6470', 12, 3, 1, 1); break;
+    // ---- 1 Jan: hats earned by picking ----
+    case 'beret': R('#b8303a', 4, -1, 9, 1); R('#b8303a', 2, 0, 12, 3); R('#d8505a', 4, 0, 4, 1); R('#8a2028', 3, 3, 10, 1); R('#8a2028', 8, -2, 1, 1); break;
+    case 'hardhat':
+      R('#f2c230', 4, -2, 8, 1); R('#f2c230', 3, -1, 10, 4); R('#ffe070', 5, -1, 2, 1); R('#d8a820', 7, -2, 2, 4);
+      R('#d8a820', 1, 3, 14, 1); R('#b88a18', 2, 4, 12, 1); break;
+    case 'sombrero':
+      R('#e0b860', 5, -4, 6, 5); R('#e8c878', 6, -5, 4, 1); R('#c89a40', 5, -1, 6, 1);
+      for (const x of [6, 8, 10]) R('#e03a3a', x, -3, 1, 1);
+      R('#e0b860', -2, 1, 20, 2); R('#c89a40', -2, 3, 20, 1); R('#e0b860', -3, 0, 1, 1); R('#e0b860', 18, 0, 1, 1); break;
+    case 'bowler': R('#2a2a2a', 4, -2, 8, 4); R('#2a2a2a', 5, -3, 6, 1); R('#4a4a4a', 5, -2, 1, 3); R(acc, 4, 1, 8, 1); R('#2a2a2a', 2, 2, 12, 1); R('#1a1a1a', 2, 3, 12, 1); break;
+    case 'viking':
+      R('#9aa4ae', 3, -1, 10, 4); R('#9aa4ae', 4, -2, 8, 1); R('#c8d0d8', 5, -2, 3, 1); R('#6a747e', 3, 2, 10, 1); R('#6a747e', 7, -2, 2, 4);
+      R('#9aa4ae', 7, 3, 2, 2);
+      R('#f0e6c8', 1, 0, 2, 1); R('#f0e6c8', 0, -2, 2, 2); R('#f0e6c8', 0, -4, 1, 2);
+      R('#f0e6c8', 13, 0, 2, 1); R('#f0e6c8', 14, -2, 2, 2); R('#f0e6c8', 15, -4, 1, 2); break;
+    case 'gradcap':
+      R('#2a2a2a', 3, -1, 10, 4); R('#1a1a1a', 3, 2, 10, 1); R('#2a2a2a', 0, -2, 16, 1); R('#3a3a3a', 1, -3, 14, 1);
+      R('#ffd84a', 7, -3, 2, 1); R('#ffd84a', 13, -2, 1, 1); R('#ffd84a', 14, -1, 1, 4); R('#ffe880', 14, 3, 1, 1); break;
+    case 'sailor':
+      R('#f4f4f4', 4, -1, 8, 1); R('#f4f4f4', 3, 0, 10, 2); R('#f4f4f4', 2, 2, 12, 2); R('#d8d8d8', 2, 3, 12, 1); R('#2a4a9a', 3, 1, 10, 1); break;
+    case 'feathercap':
+      R('#3a8a3a', 3, 0, 11, 3); R('#3a8a3a', 5, -1, 7, 1); R('#3a8a3a', 10, -2, 4, 1); R('#5aaa4a', 5, 0, 3, 1); R('#2a6a2a', 3, 2, 11, 1);
+      R('#e04a3a', 4, -1, 1, 1); R('#e04a3a', 3, -2, 1, 1); R('#e04a3a', 2, -3, 1, 1); R('#e04a3a', 1, -4, 1, 1); R('#ff8a6a', 2, -4, 1, 1); break;
     case 'outfit': drawOutfitHead(R, outfit, { skin, hair }); break;
     case 'crown':
       R('#ffd84a', 4, 0, 8, 3); R('#ffd84a', 4, -2, 1, 2); R('#ffd84a', 7, -2, 2, 2); R('#ffd84a', 11, -2, 1, 2);
@@ -306,6 +331,27 @@ function buildPlayer(look, frame, carry) {
   }
 
   if (mohawkTop) { const top = hat === 'straw' || hat === 'goldstraw' || hat === 'sunhat' ? -4 : hat === 'crown' ? -4 : -3; R(hair, 7, top, 2, 3); R(hairL, 7, top, 1, 1); }
+
+  // --- something held in the front hand (put away while carrying the basket) ---
+  if (carry <= 0 && look.held && look.held !== 'none') {
+    const hx = ax[1] + 2, hand = gloveCol || (outfit && OUTFITS[outfit] && OUTFITS[outfit].hands) || skin;
+    const wood = '#8a5a34', woodD = '#6a4426', steel = '#b8c0c8', steelD = '#8a929c';
+    switch (look.held) {
+      case 'pitchfork': R(wood, hx, 5, 1, 17); R(steel, hx - 2, 4, 5, 1); for (const x of [hx - 2, hx, hx + 2]) R(steel, x, 0, 1, 4); R('#e0e6ec', hx, 0, 1, 1); break;
+      case 'shovel': R(wood, hx, 4, 1, 14); R(woodD, hx - 1, 3, 3, 1); R(steel, hx - 1, 18, 3, 3); R(steelD, hx - 1, 20, 3, 1); R(steel, hx, 21, 1, 1); break;
+      case 'rake': R(wood, hx, 2, 1, 20); R(steel, hx - 3, 1, 7, 1); for (let x = hx - 3; x <= hx + 3; x += 2) R(steelD, x, 2, 1, 1); break;
+      case 'wateringcan':
+        R('#3a8ad0', hx - 1, 18, 5, 4); R('#6ab0f0', hx - 1, 18, 5, 1); R('#2a6aa8', hx - 1, 21, 5, 1);
+        R('#3a8ad0', hx + 4, 17, 1, 2); R('#3a8ad0', hx + 5, 16, 1, 1); R('#2a6aa8', hx, 17, 3, 1); break;
+      case 'lantern':
+        R('#5a5a5a', hx, 18, 1, 1); R('#5a5a5a', hx - 1, 19, 3, 1); R('#3a3a3a', hx - 1, 20, 3, 3); R('#ffd84a', hx, 20, 1, 2); R('#fff3a0', hx, 20, 1, 1); R('#5a5a5a', hx - 1, 23, 3, 1); break;
+      case 'sunflower':
+        R('#3f9a3a', hx, 8, 1, 11); R('#5ab84a', hx + 1, 13, 2, 1); R('#5ab84a', hx - 2, 11, 2, 1);
+        R('#ffd84a', hx - 2, 4, 5, 4); R('#ffd84a', hx - 1, 3, 3, 6); R('#ffe880', hx - 2, 4, 1, 1); R('#6a4424', hx - 1, 5, 3, 2); break;
+      default: break;
+    }
+    R(hand, ax[1], 17, 2, 2);   // the hand holds it
+  }
 
   // --- basket of potatoes ---
   if (carry > 0) {
@@ -322,7 +368,8 @@ function buildPlayer(look, frame, carry) {
     const M = (x, y, w, h, l) => R(matColor(halo, x, y, l), x, y, w, h);
     // sits two pixels above whatever is on the head
     const top = { none: 0, straw: -1, cap: -1, beanie: -3, bandana: 0, cowboy: -3, sunhat: -1, tophat: -5, crown: -2, pirate: -1, chef: -6, wizard: -6, flowercrown: 1, outfit: -4,
-      dragonhat: -4, earmuffs: -1, sharkhood: -6, dinohood: -4, captain: -1, fairyband: -4, acorn: -3, safari: -2, propeller: -3, rainhat: -1, visor: 2, nightcap: -3, bunnyears: -5, robohelm: -5 }[hat] ?? -1;
+      dragonhat: -4, earmuffs: -1, sharkhood: -6, dinohood: -4, captain: -1, fairyband: -4, acorn: -3, safari: -2, propeller: -3, rainhat: -1, visor: 2, nightcap: -3, bunnyears: -5, robohelm: -5,
+      beret: -2, hardhat: -2, sombrero: -5, bowler: -3, viking: -4, gradcap: -3, sailor: -1, feathercap: -2 }[hat] ?? -1;
     const hy = Math.min(top, hs === 'mohawk' && hat === 'none' ? -3 : hs === 'bun' && hat === 'none' ? -2 : top) - 4;
     M(5, hy, 6, 1); M(4, hy + 1, 1, 1); M(11, hy + 1, 1, 1); M(5, hy + 2, 6, 1); M(6, hy, 2, 1, true);
   }
@@ -354,6 +401,11 @@ const OUTFITS = {
   // won in Communes (25 and 50 weekly wins)
   champion:  { main: '#2e7a3a', dark: '#1e5a2a', legs: '#e8d8a8', shoes: '#6a4020', hands: null },
   legend:    { main: '#5a2a8a', dark: '#3e1a62', legs: '#5a2a8a', shoes: '#ffd84a', hands: null, robe: true },
+  // Shop costumes (1 Jan)
+  scarecrow:   { main: '#c8a050', dark: '#9a7a3a', legs: '#5a6ab0', shoes: '#6a4428', hands: '#e0c070' },
+  ninja:       { main: '#2a2a3a', dark: '#1a1a24', legs: '#2a2a3a', shoes: '#1a1a24', hands: '#2a2a3a' },
+  firefighter: { main: '#d8a020', dark: '#a87818', legs: '#d8a020', shoes: '#2a2a2a', hands: '#2a2a2a' },
+  superhero:   { main: '#2a5ad0', dark: '#1a3a9a', legs: '#2a5ad0', shoes: '#d02828', hands: '#d02828' },
 };
 function drawOutfitBody(R, id, { tx, tw, ax, legs, skin }) {
   const o = OUTFITS[id];
@@ -393,6 +445,18 @@ function drawOutfitBody(R, id, { tx, tw, ax, legs, skin }) {
     case 'legend':
       R('#f4f0e6', tx, 12, tw, 1); R('#f4f0e6', tx, 17, tw, 1); R('#222222', tx + 1, 12, 1, 1); R('#222222', tx + tw - 2, 17, 1, 1);
       R('#ffd84a', 7, 13, 2, 1); R('#ffd84a', 7, 15, 2, 1); R('#f4f0e6', 3, 21, 10, 1); break;
+    case 'scarecrow':
+      R('#c83a3a', tx + 1, 13, 2, 2); R('#5a8a3a', ax[1], 13, 2, 2); R('#8a6a3a', 4, 17, 8, 1);
+      R('#f0d070', ax[0], 19, 1, 1); R('#f0d070', ax[1] + 1, 19, 1, 1); R('#f0d070', 6, 12, 1, 1); R('#f0d070', 9, 12, 1, 1);
+      R('#8a94c8', 5, 20, 1, 1); R('#8a94c8', 10, 21, 1, 1); break;
+    case 'ninja':
+      R('#d03030', 4, 17, 8, 1); R('#3a3a4a', tx, 13, tw, 1); break;
+    case 'firefighter':
+      R('#e8e8e8', tx, 14, tw, 1); R('#e8e8e8', ax[0], 15, 2, 1); R('#e8e8e8', ax[1], 15, 2, 1); R('#2a2a2a', 7, 12, 2, 6);
+      for (const [lx] of legs) R('#e8e8e8', lx, 21, 3, 1); break;
+    case 'superhero':
+      R('#d02828', ax[0] - 1, 12, 1, 9); R('#d02828', ax[1] + 2, 12, 1, 9); R('#a81818', ax[0] - 1, 20, 1, 1); R('#a81818', ax[1] + 2, 20, 1, 1);
+      R('#ffd84a', 7, 13, 2, 2); R('#d02828', 7, 14, 1, 1); R('#ffd84a', 4, 17, 8, 1); break;
     case 'beach':
       for (const [x, y, col] of [[tx, 13, '#ff6a9a'], [tx + 3, 15, '#ffd84a'], [tx + tw - 2, 13, '#ff6a9a'], [ax[0], 14, '#ffd84a'], [ax[1] + 1, 13, '#ff6a9a'], [tx + 2, 13, '#ffffff']]) R(col, x, y, 1, 1);
       R('#168888', 7, 12, 2, 1); R('#c8a060', 7, 18, 2, 2); break;
@@ -436,6 +500,21 @@ function drawOutfitHead(R, id, { skin }) {
     case 'legend':
       R('#ffd84a', 4, 0, 8, 2); R('#ffd84a', 4, -2, 1, 2); R('#ffd84a', 7, -3, 2, 3); R('#ffd84a', 11, -2, 1, 2); R('#c8962a', 4, 1, 8, 1);
       R('#d03030', 7, 0, 2, 1); R('#3a70b0', 5, 0, 1, 1); R('#3a70b0', 10, 0, 1, 1); break;
+    case 'scarecrow':
+      R('#d8b060', 4, -1, 8, 3); R('#d8b060', 1, 2, 14, 1); R('#c09040', 2, 3, 12, 1); R('#8a6a3a', 4, 1, 8, 1); R('#e8c878', 5, -1, 2, 1);
+      R('#f0d070', 2, 4, 1, 3); R('#f0d070', 13, 4, 1, 3); R('#f0d070', 3, 4, 1, 1); R('#f0d070', 12, 4, 1, 1);
+      R('#e89a7a', 4, 9, 1, 1); R('#e89a7a', 11, 9, 1, 1); break;
+    case 'ninja': {
+      const m = '#2a2a3a', eye = '#2a1a12';
+      R(m, 3, 0, 10, 12); R(m, 2, 3, 12, 6); R(m, 4, -1, 8, 1);
+      R(skin, 4, 6, 8, 3); R(eye, 5, 7, 1, 2); R(eye, 10, 7, 1, 2);
+      R('#d03030', 3, 4, 10, 1); R('#d03030', 13, 4, 2, 1); R('#d03030', 14, 5, 1, 2); R('#ff5a5a', 4, 4, 2, 1); break;
+    }
+    case 'firefighter':
+      R('#d02828', 3, -1, 10, 4); R('#d02828', 4, -2, 8, 1); R('#ff6a6a', 5, -1, 2, 1); R('#d02828', 1, 3, 14, 1); R('#a01818', 12, 3, 3, 2);
+      R('#ffd84a', 7, 0, 2, 2); R('#a01818', 3, 2, 10, 1); break;
+    case 'superhero':
+      R('#1a3a9a', 3, 6, 10, 3); R('#ffffff', 5, 7, 1, 2); R('#ffffff', 10, 7, 1, 2); R('#2a1a12', 5, 8, 1, 1); R('#2a1a12', 10, 8, 1, 1); break;
     case 'beach':
       R('#f0e070', 4, -1, 8, 4); R('#d8c858', 2, 3, 12, 1); R('#ff6a3a', 4, 2, 8, 1);
       R('#111111', 4, 7, 3, 2); R('#111111', 9, 7, 3, 2); R('#111111', 7, 7, 2, 1); R('#5a6a8a', 4, 7, 1, 1); R('#5a6a8a', 9, 7, 1, 1); break;
@@ -447,7 +526,7 @@ function drawOutfitHead(R, id, { skin }) {
 export function drawPlayer(c, look, px, py, o = {}) {
   const { frame = 0, carry = 0, facing = 1, dig = 0 } = o;
   const carryN = carry > 0 ? Math.min(3, 1 + Math.floor(carry * 3)) : 0;
-  const key = `${look.body}|${look.skin}|${look.hair}|${look.hairColor}|${look.hat}|${look.hatColor}|${look.shirt}|${look.pattern}|${look.overalls}|${look.length}|${look.extra}|${look.outfit}|${look.back}|${look.aura}|${look.halo}|${look.boots}|${look.gloves}|${look.belt}|${look.badge}|${look.noHat ? 1 : 0}|${frame}|${carryN}`;
+  const key = `${look.body}|${look.skin}|${look.hair}|${look.hairColor}|${look.hat}|${look.hatColor}|${look.shirt}|${look.pattern}|${look.overalls}|${look.length}|${look.extra}|${look.outfit}|${look.back}|${look.aura}|${look.halo}|${look.boots}|${look.gloves}|${look.belt}|${look.badge}|${look.held}|${look.noHat ? 1 : 0}|${frame}|${carryN}`;
   let cv = playerCache.get(key);
   if (!cv) {
     if (playerCache.size > 150) playerCache.clear();
@@ -479,6 +558,17 @@ const PETS = [
   { g: ['..E..E..', '..HHHH..', '.HKHHKH.', '.HHNNHH.', '.BBWWBB.', '..BBBB..', '..L..L..'], pal: { B: '#8a6a4a', H: '#a07a50', E: '#6a4a2a', K: '#ffd84a', N: '#e8a040', L: '#e8a040', W: '#c8a070' } }, // owlet
   { g: ['.....E.E', '....HHHH', 'T...PKPK', '.PBBBHHN', '.PBBBBB.', '.BBBBBP.', '.L.L.L.L'], pal: { B: '#f4f4f4', H: '#ffffff', E: '#222222', K: '#ffffff', P: '#222222', N: '#222222', T: '#f4f4f4', L: '#222222' } }, // panda
   { g: ['.....E.E', '...WHHHH', 'T.WWHKHK', 'TBBBBHHN', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#4ac06a', H: '#5ad07a', E: '#ffd84a', K: '#2a1a10', N: '#ff6a4a', T: '#3aa05a', L: '#2a8a4a', W: '#8ae0a0' } }, // baby dragon
+  // 1 Jan: dogs and cats earned by picking (pet10-13), exotic pets from the Shop (pet14-19)
+  { g: ['.....E.E', '....HHHH', 'T...HKHK', '.BBBBHHN', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#9a6a3a', H: '#a87848', E: '#5a3a1a', K: '#1a1a1a', N: '#1a1a1a', T: '#9a6a3a', L: '#5a3a1a' } }, // brown dog
+  { g: ['.....E.E', '....HHHH', 'T...HKHK', '.BPBBHHN', '.BBBPBB.', '.PBBBBP.', '.L.L.L.L'], pal: { B: '#f4f4f4', H: '#ffffff', E: '#2a2a2a', K: '#1a1a1a', N: '#1a1a1a', T: '#f4f4f4', L: '#e0e0e0', P: '#2a2a2a' } }, // spotty dog
+  { g: ['....E..E', '....HHHH', 'T...HKHK', 'TBSBSHHN', '.BBBBBB.', '.BSBSBB.', '.L.L.L.L'], pal: { B: '#e8902a', H: '#f0a040', E: '#e8902a', K: '#3a8a3a', N: '#ff9ab0', T: '#e8902a', L: '#f8e0c0', S: '#c06a18' } }, // ginger cat
+  { g: ['....E..E', '....HHHH', 'T...HKHK', 'TBBBBHHN', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#2a2a32', H: '#34343c', E: '#2a2a32', K: '#ffd84a', N: '#ff9ab0', T: '#2a2a32', L: '#3a3a44' } }, // black cat
+  { g: ['...HHH..', '..HHHHH.', '..HHKHNN', 'TBBBBBB.', 'TTBWWBB.', '..BBBB..', '...L.L..'], pal: { H: '#e83a3a', B: '#e83a3a', W: '#3a8ae0', T: '#ffd84a', K: '#1a1a1a', N: '#f0e0c0', L: '#6a6a6a' } }, // parrot
+  { g: ['........', '........', '..SSSS..', '.SPSSPS.', '.SSSSSHH', '.SSSSSHK', '.LL..LL.'], pal: { S: '#5a8a3a', P: '#8ab05a', H: '#a8b870', K: '#1a1a1a', L: '#8a9a60' } }, // tortoise
+  { g: ['.....E.E', '....HHHH', 'T...WKWK', 'TBBBBHHN', '.BBBBBB.', '.BBBBBB.', '.L.L.L.L'], pal: { B: '#c8502a', H: '#d8642e', E: '#f4f0e8', K: '#1a1a1a', N: '#1a1a1a', T: '#8a3a1a', L: '#2a1a1a', W: '#f4f0e8' } }, // red panda
+  { g: ['...HHH..', '..HHHHH.', '..HWKWN.', '.BBWWBB.', '.BBWWBB.', '..BWWB..', '..L..L..'], pal: { H: '#2a2a3a', B: '#2a2a3a', W: '#f4f4f4', K: '#1a1a1a', N: '#ff9a2a', L: '#ff9a2a' } }, // penguin
+  { g: ['...G.G.G', '..GG.G.G', '...GHHHG', 'TBBBHKHK', 'TBBBBHHN', '.BBBBBB.', '.L.L.L.L'], pal: { G: '#d83a7a', H: '#ffb0c8', B: '#ffa0bc', K: '#1a1a1a', N: '#e86a8a', T: '#ff90b0', L: '#ff90b0' } }, // axolotl
+  { g: ['........', '..PQPP..', '.PPPQPP.', 'PQPPPPHH', 'PPPQPHKH', '.PPPPHHN', '..L..L..'], pal: { P: '#6a4a2a', Q: '#a8805a', H: '#e0c090', K: '#1a1a1a', N: '#1a1a1a', L: '#a8805a' } }, // hedgehog
 ];
 const petCache = new Map();
 function petCanvas(i) {

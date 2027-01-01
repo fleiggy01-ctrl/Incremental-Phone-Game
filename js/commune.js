@@ -6,9 +6,9 @@
 // group is the same every time the game opens. Everything they do is worked out from the clock.
 // Stage 2 (launch): `service` below is swapped for Firebase (see FIREBASE.md). The calls stay the same:
 // join, members, send, vote, leave, deleteAccount. Only made-up member code lives in this file.
-import { CO, CO_BOOSTS, CO_PROFILES, CO_CURVE, HYBRID, HYBRID_MAX, CO_OUTFITS, CO_ADJ, CO_NAMES, CO_GROUP, weekOf, weekStart, farmEnd, LOOK_OPTS, TOOLS, UPGRADES, mapDef } from './data.js?v=68';
-import { G, recalc, newState, CO_FIELDS, onCoFarm, mainFarms, freshCoFarm, applyOffline, incomePerSec } from './state.js?v=68';
-import { rng, hashStr, aestDay } from './util.js?v=68';
+import { CO, CO_BOOSTS, CO_PROFILES, CO_CURVE, HYBRID, HYBRID_MAX, CO_OUTFITS, CO_ADJ, CO_NAMES, CO_GROUP, weekOf, weekStart, farmEnd, LOOK_OPTS, EXTRA_PETS, TOOLS, UPGRADES, mapDef } from './data.js?v=69';
+import { G, recalc, newState, CO_FIELDS, onCoFarm, mainFarms, freshCoFarm, applyOffline, incomePerSec } from './state.js?v=69';
+import { rng, hashStr, aestDay } from './util.js?v=69';
 
 const DAY = 86400e3;
 const dayStart = (d) => Date.UTC(2026, 0, 1) + d * DAY - 10 * 3600e3;   // AEST midnight of day d (util.js aestDay)
@@ -23,7 +23,8 @@ function makeLook(r) {
   const o = LOOK_OPTS, idx = (list) => Math.floor(r() * list.length), pk = (list) => list[idx(list)];
   const shopOutfits = o.outfit.filter((x) => x !== 'none' && !CO_OUTFITS.some((c) => c.id === x));
   return { body: pk(o.body), skin: idx(o.skin), hair: pk(o.hair), hairColor: idx(o.hairColor), hat: pk(o.hat.slice(0, 13)), hatColor: idx(o.hatColor), shirt: idx(o.shirt), pattern: pk(o.pattern),
-    overalls: idx(o.overalls), length: pk(o.length), extra: r() < 0.5 ? 'none' : pk(o.extra), outfit: r() < 0.12 ? pk(shopOutfits) : 'none', theme: r() < 0.6 ? 'none' : pk(o.theme) };
+    overalls: idx(o.overalls), length: pk(o.length), extra: r() < 0.5 ? 'none' : pk(o.extra), outfit: r() < 0.12 ? pk(shopOutfits) : 'none', theme: r() < 0.6 ? 'none' : pk(o.theme),
+    held: r() < 0.3 ? pk(o.held.slice(1)) : 'none', pet: r() < 0.3 ? pk(EXTRA_PETS.map((p) => p.val)) : 'none' };
 }
 // A member: home farm level, play style and how strongly they play it. Levels are spread around the
 // player's so the group mixes new and long-time farmers.
