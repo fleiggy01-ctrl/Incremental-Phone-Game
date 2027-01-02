@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=88';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=90';
 
 export const GAME = {
   name: 'Spudillion',
@@ -22,18 +22,18 @@ export const HOME = { x: 96, y: 54 };           // where the farmer stands
 
 // ---- Tools that pick on their own ----
 export const TOOLS = [
-  { id: 'pitchfork', name: 'Pitchfork',     base: 25,    rate: 0.5,   growth: 1.15, desc: 'A trusty fork, mate. Digs while you put your feet up.' },
-  { id: 'vacuum',    name: 'Spud Vacuum',   base: 300,   rate: 4,     growth: 1.15, desc: 'Sucks spuds out of the dirt. Ripper bit of kit!' },
-  { id: 'tractor',   name: 'Mini Tractor',  base: 4e3,   rate: 30,    growth: 1.15, desc: 'Chugs along the rows. She\'s a little beauty.' },
-  { id: 'drone',     name: 'Potato Drone',  base: 55e3,  rate: 220,   growth: 1.15, desc: 'Scans, grabs, drops. Too easy!' },
+  { id: 'pitchfork', name: 'Pitchfork',     base: 25,    rate: 0.5,   growth: 1.15, desc: 'A trusty fork. Digs while you rest.' },
+  { id: 'vacuum',    name: 'Spud Vacuum',   base: 300,   rate: 4,     growth: 1.15, desc: 'Sucks spuds right out of the dirt.' },
+  { id: 'tractor',   name: 'Mini Tractor',  base: 4e3,   rate: 30,    growth: 1.15, desc: 'Chugs along the rows.' },
+  { id: 'drone',     name: 'Potato Drone',  base: 55e3,  rate: 220,   growth: 1.15, desc: 'Scans, grabs, drops.' },
   { id: 'harvester', name: 'Mega Harvester',base: 8e5,   rate: 1700,  growth: 1.15, desc: 'Munches whole rows before morning tea.' },
-  { id: 'quantum',   name: 'Quantum Digger',base: 15e6,  rate: 14000, growth: 1.15, desc: 'Digs spuds in every timeline. Fair dinkum clever!' },
+  { id: 'quantum',   name: 'Quantum Digger',base: 15e6,  rate: 14000, growth: 1.15, desc: 'Digs potatoes in every timeline.' },
   { id: 'robot',     name: 'Robo Farmhand', base: 6e8,   rate: 1.4e5, growth: 1.15, desc: 'Never sleeps, never whinges.' },
-  { id: 'satellite', name: 'Spud Satellite',base: 2.4e10,rate: 1.4e6, growth: 1.15, desc: 'Spots ripe spuds from space. Good on ya, satellite!' },
-  { id: 'teleporter',name: 'Tuber Teleporter', base: 1e12, rate: 1.4e7, growth: 1.15, desc: 'Beams spuds straight out of the ground. No worries!' },
-  { id: 'planet',    name: 'Planet Plough', base: 4e13,  rate: 1.4e8, growth: 1.15, desc: 'Ploughs a whole planet before lunch. Beauty!' },
-  { id: 'combine',   name: 'Galactic Combine', base: 1.6e15, rate: 1.4e9, growth: 1.15, desc: 'Harvests the Milky Way, one row at a time. Bonza!' },
-  { id: 'singularity', name: 'Spud Singularity', base: 6.4e16, rate: 1.4e10, growth: 1.15, desc: 'Every spud, everywhere, all at once. Crikey!' },
+  { id: 'satellite', name: 'Spud Satellite',base: 2.4e10,rate: 1.4e6, growth: 1.15, desc: 'Spots ripe spuds from orbit.' },
+  { id: 'teleporter',name: 'Tuber Teleporter', base: 1e12, rate: 1.4e7, growth: 1.15, desc: 'Beams potatoes straight out of the ground.' },
+  { id: 'planet',    name: 'Planet Plough', base: 4e13,  rate: 1.4e8, growth: 1.15, desc: 'Ploughs a whole planet before lunch.' },
+  { id: 'combine',   name: 'Galactic Combine', base: 1.6e15, rate: 1.4e9, growth: 1.15, desc: 'Harvests the Milky Way, one row at a time.' },
+  { id: 'singularity', name: 'Spud Singularity', base: 6.4e16, rate: 1.4e10, growth: 1.15, desc: 'All potatoes, everywhere, all at once.' },
 ];
 // Owning this many of one tool doubles it, each time.
 // "What's new" after an update (shown once, to players who already had a farm). [icon, text]
@@ -697,11 +697,11 @@ export const ACHIEVEMENTS = [
   ...[[1, 15], [10, 30], [25, 50], [50, 75], [100, 150]].map(([n, c]) => A(`replant${n}`, n === 1 ? 'Fresh Start' : `Replanted x${n}`, n === 1 ? 'Replant for the first time' : `Replant ${n} times`, c, (s) => (s.replants || 0) >= n, (s) => [s.replants || 0, n])),
   ...[[1e3, 5], [1e4, 15], [1e5, 40]].map(([n, c]) => A(`taps${n}`, ['Green Thumbs', 'Dirt Under the Nails', 'Tough as Boots'][Math.log10(n) - 3], `Dig ${big(n)} times by hand`, c, (s) => s.taps >= n, (s) => [s.taps, n])),
   ...[[10, 10], [100, 40]].map(([n, c]) => A(`coins${n}`, n === 10 ? 'Sharp Eyes' : 'Treasure Hunter', `Find ${n} hidden Skill Coins`, c, (s) => s.coinsFound >= n, (s) => [s.coinsFound, n])),
-  ...[[7, 20], [30, 60]].map(([n, c]) => A(`streak${n}`, n === 7 ? 'A Fair Dinkum Week' : 'Month of Harvests', `Reach a ${n}-day daily challenge streak`, c, (s) => (s.bestStreak || 0) >= n, (s) => [Math.max(s.bestStreak || 0, (s.daily && s.daily.streak) || 0), n])),
-  ...[[1, 10], [50, 40]].map(([n, c]) => A(`rush${n}`, n === 1 ? 'Gold Rush' : 'Golden Touch', n === 1 ? 'Start a Golden Rush. Strike gold!' : `Start ${n} Golden Rushes`, c, (s) => (s.rushes || 0) >= n, (s) => [s.rushes || 0, n])),
-  A('tools', 'Shed Full of Gear', 'Own at least one of every tool. What a shed!', 75, (s, st, x) => x.toolsOwned),
+  ...[[7, 20], [30, 60]].map(([n, c]) => A(`streak${n}`, n === 7 ? 'Week of Work' : 'Month of Harvests', `Reach a ${n}-day daily challenge streak`, c, (s) => (s.bestStreak || 0) >= n, (s) => [Math.max(s.bestStreak || 0, (s.daily && s.daily.streak) || 0), n])),
+  ...[[1, 10], [50, 40]].map(([n, c]) => A(`rush${n}`, n === 1 ? 'Gold Rush' : 'Golden Touch', n === 1 ? 'Start a Golden Rush' : `Start ${n} Golden Rushes`, c, (s) => (s.rushes || 0) >= n, (s) => [s.rushes || 0, n])),
+  A('tools', 'Shed Full of Gear', 'Own at least one of every tool', 75, (s, st, x) => x.toolsOwned),
   A('looks', 'Dressed for Success', 'Unlock every look you can get by picking', 50, (s, st, x) => x.looks >= x.allLooks, (s, st, x) => [x.looks, x.allLooks]),
-  A('hauler', 'Hired Help', 'Hire the Hired Hauler. No more lugging, mate!', 5, (s) => (s.upg.hauler || 0) > 0),
+  A('hauler', 'Hired Help', 'Hire the Hired Hauler', 5, (s) => (s.upg.hauler || 0) > 0),
 ];
 
 // ---- Daily gift calendar: one gift per day you play, 7-day cycle. Missing a day never resets it. ----

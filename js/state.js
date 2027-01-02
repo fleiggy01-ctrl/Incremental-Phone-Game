@@ -5,12 +5,12 @@ import {
   CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, farmEnd, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
   PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, petInfo, petUpgrade, petSkillsAt, basePetInfo, RARITY_ORDER, nextRarity, TREAT, petXpFor, MINI, MINI_IDS, LEGEND_PETS, FARM_PETS, PRODUCTS_FOR,
   FAIR_LOOK_BY_KEY, HEIRLOOMS, HEIRLOOM_SETS, HEIR, GUIDE, AWAY, STORY,
-} from './data.js?v=88';
-import { newFair, cleanFair, newHeir, cleanHeir } from './fairsave.js?v=88';
-import { newOrders, cleanOrders } from './orderssave.js?v=88';
-import { newTreats, cleanTreats, treatsInTiers, treatsTotal } from './treatsave.js?v=88';
-import { checkName } from './namecheck.js?v=88';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=88';
+} from './data.js?v=90';
+import { newFair, cleanFair, newHeir, cleanHeir } from './fairsave.js?v=90';
+import { newOrders, cleanOrders } from './orderssave.js?v=90';
+import { newTreats, cleanTreats, treatsInTiers, treatsTotal } from './treatsave.js?v=90';
+import { checkName } from './namecheck.js?v=90';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=90';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;

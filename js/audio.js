@@ -4,7 +4,7 @@
 // diatonic chord progressions (I-V-vi-IV and similar, which are building blocks
 // of music, not anyone's song) with a soft pad, a bass line and a gentle
 // pentatonic melody chosen at random, so it never repeats exactly.
-import { G } from './state.js?v=88';
+import { G } from './state.js?v=90';
 
 let ctx = null, master = null, musicBus = null, sfxBus = null, melodyBus = null;
 
