@@ -3,8 +3,8 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, EXTRA_PETS, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily, FAIR, FAIR_PAID_COINS, FAIR_LOOK_BY_KEY, fairOpen, STORY,
-} from './data.js?v=87';
-import { fairInfo } from './fair.js?v=87';
+} from './data.js?v=88';
+import { fairInfo } from './fair.js?v=88';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
@@ -12,27 +12,27 @@ import {
   buyCoinBoost, useCoinBoost, canUseCoinBoost, marketLeft,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, nextGoal, claimAch, replantMult,
   calReady, calIndex, claimCal, incomePerSec, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
-} from './state.js?v=87';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=87';
-import { signCanvas } from './pixelfont.js?v=87';
-import { drawThemeSample } from './themes.js?v=87';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=87';
-import { LANGS, t, currentLang } from './i18n.js?v=87';
-import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=87';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=87';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=87';
-import { loadBoard } from './leaderboard.js?v=87';
-import { px, portraitURL } from './icons.js?v=87';
-import { isNative, isIOS, buzz, applySystemBars } from './native.js?v=87';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=87';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=87';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=87';
+} from './state.js?v=88';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=88';
+import { signCanvas } from './pixelfont.js?v=88';
+import { drawThemeSample } from './themes.js?v=88';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=88';
+import { LANGS, t, currentLang } from './i18n.js?v=88';
+import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=88';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=88';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=88';
+import { loadBoard } from './leaderboard.js?v=88';
+import { px, portraitURL } from './icons.js?v=88';
+import { isNative, isIOS, buzz, applySystemBars } from './native.js?v=88';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=88';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=88';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=88';
 
-import { deleteAccount, frenzyLeft } from './commune.js?v=87';
-import { onCoFarm } from './state.js?v=87';
-import { CO, CO_OUTFITS, treatsPerSeason } from './data.js?v=87';
-import { setName, legendEarned, petLevel } from './state.js?v=87';
-import { NAME_MAX, NAME_WHY, checkName } from './namecheck.js?v=87';
+import { deleteAccount, frenzyLeft } from './commune.js?v=88';
+import { onCoFarm } from './state.js?v=88';
+import { CO, CO_OUTFITS, treatsPerSeason } from './data.js?v=88';
+import { setName, legendEarned, petLevel } from './state.js?v=88';
+import { NAME_MAX, NAME_WHY, checkName } from './namecheck.js?v=88';
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -186,7 +186,7 @@ export const coHooks = { close: () => {}, isOpen: () => false };
 // ...and so does the pets screen (petui.js)
 export const petHooks = { open: () => {}, close: () => {}, isOpen: () => false };
 // ...and the Harvest Fair pane of the Daily tab (fairui.js)
-export const fairHooks = { pane: null, heir: null };
+export const fairHooks = { pane: null, heir: null, orders: null };
 // A popup to type a name (the farmer's or a pet's). save(name) returns { r: 'ok' } or { r: 'bad', why }
 // (why is a key of NAME_WHY), or { r: 'points' } when renaming costs a pet skill point the pet doesn't have.
 export function nameDialog({ title, value = '', note = '', save: onSave, extra = null }) {
@@ -480,7 +480,7 @@ function badge(btn, on) {
 let sugTipped = null, savingTold = false;
 export function updateAlerts() {
   badge(document.querySelector('#tabs [data-tab="me"]'), anyAlert('me:'));
-  badge(document.querySelector('#tabs [data-tab="daily"]'), hasAlert('daily:today') || hasAlert('daily:ach') || hasAlert('daily:fair') || (calReady() && hasAlert('daily:gift')));
+  badge(document.querySelector('#tabs [data-tab="daily"]'), hasAlert('daily:today') || hasAlert('daily:ach') || hasAlert('daily:fair') || hasAlert('daily:orders') || (calReady() && hasAlert('daily:gift')));
   // Starter Pack: say so once, when it first appears in the shop
   if (G.ready && !G.s.starterShown && G.s.unlockedMax >= SHOP.starter.fromMap && !ownsProduct(SHOP.starter.id) && isNative && document.getElementById('title').classList.contains('hide')) {
     G.s.starterShown = true; save();
@@ -823,15 +823,17 @@ function panelSkills() {
 const giftText = (g) => (g.coins ? `${g.coins} Skill Coins` : g.cash ? (g.cashAmt ? `$${fmt(g.cashAmt)}` : `${g.cash} minutes of earnings`) : `cash x2 for ${g.boost} hours`);
 function panelDaily({ tab } = {}) {
   const outer = el('div');
-  const panes = { gift: el('div', 'pane'), today: el('div', 'pane'), fair: el('div', 'pane'), ach: el('div', 'pane') };
+  const panes = { gift: el('div', 'pane'), today: el('div', 'pane'), fair: el('div', 'pane'), orders: el('div', 'pane'), ach: el('div', 'pane') };
   const fairPane = fairHooks.pane ? fairHooks.pane() : null;
   if (fairPane) panes.fair.appendChild(fairPane.el);
+  const ordersPane = fairHooks.orders ? fairHooks.orders() : null;   // the Greengrocer's orders (ordersui.js)
+  if (ordersPane) panes.orders.appendChild(ordersPane.el);
   const taskReady = G.s.daily.tasks.some((t) => !t.claimed && t.prog >= t.target);
-  let active = panes[tab] ? tab : calReady() ? 'gift' : taskReady ? 'today' : achClaimable() ? 'ach' : panes[lastSub.daily] ? lastSub.daily : 'today';
+  let active = panes[tab] && (tab !== 'orders' || ordersPane) ? tab : calReady() ? 'gift' : taskReady ? 'today' : achClaimable() ? 'ach' : panes[lastSub.daily] && (lastSub.daily !== 'orders' || ordersPane) ? lastSub.daily : 'today';
   const show = (id) => { active = id; for (const [k, pn] of Object.entries(panes)) pn.hidden = k !== id; };
-  const tabs = subTabs([['gift', 'Gift'], ['today', 'Challenges'], ...(fairPane ? [['fair', 'Fair']] : []), ['ach', 'Achievements']], active, show, 'daily');
+  const tabs = subTabs([['gift', 'Gift'], ['today', 'Challenges'], ...(fairPane ? [['fair', 'Fair']] : []), ...(ordersPane ? [['orders', 'Orders']] : []), ['ach', 'Achievements']], active, show, 'daily');
   outer.appendChild(tabs.el);
-  outer.append(panes.gift, panes.today, panes.fair, panes.ach);
+  outer.append(panes.gift, panes.today, panes.fair, panes.orders, panes.ach);
   show(active);
   // daily gift calendar
   const giftHead = panes.gift.appendChild(el('div', 'note'));
@@ -877,6 +879,7 @@ function panelDaily({ tab } = {}) {
     achRows.forEach((f) => f());
     giftRows();
     if (fairPane && active === 'fair') fairPane.update();
+    if (ordersPane && active === 'orders') ordersPane.update();
     setText(achHead, `${achState().filter((r) => r.claimed).length} of ${achState().length} achievements claimed.`);
     markSeen(`daily:${active}`); tabs.refresh(); updateAlerts();
   };
@@ -904,8 +907,9 @@ function panelRanks() {
   loadBoard(G.s, Date.now()).then((b) => {
     root.innerHTML = '';
     const n = Math.floor(G.s.total);
-    root.appendChild(el('div', 'note', `You're #${b.rank} with ${fmt(n)} ${n === 1 ? 'potato' : 'potatoes'} picked.` +
-      (b.simulated ? ' Your rivals are computer farmers from around the valley, and they keep picking every day.' : '')));
+    // until there is an online board, every rival is a computer farmer run by the game on this phone: say so first
+    if (b.simulated) { const pr = root.appendChild(el('div', 'note event', '<b>Practice rivals: computer farmers on your phone</b>')); pr.appendChild(el('div', '', 'They keep picking every day. Real players arrive with online boards.')); }
+    root.appendChild(el('div', 'note', `You're #${b.rank} with ${fmt(n)} ${n === 1 ? 'potato' : 'potatoes'} picked.`));
     const mkRow = (r) => el('div', 'rank' + (r.me ? ' me' : ''), `<span class="n">#${r.rank}</span><span class="nm" data-noi18n></span><b>${fmt(r.total)}</b>`);
     b.top.forEach((r) => { const row = mkRow(r); row.querySelector('.nm').textContent = r.name; root.appendChild(row); });
     if (b.rank > 100) { const row = mkRow({ ...b.me, rank: b.rank }); row.querySelector('.nm').textContent = b.me.name; root.appendChild(row); }

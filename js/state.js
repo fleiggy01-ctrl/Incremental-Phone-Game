@@ -5,11 +5,12 @@ import {
   CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, farmEnd, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
   PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, petInfo, petUpgrade, petSkillsAt, basePetInfo, RARITY_ORDER, nextRarity, TREAT, petXpFor, MINI, MINI_IDS, LEGEND_PETS, FARM_PETS, PRODUCTS_FOR,
   FAIR_LOOK_BY_KEY, HEIRLOOMS, HEIRLOOM_SETS, HEIR, GUIDE, AWAY, STORY,
-} from './data.js?v=87';
-import { newFair, cleanFair, newHeir, cleanHeir } from './fairsave.js?v=87';
-import { newTreats, cleanTreats, treatsInTiers, treatsTotal } from './treatsave.js?v=87';
-import { checkName } from './namecheck.js?v=87';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=87';
+} from './data.js?v=88';
+import { newFair, cleanFair, newHeir, cleanHeir } from './fairsave.js?v=88';
+import { newOrders, cleanOrders } from './orderssave.js?v=88';
+import { newTreats, cleanTreats, treatsInTiers, treatsTotal } from './treatsave.js?v=88';
+import { checkName } from './namecheck.js?v=88';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=88';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -88,6 +89,7 @@ export function newState() {
     fairSummary: null,        // what the last season gave automatically, until the player has seen the popup
     heir: newHeir(),          // Heirloom Potatoes found: { have: { h01: 2 }, ... } (js/heirloom.js)
     story: newStory(),        // "Your farming story": play time (s) at each first (data.js STORY), and how many returns and offline claims there were. Stays on the phone.
+    orders: newOrders(),      // Greengrocer's orders: the board, its timer and today's caps (js/orders.js, orderssave.js). Cleared by Reset all progress.
     guide: { step: 0, until: 0 },   // guided first Replant: 0 not shown yet, 1 pointing at Maps, 2 pointing at Replant (until: when the pointing stops), 3 the tip after it is due, 9 done or skipped
   };
 }
@@ -104,7 +106,7 @@ const emit = (type, data = {}) => { for (const fn of G.listeners) fn(type, data)
 export const emitEvent = emit;
 // The Harvest Fair (fair.js) and Heirloom Potatoes (heirloom.js) plug in here when they are loaded, so the rules below
 // don't depend on them (the older tests run without them).
-export const hooks = { fair: null, heir: null };
+export const hooks = { fair: null, heir: null, orders: null };
 
 // ---------- derived stats ----------
 const lvl = (o, id) => o[id] || 0;
@@ -881,6 +883,7 @@ export function ensureDaily() {
 export function dailyAdd(id, n) {
   for (const t of G.s.daily.tasks) if (t.id === id && t.prog < t.target) t.prog = Math.min(t.target, t.prog + n);
   if (hooks.fair) hooks.fair(id, n);   // the Fair's weekly tasks count the same things
+  if (id === 'pick' && hooks.orders) hooks.orders(n);   // and so do the Greengrocer's orders
 }
 export const dailyReward = (t) =>
   Math.min(DAILY_MAX_COINS, Math.ceil(t.base * (1 + 0.2 * lvl(G.s.skills, 'f4'))) + Math.min(G.s.daily.streak, 7));
@@ -1091,6 +1094,7 @@ function validate() {
   validateTreats();
   s.heir = cleanHeir(s.heir, HEIRLOOMS.map((h) => h.id));
   s.story = cleanStory(s.story);
+  s.orders = cleanOrders(s.orders);
   s.fairIntro = !!s.fairIntro;
   const fs = s.fairSummary;
   s.fairSummary = fs && typeof fs === 'object' && Number.isFinite(+fs.season) ? { season: Math.floor(+fs.season), free: Math.max(0, Math.floor(num(fs.free))), paid: Math.max(0, Math.floor(num(fs.paid))), coins: Math.max(0, Math.floor(num(fs.coins))), treats: Math.max(0, Math.floor(num(fs.treats))), looks: Array.isArray(fs.looks) ? fs.looks.filter((x) => typeof x === 'string').slice(0, 10) : [] } : null;

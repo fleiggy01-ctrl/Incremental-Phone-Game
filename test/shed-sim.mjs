@@ -1,8 +1,8 @@
 // Plays Sorting Shed with bots to find a casual player's usual score. MINIS.sort.casual in data.js is set from the "casual" line;
 // MINIS.sort.greatScore (half of 1.5x casual) gives 1.5x XP and a game with no life lost 2x. Usage: node test/shed-sim.mjs [games per bot]
-import { MINIS } from '../js/data.js?v=87';
-import { newGame, step, sortTo, front, onBelt, SMALL, BIG } from '../js/shedgame.js?v=87';
-import { rng } from '../js/util.js?v=87';
+import { MINIS } from '../js/data.js?v=88';
+import { newGame, step, sortTo, front, onBelt, SMALL, BIG } from '../js/shedgame.js?v=88';
+import { rng } from '../js/util.js?v=88';
 
 // react: seconds to read a potato once it is in the sorting window; move: seconds to get a finger to the screen;
 // err: share of sorts to the wrong bin; rot: share of rotten potatoes sorted by mistake;

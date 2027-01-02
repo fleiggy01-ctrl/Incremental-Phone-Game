@@ -9,7 +9,7 @@ globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) =>
 globalThis.location = { reload() {} }; const ss = {}; globalThis.sessionStorage = { getItem: (k) => ss[k] ?? null, setItem: (k, v) => { ss[k] = String(v); }, removeItem: (k) => { delete ss[k]; } };
 const AEST = (s) => new RealDate(`${s}+10:00`).getTime();
 
-const V = '?v=87';
+const V = '?v=88';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const F = await import('../js/fair.js' + V);

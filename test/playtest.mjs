@@ -9,11 +9,12 @@ globalThis.Date = class extends RealDate {
   static now() { return simNow; }
 };
 
-const V = '?v=87';
+const V = '?v=88';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const F = await import('../js/fair.js' + V);
 const H = await import('../js/heirloom.js' + V);
+const O = await import('../js/orders.js' + V);
 const { G } = S;
 // EXTRAS=0 plays as before the Harvest Fair (no daily gift, no pet games, no Fair claims): the same numbers as the old bots.
 const EXTRAS = process.env.EXTRAS !== '0';
@@ -113,6 +114,19 @@ function shopVisit(p, rnd, nudged) {
 }
 
 const session0 = (hour, p) => hour === p.sessions[0][0];
+// the Greengrocer's orders: bring the board up to date and claim every order that is ready (the bots that do their daily challenges do this too)
+function claimOrders(ord) {
+  const before = new Set(G.s.orders.list.map((x) => x.id));
+  const nb = G.s.orders.seq;
+  O.ensureOrders(simNow);
+  ord.made += G.s.orders.seq - nb;
+  for (const x of G.s.orders.list.slice()) {
+    if (x.gone) { if (!x.seen) { x.seen = 1; ord.lapsed++; } O.clearOrder(x.id, simNow); continue; }
+    if (!O.orderReady(x)) continue;
+    const r = O.claimOrder(x.id, simNow);
+    if (r.ok) { ord.claimed++; ord.coins += r.rew.k === 'coins' ? r.coins : 0; ord.cashMin += r.rew.k === 'cash' ? r.rew.n : 0; ord.boostMin += r.rew.k === 'boost' ? r.rew.n : 0; ord.ribbons += r.ribbons; }
+  }
+}
 function play(name, p) {
   let seed = Number(process.env.SEED || 12345);
   const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
@@ -127,6 +141,7 @@ function play(name, p) {
   let boostsUsed = 0;
   const ev = {}; const mark = (k, played) => { if (!(k in ev)) ev[k] = played; };
   const daily = [];
+  const ord = { claimed: 0, coins: 0, cashMin: 0, boostMin: 0, lapsed: 0, made: 0, ribbons: 0, minutes: [] };   // Greengrocer's orders (build 88)
   let tapTry = 0, tapOk = 0, tapFail = {};
   const replants = []; let bestRun = 0; const taskStat = {}; let goldenT = 0, rushes = 0, stallAt = '';
   let farmT = 0, farmAt = -1; // play time on the current best farm (the game's Replant nudge fires at 20 min)
@@ -141,6 +156,7 @@ function play(name, p) {
       const off = S.applyOffline(simNow);
       if (off) offlineCash += off.cash;
       S.ensureDaily();
+      if (EXTRAS && p.dailies) claimOrders(ord);   // (the board is brought up to date, and what is ready is claimed, when the player opens the Daily tab)
       if (EXTRAS) {
         F.ensureFair(simNow);
         if (G.s.fair.season >= 1 && session0(hour, p)) { if (S.calReady()) S.claimCal(); if (G.s.look.pet !== 'none') for (let g = 0; g < minis; g++) S.awardPetXp('done', 900, D.MINI_IDS[g % D.MINI_IDS.length]); }
@@ -179,6 +195,7 @@ function play(name, p) {
         }
         if (EXTRAS && t % 60 < dt) { const fi = F.fairInfo(simNow); if (fi.open) { seasonPts[fi.season] = Math.max(seasonPts[fi.season] || 0, fi.tier); if (process.env.NOCLAIM !== '1') F.claimAll(simNow); } }
         if (p.dailies) G.s.daily.tasks.forEach((_, i) => { const r = S.claimDaily(i); if (r) coinsDaily += r; });
+        if (EXTRAS && p.dailies && t % 30 < dt) claimOrders(ord);   // the player glances at the orders about twice a minute
         played += dt; G.s.playTime += dt;
         // the first pet comes from the goal (pick 500 potatoes in total): the bot wears it as soon as the game announces it
         if (EXTRAS && G.s.look.pet === 'none' && t % 1 < dt) { S.keepPets(); if (S.isUnlocked('pet', 'pet10')) { G.s.look.pet = 'pet10'; S.recalc(); mark('first pet', played); } }
@@ -213,6 +230,7 @@ function play(name, p) {
   console.log('  daily challenges done/offered: ' + Object.entries(taskStat).map(([k, [a, b]]) => `${k} ${a}/${b}`).join(', '));
   if (replants.length) console.log(`  replants (${replants.length}): ${replants.join(', ')}; seeds ${fmt(G.s.seeds)}, best farm ever ${Math.max(G.s.bestMap, G.s.unlockedMax) + 1}`);
   console.log(`  Skill Coins: ${coinsDug} from digging, ${coinsDaily} from dailies. Longest wait with nothing to buy: ${(maxStall / 60).toFixed(1)} min (${stallAt}). Offline cash: $${fmt(offlineCash)}`);
+  if (EXTRAS) console.log(`  Orders: ${p.dailies ? `claimed ${ord.claimed} in ${DAYS} days (${(ord.claimed / DAYS).toFixed(1)} a day), ${ord.lapsed} ran out, ${ord.made} made; paid ${ord.coins} Skill Coins, ${ord.cashMin} min of earnings, ${ord.boostMin} min of x2 cash, ${ord.ribbons} Ribbons` : 'not claimed by this profile'}`);
   if (EXTRAS) console.log(`  Season pennant (tier 5) reached on day ${tierDay.findIndex((x) => x >= 5) + 1 || '-'} (tier by day: ${tierDay.slice(0, 14).join(',')})`);
   if (EXTRAS) console.log(`  Fair: tier on day 7/14/21/28 ${[7, 14, 21, 28].map((d) => tierDay[d - 1] ?? '-').join('/')}; best tier per season ${Object.entries(seasonPts).map(([k, v]) => `S${k}:${v}`).join(' ')}; free coins claimed ${G.s.fair.claimedFree.length} tiers now; heirlooms ${H.heirCount()}/24 (${G.s.heir.found} finds; first on day ${heirDays.first || '-'}, four on day ${heirDays.four || '-'}; half on day ${heirDays.half || '-'}, all on day ${heirDays.all || '-'}); Ribbons by source ${JSON.stringify(Object.fromEntries(Object.entries(F.fairStats).filter(([k]) => !k.startsWith('n:')).map(([k, v]) => [k, Math.round(v)])))}; counted per week ${JSON.stringify(Object.fromEntries(Object.entries(F.fairStats).filter(([k]) => k.startsWith('n:')).map(([k, v]) => [k.slice(2), +(v / Math.max(1, DAYS / 7)).toPrecision(2)])))}; sets ${D.HEIRLOOM_SETS.filter((_, i) => H.heirSetDone(i)).length}/6${guideAt ? `; guided Replant: ${guideAt}` : ''}`);
   return { name, ev, daily, maxStall };
