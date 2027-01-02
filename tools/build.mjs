@@ -2,7 +2,7 @@
 // because browsers block ES modules on file://.   Usage: node tools/build.mjs
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
-const order = ['util', 'namecheck', 'lang_es', 'lang_pt', 'lang_de', 'lang_id', 'lang_ru', 'lang_hi', 'lang_ja', 'lang_ko', 'lang_zh', 'lang', 'i18n', 'data', 'fairsave', 'treatsave', 'state', 'fair', 'heirloom', 'commune', 'native', 'sprites', 'daynight', 'icons', 'fx', 'life', 'title', 'pixelfont', 'themes', 'shop', 'cloud', 'notify', 'alerts', 'tutorial', 'leaderboard', 'audio', 'names', 'ui', 'fairui', 'heirui', 'guide', 'coui', 'petgame', 'shedgame', 'tractorgame', 'minigames', 'petui', 'main'];
+const order = ['util', 'namecheck', 'lang_es', 'lang_pt', 'lang_de', 'lang_id', 'lang_ru', 'lang_hi', 'lang_ja', 'lang_ko', 'lang_zh', 'lang', 'i18n', 'data', 'fairsave', 'orderssave', 'treatsave', 'state', 'fair', 'orders', 'heirloom', 'commune', 'native', 'sprites', 'daynight', 'icons', 'fx', 'life', 'title', 'pixelfont', 'themes', 'shop', 'cloud', 'notify', 'alerts', 'tutorial', 'leaderboard', 'audio', 'names', 'ui', 'fairui', 'ordersui', 'heirui', 'guide', 'coui', 'petgame', 'shedgame', 'tractorgame', 'minigames', 'petui', 'main'];
 // Release guard (see tools/release-guard.mjs)
 import { releaseGuard } from './release-guard.mjs';
 releaseGuard();

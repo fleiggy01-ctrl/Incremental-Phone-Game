@@ -4,11 +4,11 @@
 import {
   FAIR, FAIR_TEXT, fairOpen, fairSeason, fairSeasonStart, fairSeasonEnd, fairTheme, fairTier, fairSet, fairFreeReward, fairPaidReward, fairLookFor,
   FAIR_LOOKS, PET_VALS, TREAT, weekOf, weekStart, unlockName,
-} from './data.js?v=86';
+} from './data.js?v=88';
 import {
   G, hooks, save, today, addBoost, incomePerSec, fillJar, startRush, wornPet, addPetXp, petLevel, isUnlocked, homeUnlocked, passOwned, emitEvent, recalc, addTreats,
-} from './state.js?v=86';
-import { newFair } from './fairsave.js?v=86';
+} from './state.js?v=88';
+import { newFair } from './fairsave.js?v=88';
 
 const COUNTERS = new Set(['taps', 'crit', 'coin', 'pick', 'buy', 'tool', 'golden', 'mini', 'daily']);
 const LOOK_BY_ID = new Map(FAIR_LOOKS.map((e) => [e.id, e]));
@@ -85,6 +85,7 @@ export function fairEvent(id, n = 1) {
   }
   if (id === 'daily') addPoints(FAIR.pts.daily, 'dailies');
   else if (id === 'gift') addPoints(FAIR.pts.gift, 'gift');
+  else if (id === 'order') addPoints(FAIR.pts.order, 'orders');   // a Greengrocer's order claimed (orders.js allows 3 a day)
   else if (id === 'minipts') addPoints(FAIR.pts.mini, 'minis');
   else if (id === 'play') {
     const day = today();

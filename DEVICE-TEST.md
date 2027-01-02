@@ -33,6 +33,16 @@ speed. This list takes about 15 minutes.
 - [ ] Start a Golden Rush, go to the home screen for a minute, come back: the rush carries on with the same time left.
 - [ ] The music fades out when leaving and fades back in on return.
 
+## First return, first pet and farming story (build 87)
+- [ ] Force-stop the app (swipe it away), wait more than 5 minutes, open it again (a cold start): Welcome back shows. Before the Hired Hauler it pays potatoes and cash (up to 2 hours' worth, at half the Hauler's rate) and says the Hauler pays double.
+- [ ] With no tools yet, away for 10 minutes: Welcome back still shows, says how long you were away and to buy a Pitchfork in the Tools tab. Away for 2 minutes: no popup.
+- [ ] Press Home and come back within a minute: no popup. Two returns before the popup is dismissed make one popup, not two.
+- [ ] With the Android Watch an ad button (after a paying return): "collect x2" doubles the cash shown.
+- [ ] Upgrades tab, with a tool and no Hauler: a "Saving for the Hired Hauler: $... / $1.50K" row with a bar at the top, gone once you can afford it (then the Hauler row says Suggested and the Upgrades tab blinks).
+- [ ] New farm: the Next goal bar reads "Pick 1,000 potatoes in total" with "Reward: your first pet!" under it. At 1,000 potatoes a "New pet: Brown dog!" message appears and the Pets menu lists it. Reaching farm 2 no longer brings it. A save that already had the Brown dog keeps it.
+- [ ] Me > My stats > "Your farming story" lists the first-upgrade, first-tool, Hauler, first-pet, farm 2, farm 5, Replant, pet game and Fair times (an old save shows "Earlier" for what it had already done), plus returns and rewards collected.
+- [ ] Settings > Send feedback: the email body ends with one "Your farming story (min): ..." line. Nothing is sent until you press Send.
+
 ## Phone on its side
 - [ ] Rotate to landscape: the tabs move to a column on the right, the farm fills the middle.
 - [ ] Open a panel: it sits beside the farm. Nothing is hidden under the camera cut-out or the navigation bar.
@@ -67,8 +77,8 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] An achievement earned while the Commune menu is open (or while visiting) only slides in after you close it.
 
 ## Fixes from the 31 Dec audit (about 5 minutes)
-- [ ] With the Hired Hauler and some tools, tap the field quickly while the farmer is hauling: every tap digs, shows the potatoes and a green "+$", and no "Your farmer is hauling" message appears.
-- [ ] Before the Hired Hauler (new farm): a full basket still says "Basket full! Haul it to the storehouse."
+- [ ] With the Hired Hauler and some tools, tap the field quickly while the farmer is hauling: every tap digs, shows the potatoes and a green "+$", and no "Your farmer is off hauling" message appears.
+- [ ] Before the Hired Hauler (new farm): a full basket still says "Basket full, mate! Haul it to the storehouse." (build 88 wording)
 - [ ] Tap a golden potato, press Home during the Golden Rush, come back a few minutes later: the away cash is the normal amount, and the rush carries on with the time it had left.
 - [ ] Claim the daily gift, set the phone's date back a day and reopen: no new gift, challenges or ads. Set the date back to today.
 - [ ] Signed in to Play Games: Settings → Reset all progress. After the restart the fresh farm stays (the old farm is not offered back).
@@ -129,11 +139,27 @@ Send Kiro anything that looks wrong, with the phone model.
 - [ ] Cloud save on two phones: claim a tier on phone A, open the game on phone B (older save): B keeps the higher Ribbons and both phones' claims.
 - [ ] No popup appears during a Vole Patrol game; messages about the Fair and heirlooms wait until it ends.
 
+## Harvest Fair tier 5 (build 87)
+- [ ] Fair tab, free row: tier 5 now gives 5 Skill Coins and the season's pennant (a flag on a pole, in the season's colours). Claim it, then Me > Farmer > In your hand: it is listed and can be held. The season's looks list shows it first ("Tier 5"); the hair colour (tier 15) and dye (tier 30) are unchanged.
+
 ## Heirloom Potatoes
 - [ ] Maps tab: the Heirloom Potatoes card (from farm 6) opens the collection: 6 sets of 4, found ones in colour with their name, the rest dark with ???.
 - [ ] From farm 20 (or after the first Replant) an heirloom turns up now and then while digging or with tools running (at most one a day): sparkle, a sound and a message. Keep digging all evening: no second one the same day.
 - [ ] A duplicate gives Seed Potatoes (3 Skill Coins before the first Replant). Completing a set shows a popup.
+- [ ] Starter set (build 87): from farm 8 (before the first Replant) only the 4 Purple Patch potatoes turn up, each one new, about one every few days. The Maps card says "A starter set ... from farm 8" before that, and the collection labels Purple Patch "Starter set: found from farm 8". The other 20 stay dark until farm 20 or the first Replant.
 
 ## Guided first Replant (a save that has never Replanted, farm 15 or later, 1000+ seeds on offer)
 - [ ] One popup offers the Replant with the seed count. "Show me" pulses the Maps tab, then the Replant button. "Not now" never asks again.
 - [ ] After the first Replant a tip says the Seed Potatoes work by themselves.
+
+## Orders, practice labels and the Aussie text (build 88)
+- [ ] Reach farm 2 (or use a save on farm 2+): a message says the village shops have an order, once. Daily tab > Orders (5 sub-tabs: Gift, Challenges, Fair, Orders, Achievements; the labels fit at 320 px wide, also in German).
+- [ ] The Orders tab shows up to 3 orders (Greengrocer, Chip shop, School canteen), each with a bar, the reward and "Ends in ...". Dig and pick: all orders fill together. A filled order turns the Claim button gold and the Daily tab gets a "!" dot.
+- [ ] Claim an order: Skill Coins, minutes of earnings or x2 cash for 10 to 15 minutes arrive. The first 3 claims of the day also add 6 Ribbons each in the Fair tab (check the Ribbons before and after). After 6 Skill Coins in a day, a coin order pays cash instead.
+- [ ] Leave an order alone for 24 hours (or set the phone a day ahead, then back): it turns grey with "Ran out of time. No penalty...", and "Clear" removes it. Nothing is taken. A filled order never runs out.
+- [ ] Close the game for 6+ hours: on return the board is full (3), not more. Picked potatoes while away (time away pay) count towards existing orders.
+- [ ] Join a Commune and swap to the Commune farm: potatoes there still fill the orders; the orders stay when you swap back. Reset all progress clears the board.
+- [ ] Orders are never shown with an ad or a purchase button. Nothing about them is sent anywhere (Settings > Save to cloud only carries the save as before).
+- [ ] Top 100 (Ranks tab): a blue header says "Practice rivals: computer farmers on your phone". Commune members each show a small "practice" tag under their farm line (no clipped text at 320 px).
+- [ ] Australian text: Tools tab descriptions ("A trusty fork, mate..."), the travelling merchant's pitch and buttons ("No worries, thanks"), "Crikey, a golden potato!", and the achievement names (Tough as Boots, Sharp Eyes, A Fair Dinkum Week, Shed Full of Gear, Billion-Spud Legend). Switch to German and Japanese and check the same places read naturally and nothing is cut off. Full list: AUSSIE-TEXT.md.
+

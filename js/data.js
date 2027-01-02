@@ -1,5 +1,5 @@
 // Static game data and the procedural map generator.
-import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=86';
+import { rng, hsl, fmt, aest, aestMidnight, aestDay, easterDate } from './util.js?v=88';
 
 export const GAME = {
   name: 'Spudillion',
@@ -22,18 +22,18 @@ export const HOME = { x: 96, y: 54 };           // where the farmer stands
 
 // ---- Tools that pick on their own ----
 export const TOOLS = [
-  { id: 'pitchfork', name: 'Pitchfork',     base: 25,    rate: 0.5,   growth: 1.15, desc: 'A trusty fork. Digs while you rest.' },
-  { id: 'vacuum',    name: 'Spud Vacuum',   base: 300,   rate: 4,     growth: 1.15, desc: 'Sucks spuds right out of the dirt.' },
-  { id: 'tractor',   name: 'Mini Tractor',  base: 4e3,   rate: 30,    growth: 1.15, desc: 'Chugs along the rows.' },
-  { id: 'drone',     name: 'Potato Drone',  base: 55e3,  rate: 220,   growth: 1.15, desc: 'Scans, grabs, drops.' },
-  { id: 'harvester', name: 'Mega Harvester',base: 8e5,   rate: 1700,  growth: 1.15, desc: 'Eats whole rows for breakfast.' },
-  { id: 'quantum',   name: 'Quantum Digger',base: 15e6,  rate: 14000, growth: 1.15, desc: 'Digs potatoes in every timeline.' },
-  { id: 'robot',     name: 'Robo Farmhand', base: 6e8,   rate: 1.4e5, growth: 1.15, desc: 'Never sleeps, never complains.' },
-  { id: 'satellite', name: 'Spud Satellite',base: 2.4e10,rate: 1.4e6, growth: 1.15, desc: 'Spots ripe spuds from orbit.' },
-  { id: 'teleporter',name: 'Tuber Teleporter', base: 1e12, rate: 1.4e7, growth: 1.15, desc: 'Beams potatoes straight out of the ground.' },
-  { id: 'planet',    name: 'Planet Plough', base: 4e13,  rate: 1.4e8, growth: 1.15, desc: 'Ploughs a whole planet before lunch.' },
-  { id: 'combine',   name: 'Galactic Combine', base: 1.6e15, rate: 1.4e9, growth: 1.15, desc: 'Harvests the Milky Way, one row at a time.' },
-  { id: 'singularity', name: 'Spud Singularity', base: 6.4e16, rate: 1.4e10, growth: 1.15, desc: 'All potatoes, everywhere, all at once.' },
+  { id: 'pitchfork', name: 'Pitchfork',     base: 25,    rate: 0.5,   growth: 1.15, desc: 'A trusty fork, mate. Digs while you put your feet up.' },
+  { id: 'vacuum',    name: 'Spud Vacuum',   base: 300,   rate: 4,     growth: 1.15, desc: 'Sucks spuds out of the dirt. Ripper bit of kit!' },
+  { id: 'tractor',   name: 'Mini Tractor',  base: 4e3,   rate: 30,    growth: 1.15, desc: 'Chugs along the rows. She\'s a little beauty.' },
+  { id: 'drone',     name: 'Potato Drone',  base: 55e3,  rate: 220,   growth: 1.15, desc: 'Scans, grabs, drops. Too easy!' },
+  { id: 'harvester', name: 'Mega Harvester',base: 8e5,   rate: 1700,  growth: 1.15, desc: 'Munches whole rows before morning tea.' },
+  { id: 'quantum',   name: 'Quantum Digger',base: 15e6,  rate: 14000, growth: 1.15, desc: 'Digs spuds in every timeline. Fair dinkum clever!' },
+  { id: 'robot',     name: 'Robo Farmhand', base: 6e8,   rate: 1.4e5, growth: 1.15, desc: 'Never sleeps, never whinges.' },
+  { id: 'satellite', name: 'Spud Satellite',base: 2.4e10,rate: 1.4e6, growth: 1.15, desc: 'Spots ripe spuds from space. Good on ya, satellite!' },
+  { id: 'teleporter',name: 'Tuber Teleporter', base: 1e12, rate: 1.4e7, growth: 1.15, desc: 'Beams spuds straight out of the ground. No worries!' },
+  { id: 'planet',    name: 'Planet Plough', base: 4e13,  rate: 1.4e8, growth: 1.15, desc: 'Ploughs a whole planet before lunch. Beauty!' },
+  { id: 'combine',   name: 'Galactic Combine', base: 1.6e15, rate: 1.4e9, growth: 1.15, desc: 'Harvests the Milky Way, one row at a time. Bonza!' },
+  { id: 'singularity', name: 'Spud Singularity', base: 6.4e16, rate: 1.4e10, growth: 1.15, desc: 'Every spud, everywhere, all at once. Crikey!' },
 ];
 // Owning this many of one tool doubles it, each time.
 // "What's new" after an update (shown once, to players who already had a farm). [icon, text]
@@ -206,8 +206,11 @@ export const EXTRA_PETS = [
   { val: 'pet14', name: 'Parrot', shop: true }, { val: 'pet15', name: 'Tortoise', shop: true }, { val: 'pet16', name: 'Red panda', shop: true },
   { val: 'pet17', name: 'Penguin', shop: true }, { val: 'pet18', name: 'Axolotl', shop: true }, { val: 'pet19', name: 'Hedgehog', shop: true },
 ];
-// Pets earned by reaching a farm instead of by potatoes picked (2 Jan: the brown dog comes with farm 2)
-export const FARM_PETS = [{ val: 'pet10', earn: { farm: 2 } }];
+// The first pet is the reward of an easy early goal (build 87; it came with farm 2 before): picking FIRST_PET_AT potatoes in total,
+// the "First Harvest" achievement (a casual player gets there at about minute 3 to 6). Players who already have the Brown dog keep it (petsKept),
+// and anyone on farm 2 has picked more than this. Keep it equal to the first achievement's goal above.
+export const FIRST_PET_AT = 1000;
+export const FARM_PETS = [{ val: 'pet10', earn: { total: FIRST_PET_AT } }];
 // The four Mythical pets (2 Jan, called legendary until the Mysterious Pet Treat update): earned late in the game, or from the Shop on their own or in a seasonal pack
 export const LEGEND_PETS = [
   { val: 'pet20', name: 'Dragon', id: 'pet_dragon', earn: { farm: 50 } },
@@ -646,6 +649,27 @@ export const DAILY_TEMPLATES = [
   { id: 'coin',    text: (n) => `Find ${n} hidden Skill Coins while digging`,    target: () => 2 },
 ];
 
+// ---- Greengrocer's orders (build 88): optional delivery orders in the Daily tab (rules in orders.js) ----
+// Up to `max` orders wait at once; a new one comes every `everyH` hours (the timer waits while the board is full) and runs out after `lifeH` hours.
+// Every shown order counts the potatoes picked from the moment it appears, on the home farm and on the Commune farm (as the daily challenges do).
+// Size: `mins` minutes of the farm's normal picking (about 3 digs a second, as incomePerSec). Rewards: Skill Coins, minutes of earnings or x2 cash minutes.
+export const ORDERS = {
+  fromFarm: 1,                   // orders start from farm 2 (index 1), once the basics are learned
+  max: 3, everyH: 2, lifeH: 24,
+  goneH: 24,                     // a lapsed order stays on the board (greyed out) this long, or until the player clears it
+  digsPerSec: 3,
+  minWant: 30,                   // fewest potatoes an order asks for
+  ribbons: 6, ribbonClaims: 3,   // Harvest Fair Ribbons for each of the first 3 orders claimed each day (FAIR.pts.order)
+  coinsPerDay: 6, coinCashMin: 2,   // Skill Coins orders give per day at most; a coin over the cap pays coinCashMin minutes of earnings instead
+  sizes: [                       // weight: how often; rew: what the order can pay
+    { weight: 4, mins: 10, rew: [{ k: 'coins', n: 2 }, { k: 'cash', n: 2 }] },
+    { weight: 4, mins: 20, rew: [{ k: 'coins', n: 3 }, { k: 'cash', n: 3 }, { k: 'boost', n: 10 }] },
+    { weight: 2, mins: 30, rew: [{ k: 'coins', n: 5 }, { k: 'cash', n: 5 }, { k: 'boost', n: 15 }] },
+  ],
+  who: ['grocer', 'chips', 'canteen'],
+};
+export const ORDER_WHO = { grocer: 'Greengrocer', chips: 'Chip shop', canteen: 'School canteen' };
+
 // ---- Weekend events (free, AEST Saturday and Sunday), alternating each week ----
 export const EVENTS = {
   seeds: { name: 'Double Seed Potatoes weekend', desc: 'Replant this weekend for twice the Seed Potatoes.' },
@@ -667,16 +691,17 @@ const big = (n) => (n < 1e6 ? n.toLocaleString('en') : fmt(n).replace('.00', '')
 const A = (id, name, desc, coins, test, prog) => ({ id, name, desc, coins, test, prog });
 export const ACHIEVEMENTS = [
   ...[[1e3, 5], [1e6, 10], [1e9, 20], [1e12, 30], [1e18, 50], [1e24, 75], [1e30, 100]].map(([n, c], i) =>
-    A(`pick${i}`, ['First Harvest', 'Spud Millionaire', 'Billion-Spud Farmer', 'Trillion Tater', 'Potato Magnate', 'Tuber Tycoon', 'Potato Empire'][i], `Pick ${big(n)} potatoes in total`, c, (s) => s.total >= n, (s) => [s.total, n])),
+    ({ ...A(`pick${i}`, ['First Harvest', 'Spud Millionaire', 'Billion-Spud Legend', 'Trillion Tater', 'Potato Magnate', 'Tuber Tycoon', 'Potato Empire'][i], `Pick ${big(n)} potatoes in total`, c, (s) => s.total >= n, (s) => [s.total, n]),
+      ...(i === 0 ? { reward: 'Reward: your first pet!' } : {}) })),   // the first one is also what brings the first pet (FIRST_PET_AT); reward: shown under the Next goal bar
   ...[[5, 10], [10, 20], [20, 30], [30, 50], [40, 75]].map(([n, c]) => A(`farm${n}`, `Farm ${n}`, `Reach farm ${n}`, c, (s) => Math.max(s.unlockedMax, s.bestMap || 0) + 1 >= n, (s) => [Math.max(s.unlockedMax, s.bestMap || 0) + 1, n])),
   ...[[1, 15], [10, 30], [25, 50], [50, 75], [100, 150]].map(([n, c]) => A(`replant${n}`, n === 1 ? 'Fresh Start' : `Replanted x${n}`, n === 1 ? 'Replant for the first time' : `Replant ${n} times`, c, (s) => (s.replants || 0) >= n, (s) => [s.replants || 0, n])),
-  ...[[1e3, 5], [1e4, 15], [1e5, 40]].map(([n, c]) => A(`taps${n}`, ['Green Thumbs', 'Dirt Under the Nails', 'Iron Grip'][Math.log10(n) - 3], `Dig ${big(n)} times by hand`, c, (s) => s.taps >= n, (s) => [s.taps, n])),
-  ...[[10, 10], [100, 40]].map(([n, c]) => A(`coins${n}`, n === 10 ? 'Coin Finder' : 'Treasure Hunter', `Find ${n} hidden Skill Coins`, c, (s) => s.coinsFound >= n, (s) => [s.coinsFound, n])),
-  ...[[7, 20], [30, 60]].map(([n, c]) => A(`streak${n}`, n === 7 ? 'Week of Work' : 'Month of Harvests', `Reach a ${n}-day daily challenge streak`, c, (s) => (s.bestStreak || 0) >= n, (s) => [Math.max(s.bestStreak || 0, (s.daily && s.daily.streak) || 0), n])),
-  ...[[1, 10], [50, 40]].map(([n, c]) => A(`rush${n}`, n === 1 ? 'Gold Rush' : 'Golden Touch', n === 1 ? 'Start a Golden Rush' : `Start ${n} Golden Rushes`, c, (s) => (s.rushes || 0) >= n, (s) => [s.rushes || 0, n])),
-  A('tools', 'Full Toolshed', 'Own at least one of every tool', 75, (s, st, x) => x.toolsOwned),
+  ...[[1e3, 5], [1e4, 15], [1e5, 40]].map(([n, c]) => A(`taps${n}`, ['Green Thumbs', 'Dirt Under the Nails', 'Tough as Boots'][Math.log10(n) - 3], `Dig ${big(n)} times by hand`, c, (s) => s.taps >= n, (s) => [s.taps, n])),
+  ...[[10, 10], [100, 40]].map(([n, c]) => A(`coins${n}`, n === 10 ? 'Sharp Eyes' : 'Treasure Hunter', `Find ${n} hidden Skill Coins`, c, (s) => s.coinsFound >= n, (s) => [s.coinsFound, n])),
+  ...[[7, 20], [30, 60]].map(([n, c]) => A(`streak${n}`, n === 7 ? 'A Fair Dinkum Week' : 'Month of Harvests', `Reach a ${n}-day daily challenge streak`, c, (s) => (s.bestStreak || 0) >= n, (s) => [Math.max(s.bestStreak || 0, (s.daily && s.daily.streak) || 0), n])),
+  ...[[1, 10], [50, 40]].map(([n, c]) => A(`rush${n}`, n === 1 ? 'Gold Rush' : 'Golden Touch', n === 1 ? 'Start a Golden Rush. Strike gold!' : `Start ${n} Golden Rushes`, c, (s) => (s.rushes || 0) >= n, (s) => [s.rushes || 0, n])),
+  A('tools', 'Shed Full of Gear', 'Own at least one of every tool. What a shed!', 75, (s, st, x) => x.toolsOwned),
   A('looks', 'Dressed for Success', 'Unlock every look you can get by picking', 50, (s, st, x) => x.looks >= x.allLooks, (s, st, x) => [x.looks, x.allLooks]),
-  A('hauler', 'Hired Help', 'Hire the Hired Hauler', 5, (s) => (s.upg.hauler || 0) > 0),
+  A('hauler', 'Hired Help', 'Hire the Hired Hauler. No more lugging, mate!', 5, (s) => (s.upg.hauler || 0) > 0),
 ];
 
 // ---- Daily gift calendar: one gift per day you play, 7-day cycle. Missing a day never resets it. ----
@@ -688,6 +713,16 @@ export const WEATHER = {
   rain: { name: 'Rain shower', desc: 'Hand digs x2 while it rains.', hand: 2 },
   sun: { name: 'Sunny spell', desc: 'Tools dig x1.5 in the sunshine.', tools: 1.5 },
 };
+// ---- Time away (build 87) ----
+// A Welcome-back popup shows after more than `welcomeSec` away, even when nothing was earned. Before the Hired Hauler, time away
+// pays potatoes and cash like a Hauler at `noHaulerShare` of the Hauler's away rate, for up to `noHaulerHours` hours (so the Hauler stays worth buying).
+export const AWAY = { welcomeSec: 300, noHaulerShare: 0.5, noHaulerHours: 2 };
+// "Your farming story" (Me > My stats): the play time when each thing first happened, kept on the phone only (and in the Send feedback email if the player sends it).
+// [id, label, short code for the email]
+export const STORY = [
+  ['tut', 'Tutorial done', 'tut'], ['upg', 'First upgrade', 'upg'], ['tool', 'First tool', 'tool'], ['hauler', 'Hired Hauler', 'haul'], ['pet', 'First pet', 'pet'],
+  ['farm2', 'Farm 2', 'f2'], ['farm5', 'Farm 5', 'f5'], ['replant', 'First Replant', 'replant'], ['mini', 'First pet game', 'mini'], ['season', 'First Fair reward', 'season'],
+];
 export const WEATHER_TIMING = { every: [480, 900], lasts: 120 };
 export const MERCHANT = { every: [600, 1200], stays: 60, boostMult: 3, boostSec: 180, cashShare: 0.1, coinPrice: 5, coinCashMin: 60 };
 
@@ -763,7 +798,7 @@ export const FAIR = {
   firstWeek: weekOf(aestMidnight(2027, 1, 4)),
   // Ribbons: a daily challenge claimed, the daily gift, a pet game (the 5 a day that give XP), each
   // weekly task, and a few for active play (per minute of play, up to `minuteCap` a day). Rewarded ads give none.
-  pts: { daily: 12, gift: 30, mini: 6, minute: 2, minuteCap: 100 },
+  pts: { daily: 12, gift: 30, mini: 6, minute: 2, minuteCap: 100, order: 6 },
   cycle: 13,                  // season sets in a year: the set is (season - 1) % 13
 };
 export const fairSeason = (now = Date.now()) => Math.max(1, Math.floor((weekOf(now) - FAIR.firstWeek) / FAIR.weeks) + 1);
@@ -802,7 +837,7 @@ export const FAIR_THEMES = [
 ];
 export const fairTheme = (week) => FAIR_THEMES[((week % FAIR_THEMES.length) + FAIR_THEMES.length) % FAIR_THEMES.length];
 
-// The 13 season sets. Each gives 2 free cosmetics (hair colour at tier 15, clothing dye at tier 30) and 3 for the
+// The 13 season sets. Each gives 3 free cosmetics (a pennant at tier 5, hair colour at tier 15, clothing dye at tier 30) and 3 for the
 // pass (hat at tier 10, scarf at tier 20, farm theme at tier 30). All of them are colour and pattern variants of art
 // the game already has: the hat is a beanie, cap or bandana with its own colours and pattern (sprites.js), the scarf
 // is the scarf, and the farm theme mixes decorations and weather other themes already use (themes.js).
@@ -829,14 +864,16 @@ export const FAIR_SET_LIST = FAIR_SETS;
 export const FAIR_LOOKS = [];       // { id, set, kind, slot, val, name }
 export const FAIR_HAT = {};         // hat value -> { base, main, trim, pattern }
 export const FAIR_SCARF = {};       // extra value -> { main, trim }
+export const FAIR_HELD = {};        // held value -> { main, trim }: the season's pennant, the free look at tier 5 (build 87)
 export const FAIR_THEME_DEFS = {};  // theme value -> a themes.js definition
 export const FAIR_LOOK_BY_KEY = new Map();   // look key ('hat:fhat03') -> entry
-const FAIR_KINDS = { hair: 'hair colour', dye: 'clothing dye', hat: 'hat', scarf: 'scarf', theme: 'farm' };
+const FAIR_KINDS = { hair: 'hair colour', dye: 'clothing dye', hat: 'hat', scarf: 'scarf', theme: 'farm', flag: 'pennant' };
 for (const s of FAIR_SETS) {
   const add = (kind, slot, val) => {
     const e = { id: `${s.id}:${kind}`, set: s.i, kind, slot, val, key: lookKey(slot, val), name: kind === 'theme' ? `${s.name} farm` : `${s.name} ${FAIR_KINDS[kind]}` };
     FAIR_LOOKS.push(e); FAIR_LOOK_BY_KEY.set(e.key, e);
   };
+  LOOK_OPTS.held.push(`fflag${s.id}`); FAIR_HELD[`fflag${s.id}`] = { main: s.main, trim: s.trim }; add('flag', 'held', `fflag${s.id}`);   // (first in the list: the looks are shown in tier order; saves store the ids, so the order does not matter)
   LOOK_OPTS.hairColor.push(s.hair); HAIR_NAMES.push(s.name); add('hair', 'hairColor', LOOK_OPTS.hairColor.length - 1);
   LOOK_OPTS.shirt.push(s.main); DYE_NAMES.push(s.name); add('dye', 'shirt', LOOK_OPTS.shirt.length - 1);   // (shirt, overalls and hat colour share one list of dyes)
   LOOK_OPTS.hat.push(`fhat${s.id}`); FAIR_HAT[`fhat${s.id}`] = { base: s.hat, main: s.main, trim: s.trim, pattern: s.pattern }; add('hat', 'hat', `fhat${s.id}`);
@@ -857,7 +894,9 @@ export const FAIR_FREE = [
 export const FAIR_PAID_COINS = 5;
 export const FAIR_PAID_LOOKS = { 10: 'hat', 20: 'scarf', 30: 'theme' };
 export const fairPaidReward = (tier) => [F('coins', FAIR_PAID_COINS), ...(FAIR_PAID_LOOKS[tier] ? [{ k: 'look', kind: FAIR_PAID_LOOKS[tier] }] : []), ...(tier % TREAT.every === 0 ? [F('treat', TREAT.per)] : [])];
-export const fairFreeReward = (tier) => [FAIR_FREE[tier - 1]];
+// tier 5 also gives the season's pennant (an early look for everyone, build 87); the looks at tiers 15 and 30 stay
+export const FAIR_FREE_LOOKS = { 5: 'flag' };
+export const fairFreeReward = (tier) => [FAIR_FREE[tier - 1], ...(FAIR_FREE_LOOKS[tier] ? [{ k: 'look', kind: FAIR_FREE_LOOKS[tier] }] : [])];
 
 // ---- Heirloom Potatoes ----
 // Rare finds while digging (by hand and by tools) from the first Replant or farm 20, whichever comes first. 24 in 6 sets
@@ -866,8 +905,11 @@ export const fairFreeReward = (tier) => [FAIR_FREE[tier - 1]];
 // a long session does not finish the collection. A find is a new one with chance `fresh`, else any of the 24 (so a duplicate
 // can come up: this is what makes the last ones take a while).
 // A duplicate pays Seed Potatoes (`dupeSeeds` of the player's Seed Potatoes, at least 1), or coins before the first Replant.
+// Starter set (build 87): the first set (`starterSet`, 4 of the 24) can turn up from farm `starterFromFarm`, or from the first Replant if that comes sooner, so a casual
+// player finds something early. Until farm 20 or the first Replant only these 4 can turn up, each one new, at `starterRate` times the usual chance.
 export const HEIR = {
   fromFarm: 20, per: 0.02, hand: 1 / 27000, tool: 1 / 9500, perDay: 1, fresh: 0.27, dupeSeeds: 0.01, dupeCoins: 3,
+  starterFromFarm: 8, starterSet: 0, starterRate: 8,
 };
 // col: [skin, shade, light, mark]; shape: round | long | finger; mark: none | eyes | speckle | stripe
 export const HEIRLOOM_SETS = [

@@ -7,7 +7,7 @@ globalThis.Date = class extends RealDate { constructor(...a) { if (a.length) sup
 const store = {};
 globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 
-const V = '?v=86';
+const V = '?v=88';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const C = await import('../js/commune.js' + V);
@@ -38,8 +38,9 @@ G.s.unlockedMax = D.CO.maxLevel; G.s.map = D.CO.maxLevel; S.mapState(G.s.map); G
 assert.equal(G.s.unlockedMax, D.CO.maxLevel, 'farm 100 is the top');
 G.s.unlockedMax = 2; G.s.map = 2; G.s.maps = { 0: { picked: 0, clears: 0 }, 2: { picked: 0, clears: 0 } };
 // back home: own farm as it was
-C.coSwap(now + 60e3);
-assert.ok(!S.onCoFarm()); assert.equal(G.s.unlockedMax, 6); assert.equal(G.s.cash, 123); assert.equal(G.s.co.other.unlockedMax, 2);
+const back = C.coSwap(now + 60e3);
+assert.ok(back && back.amt > 0 && back.cash > 0, 'the home farm pays its time away, even without the Hired Hauler (build 87)');
+assert.ok(!S.onCoFarm()); assert.equal(G.s.unlockedMax, 6); assert.ok(Math.abs(G.s.cash - (123 + back.cash)) < 1e-6); assert.equal(G.s.co.other.unlockedMax, 2);
 // achievements look at the home farm
 assert.equal(G.s.bestMap, 6);
 

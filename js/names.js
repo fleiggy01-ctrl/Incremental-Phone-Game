@@ -1,7 +1,7 @@
 // Game names that can appear inside sentences, so translations can swap them in as one piece.
-import { TOOLS, UPGRADES, SKILLS, COSMETIC_PRODUCTS, PRESTIGE_ITEMS, UNLOCKS, unlockName, mapDef, ACHIEVEMENTS, HAIR_NAMES, DYE_NAMES, WEATHER, EVENTS, CO_ADJ, CO_NAMES, CO_GROUP, CO_OUTFITS, PET_VALS, petName, FAIR, FAIR_SET_LIST, FAIR_THEMES, HEIRLOOMS, HEIRLOOM_SETS } from './data.js?v=86';
-import { HOUSE_STEPS } from './sprites.js?v=86';
-import { NUMBER_NAMES } from './util.js?v=86';
+import { TOOLS, UPGRADES, SKILLS, COSMETIC_PRODUCTS, PRESTIGE_ITEMS, UNLOCKS, unlockName, mapDef, ACHIEVEMENTS, HAIR_NAMES, DYE_NAMES, WEATHER, EVENTS, CO_ADJ, CO_NAMES, CO_GROUP, CO_OUTFITS, PET_VALS, petName, FAIR, ORDER_WHO, FAIR_SET_LIST, FAIR_THEMES, HEIRLOOMS, HEIRLOOM_SETS } from './data.js?v=88';
+import { HOUSE_STEPS } from './sprites.js?v=88';
+import { NUMBER_NAMES } from './util.js?v=88';
 export function gameNames() {
   const out = [];
   for (const x of [...TOOLS, ...UPGRADES, ...SKILLS, ...COSMETIC_PRODUCTS, ...PRESTIGE_ITEMS, ...ACHIEVEMENTS]) out.push(x.name);
@@ -14,5 +14,6 @@ export function gameNames() {
   for (const v of PET_VALS) out.push(petName(v));   // pet species, inside "Brown dog · Normal · Level 3"
   // Harvest Fair and Heirloom Potatoes: season sets, weekly themes, varieties and their sets
   out.push(FAIR.name, FAIR.passName, ...FAIR_SET_LIST.map((x) => x.name), ...FAIR_THEMES.map((x) => x.name), ...HEIRLOOMS.map((h) => h.name), ...HEIRLOOM_SETS.map((x) => x.name));
+  out.push(...Object.values(ORDER_WHO));   // the shops that send orders
   return out;
 }

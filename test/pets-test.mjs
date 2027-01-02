@@ -7,7 +7,7 @@ globalThis.Date = class extends RealDate { constructor(...a) { if (a.length) sup
 const store = {};
 globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 
-const V = '?v=86';
+const V = '?v=88';
 const { rng: seeded } = await import('../js/util.js' + V);
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
@@ -42,8 +42,9 @@ assert.equal(S.awardPetXp('done', 900).xp, 0);
 assert.equal(G.s.petBest.voles, 900, 'best score kept anyway');
 // earn the brown dog (picking), wear it
 assert.equal(S.isUnlocked('pet', 'pet10'), false);
-G.s.total = 1e15; assert.equal(S.isUnlocked('pet', 'pet10'), false, 'the brown dog comes with farm 2, not with potatoes');
-G.s.unlockedMax = 1; assert.ok(S.isUnlocked('pet', 'pet10'), 'farm 2 brings the brown dog');
+G.s.total = D.FIRST_PET_AT - 1; assert.equal(S.isUnlocked('pet', 'pet10'), false, 'not yet: the goal is picking 1,000 potatoes');
+G.s.unlockedMax = 1; assert.equal(S.isUnlocked('pet', 'pet10'), false, 'farm 2 no longer brings the brown dog (build 87)');
+G.s.total = D.FIRST_PET_AT; assert.ok(S.isUnlocked('pet', 'pet10'), 'picking 1,000 potatoes in total brings the brown dog');
 // pets stay unlocked: the first check only records, later ones announce new pets
 assert.deepEqual(S.keepPets(), []);
 assert.ok(G.s.petsKept.includes('pet10'));

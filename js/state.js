@@ -4,12 +4,13 @@ import {
   GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
   CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, farmEnd, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
   PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, petInfo, petUpgrade, petSkillsAt, basePetInfo, RARITY_ORDER, nextRarity, TREAT, petXpFor, MINI, MINI_IDS, LEGEND_PETS, FARM_PETS, PRODUCTS_FOR,
-  FAIR_LOOK_BY_KEY, HEIRLOOMS, HEIRLOOM_SETS, HEIR, GUIDE,
-} from './data.js?v=86';
-import { newFair, cleanFair, newHeir, cleanHeir } from './fairsave.js?v=86';
-import { newTreats, cleanTreats, treatsInTiers, treatsTotal } from './treatsave.js?v=86';
-import { checkName } from './namecheck.js?v=86';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=86';
+  FAIR_LOOK_BY_KEY, HEIRLOOMS, HEIRLOOM_SETS, HEIR, GUIDE, AWAY, STORY,
+} from './data.js?v=88';
+import { newFair, cleanFair, newHeir, cleanHeir } from './fairsave.js?v=88';
+import { newOrders, cleanOrders } from './orderssave.js?v=88';
+import { newTreats, cleanTreats, treatsInTiers, treatsTotal } from './treatsave.js?v=88';
+import { checkName } from './namecheck.js?v=88';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=88';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -20,6 +21,27 @@ export const CLEAR_BONUS_MAX = 10;     // regrow bonus stops at +100% (10 clears
 export const SEED_BONUS = 0.1;         // Replant: each Seed Potato adds +10% to hands, tools and basket
 export const REPLANT_AT = 11;          // map index: reaching farm 12 unlocks Replant
 
+// ---------- "Your farming story" (Me > My stats) ----------
+// t: { id: seconds of play when it first happened; -1 = it had happened before this was recorded }, returns: time-away returns, claims: of those, the ones that paid.
+export const newStory = () => ({ t: {}, returns: 0, claims: 0 });
+function cleanStory(raw) {
+  const out = newStory();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  for (const [id] of STORY) { const v = raw.t && raw.t[id]; if (typeof v === 'number' && Number.isFinite(v) && v >= -1) out.t[id] = Math.min(1e9, Math.floor(v)); }
+  out.returns = Math.min(1e6, Math.max(0, Math.floor(num(raw.returns)))); out.claims = Math.min(out.returns, Math.max(0, Math.floor(num(raw.claims))));
+  return out;
+}
+// what has happened so far, by id
+const storyDone = (s) => ({
+  tut: s.tut >= TUT_STEPS, upg: Object.values(s.upg || {}).some((n) => n > 0), tool: Object.values(s.tools || {}).some((n) => n > 0), hauler: (s.upg || {}).hauler > 0,
+  pet: PET_VALS.some((v) => isUnlocked('pet', v)), farm2: mainFarms() >= 1, farm5: mainFarms() >= 4, replant: (s.replants || 0) >= 1,
+  mini: Object.keys(s.petBest || {}).length > 0 || (s.petGames && s.petGames.n > 0), season: !!(s.fair && (s.fair.claimedFree.length || s.fair.claimedPaid.length)),
+});
+// Writes the time of each first, once. `at` is the play time; -1 marks what was already done by a save from before the log.
+export function storyCheck(at = Math.floor(G.s.playTime || 0)) {
+  const st = G.s.story, done = storyDone(G.s);
+  for (const [id] of STORY) if (done[id] && st.t[id] === undefined) st.t[id] = at;
+}
 export function newState() {
   return {
     v: 1,
@@ -66,6 +88,8 @@ export function newState() {
     fairIntro: false,         // the "Harvest Fair is open" popup has been shown
     fairSummary: null,        // what the last season gave automatically, until the player has seen the popup
     heir: newHeir(),          // Heirloom Potatoes found: { have: { h01: 2 }, ... } (js/heirloom.js)
+    story: newStory(),        // "Your farming story": play time (s) at each first (data.js STORY), and how many returns and offline claims there were. Stays on the phone.
+    orders: newOrders(),      // Greengrocer's orders: the board, its timer and today's caps (js/orders.js, orderssave.js). Cleared by Reset all progress.
     guide: { step: 0, until: 0 },   // guided first Replant: 0 not shown yet, 1 pointing at Maps, 2 pointing at Replant (until: when the pointing stops), 3 the tip after it is due, 9 done or skipped
   };
 }
@@ -82,7 +106,7 @@ const emit = (type, data = {}) => { for (const fn of G.listeners) fn(type, data)
 export const emitEvent = emit;
 // The Harvest Fair (fair.js) and Heirloom Potatoes (heirloom.js) plug in here when they are loaded, so the rules below
 // don't depend on them (the older tests run without them).
-export const hooks = { fair: null, heir: null };
+export const hooks = { fair: null, heir: null, orders: null };
 
 // ---------- derived stats ----------
 const lvl = (o, id) => o[id] || 0;
@@ -310,7 +334,9 @@ export function tick(dt) {
   if (G.st.hauler && !G.haul && isFull()) startHaul();
   if (s.co && s.co.active) s.co.playT = (s.co.playT || 0) + dt;   // time played on the Commune farm this week
   s.lastSeen = Date.now(); seenNow(s.lastSeen);
+  storyAcc += dt; if (storyAcc >= 1) { storyAcc = 0; storyCheck(); }
 }
+let storyAcc = 0;
 
 // ---------- look unlocks ----------
 // Prestige tier = number of Replants, up to 100. Each tier unlocks one reward.
@@ -335,6 +361,7 @@ export function isUnlocked(slot, val) {
 export function legendEarned(lp) {
   const e = lp.earn, s = G.s;
   if (e.farm) return mainFarms() + 1 >= e.farm;
+  if (e.total) return s.total >= e.total;
   if (e.replants) return (s.replants || 0) >= e.replants;
   if (e.coWins) return (s.coWins || 0) >= e.coWins;
   if (e.petLevel) return bestPetLevel() >= e.petLevel;
@@ -343,6 +370,7 @@ export function legendEarned(lp) {
 export function legendProgress(lp) {
   const e = lp.earn, s = G.s;
   if (e.farm) return [mainFarms() + 1, e.farm];
+  if (e.total) return [Math.min(Math.floor(s.total), e.total), e.total];
   if (e.replants) return [s.replants || 0, e.replants];
   if (e.coWins) return [s.coWins || 0, e.coWins];
   return [bestPetLevel(), e.petLevel];
@@ -816,6 +844,7 @@ export function nextGoal() {
   for (const a of ACHIEVEMENTS) {
     if (!a.prog || (G.s.ach && G.s.ach[a.id]) || a.test(s, G.st, x)) continue;
     const [v, goal] = a.prog(s, G.st, x), f = Math.min(1, Math.max(0, v / goal));
+    if (a.reward) return { a, v: Math.min(v, goal), goal, f };   // a goal with a reward to preview (the first pet) always comes first
     if (!best || f > best.f) best = { a, v: Math.min(v, goal), goal, f };
   }
   return best;
@@ -854,6 +883,7 @@ export function ensureDaily() {
 export function dailyAdd(id, n) {
   for (const t of G.s.daily.tasks) if (t.id === id && t.prog < t.target) t.prog = Math.min(t.target, t.prog + n);
   if (hooks.fair) hooks.fair(id, n);   // the Fair's weekly tasks count the same things
+  if (id === 'pick' && hooks.orders) hooks.orders(n);   // and so do the Greengrocer's orders
 }
 export const dailyReward = (t) =>
   Math.min(DAILY_MAX_COINS, Math.ceil(t.base * (1 + 0.2 * lvl(G.s.skills, 'f4'))) + Math.min(G.s.daily.streak, 7));
@@ -882,13 +912,17 @@ export function boostShare(from, to, boosts) {
   for (let k = 0; k + 1 < cuts.length; k++) sum += (cuts[k + 1] - cuts[k]) * boosts.reduce((m, [u, x]) => (u > cuts[k] ? m * x : m), 1);
   return sum / (to - from);
 }
-// Time away is paid at the farm's normal rates. A Golden Rush, the weather and the merchant's boost
+// Time away is paid at the farm's normal rates (before the Hired Hauler: half of the Hauler's rate, 2 hours at most; see AWAY in data.js). A Golden Rush, the weather and the merchant's boost
 // wait while the game is closed (see pauseTimers), so they don't count; ad, Market Rush and Dig Frenzy
 // boosts run on the clock, so they count for the part of the time away they were still on.
 // since: when the time away started (the Commune swap passes the other farm's own time).
 export function applyOffline(now = Date.now(), since = null) {
   const s = G.s;
-  const last = since !== null ? Number(since) : Math.max(Number(s.lastSeen), s.maxNow || 0);
+  // (the game's start calls ensureDaily and ensureFair first, and those move `maxNow` up to now: the value the save was loaded with is used once, so a
+  // cold start pays the time away too. Before build 87 only coming back from the background did.)
+  const seen = since === null && G.seenAtLoad !== undefined ? G.seenAtLoad : s.maxNow;
+  if (since === null) G.seenAtLoad = undefined;
+  const last = since !== null ? Number(since) : Math.max(Number(s.lastSeen), seen || 0);
   s.lastSeen = now;
   if (!Number.isFinite(last)) return null;
   // on the Commune farm, time away only counts until farming ends on Saturday night
@@ -901,22 +935,27 @@ export function applyOffline(now = Date.now(), since = null) {
   const to = last + elapsed * 1000;
   const valueShare = boostShare(last, to, [[keep.boost || 0, SHOP.boost.mult], [keep.market || 0, SHOP.coinBoosts[0].mult]]);
   const toolShare = onCoFarm() ? boostShare(last, to, [[keep.frenzy || 0, CO_BOOSTS[0].mult]]) : 1;
-  try { return awayPay(elapsed, G.st.toolRate * toolShare, valueShare); } finally {
+  try {
+    const r = awayPay(elapsed, G.st.toolRate * toolShare, valueShare);
+    if (r && since === null) { s.story.returns++; if (r.amt > 0) s.story.claims++; }   // (the Commune swap passes `since`: not a return)
+    return r;
+  } finally {
     G.rushUntil = keep.rush; G.weather = keep.weather; G.merchantUntil = keep.merchant; s.boostUntil = keep.boost; s.marketUntil = keep.market; if (s.co) s.co.frenzyUntil = keep.frenzy;
     recalc();
   }
 }
-function awayPay(elapsed, rate, valueShare) {
+function awayPay(full, rate, valueShare) {
   const s = G.s;
-  if (!(rate > 0)) return null;
+  // a long enough absence always gets a Welcome-back popup; when nothing was earned it says why (`none`)
+  const nothing = () => (full > AWAY.welcomeSec ? { elapsed: full, amt: 0, cash: 0, hauled: !!G.st.hauler, none: true } : null);
+  if (!(rate > 0)) return nothing();
   const eff = (0.5 + 0.15 * lvl(s.skills, 'f3')) * (ownsProduct(SHOP.pro.id) ? SHOP.pro.awayMult : 1) * (1 + hybridBonus('away'));   // Pro Farmer: time away earns double
-  if (!G.st.hauler) {
-    const got = pick(rate * elapsed * eff);
-    return got > 0 ? { elapsed, amt: got, cash: 0, hauled: false } : null;
-  }
+  // before the Hired Hauler: like a Hauler at half the away rate, for up to 2 hours (the basket is left as it is)
+  const half = !G.st.hauler;
+  const elapsed = half ? Math.min(full, AWAY.noHaulerHours * 3600) : full;
   const cap = G.st.capacity, trip = G.st.trip;
   const perSec = G.st.dual ? Math.min(rate, cap / (trip / 2)) : cap / (cap / rate + trip);
-  let left = perSec * elapsed * eff, amt = 0, cash = 0;
+  let left = perSec * elapsed * eff * (half ? AWAY.noHaulerShare : 1), amt = 0, cash = 0;
   for (let k = 0; k < 200 && left > 1e-9; k++) {
     const def = mapDef(s.map), m = mapState(s.map);
     const bulk = m.clears >= CLEAR_BONUS_MAX;   // the regrow bonus is maxed: all that is left pays the same
@@ -927,10 +966,10 @@ function awayPay(elapsed, rate, valueShare) {
     if (bulk) wholeCrops(m, def);
     checkMap();
   }
-  if (!(amt > 0)) return null;
+  if (!(amt > 0)) return nothing();
   s.cash += cash; s.total += amt; if (onCoFarm()) s.co.pots += amt; else s.runTotal += amt; s.delivered += amt; s.trips += Math.floor(amt / cap);
   dailyAdd('pick', amt); // offline picking counts toward today's challenge
-  return { elapsed, amt, cash, hauled: true };
+  return { elapsed: full, amt, cash, hauled: true, half };
 }
 
 // ---------- save / load ----------
@@ -1054,6 +1093,8 @@ function validate() {
   s.fair = cleanFair(s.fair);
   validateTreats();
   s.heir = cleanHeir(s.heir, HEIRLOOMS.map((h) => h.id));
+  s.story = cleanStory(s.story);
+  s.orders = cleanOrders(s.orders);
   s.fairIntro = !!s.fairIntro;
   const fs = s.fairSummary;
   s.fairSummary = fs && typeof fs === 'object' && Number.isFinite(+fs.season) ? { season: Math.floor(+fs.season), free: Math.max(0, Math.floor(num(fs.free))), paid: Math.max(0, Math.floor(num(fs.paid))), coins: Math.max(0, Math.floor(num(fs.coins))), treats: Math.max(0, Math.floor(num(fs.treats))), looks: Array.isArray(fs.looks) ? fs.looks.filter((x) => typeof x === 'string').slice(0, 10) : [] } : null;
@@ -1173,6 +1214,8 @@ export function load() {
       G.s = { ...base, ...p, look: { ...base.look, ...p.look }, settings: { ...base.settings, ...p.settings }, daily: { ...base.daily, ...p.daily } };
       try { migrate(p); } catch (e) { /* keep going with what loaded */ }
       validate();
+      if (p.story === undefined) storyCheck(-1);   // a save from before the log: what it already did has no time
+      G.seenAtLoad = G.s.maxNow;
     }
   }
   loadIap();
@@ -1290,7 +1333,7 @@ function migrate(p) {
 // settings, achievements already claimed and Replant tier rewards. Shop purchases live in their own
 // ledger, so bought outfits, items and themes stay too. Looks unlocked by picking potatoes go back
 // to locked (sanitizeLook takes off anything no longer unlocked).
-export const RESET_KEEPS = ['petsKept', 'pets', 'treats', 'petGames', 'petBest', 'reported', 'co', 'hybrid', 'coWins', 'coPicks', 'maxNow', 'daily', 'cal', 'tapCoins', 'name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip', 'fair', 'fairSummary', 'fairIntro', 'guide'];
+export const RESET_KEEPS = ['petsKept', 'pets', 'treats', 'petGames', 'petBest', 'reported', 'co', 'hybrid', 'coWins', 'coPicks', 'maxNow', 'daily', 'cal', 'tapCoins', 'name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip', 'fair', 'fairSummary', 'fairIntro', 'guide', 'story'];
 export function resetSave() {
   if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;

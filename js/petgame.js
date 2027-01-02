@@ -1,7 +1,7 @@
 // Vole Patrol: the pet mini game. Voles poke their heads out of the potato field; tap them on the head to
 // send them away. A vole that stays up too long runs off with a potato. No DOM here: petui.js draws it and
 // test/vole-sim.mjs plays it with bots to find a casual player's usual score (MINIS.voles.casual in data.js).
-import { GRID, MINI, MINIS } from './data.js?v=86';
+import { GRID, MINI, MINIS } from './data.js?v=88';
 
 export const HOLES = GRID.cols * GRID.rows;
 export const holeAt = (i) => ({ x: GRID.x + (i % GRID.cols) * GRID.tile + GRID.tile / 2, y: GRID.y + Math.floor(i / GRID.cols) * GRID.tile + 12 });

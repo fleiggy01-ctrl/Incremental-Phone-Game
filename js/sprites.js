@@ -1,6 +1,6 @@
 // All art is drawn in code, pixel by pixel. No image assets.
-import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS, FAIR_HAT, FAIR_SCARF, petInfo } from './data.js?v=86';
-import { rng } from './util.js?v=86';
+import { W, H, GRID, LOOK_OPTS as O, DECOR_SIZE, PRESTIGE_MATERIALS, FAIR_HAT, FAIR_SCARF, FAIR_HELD, petInfo } from './data.js?v=88';
+import { rng } from './util.js?v=88';
 
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -369,7 +369,11 @@ function buildPlayer(look, frame, carry) {
       case 'sunflower':
         R('#3f9a3a', hx, 8, 1, 11); R('#5ab84a', hx + 1, 13, 2, 1); R('#5ab84a', hx - 2, 11, 2, 1);
         R('#ffd84a', hx - 2, 4, 5, 4); R('#ffd84a', hx - 1, 3, 3, 6); R('#ffe880', hx - 2, 4, 1, 1); R('#6a4424', hx - 1, 5, 3, 2); break;
-      default: break;
+      default: {
+        const fh = FAIR_HELD[look.held];   // a Harvest Fair pennant: a pole with a flag in the season's colours
+        if (fh) { R(wood, hx, 1, 1, 21); R(woodD, hx, 1, 1, 1); R(fh.trim, hx - 5, 1, 5, 1); R(fh.main, hx - 5, 2, 5, 2); R(fh.main, hx - 4, 4, 3, 1); R(fh.trim, hx - 5, 3, 1, 1); }
+        break;
+      }
     }
     R(hand, ax[0], 17, 2, 2);   // the hand holds it
   }
