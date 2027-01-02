@@ -1,0 +1,150 @@
+{
+ "note": "headless Chromium, software rendering; not a device",
+ "chromium": "151.0.7922.10",
+ "node": "v24.24.0",
+ "date": "2027-01-02T09:24:42.578Z",
+ "build": "89",
+ "coldStart": {
+  "runs": [
+   {
+    "titleReadyMs": 211.8,
+    "domContentLoadedMs": 198.2,
+    "loadMs": 209.1,
+    "playToFarmMs": 431.4,
+    "errors": 0
+   },
+   {
+    "titleReadyMs": 183.5,
+    "domContentLoadedMs": 173.2,
+    "loadMs": 183,
+    "playToFarmMs": 396.9,
+    "errors": 0
+   },
+   {
+    "titleReadyMs": 205.4,
+    "domContentLoadedMs": 194.1,
+    "loadMs": 204.5,
+    "playToFarmMs": 395.5,
+    "errors": 0
+   },
+   {
+    "titleReadyMs": 183.8,
+    "domContentLoadedMs": 172.7,
+    "loadMs": 183.2,
+    "playToFarmMs": 400.3,
+    "errors": 0
+   },
+   {
+    "titleReadyMs": 209,
+    "domContentLoadedMs": 195.7,
+    "loadMs": 207.9,
+    "playToFarmMs": 400.8,
+    "errors": 0
+   }
+  ],
+  "medianTitleReadyMs": 205.4,
+  "medianLoadMs": 204.5,
+  "medianPlayToFarmMs": 400.3,
+  "warmReloadTitleReadyMs": [
+   158.3,
+   79.6,
+   66.8,
+   64.8
+  ],
+  "definition": "title screen drawn (navigation start to #play-img src set); Play tap to farm visible. Local server, no network latency."
+ },
+ "framesNormalPlay": {
+  "seconds": 20,
+  "taps": 67,
+  "busyPct": 8.9,
+  "scriptPct": 2.2,
+  "layoutPct": 0.5,
+  "frames": 1213,
+  "meanMs": 16.7,
+  "p50": 16.7,
+  "p95": 16.7,
+  "p99": 16.8,
+  "maxMs": 16.8,
+  "over20ms": "0%",
+  "over33ms": "0%",
+  "longTasks": 0,
+  "longestTaskMs": 0
+ },
+ "framesPetGames": [
+  {
+   "game": 1,
+   "seconds": 12,
+   "busyPct": 10.1,
+   "scriptPct": 1.6,
+   "layoutPct": 0.4,
+   "frames": 719,
+   "meanMs": 16.7,
+   "p50": 16.7,
+   "p95": 16.8,
+   "p99": 16.8,
+   "maxMs": 16.8,
+   "over20ms": "0%",
+   "over33ms": "0%",
+   "longTasks": 0,
+   "longestTaskMs": 0
+  },
+  {
+   "game": 2,
+   "seconds": 12,
+   "busyPct": 10.1,
+   "scriptPct": 1.6,
+   "layoutPct": 0.4,
+   "frames": 719,
+   "meanMs": 16.7,
+   "p50": 16.7,
+   "p95": 16.7,
+   "p99": 16.8,
+   "maxMs": 16.8,
+   "over20ms": "0%",
+   "over33ms": "0%",
+   "longTasks": 0,
+   "longestTaskMs": 0
+  },
+  {
+   "game": 3,
+   "seconds": 12,
+   "busyPct": 9.9,
+   "scriptPct": 1.5,
+   "layoutPct": 0.4,
+   "frames": 720,
+   "meanMs": 16.7,
+   "p50": 16.7,
+   "p95": 16.7,
+   "p99": 16.8,
+   "maxMs": 16.8,
+   "over20ms": "0%",
+   "over33ms": "0%",
+   "longTasks": 0,
+   "longestTaskMs": 0
+  }
+ ],
+ "framesErrors": [],
+ "offline": {
+  "1": {
+   "paidSeconds": 28800,
+   "potatoes": 1041784.6153846155
+  },
+  "7": {
+   "paidSeconds": 28800,
+   "potatoes": 1041784.6153846155
+  },
+  "30": {
+   "paidSeconds": 28800,
+   "potatoes": 1041784.6153846155
+  },
+  "90": {
+   "paidSeconds": 28800,
+   "potatoes": 1041784.6153846155
+  },
+  "1d ms (median of 20)": 0.1,
+  "7d ms (median of 20)": 0,
+  "30d ms (median of 20)": 0,
+  "90d ms (median of 20)": 0
+ },
+ "offlineErrors": []
+}

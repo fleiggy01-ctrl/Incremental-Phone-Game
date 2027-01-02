@@ -1,0 +1,16 @@
+PASS  cold launch with 3 h pending shows one Welcome back  (Welcome back! Your farm kept busy while you were away for 3h 0m! 345K potatoes picked $129)
+PASS  the payout is in the save after the popup closes
+PASS  a reload right after: no second payout popup
+PASS  the reload did not pay the time away again  (381 vs 391139)
+PASS  no page errors (cold launch)
+PASS  2 h in the background, then three resume events: exactly one Welcome back  (1 popups: Welcome back! Your farm kept busy while you were away for 2h)
+PASS  after closing it nothing else opens (no duplicate modal)
+PASS  the farm earned while away
+PASS  no page errors (resume)
+PASS  two absences before the player looks: one Welcome back with both times  (2 popups: Settings Sound Master 80% Music 50% Effects 80% Mute all sound Vibration: on Display Fullscreen mode || Welcome back! Your farm kept busy while you were away for 1h 20m! 150K potatoes picked $55.8B earned)
+PASS  clock set back 1 day: no Welcome back, progress kept  (2001042247 -> 2001042697)
+PASS  no page errors (clock set back)
+PASS  midnight: the day changes and new challenges are rolled  (2027-01-13 -> 2027-01-14)
+PASS  and it stays rolled (once)
+PASS  hiding the page writes the save (lastSeen moves to now)  (1799834403302 -> 1799834408445)
+15/15 passed

@@ -1,0 +1,138 @@
+{
+ "note": "headless Chromium, software rendering; not a device",
+ "chromium": "151.0.7922.10",
+ "node": "v24.24.0",
+ "date": "2027-01-02T09:29:29.689Z",
+ "build": null,
+ "heap": {
+  "minutesRun": 10,
+  "series": [
+   {
+    "at": "0 min",
+    "usedMB": 5.6,
+    "totalMB": 6.4,
+    "domNodes": 864,
+    "listeners": 142
+   },
+   {
+    "at": "1 min",
+    "usedMB": 6.2,
+    "totalMB": 7.1,
+    "domNodes": 453,
+    "listeners": 179
+   },
+   {
+    "at": "2 min",
+    "usedMB": 6.4,
+    "totalMB": 7.4,
+    "domNodes": 869,
+    "listeners": 131
+   },
+   {
+    "at": "5 min",
+    "usedMB": 6.6,
+    "totalMB": 7.6,
+    "domNodes": 875,
+    "listeners": 130
+   },
+   {
+    "at": "10 min",
+    "usedMB": 6.7,
+    "totalMB": 7.9,
+    "domNodes": 1017,
+    "listeners": 131
+   }
+  ],
+  "growthMBFrom1To10min": 0.5,
+  "errors": []
+ },
+ "longSession": {
+  "simulatedMinutes": 35,
+  "realSeconds": 788,
+  "series": [
+   {
+    "at": "0 min",
+    "usedMB": 5.8,
+    "domNodes": 858,
+    "listeners": 139,
+    "total": 2001042114.6153972,
+    "cash": 388100012077.91846,
+    "playTime": 7201.155999999974,
+    "map": 14
+   },
+   {
+    "at": "5 min",
+    "usedMB": 6.6,
+    "domNodes": 846,
+    "listeners": 131,
+    "total": 2001053334.6158423,
+    "cash": 392279787792.7927,
+    "playTime": 7497.50399999299,
+    "map": 14
+   },
+   {
+    "at": "10 min",
+    "usedMB": 6.6,
+    "domNodes": 849,
+    "listeners": 131,
+    "total": 2001064711.5762935,
+    "cash": 396582498087.51624,
+    "playTime": 7797.503999985906,
+    "map": 14
+   },
+   {
+    "at": "15 min",
+    "usedMB": 6.6,
+    "domNodes": 848,
+    "listeners": 130,
+    "total": 2001076764.616772,
+    "cash": 401008142962.089,
+    "playTime": 8097.503999978818,
+    "map": 14
+   },
+   {
+    "at": "20 min",
+    "usedMB": 6.7,
+    "domNodes": 848,
+    "listeners": 133,
+    "total": 2001088314.6172307,
+    "cash": 405310853256.8125,
+    "playTime": 8397.503999971726,
+    "map": 14
+   },
+   {
+    "at": "25 min",
+    "usedMB": 6.7,
+    "domNodes": 848,
+    "listeners": 137,
+    "total": 2001099734.7776833,
+    "cash": 409613563551.536,
+    "playTime": 8697.503999964634,
+    "map": 14
+   },
+   {
+    "at": "30 min",
+    "usedMB": 6.8,
+    "domNodes": 848,
+    "listeners": 130,
+    "total": 2001111084.6181326,
+    "cash": 413916273846.2595,
+    "playTime": 8997.503999957542,
+    "map": 14
+   },
+   {
+    "at": "35 min",
+    "usedMB": 6.8,
+    "domNodes": 848,
+    "listeners": 132,
+    "total": 2001122634.6185896,
+    "cash": 418096049561.1338,
+    "playTime": 9297.503999950448,
+    "map": 14
+   }
+  ],
+  "saveStillReadable": true,
+  "errors": [],
+  "heapGrowthMB": 0.2
+ }
+}

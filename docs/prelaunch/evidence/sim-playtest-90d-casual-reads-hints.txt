@@ -1,0 +1,39 @@
+
+=== casual-reads-hints: 3 sessions/day, 12 min/day, 2 taps/s, cheapest buyer ===
+  first skill    0.8 min played
+  first tool     1.5 min played
+  first pet      3.0 min played
+  Hired Hauler   3.8 min played
+  map 2          5.6 min played
+  map 3          7.0 min played
+  map 4          7.9 min played
+  map 6          8.9 min played
+  map 8          10.8 min played
+  map 10         12.0 min played
+  map 15         19.0 min played
+  map 20         31.0 min played
+  map 30         2.7 h played
+  after 5 min of play: farm 1, 5,416 potatoes picked, 17 upgrades; after 30 min: farm 19, 4.69e+20 potatoes picked, 427 upgrades
+  story (min of play): tut -, upg 0.8, tool 1.5, haul 3.8, pet 3.0, f2 5.6, f5 8.5, replant 71.5, mini 12.0, season 6.0; returns 270, paid 263
+  taps that dug, by day: 78% 100% 100% 100% 100% 98% 96% 100% 100% 100% 98% 96% 100% 100% 100% 96% 100% 100% 100% 100% 96% 100% 100% 100% 97% 100% 100% 100% 100% 97% 100% 100% 100% 100% 96% 100% 100% 100% 100% 96% 100% 100% 100% 100% 96% 100% 100% 100% 100% 96% 100% 100% 100% 100% 100% 100% 96% 100% 100% 100% 100% 100% 100% 97% 100% 100% 100% 100% 100% 100% 100% 96% 100% 100% 100% 100% 100% 100% 100% 96% 100% 100% 100% 100% 100% 100% 100% 100% 96% 100%
+  day 5 failed taps: {}; end: basket 1.62e+33, tools 9.79e+30/s, trip 0.35 s, hand 8.92e+15/dig, upgrades {"grip":202,"hauler":1,"basket":148,"boots":20,"lucky":20,"value":92,"conveyor":10}
+  day  map  total picked   looks  skill pts  coins  hours played
+    1    9      3.20e+10   35/60      14       1    0.2
+    2   17      6.37e+17   46/60      26       3    0.4
+    3   20      1.36e+21   49/60      36       6    0.6
+    5   22      1.95e+22   50/60      51       0    1.0
+    7   21      3.82e+22   50/60      62       8    1.4
+   10   28      5.07e+27   54/60      74       7    2.0
+   14   30      2.33e+30   57/60      90       2    2.8
+   21   25      4.83e+32   59/60     114      11    4.2
+   30   21      4.44e+34   60/60     142       6    6.0
+   90   35      4.71e+38   60/60     259      20   18.0
+  minutes played on each map: 1:6 2:1 3:1 4:1 5:0 6:1 7:1 8:1 9:0 10:2 11:1 12:2 13:2 14:1 15:3 16:1 17:1 18:3 19:4 20:5 21:15 22:36 23:0 24:4 25:5 26:3 27:12 28:45 29:3 30:9 31:48 32:7 33:53 34:60 35:60 36:120 37:139 38:168 39:216 35:(still on it)
+  skill tree: 259/151 capped levels; trip time 0.35 s
+  golden rushes: 243; Legend skill levels: 23/23/23/23; master skills M1/M2: 0/0; Market Rushes used: 0; Pro: no
+  daily challenges done/offered: crit 58/58, taps 37/37, pick 42/46, trips 22/41, coin 44/44, buy 41/41
+  replants (15): day 6: +190728 (farm 22), day 11: +88841016 (farm 28), day 16: +3316399444 (farm 31), day 21: +21717777870 (farm 33), day 25: +69027166052 (farm 34), day 30: +197755613468 (farm 35), day 35: +399660896829 (farm 36), day 40: +579595133943 (farm 36), day 45: +1019655385476 (farm 37), day 50: +1417902330243 (farm 37), day 57: +4890421620166 (farm 38), day 64: +4521542746433 (farm 38), day 72: +7106065485307 (farm 39), day 80: +10675655009392 (farm 39), day 89: +16614785287308 (farm 40); seeds 4.77e+13, best farm ever 40
+  Skill Coins: 1249 from digging, 2936 from dailies. Longest wait with nothing to buy: 3.7 min (day 20, 20:00 session, farm 33). Offline cash: $3.23e+56
+  Orders: claimed 527 in 90 days (5.9 a day), 25 ran out, 552 made; paid 393 Skill Coins, 593 min of earnings, 1345 min of x2 cash, 1584 Ribbons
+  Season pennant (tier 5) reached on day 2 (tier by day: 3,5,6,7,7,8,9,10,11,11,12,13,14,15)
+  Fair: tier on day 7/14/21/28 9/15/22/4; best tier per season S1:22 S2:28 S3:24 S4:10; free coins claimed 10 tiers now; heirlooms 9/24 (12 finds; first on day 3, four on day 33; half on day -, all on day -); Ribbons by source {"gift":2700,"play":2161,"dailies":2964,"tasks":2150,"orders":1584,"minis":534}; counted per week {"pick":3.7e+37,"taps":10000,"crit":6000,"buy":10000,"coin":99,"tool":9.7e+35,"daily":19,"mini":6.9,"golden":19}; sets 0/6
