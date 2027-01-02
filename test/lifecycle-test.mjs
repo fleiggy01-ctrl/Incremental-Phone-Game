@@ -106,6 +106,29 @@ for (const hauler of [true, false]) for (const f5 of [0, 3]) {
   now = new RealDate('2027-01-13T10:00:00+10:00').getTime();
 }
 
+// ---- -012: the game in the background: its timers (the 10 s save, the daily check) must not swallow the time away ----
+{
+  // (a) returning to a game that stayed alive in the background, with timers that ran meanwhile
+  farm(true); const t0 = now; G.s.maxNow = t0; G.s.lastSeen = t0; G.ready = true;
+  S.save(); S.markAway(); S.pauseTimers(t0);                           // visibilitychange hidden / Android onPause
+  for (let m = 1; m <= 180; m += 1) { now = t0 + m * 60e3; S.ensureDaily(); if (m % 1 === 0) S.save(); }   // three hours of 10 s saves and daily checks (1/min here)
+  assert.equal(G.s.lastSeen, t0, 'saves in the background keep lastSeen at the moment the game left'); assert.equal(G.s.maxNow, t0, 'and the game clock stands still');
+  assert.equal(JSON.parse(store[S.SAVE_KEY]).lastSeen, t0);
+  S.resumeTimers(now); const off = S.applyOffline();
+  assert.ok(off && Math.abs(off.elapsed - 3 * 3600) < 2, `3 h in the background is paid (elapsed ${off && off.elapsed})`);
+  assert.equal(S.applyOffline(), null, 'once'); assert.equal(G.seenAtAway, undefined, 'and the game clock runs again');
+  S.save(); assert.ok(G.s.lastSeen >= now - 1);
+  // (b) the background game is killed by the phone: the next cold start pays from the moment it left
+  farm(true); const t1 = now; G.s.maxNow = t1; G.s.lastSeen = t1; G.ready = true; S.save(); S.markAway();
+  now = t1 + 2 * HOUR; S.save(); S.ensureDaily();                        // a timer still ran, then the process died
+  boot(); const cold = S.applyOffline(); assert.ok(cold && Math.abs(cold.elapsed - 2 * 3600) < 2, `cold start after a background kill pays from when it left (elapsed ${cold && cold.elapsed})`);
+  // (c) visibility and Android's own event both mark it: the first mark wins
+  farm(true); G.ready = true; G.s.maxNow = now; G.s.lastSeen = now; S.markAway(); const first = G.seenAtAway; now += HOUR; S.markAway(); assert.equal(G.seenAtAway, first);
+  G.seenAtAway = undefined; now = new RealDate('2027-01-13T10:00:00+10:00').getTime();
+  // (d) the clock set back while in the background does not make the absence longer or negative
+  farm(true); G.ready = true; G.s.maxNow = now; G.s.lastSeen = now; S.markAway(); const t2 = now; now = t2 - DAY; assert.equal(S.applyOffline(), null, 'set back: nothing'); now = t2;
+}
+
 // ---- -012: cold launch with a payout pending, and a launch that dies before the first save ----
 {
   farm(true); const t0 = now - 3 * HOUR; G.s.lastSeen = t0; G.s.maxNow = t0; G.s.total = 5000; G.ready = true; S.save();

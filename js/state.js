@@ -337,7 +337,7 @@ export function tick(dt) {
   if (hooks.fair) hooks.fair('play', dt);
   if (G.st.hauler && !G.haul && isFull()) startHaul();
   if (s.co && s.co.active) s.co.playT = (s.co.playT || 0) + dt;   // time played on the Commune farm this week
-  s.lastSeen = Date.now(); seenNow(s.lastSeen);
+  s.lastSeen = G.seenAtAway !== undefined ? G.seenAtAway : Date.now(); seenNow(s.lastSeen);
   storyAcc += dt; if (storyAcc >= 1) { storyAcc = 0; storyCheck(); }
 }
 let storyAcc = 0;
@@ -498,6 +498,8 @@ export const rushLeft = (now = Date.now()) => Math.max(0, (G.rushUntil - now) / 
 // for the player, and carry on with exactly the time they had left. (Hauls already wait: they
 // only move while the game is drawing.) Ad and shop boosts run on the clock, as they say.
 let pausedAt = 0;
+// The game went to the background: remember how far the game clock had got, for applyOffline.
+export function markAway() { if (G.seenAtAway === undefined && G.ready) G.seenAtAway = Math.max(G.s.maxNow || 0, Number(G.s.lastSeen) || 0); }
 export function pauseTimers(now = Date.now()) { if (!pausedAt) pausedAt = now; }
 export function resumeTimers(now = Date.now()) {
   if (!pausedAt) return;
@@ -760,6 +762,7 @@ export const incomePerSec = () => Math.max(1, (G.st.toolRate + G.st.handPower * 
 // (A clock that was more than 30 days ahead is taken as a mistake that has been fixed.)
 export function seenNow(now = Date.now()) {
   const s = G.s;
+  if (G.seenAtAway !== undefined) now = Math.min(now, G.seenAtAway);   // the game clock stands still while the game is in the background (markAway)
   if (!(s.maxNow > now) || s.maxNow - now > 30 * 86400e3) s.maxNow = now;
   return s.maxNow;
 }
@@ -924,8 +927,11 @@ export function applyOffline(now = Date.now(), since = null) {
   const s = G.s;
   // (the game's start calls ensureDaily and ensureFair first, and those move `maxNow` up to now: the value the save was loaded with is used once, so a
   // cold start pays the time away too. Before build 87 only coming back from the background did.)
-  const seen = since === null && G.seenAtLoad !== undefined ? G.seenAtLoad : s.maxNow;
-  if (since === null) G.seenAtLoad = undefined;
+  // (the same for coming back from the background: the periodic save and the daily timer keep running while the game is in the background,
+  // or fire when the phone wakes it before the resume event, and would move lastSeen and maxNow up to now. markAway freezes them at the time the
+  // game went to the background, and that value is used once)
+  const seen = since === null && G.seenAtLoad !== undefined ? G.seenAtLoad : since === null && G.seenAtAway !== undefined ? G.seenAtAway : s.maxNow;
+  if (since === null) { G.seenAtLoad = undefined; G.seenAtAway = undefined; }
   const last = since !== null ? Number(since) : Math.max(Number(s.lastSeen), seen || 0);
   s.lastSeen = now;
   if (!Number.isFinite(last)) return null;
@@ -981,7 +987,8 @@ function awayPay(full, rate, valueShare) {
 export function save() {
   if (!G.ready) return;
   try {
-    G.s.lastSeen = Date.now(); seenNow(G.s.lastSeen);
+    G.s.lastSeen = G.seenAtAway !== undefined ? G.seenAtAway : Date.now();   // (a save from a timer while the game is in the background must not swallow the time away)
+    seenNow(G.s.lastSeen);
     const json = JSON.stringify(G.s);
     localStorage.setItem(SAVE_KEY, json);
     keepAutosave(json);

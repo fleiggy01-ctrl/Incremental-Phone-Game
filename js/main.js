@@ -3,7 +3,7 @@ import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBon
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
   startRush, rushLeft, rushMult, goldenUnlocked, goldenTiming, boostLeft, extendRush, marketLeft,
-  keepPets, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, today, onCoFarm, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, awayCap,
+  keepPets, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, today, onCoFarm, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, markAway, awayCap,
 } from './state.js?v=88';
 import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } from './sprites.js?v=88';
 import { dayPhase, drawDayNight } from './daynight.js?v=88';
@@ -754,7 +754,7 @@ function boot() {
   // pets stay unlocked for good once unlocked; a new one is announced (the Pets menu, at the right of the farm bar)
   setInterval(() => { for (const v of keepPets()) { toast(`New pet: ${petName(v)}! Tap the paw button to meet it.`, 'paw', { tip: true }); sfx.unlock(); save(); } }, 1000);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { save(); pauseTimers(); return; }
+    if (document.hidden) { save(); markAway(); pauseTimers(); return; }
     // Back from the background without a reload: pay out the time away.
     resumeTimers();
     const back = applyOffline();
@@ -801,7 +801,7 @@ function boot() {
       if (petPanelOpen()) { togglePets(false); return true; }
       return backPressed();
     },
-    onPause: () => { save(); uploadNow(); suspendAudio(); pauseTimers(); remind(); },
+    onPause: () => { save(); markAway(); uploadNow(); suspendAudio(); pauseTimers(); remind(); },
     onResume: () => {
       cancelReminders();
       resumeAudio();
