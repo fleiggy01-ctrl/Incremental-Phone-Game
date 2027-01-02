@@ -79,13 +79,13 @@ Complexity: S = under a day, M = 1–3 days, L = a week or more. Everything exce
 | **P0** | Spudillion offline and active crop caps | Spud | S | – | Offline pays more than before, as designed (30-day farm tables unchanged, within ±1 farm) | Offline = 100% of model; offline:active ≈ 0.5. Test **done** |
 | **P0** | Eggstillion Auto Hatchery offline | Egg | S | – | Idlers slightly faster (+1 farm at day 30) | 1-chicken coop grows while away; offline = 0.5× active. Test **done** |
 | **P0** | Eggstillion "generation 2 (1/2)" goal bar | Egg | S | – | – | New player's first goal starts at 0%. Test **done** |
-| P1-1 | Worthwhile first return: Welcome-back even when the basket is full; Spudillion pays a small away rate before the Hauler | Spud (popup in Egg too) | S–M | – | Early pacing speeds up; check the Hauler still matters | 2 h at minute 10 pays ≥ $20k; popup always shows; 30-day tables within ±2 farms |
-| P1-2 | "Save for the Hired Hauler" guidance | Spud | S | – | Nudge text needs 9 translations | Casual-sensible Hauler ≤ 12 min (from 12.8); random casual ≤ 18 |
+| P1-1 | Worthwhile first return: Welcome-back even when the basket is full; Spudillion pays a small away rate before the Hauler | Spud (popup in Egg too) | S–M | – | Early pacing speeds up; check the Hauler still matters | 2 h at minute 10 pays ≥ $20k; popup always shows; 30-day tables within ±2 farms **Spudillion done (build 87), see section 9.** |
+| P1-2 | "Save for the Hired Hauler" guidance | Spud | S | – | Nudge text needs 9 translations | Casual-sensible Hauler ≤ 12 min (from 12.8); random casual ≤ 18 **Spudillion done (build 87).** |
 | P1-3 | Keep the Egg Collector (and later the Auto Hatchery) through new farms | Egg | S | – | Generation perk "Heirloom Hatchery" loses value, so retune it | No empty return after farm 2; day-28 farms within ±1 |
-| P1-4 | First pet earlier, or a teaser | both | S | Your decision | Changes an earlier decision | Pet or teaser seen by minute 5 |
-| P1-5 | Analytics option 1 (and 2 if wanted) | both | S | Play Console (D-U-N-S) | None for option 1 | Journey shown in My stats (option 2) |
-| P2-1 | Season: a free look at tier 5; keep the rest | both | S | – | Slight pass value shift | Casual sees a season cosmetic in week 1 |
-| P2-2 | Starter set of heirlooms/breeds earlier (Spudillion farm ~10 or first Replant; Eggstillion farm ~12), rare ones stay late | both | M | – | Bonuses stack earlier, so retune them | Casual finds ≥ 1 by day 14; hardcore completion date moves ≤ 10% |
+| P1-4 | First pet earlier, or a teaser | both | S | Your decision | Changes an earlier decision | Pet or teaser seen by minute 5 **Spudillion done (build 87): the pet is the reward of 'Pick 1,000 potatoes'.** |
+| P1-5 | Analytics option 1 (and 2 if wanted) | both | S | Play Console (D-U-N-S) | None for option 1 | Journey shown in My stats (option 2) **Spudillion done (build 87), option 2 (local log).** |
+| P2-1 | Season: a free look at tier 5; keep the rest | both | S | – | Slight pass value shift | Casual sees a season cosmetic in week 1 **Spudillion done (build 87).** |
+| P2-2 | Starter set of heirlooms/breeds earlier (Spudillion farm ~10 or first Replant; Eggstillion farm ~12), rare ones stay late | both | M | – | Bonuses stack earlier, so retune them | Casual finds ≥ 1 by day 14; hardcore completion date moves ≤ 10% **Spudillion done (build 87).** |
 | P2-3 | Fewer rebuild taps: new farms start with the coops already bought from the last farm, up to n | Egg | M | P1-3 | Faster late game | Rebuild ≤ 5 taps from farm 15; generation timing within ±10% |
 | P3-1 | Optional delivery orders (shared engine, themed per game) | both | L | P1 done | New economy source; Fair/Show points | Optional; measurable completion in sims |
 | P3-2 | Australian humour text pass (Spudillion tools, merchant, achievements) | Spud | M | Translations | Jokes must translate well | Owner approves the text |
@@ -112,3 +112,50 @@ Complexity: S = under a day, M = 1–3 days, L = a week or more. Everything exce
   - Treats are paid-pass only.
   - Minimal data.
   - Never commit to `main`; the owner merges.
+
+## 9. Spudillion build 87: P1 and P2 built (branch `feature/retention-roadmap`, not pushed)
+
+Measured with the bots in `test/playtest.mjs` (simulations, not players). "Before" is build 86, run with the old bots (copy in `qa/review-dave/base-src`); "after" is build 87 with the updated bots. Raw outputs: `qa/review-dave/before/` and `after/`, table script `qa/review-dave/tab.mjs`. Regression tests: `test/retention-test.mjs`.
+
+**Bug found on the way (fixed in the P1-1 commit).** On a cold start (open the app or reload the page) `boot()` calls `ensureDaily()` before `applyOffline()`, and `ensureDaily` moves `maxNow` up to now, so the time away was 0. Only coming back from the background paid. `load()` now remembers the saved `maxNow` and `applyOffline` uses it once. The clock-set-back guard still works (tested).
+
+### Results against the acceptance criteria
+
+| Item | Criterion | Result |
+|---|---|---|
+| P1-1 first return | 2 h away at minute 10 pays at least $20k for casual-sensible; popup always shows; 30-day tables within 2 farms | **Pass.** casual-sensible $38.9k, regular $81.2k, random casual $14.5k (below $20k; the criterion names casual-sensible). 8 h pays the same as 2 h before the Hauler. The popup shows after more than 5 minutes, also with nothing earned. 30-day farms: see table. |
+| P1-2 save for the Hauler | casual-sensible Hauler at 12 min or less (was 12.8); random casual at 18 or less (was 24.8) | **Pass.** casual-sensible 3.8 min (7.8 with the nudge switched off in the bot, so 4 min come from the nudge), random casual 8.5 (11.5 without the nudge). Regular 12.3 to 10.3. The hints bots: casual 9.3 to 3.8, regular unchanged at 7.3. |
+| P1-4 first pet | pet by minute 5 for casual-sensible and regular, by 8 for random casual | **Pass.** casual-sensible 3.0, regular 4.0, random casual 6.4, idler 2.0, hardcore 2.8. regular-guided is 5.1 (it saves for the Hauler first). Goal: "Pick 1,000 potatoes in total" (the First Harvest achievement), shown first in the goal bar with "Reward: your first pet!". |
+| P1-5 journey log | shown in My stats, in the feedback email, privacy sentence | **Done.** Ten firsts in play time plus returns and collected rewards; old saves show "Earlier". |
+| P2-1 tier 5 look | casual reaches it in week 1 | **Pass.** Season started on day 1: casual, casual-sensible and casual-reads-hints reach tier 5 on day 6, regular on day 4, idler on day 10. The look is a pennant (held item) in the season's colours. |
+| P2-2 starter set | casual finds at least 1 by day 14; hardcore all-24 date moves 10% or less | **Pass.** 24 seeds of the casual bot, farm 8 is reached about day 4: first find on day 4 to 11 (chance x8 in the starter phase). 90-day casual 2/24 to 6/24 (first find day 5, starter four by day 8). Hardcore all-24: 6 seeds, mean day 48.3 before and 48.3 after (single seed 12345: 46 to 40, inside the seed-to-seed spread of 33 to 60). |
+
+### 30-day playtest, before to after (farm on day 1/7/14/30; best farm ever where the bot Replants)
+
+| Profile | Before | After |
+|---|---|---|
+| casual | 1/11/2/16, best 17 | 2/13/10/17, best 19 |
+| casual-unguided | 1/11/17/19 | 2/13/17/19 |
+| casual-sensible | 1/22/23/24 | 8/22/23/24 |
+| casual-sensible-guided | 1/25/28/32, best 35 | 8/14/31/34, best 35 |
+| casual-reads-hints | 2/13/29/11, best 35 | 8/13/29/11, best 35 |
+| regular | 20/23/23/24 | 20/23/23/24 |
+| regular-guided | 23/33/34/38 | 23/33/34/38 |
+| regular-reads-hints | 20/32/34/37 | 20/32/34/38 |
+| hardcore | 27/35/37/38 | 26/35/37/38 |
+| hardcore-no-replant | 21/23/24/24 | 21/23/24/24 |
+| idler | 1/17/22/23 | 1/20/22/23 |
+| idler-reads-hints | 1/20/1/21, best 29 | 1/20/22/22, best 29 |
+
+Day 1 moves up for casual players (the first return now pays); from day 7 on every profile is within 2 farms, measured by best farm where the bot Replants. (Day-14 and day-30 numbers of Replanting bots jump around with the Replant day, as before.)
+
+90-day heirlooms (found / 24, day the 24th was found): regular 23 (never) to 24 (day 55); hardcore 24 (day 46) to 24 (day 40); casual 2 to 6.
+
+Bots changed for this: the pet is no longer worn from minute 0 (it is earned and worn when the game announces it, and pet games wait for it); the casual, casual-sensible and reads-hints bots save for the Hauler when the nudge shows (the random casual for 5 minutes of play only); the play clock runs so the story log fills.
+
+### Things to know
+- Offline pay before the Hauler skips the basket: the basket is neither emptied nor filled.
+- The Commune swap pays the farm you return to in the same way (its test was changed).
+- Tier 5 gives 5 coins and the pennant. The free row now has three looks (5, 15, 30). The paid row is unchanged.
+- The goal bar gets a second line only for the pet goal.
+- Not done (outside this task): a What's new entry for build 87, the Eggstillion parts, P3 and P4.

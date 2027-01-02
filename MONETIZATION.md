@@ -144,6 +144,7 @@ A free weekly event and season track, with one optional purchase. Everything num
 - **Ribbons** (140 per tier, 30 tiers): a claimed daily challenge 12, the daily gift 30, a Vole Patrol game that gave XP (5 a day) 6, each weekly task 150-250, and 2 a minute of play up to 100 a day. Rewarded ads give none. Tuned with the playtest profiles (casual about tier 21, regular tier 30 in 3 weeks, hardcore in 2, an idler tier 8 by day 21).
 - **Free row:** every tier has something (Skill Coins 50 in all, minutes of earnings, cash x2 hours, a Golden Rush, a Market Rush and a Time Warp for later, pet XP that does not use the 5 games a day) and two looks at tiers 15 and 30.
 - **`fair_pass` (consumable, A$4.99):** extra 5 Skill Coins on every tier (150 in all, 3 times the free row's coins) three looks only the pass has (hat tier 10, scarf tier 20, farm theme tier 30), and **10 Mysterious Pet Treats** a season (1 on every 3rd paid tier: 3, 6, ... 30; `TREAT` in `js/data.js`). Treats are not sold on their own and the free row never gives them. Buying it mid-season unlocks every paid tier already reached. It is credited once per Google order id into `iap.passes` as `season:order` (kept by Reset all progress and merged by union with the cloud save), so restores and a second phone can never give a season's pass twice. When the store history is read on a fresh install, a `fair_pass` order is credited to the season of its purchase date.
+- **Free row looks (build 87):** three per season, none paid: a pennant at tier 5 (held item), hair colour at tier 15, clothing dye at tier 30. The pass row is unchanged (hat 10, scarf 20, farm theme 30, Treats on every 3rd tier).
 - **End of a season:** anything reached and not claimed (free row, and the pass row if owned) is given the next time the game opens, with one summary popup. Unclaimed Treats are given with the rest. Looks are kept for good; earning one again when its season returns pays 10 Skill Coins instead.
 - **Coin value check:** the pass pays about A$4 of coin packs in Skill Coins (the A$1.49 pack is 55 coins) plus 3 looks, so it is worth the price without being needed. Raise `FAIR_PAID_COINS` or lower it if this eats into coin pack sales.
 - **Setup:** create `fair_pass` as a consumable in Play (the *Play products* Action does it) and in RevenueCat import it like a coin pack (no entitlement).
@@ -152,7 +153,7 @@ A free weekly event and season track, with one optional purchase. Everything num
 
 - 2 Skill Coins (Shop > Coins).
 - Cash x2 for 4 hours, stacking to 8 hours (Shop > Coins).
-- Double the cash earned while away (Welcome back popup).
+- Double the cash earned while away (Welcome back popup). From build 87 time away pays before the Hired Hauler too (half the Hauler's rate, up to 2 hours), so this ad is offered from the first return instead of only after the Hauler; the popup also says the Hauler pays double. Nothing is pushed: the ad button is the same opt-in one.
 - +60 seconds on a Golden Rush, once per rush (button over the field).
 
 ## Free events and achievements
