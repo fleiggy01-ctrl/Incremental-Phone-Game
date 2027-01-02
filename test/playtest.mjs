@@ -145,6 +145,7 @@ function play(name, p) {
   let tapTry = 0, tapOk = 0, tapFail = {};
   const replants = []; let bestRun = 0; const taskStat = {}; let goldenT = 0, rushes = 0, stallAt = '';
   let farmT = 0, farmAt = -1; // play time on the current best farm (the game's Replant nudge fires at 20 min)
+  const snaps = {};   // where the player is after 5 and 30 minutes of play
   let nudgeAt = null, petAt = 0, played = 0, stall = 0, maxStall = 0, stallTotal = 0, coinsDaily = 0, coinsDug = 0, offlineCash = 0;
   const dt = 0.1;
   for (let day = 0; day < DAYS; day++) {
@@ -197,6 +198,7 @@ function play(name, p) {
         if (p.dailies) G.s.daily.tasks.forEach((_, i) => { const r = S.claimDaily(i); if (r) coinsDaily += r; });
         if (EXTRAS && p.dailies && t % 30 < dt) claimOrders(ord);   // the player glances at the orders about twice a minute
         played += dt; G.s.playTime += dt;
+        for (const c of [300, 1800]) if (!snaps[c] && played >= c) snaps[c] = `farm ${G.s.unlockedMax + 1}, ${fmt(G.s.total)} potatoes picked, ${Object.values(G.s.upg).reduce((a, b) => a + b, 0)} upgrades`;
         // the first pet comes from the goal (pick 500 potatoes in total): the bot wears it as soon as the game announces it
         if (EXTRAS && G.s.look.pet === 'none' && t % 1 < dt) { S.keepPets(); if (S.isUnlocked('pet', 'pet10')) { G.s.look.pet = 'pet10'; S.recalc(); mark('first pet', played); } }
         if ((G.s.tools.pitchfork || 0) > 0) mark('first tool', played);
@@ -216,6 +218,7 @@ function play(name, p) {
   const hrs = (s) => (s < 3600 ? `${(s / 60).toFixed(1)} min` : `${(s / 3600).toFixed(1)} h`) + ' played';
   console.log(`\n=== ${name}: ${p.sessions.length} sessions/day, ${p.sessions.reduce((a, s) => a + s[1], 0)} min/day, ${p.tapsPerSec} taps/s, ${p.shop} buyer ===`);
   for (const [k, v] of Object.entries(ev)) if (!k.startsWith('map ') || ['map 2', 'map 3', 'map 4', 'map 6', 'map 8', 'map 10', 'map 15', 'map 20', 'map 30'].includes(k)) console.log(`  ${k.padEnd(14)} ${hrs(v)}`);
+  console.log(`  after 5 min of play: ${snaps[300] || '-'}; after 30 min: ${snaps[1800] || '-'}`);
   console.log('  story (min of play): ' + D.STORY.map(([id, , c]) => `${c} ${G.s.story.t[id] === undefined ? '-' : (G.s.story.t[id] / 60).toFixed(1)}`).join(', ') + `; returns ${G.s.story.returns}, paid ${G.s.story.claims}`);
   console.log('  taps that dug, by day: ' + daily.map((d) => d.tapPct + '%').join(' '));
   console.log('  day 5 failed taps: ' + (daily[4] && daily[4].fails) + `; end: basket ${fmt(G.st.capacity)}, tools ${fmt(G.st.toolRate)}/s, trip ${G.st.trip.toFixed(2)} s, hand ${fmt(G.st.handPower)}/dig, upgrades ${JSON.stringify(G.s.upg)}`);
