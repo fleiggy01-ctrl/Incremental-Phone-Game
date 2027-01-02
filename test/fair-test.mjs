@@ -8,7 +8,7 @@ const store = {};
 globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 const AEST = (s) => new RealDate(`${s}+10:00`).getTime();
 
-const V = '?v=88';
+const V = '?v=89';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const F = await import('../js/fair.js' + V);

@@ -10,5 +10,5 @@ const edit = (p, fn) => writeFileSync(new URL(p, root), fn(read(p)));
 edit('index.html', (t) => t.replace(/SPUD_BUILD = '\d+'/, `SPUD_BUILD = '${next}'`).replace(/\?v=\d+/g, `?v=${next}`));
 edit('sw.js', (t) => t.replace(/spudillion-v\d+/, `spudillion-v${next}`).replace(/\?v=\d+/g, `?v=${next}`));
 for (const f of readdirSync(new URL('js/', root))) edit(`js/${f}`, (t) => t.replace(/\.js\?v=\d+'/g, `.js?v=${next}'`).replace(/BUILD = '\d+'/, `BUILD = '${next}'`));
-for (const f of readdirSync(new URL('test/', root))) edit(`test/${f}`, (t) => t.replace(/\?v=\d+'/g, `?v=${next}'`));
+for (const f of readdirSync(new URL('test/', root)).filter((f) => f.endsWith('.mjs'))) edit(`test/${f}`, (t) => t.replace(/\?v=\d+'/g, `?v=${next}'`));
 console.log(`build ${cur} -> ${next}`);

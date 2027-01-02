@@ -51,9 +51,9 @@ const approvePending = async () => { history.push(pendingTx); pendingTx = null; 
 globalThis.window = globalThis;
 globalThis.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: { Purchases } };
 
-const S = await import('../js/state.js?v=88');
-const D = await import('../js/data.js?v=88');
-const Shop = await import('../js/shop.js?v=88');
+const S = await import('../js/state.js?v=89');
+const D = await import('../js/data.js?v=89');
+const Shop = await import('../js/shop.js?v=89');
 const { G, newState, load, save, SAVE_KEY, IAP_KEY, creditCoinPurchase, creditJar, creditPass, passOwned, ownsProduct } = S;
 const { shop, buy, restorePurchases, initShop, purchaseErrorMessage, setShopToast } = Shop;
 const PACK = D.SHOP.coinPacks[0], PACK2 = D.SHOP.coinPacks[1];
@@ -62,12 +62,12 @@ const toasts = []; setShopToast((m) => toasts.push(m));
 // a fresh phone: new save, then the shop starts (reads the store's history the first time)
 async function freshPhone() {
   live(); mem.clear(); history.length = 0; entitlements = {}; toasts.length = 0; G.ready = false; G.saveFails = 0; nextMode = 'ok'; infoFails = false; pendingTx = null;
-  load(88); G.s.seenIntro = true; G.s.tut = 99; await initShop(); assert.ok(shop.available, 'shop is available');
+  load(89); G.s.seenIntro = true; G.s.tut = 99; await initShop(); assert.ok(shop.available, 'shop is available');
 }
 // "the app was killed and started again": in memory state is thrown away, storage stays
 async function restart() {
   live(); G.ready = false; G.s = newState(); G.iap = { owned: [], credited: [], firstUsed: [], passes: [], ads: { day: '', count: 0 } };
-  load(88); await initShop();
+  load(89); await initShop();
 }
 const coins = () => G.s.coins;
 
@@ -146,7 +146,7 @@ for (const [name, credit, expect] of [
 {
   await freshPhone();
   // an install that finds 3 old orders: remembered, not paid
-  live(); mem.clear(); G.ready = false; load(88);
+  live(); mem.clear(); G.ready = false; load(89);
   history.push(...[1, 2, 3].map((n) => ({ productIdentifier: PACK.id, transactionIdentifier: `OLD.${n}`, purchaseDate: new Date(clock).toISOString() })));
   const c0 = G.s.coins; await initShop(); assert.equal(G.s.coins, c0, 'orders from before this install are not paid again');
   // a very long history (more orders than the ledger remembers) is still never paid again
@@ -168,7 +168,7 @@ await freshPhone();
   const r2 = await buy(cos.id); assert.ok(r2.owned, 'buying it again is refused before the store is asked'); assert.equal(storeCalls, n0 + 1);
   assert.ok(!G.iap.credited.includes(history.at(-1).transactionIdentifier), 'permanent items are not in the consumable ledger');
   // a fresh install gets it back from the store (restore), with no coins involved
-  const c0 = coins(); live(); mem.delete(IAP_KEY); mem.delete(SAVE_KEY); mem.delete(SAVE_KEY + '_auto'); G.ready = false; load(88); await initShop(); await restorePurchases();
+  const c0 = coins(); live(); mem.delete(IAP_KEY); mem.delete(SAVE_KEY); mem.delete(SAVE_KEY + '_auto'); G.ready = false; load(89); await initShop(); await restorePurchases();
   assert.ok(ownsProduct(cos.id), 'restored'); assert.equal(coins(), 0);
   // refund: the store forgets the order. The item stays and nothing is taken back (by design; see docs)
   history.length = 0; entitlements = {}; await restorePurchases(); await restart();
@@ -226,7 +226,7 @@ await freshPhone();
 
 // ---- 11. a restored older cloud save against newer purchases (brief -009) ----
 {
-  const Cloud = await import('../js/cloud.js?v=88');
+  const Cloud = await import('../js/cloud.js?v=89');
   await freshPhone();
   // phone has: pack A bought before the cloud snapshot, pack B bought after; a cosmetic and a pass after
   const a = await buy(PACK.id); save();

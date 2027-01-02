@@ -1,7 +1,7 @@
 // Save integrity: crash windows between writes, damaged saves, odd values, migrations, a newer save in an older build, size.
 // Node only (a fake localStorage that can die or run out of room). Run: node test/save-test.mjs
 import assert from 'node:assert/strict';
-import { rng } from '../js/util.js?v=88';
+import { rng } from '../js/util.js?v=89';
 
 // ---- a localStorage that can "lose the process" after N writes, or run out of room ----
 const mem = new Map();
@@ -20,11 +20,11 @@ globalThis.localStorage = {
 const dieAt = (n) => { writes = 0; dieAfter = n; };
 const live = () => { dieAfter = Infinity; quota = Infinity; };
 
-const S = await import('../js/state.js?v=88');
+const S = await import('../js/state.js?v=89');
 const { G, newState, save, load, recalc, tick, autosaves, SAVE_KEY, IAP_KEY, exportCode, readCode, replaceSave, resetSave } = S;
 const AUTO = SAVE_KEY + '_auto', BAK = SAVE_KEY + '_bak', NEWER = SAVE_KEY + '_newer';
 const reset = () => { live(); mem.clear(); G.ready = false; G.restoredFrom = undefined; G.saveLost = undefined; G.newerSave = undefined; G.saveFails = 0; };
-const boot = (build = 88) => { const had = load(build); return had; };
+const boot = (build = 89) => { const had = load(build); return had; };
 const stored = () => JSON.parse(mem.get(SAVE_KEY));
 
 // a farm with something in most places
@@ -65,7 +65,7 @@ function richFarm(total = 5e6) {
   let fromAuto = 0, parsedAsSave = 0;
   for (let cut = 0; cut < full.length; cut += 97) {
     mem.set(SAVE_KEY, full.slice(0, cut)); G.restoredFrom = undefined; G.saveLost = undefined;
-    assert.doesNotThrow(() => load(88), `cut ${cut}`);
+    assert.doesNotThrow(() => load(89), `cut ${cut}`);
     if (G.restoredFrom) { fromAuto++; assert.equal(G.s.total, 1000, 'the autosave is used'); }
     else if (G.s.total === 4000) parsedAsSave++;
     if (cut > 0) assert.equal(mem.get(BAK), full.slice(0, cut), 'the damaged save is kept');
@@ -75,17 +75,17 @@ function richFarm(total = 5e6) {
   assert.ok(fromAuto > 10 && parsedAsSave === 0, `torn saves are restored (${fromAuto}), none passes as good (${parsedAsSave})`);
   // the torn save plus unreadable autosaves: a new farm, but the torn text is still there
   mem.set(SAVE_KEY, full.slice(0, 50)); mem.set(AUTO, '[{"t":1,"s":"{nope"},{"t":2,"s":"{"}]'); G.restoredFrom = undefined;
-  load(88); assert.equal(G.saveLost, true); assert.equal(G.s.total, 0); assert.equal(mem.get(BAK), full.slice(0, 50));
+  load(89); assert.equal(G.saveLost, true); assert.equal(G.s.total, 0); assert.equal(mem.get(BAK), full.slice(0, 50));
   // garbage in the autosave list itself
-  for (const bad of ['not json', '{"a":1}', 'null', '[1,2,"x",{"t":"x","s":5}]']) { mem.set(AUTO, bad); mem.set(SAVE_KEY, '{'); G.saveLost = undefined; assert.doesNotThrow(() => load(88), bad); assert.equal(G.saveLost, true); }
+  for (const bad of ['not json', '{"a":1}', 'null', '[1,2,"x",{"t":"x","s":5}]']) { mem.set(AUTO, bad); mem.set(SAVE_KEY, '{'); G.saveLost = undefined; assert.doesNotThrow(() => load(89), bad); assert.equal(G.saveLost, true); }
 }
 
 // a main key that went missing while the autosaves are still there
 {
   richFarm(1000); save(); mem.delete(SAVE_KEY); mem.delete(BAK);
-  assert.equal(load(88), true); assert.ok(G.restoredFrom); assert.equal(G.s.total, 1000);
+  assert.equal(load(89), true); assert.ok(G.restoredFrom); assert.equal(G.s.total, 1000);
   resetSave(); assert.equal(mem.has(AUTO), false, 'Reset all progress clears the autosaves, so a reset farm is not "restored"');
-  G.ready = false; mem.delete(SAVE_KEY); G.restoredFrom = undefined; assert.equal(load(88), false, 'after a reset there is nothing to restore');
+  G.ready = false; mem.delete(SAVE_KEY); G.restoredFrom = undefined; assert.equal(load(89), false, 'after a reset there is nothing to restore');
 }
 
 // ---- 3. crash windows of the other writers: replaceSave, cloud-style replace, Reset ----
@@ -118,11 +118,11 @@ function richFarm(total = 5e6) {
       if (o && typeof o === 'object') { const v = junk[Math.floor(r() * junk.length)]; o[path.at(-1)] = v; }
     }
     mem.set(SAVE_KEY, JSON.stringify(p).replace(/1e400/g, '1e400')); reset2(); 
-    try { load(88); for (let t = 0; t < 30; t++) tick(0.25); save(); } catch (e) { assert.fail(`damaged save #${i} threw: ${e.stack}`); }
+    try { load(89); for (let t = 0; t < 30; t++) tick(0.25); save(); } catch (e) { assert.fail(`damaged save #${i} threw: ${e.stack}`); }
     for (const k of ['cash', 'coins', 'total', 'runTotal', 'unlockedMax', 'map', 'playTime']) assert.ok(Number.isFinite(G.s[k]) && G.s[k] >= 0, `#${i}: ${k} = ${G.s[k]}`);
     assert.ok(Number.isFinite(G.st.toolRate) && Number.isFinite(G.st.capacity), `#${i}: stats finite`);
     // loading what was just written gives the same farm (validate and migrate are idempotent)
-    load(88); save(); const a = mem.get(SAVE_KEY); load(88); save(); const b = mem.get(SAVE_KEY);   // (the first load settles values the game derives later, like bestMap)
+    load(89); save(); const a = mem.get(SAVE_KEY); load(89); save(); const b = mem.get(SAVE_KEY);   // (the first load settles values the game derives later, like bestMap)
     const strip = (t) => { const o = JSON.parse(t); o.lastSeen = 0; o.maxNow = 0; return o; };
     const A = strip(a), B = strip(b), diff = Object.keys({ ...A, ...B }).filter((k) => JSON.stringify(A[k]) !== JSON.stringify(B[k]));
     assert.deepEqual(diff, [], `#${i}: save/load/save is stable (changed: ${diff.map((k) => `${k} ${JSON.stringify(A[k])} -> ${JSON.stringify(B[k])}`).join('; ').slice(0, 300)})`);
@@ -137,14 +137,14 @@ function richFarm(total = 5e6) {
   reset();
   // a save from before Replant, the guided start and the story log
   mem.set(SAVE_KEY, JSON.stringify({ look: { skin: 1 }, total: 5000, taps: 40, unlockedMax: 2, cash: 10, settings: { sound: false }, daily: {} }));
-  load(88);
+  load(89);
   assert.equal(G.s.runTotal, 5000, 'first run total'); assert.equal(G.s.tut, 99, 'existing players skip the guided start');
   assert.equal(G.s.settings.muted, true, 'old sound off becomes muted'); assert.equal(G.s.settings.sound, undefined);
   assert.ok(G.s.story && typeof G.s.story === 'object', 'the story log exists');
   // a brand new player's empty save
-  mem.set(SAVE_KEY, JSON.stringify({ look: {} })); load(88); assert.equal(G.s.tut, 0, 'no taps: the guided start still runs');
+  mem.set(SAVE_KEY, JSON.stringify({ look: {} })); load(89); assert.equal(G.s.tut, 0, 'no taps: the guided start still runs');
   // the oldest thing we could see: only a name
-  mem.set(SAVE_KEY, JSON.stringify({ look: {}, name: 'Old' })); assert.doesNotThrow(() => load(88));
+  mem.set(SAVE_KEY, JSON.stringify({ look: {}, name: 'Old' })); assert.doesNotThrow(() => load(89));
 }
 
 // ---- 6. an older build opening a newer save (cloud restore, save code, sideload) ----
@@ -152,17 +152,17 @@ function richFarm(total = 5e6) {
   richFarm(1000); save();
   const future = { ...stored(), seenBuild: 200, futureThing: { keep: 'me' }, fair: { ...stored().fair, futureField: 7 } };
   mem.set(SAVE_KEY, JSON.stringify(future));
-  load(88);
+  load(89);
   assert.equal(G.newerSave, 200, 'noticed');
   assert.equal(mem.get(NEWER), JSON.stringify(future), 'the newer save is copied before this build can rewrite it');
   assert.deepEqual(G.s.futureThing, { keep: 'me' }, 'unknown top-level data survives a save');
   assert.equal(G.s.seenBuild, 200, 'the newer build number is not lowered');
   save(); assert.equal(stored().futureThing.keep, 'me');
   // a second start does not replace the copy with the already-rewritten save
-  load(88); assert.equal(mem.get(NEWER), JSON.stringify(future), 'the first copy is kept');
+  load(89); assert.equal(mem.get(NEWER), JSON.stringify(future), 'the first copy is kept');
   // a build that is not older never makes a copy
-  mem.delete(NEWER); mem.set(SAVE_KEY, JSON.stringify({ ...future, seenBuild: 88 })); load(88); assert.equal(mem.has(NEWER), false); assert.equal(G.newerSave, undefined);
-  mem.set(SAVE_KEY, JSON.stringify({ ...future, seenBuild: 87 })); load(88); assert.equal(mem.has(NEWER), false);
+  mem.delete(NEWER); mem.set(SAVE_KEY, JSON.stringify({ ...future, seenBuild: 88 })); load(89); assert.equal(mem.has(NEWER), false); assert.equal(G.newerSave, undefined);
+  mem.set(SAVE_KEY, JSON.stringify({ ...future, seenBuild: 87 })); load(89); assert.equal(mem.has(NEWER), false);
   // no build passed (tests, old callers): never treated as newer
   mem.set(SAVE_KEY, JSON.stringify(future)); mem.delete(NEWER); load(); assert.equal(mem.has(NEWER), false);
 }
@@ -180,7 +180,7 @@ function richFarm(total = 5e6) {
   assert.ok(all < 5e6 * 0.1, `all copies use ${all} characters (under 10% of the room)`);
   console.log(`  farm 300 save: ${size} characters; with 3 autosaves and the damaged-save copy about ${all}`);
   // when storage is nearly full the main save fails to write but the old one stays readable
-  const before = mem.get(SAVE_KEY); quota = used() + 10; G.s.total += 1; save(); live();
+  const before = mem.get(SAVE_KEY); quota = used() - 50; G.s.total += 1; save(); live();
   assert.equal(mem.get(SAVE_KEY), before); boot();
 }
 console.log('save OK');
