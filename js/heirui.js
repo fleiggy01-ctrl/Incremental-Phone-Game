@@ -1,14 +1,14 @@
 // Heirloom Potatoes on screen: the card in the Maps tab, the collection (a popup with the 6 sets), and the sparkle and
 // message when one turns up. The rules are in heirloom.js.
-import { HEIRLOOMS, HEIRLOOM_SETS, HEIR, heirloomsOf } from './data.js?v=88';
-import { G, on, save } from './state.js?v=88';
-import { heirOn, starterOn, heirHave, heirCount, heirSetDone } from './heirloom.js?v=88';
-import { customModal, toast, fairHooks, modal } from './ui.js?v=88';
-import { px } from './icons.js?v=88';
-import { celebrate } from './fx.js?v=88';
-import { sfx } from './audio.js?v=88';
-import { buzz } from './native.js?v=88';
-import { fmt } from './util.js?v=88';
+import { HEIRLOOMS, HEIRLOOM_SETS, HEIR, heirloomsOf } from './data.js?v=89';
+import { G, on, save } from './state.js?v=89';
+import { heirOn, starterOn, heirHave, heirCount, heirSetDone } from './heirloom.js?v=89';
+import { customModal, toast, fairHooks, modal } from './ui.js?v=89';
+import { px } from './icons.js?v=89';
+import { celebrate } from './fx.js?v=89';
+import { sfx } from './audio.js?v=89';
+import { buzz } from './native.js?v=89';
+import { fmt } from './util.js?v=89';
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const pct = (x) => `${+(x * 100).toFixed(1)}%`;

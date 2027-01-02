@@ -1,3 +1,22 @@
+# Australian text (Spudillion): a lighter touch
+
+**2 Jan, owner:** "We might not wanna lean into it too hard." Build 89 keeps six gentle lines that read naturally anywhere. Every other line from the build 88 pass is back to its original wording, with its original translations, and the merchant's decline button is "No thanks" again, as the owner asked earlier.
+
+Kept:
+
+| Where | Text |
+|---|---|
+| Mega Harvester | Munches whole rows before morning tea. |
+| Robo Farmhand | Never sleeps, never whinges. |
+| Golden potato (toast) | Crikey, a golden potato! Tap it before it sinks back down. |
+| Merchant arrives (toast) | G'day! A travelling merchant has rolled in. Tap them for a deal. |
+| Dig 100,000 times by hand | Tough as Boots |
+| Other neutral renames | Billion-Spud Legend, Sharp Eyes, Shed Full of Gear |
+
+Everything else in the tables below is back to the **Old** column.
+
+---
+
 # Australian text pass (Spudillion build 88): old → new, for approval
 
 37 texts. Light, all-ages humour: no crude jokes, no alcohol or gambling, no slurs. Meaning, numbers, ids and save keys are unchanged (the tool names and the achievement ids are the same). Words a non-Australian might not know are used only where the sentence still makes sense without them ("mate", "Crikey", "Good on ya", "Bonza" = great, "whinges" = complains, "morning tea" = a mid-morning snack break, "fair dinkum" = genuinely).

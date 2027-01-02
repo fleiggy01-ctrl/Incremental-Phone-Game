@@ -2,7 +2,7 @@
 // screen to send the front potato into the small bin, the right half for the big bin. Rotten potatoes go in neither:
 // leave them and they drop into the compost. A wrong sort, or a good potato that reaches the end of the belt, costs a life.
 // No DOM here: petui.js draws it and test/shed-sim.mjs plays it with bots to find a casual player's usual score.
-import { MINI, MINIS } from './data.js?v=88';
+import { MINI, MINIS } from './data.js?v=89';
 
 const C = MINIS.sort;
 const lerp = (a, b, f) => a + (b - a) * f;

@@ -3,7 +3,7 @@
 //   order: { id, who, want, got, at, exp, rew: { k, n }, gone }   (gone: 0, or when it ran out)
 //   next: when the next order is due; seq: orders made so far; day, pts, coins: the local day and what orders already gave today (the daily caps);
 //   t: when the board last changed (an order came, was claimed, ran out or was cleared), so the newer copy wins in a cloud merge.
-import { ORDERS } from './data.js?v=88';
+import { ORDERS } from './data.js?v=89';
 
 const WHO = new Set(ORDERS.who);
 const REW = new Set(['coins', 'cash', 'boost']);

@@ -1,14 +1,14 @@
 // The Orders screen: a section of the Daily tab (next to Gift, Challenges, Fair and Achievements), and the messages about orders.
 // Rules are in orders.js; this file only shows them and handles taps.
-import { ORDERS, ORDER_WHO, FAIR } from './data.js?v=88';
-import { G, save, on } from './state.js?v=88';
-import { ordersOpen, ensureOrders, liveOrders, orderReady, claimOrder, clearOrder } from './orders.js?v=88';
-import { fairNow } from './fair.js?v=88';
-import { toast, fairHooks, updateAlerts } from './ui.js?v=88';
-import { px } from './icons.js?v=88';
-import { buzz } from './native.js?v=88';
-import { sfx } from './audio.js?v=88';
-import { fmt, fmtTime } from './util.js?v=88';
+import { ORDERS, ORDER_WHO, FAIR } from './data.js?v=89';
+import { G, save, on } from './state.js?v=89';
+import { ordersOpen, ensureOrders, liveOrders, orderReady, claimOrder, clearOrder } from './orders.js?v=89';
+import { fairNow } from './fair.js?v=89';
+import { toast, fairHooks, updateAlerts } from './ui.js?v=89';
+import { px } from './icons.js?v=89';
+import { buzz } from './native.js?v=89';
+import { sfx } from './audio.js?v=89';
+import { fmt, fmtTime } from './util.js?v=89';
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const setHTML = (e, html) => { if (e._html !== html) { e._html = html; e.innerHTML = html; } };
