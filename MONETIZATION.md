@@ -169,3 +169,7 @@ A free weekly event and season track, with one optional purchase. Everything num
 - Coin packs (1 Jan): the ladder follows the usual store price points (US$0.99 to US$49.99 converted to AUD) and is sized against free play. An engaged free player earns about 60 Skill Coins a day, so A$2.99 (120) is about two days and A$7.99 (350) about a week; bigger packs give up to 40% more coins per dollar. After launch, Play Console price experiments can test these against a control price.
 - Free coins are deliberately generous (daily challenges, achievements, hidden coins): a casual player earns about a pack's worth a day. Coin packs are a helpful extra; most income is meant to come from cosmetics, themes, the Starter Pack and the Spud Jar. (Owner's choice: keep the game friendly.)
 - Legend skills cost 5% more per level and multiply by 1.05 per level, so a pack always buys a real boost late in the game.
+
+## Orders (build 88)
+- The Greengrocer's orders (Daily tab) are free and never offer an ad or a purchase. They pay at most 6 Skill Coins a day in total (the rest pays cash), small cash and x2 cash boosts of 10 to 15 minutes, and 6 Ribbons for each of the first 3 claims a day. No Treats, no pass items. Rewarded ads give no order rewards.
+

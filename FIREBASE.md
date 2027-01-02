@@ -42,3 +42,6 @@ The game now lets players pick the name others see, and name their pets. Both go
 - Update the Data safety form with the Communes rows already in `store/PLAY-FORMS.md`, and add the account deletion web link.
 - The privacy policy already describes Communes and Firebase (in this repo and on the website). Check it again against the final build.
 - Test with 6 phones or emulators: joining, a full week, votes, deleting an account partway through the week, and going offline.
+
+## Leaderboards, friends and visiting (3 Jan)
+The weekly boards, friend codes, visiting farms, community objectives and personal-best competitions are designed in `MULTIPLAYER.md` (same Firebase project, same region, same name filter and reports). Until they exist the game labels its computer rivals as practice players.
