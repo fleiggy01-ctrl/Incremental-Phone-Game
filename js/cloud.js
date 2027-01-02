@@ -2,7 +2,7 @@
 // The save is kept in the player's own Play Games account; it never reaches the studio.
 // Everything here is a no-op in a browser or until Play Games is set up in the app.
 import { PET_SKILL_MAX } from './data.js?v=88';
-import { G, save, stopSaving, SAVE_KEY, IAP_KEY, recalc, sanitizePets } from './state.js?v=88';
+import { G, save, stopSaving, SAVE_KEY, IAP_KEY, LEDGER_MAX, recalc, sanitizePets } from './state.js?v=88';
 import { isNative, platform } from './native.js?v=88';
 import { mergeFair } from './fairsave.js?v=88';
 import { mergeOrders } from './orderssave.js?v=88';
@@ -72,7 +72,7 @@ export function parseCloud(text) {
 // credited Google orders from both sides are combined.
 export function mergeIap(a, b) {
   const arr = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
-  const union = (x, y) => [...new Set([...arr(x), ...arr(y)])].slice(-500);
+  const union = (x, y) => [...new Set([...arr(x), ...arr(y)])].slice(-LEDGER_MAX);
   const adsOf = (o) => (o && o.ads && typeof o.ads.day === 'string' ? o.ads : { day: '', count: 0 });
   const aa = adsOf(a), ba = adsOf(b);
   const ads = aa.day === ba.day ? { day: aa.day, count: Math.max(+aa.count || 0, +ba.count || 0) } : (aa.day > ba.day ? aa : ba);
@@ -112,8 +112,10 @@ export function applyCloud(cloudSave) {
   stopSaving();
   try {
     localStorage.setItem(SAVE_KEY + '_bak', JSON.stringify(G.s));
-    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    // The ledger first: it only ever grows (a union), so a death before the next write leaves this phone's own farm with a ledger that
+    // knows more orders, never a cloud farm with a ledger that forgot some (which would pay those orders again).
     localStorage.setItem(IAP_KEY, JSON.stringify(iap));
+    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
     sessionStorage.setItem(RESTORED_FLAG, '1');
   } catch (e) { /* storage blocked: nothing we can do */ }
   location.reload();

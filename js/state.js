@@ -13,6 +13,10 @@ import { checkName } from './namecheck.js?v=88';
 import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=88';
 
 export const SAVE_KEY = 'spudillion_save_v1';
+// The purchase ledger remembers every consumable order id (the store's history is replayed at every start, so an order the
+// ledger forgot would be paid again). 2000 orders is about 70 KB.
+export const LEDGER_MAX = 2000;
+const PAID_KEEP = 50;   // the newest orders are also written into the save itself (see rememberOrder)
 export const OFFLINE_CAP_SEC = 8 * 3600;
 export const TRIP_MIN = 0.35;          // fastest possible round trip, in seconds
 export const TUT_STEPS = 6;    // steps of the guided start in js/tutorial.js (a test checks they match)
@@ -61,7 +65,7 @@ export function newState() {
     look: { ...DEFAULT_LOOK },
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
     settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, manager: true, textSize: 1, notify: false, lang: 'auto', numbers: 'letters', daynight: true, contrast: false },
-    seenIntro: false, eventSeen: 0,
+    seenIntro: false, eventSeen: 0, paid: [],
     boostUntil: 0,       // ad boost: cash x2 until this time (ms)
     marketUntil: 0,      // Market Rush (bought with Skill Coins): cash per potato x3 until this time (ms)
     boostInv: { market: 0, warp: 0 }, // coin boosts bought and not used yet
@@ -973,6 +977,7 @@ function awayPay(full, rate, valueShare) {
 }
 
 // ---------- save / load ----------
+// Returns false only when the write itself failed (storage full or blocked).
 export function save() {
   if (!G.ready) return;
   try {
@@ -981,10 +986,12 @@ export function save() {
     localStorage.setItem(SAVE_KEY, json);
     keepAutosave(json);
     G.saveFails = 0;
+    return true;
   } catch (e) {
     // storage full or blocked: after a few misses in a row, tell the player (once until a save works again)
     G.saveFails = (G.saveFails || 0) + 1;
     if (G.saveFails === 3) emit('savefail');
+    return false;
   }
 }
 
@@ -1094,6 +1101,7 @@ function validate() {
   validateTreats();
   s.heir = cleanHeir(s.heir, HEIRLOOMS.map((h) => h.id));
   s.story = cleanStory(s.story);
+  s.paid = Array.isArray(s.paid) ? s.paid.filter((x) => typeof x === 'string').slice(-PAID_KEEP) : [];
   s.orders = cleanOrders(s.orders);
   s.fairIntro = !!s.fairIntro;
   const fs = s.fairSummary;
@@ -1225,6 +1233,7 @@ export function load(build = 0) {
     G.seenAtLoad = G.s.maxNow;
   }
   loadIap();
+  reconcileOrders();
   sanitizeLook();
   setNumberStyle(G.s.settings.numbers);
   recalc();
@@ -1240,7 +1249,7 @@ G.iap = { owned: [], credited: [], firstUsed: [], passes: [], ads: { day: '', co
 export function loadIap() {
   let p = null;
   try { p = JSON.parse(localStorage.getItem(IAP_KEY) || 'null'); } catch (e) { p = null; }
-  const arr = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(-500) : []);
+  const arr = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(-LEDGER_MAX) : []);
   G.iap = {
     owned: arr(p && p.owned), credited: arr(p && p.credited), firstUsed: arr(p && p.firstUsed), passes: arr(p && p.passes).filter((x) => /^\d+:.+/.test(x)),
     ads: p && p.ads && typeof p.ads.day === 'string' ? { day: p.ads.day, count: Math.max(0, Math.floor(num(p.ads.count))) } : { day: '', count: 0 },
@@ -1262,28 +1271,45 @@ export function grantProducts(ids) {
 export function syncLedger(txIds) {
   if (G.iap.synced) return false;
   for (const id of txIds) if (id && !G.iap.credited.includes(id)) G.iap.credited.push(id);
-  if (G.iap.credited.length > 500) G.iap.credited.splice(0, G.iap.credited.length - 500);
+  if (G.iap.credited.length > LEDGER_MAX) G.iap.credited.splice(0, G.iap.credited.length - LEDGER_MAX);
   G.iap.synced = true; saveIap();
   return true;
 }
+// An order is credited exactly once, even if the phone dies between two writes. The coins and the order id go into the SAVE in one
+// write (G.s.paid); only then is the ledger written. So after a death:
+//   before the save write: nothing was kept, and the store's history credits the order again at the next start (once);
+//   between the two writes: the save has coins and id, the ledger lacks the id; reconcileOrders() copies it into the ledger at the next start.
+// (Before build 89 the ledger was written first: a death in between marked the order credited with no coins in the save.)
+const isCredited = (id) => G.iap.credited.includes(id) || (Array.isArray(G.s.paid) && G.s.paid.includes(id));
+function rememberOrder(id) {
+  G.s.paid = [...(Array.isArray(G.s.paid) ? G.s.paid : []), id].slice(-PAID_KEEP);
+  const saved = save();
+  if (!G.iap.credited.includes(id)) G.iap.credited.push(id);
+  if (G.iap.credited.length > LEDGER_MAX) G.iap.credited.splice(0, G.iap.credited.length - LEDGER_MAX);
+  if (saved !== false) saveIap();   // if the save could not be written, the ledger is not either: the store's history pays the order at the next start
+}
+export function reconcileOrders() {
+  let changed = false;
+  for (const id of Array.isArray(G.s.paid) ? G.s.paid : []) if (!G.iap.credited.includes(id)) { G.iap.credited.push(id); changed = true; }
+  if (G.iap.credited.length > LEDGER_MAX) G.iap.credited.splice(0, G.iap.credited.length - LEDGER_MAX);
+  if (changed) saveIap();
+  return changed;
+}
 // Spud Jar bought: pay out what's in it (with its level bonus), once per Google transaction.
 export function creditJar(transactionId) {
-  if (!transactionId || G.iap.credited.includes(transactionId)) return 0;
-  G.iap.credited.push(transactionId);
+  if (!transactionId || isCredited(transactionId)) return 0;
   const coins = jarPayout();
   G.s.coins += coins; G.s.jar = 0; G.s.jarLevel = (G.s.jarLevel || 0) + 1;
-  saveIap(); save();
+  rememberOrder(transactionId);
   return coins;
 }
 // Coin pack bought: credit it once per Google transaction. Returns the coins added (0 if already credited).
 export function creditCoinPurchase(productId, transactionId) {
   const pack = SHOP.coinPacks.find((p) => p.id === productId || firstId(p.id) === productId);
-  if (!pack || !transactionId || G.iap.credited.includes(transactionId)) return 0;
-  G.iap.credited.push(transactionId);
-  if (G.iap.credited.length > 500) G.iap.credited.splice(0, G.iap.credited.length - 500);
+  if (!pack || !transactionId || isCredited(transactionId)) return 0;
   if (productId === firstId(pack.id) && !G.iap.firstUsed.includes(pack.id)) G.iap.firstUsed.push(pack.id);
   G.s.coins += pack.coins;
-  saveIap(); save();
+  rememberOrder(transactionId);
   return pack.coins;
 }
 // Fair Pass bought (or found again in the store's history): it applies to one season, and is credited once per Google order.
@@ -1293,7 +1319,7 @@ export const passOwned = (season) => passList().some((x) => x.startsWith(`${seas
 export function creditPass(season, orderId) {
   if (!orderId || !(season >= 1) || G.iap.credited.includes(orderId) || passList().some((x) => x.endsWith(`:${orderId}`))) return false;
   G.iap.credited.push(orderId);
-  if (G.iap.credited.length > 500) G.iap.credited.splice(0, G.iap.credited.length - 500);
+  if (G.iap.credited.length > LEDGER_MAX) G.iap.credited.splice(0, G.iap.credited.length - LEDGER_MAX);
   if (!passOwned(season)) passList().push(`${season}:${orderId}`);   // a second pass for the same season is an extra order: nothing more to give
   saveIap();
   return true;

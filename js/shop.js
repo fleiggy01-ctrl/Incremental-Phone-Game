@@ -68,13 +68,13 @@ export function purchaseErrorMessage(e) {
   switch (errCode(e)) {
     case ERR.CANCELLED: return null; // the player backed out: say nothing
     case ERR.PENDING: return platform() === 'ios' ? 'Payment pending. Your purchase arrives as soon as the App Store confirms it.' : 'Payment pending. Your purchase arrives as soon as Google Play confirms it.';
-    case ERR.NETWORK: return 'No connection. Check your internet and try again.';
+    case ERR.NETWORK: return 'No connection. Check your internet and try again. If you were charged, your purchase arrives once you are back online.';
     case ERR.NOT_ALLOWED: return 'Purchases are turned off on this device or account.';
     case ERR.UNAVAILABLE: return 'That item is not available right now.';
     case ERR.ALREADY_OWNED: return 'You already own this. Tap Restore purchases to bring it back.';
     case ERR.STORE_PROBLEM: return platform() === 'ios' ? 'The App Store had a problem. Please try again in a moment.' : 'Google Play had a problem. Please try again in a moment.';
     case ERR.CONFIG: return 'The Shop is not set up yet.';
-    default: return 'Something went wrong. You have not been charged.';
+    default: return 'Something went wrong. If you were charged, your purchase arrives once the store confirms it.';
   }
 }
 
@@ -175,9 +175,11 @@ export async function buy(productId) {
       const txId = res.transaction && res.transaction.transactionIdentifier;
       if (txId) coins = creditJar(txId);
     } else if (productId === FAIR.passId) {
-      // the season is the one the clock said when the player paid; the order id makes it safe to credit twice
+      // the order id makes it safe to credit twice
+      // (the season of the purchase date Google recorded, like applyCustomerInfo: the clock at the end of the payment can be past the rollover)
       const txId = res.transaction && res.transaction.transactionIdentifier;
-      if (txId) creditPass(fairSeason(shopNow()), txId);
+      const at = Date.parse(res.transaction && res.transaction.purchaseDate);
+      if (txId) creditPass(fairSeason(Number.isFinite(at) ? at : shopNow()), txId);
     } else if (COIN_IDS.has(productId)) {
       // credit by Google's order id; if it is missing, the matching transaction in customerInfo credits it
       const txId = res.transaction && res.transaction.transactionIdentifier;
