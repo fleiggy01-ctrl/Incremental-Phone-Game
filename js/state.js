@@ -1195,28 +1195,34 @@ function validateCo() {
   if (!c.gifts || typeof c.gifts !== 'object') c.gifts = { frenzy: 0, sack: 0 };
   if (!c.sent || typeof c.sent !== 'object') c.sent = { day: 0, free: 0, paid: 0 };
 }
-export function load() {
+export function load(build = 0) {
   let raw = null;
   try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { /* ignore */ }
   const base = newState();
-  G.s = base;
-  if (raw) {
-    let p = asSave(raw);
-    if (!p) {
-      // keep the unreadable save instead of overwriting it
-      try { localStorage.setItem(SAVE_KEY + '_bak', raw); } catch (e) { /* ignore */ }
-      // damaged: start from the newest autosave that still reads (the damaged one is kept as _bak)
-      const list = autosaves();
-      for (let i = list.length - 1; i >= 0 && !p; i--) { p = asSave(list[i].s); if (p) G.restoredFrom = list[i].t; }
-      if (!p) G.saveLost = true;   // nothing readable: a new farm starts, and main.js says so
+  G.s = base; G.newerSave = undefined;
+  // An empty value is a save that was cut off completely, not "no save". A missing value with autosaves still there
+  // means the farm's main key went missing: the autosaves are the farm.
+  let p = raw === null || raw === '' ? null : asSave(raw);
+  if (!p && (raw !== null || autosaves().length)) {
+    // keep the unreadable save instead of overwriting it
+    if (raw) { try { localStorage.setItem(SAVE_KEY + '_bak', raw); } catch (e) { /* ignore */ } }
+    // damaged: start from the newest autosave that still reads (the damaged one is kept as _bak)
+    const list = autosaves();
+    for (let i = list.length - 1; i >= 0 && !p; i--) { p = asSave(list[i].s); if (p) G.restoredFrom = list[i].t; }
+    if (!p) G.saveLost = true;   // nothing readable: a new farm starts, and main.js says so
+  }
+  if (p) {
+    // A save written by a newer build (cloud restore, save code, sideloaded older build): this build may drop fields it doesn't know
+    // inside the parts it cleans, so the newer save is copied once, untouched, before this build can write over it.
+    if (build > 0 && num(p.seenBuild) > build) {
+      G.newerSave = num(p.seenBuild);
+      try { if (localStorage.getItem(SAVE_KEY + '_newer') === null) localStorage.setItem(SAVE_KEY + '_newer', G.restoredFrom ? JSON.stringify(p) : raw); } catch (e) { /* ignore */ }
     }
-    if (p) {
-      G.s = { ...base, ...p, look: { ...base.look, ...p.look }, settings: { ...base.settings, ...p.settings }, daily: { ...base.daily, ...p.daily } };
-      try { migrate(p); } catch (e) { /* keep going with what loaded */ }
-      validate();
-      if (p.story === undefined) storyCheck(-1);   // a save from before the log: what it already did has no time
-      G.seenAtLoad = G.s.maxNow;
-    }
+    G.s = { ...base, ...p, look: { ...base.look, ...p.look }, settings: { ...base.settings, ...p.settings }, daily: { ...base.daily, ...p.daily } };
+    try { migrate(p); } catch (e) { /* keep going with what loaded */ }
+    validate();
+    if (p.story === undefined) storyCheck(-1);   // a save from before the log: what it already did has no time
+    G.seenAtLoad = G.s.maxNow;
   }
   loadIap();
   sanitizeLook();
@@ -1224,7 +1230,7 @@ export function load() {
   recalc();
   mapState(G.s.map);
   G.ready = true;
-  return !!raw;
+  return raw !== null || !!G.restoredFrom;
 }
 // ---------- purchases ledger ----------
 // Kept apart from the game save so "Reset all progress" keeps bought cosmetics and never lets a

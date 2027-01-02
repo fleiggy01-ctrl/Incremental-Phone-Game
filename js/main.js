@@ -663,18 +663,19 @@ function startGame() {
 
 // After an update: a short list of what's new (once). New players don't see it.
 let hadSave = false;
+const num0 = (v) => (Number.isFinite(+v) ? +v : 0);
 function whatsNew() {
   const s = G.s, now = Number(BUILD);
   if (!hadSave || s.tut < 99) { if (!s.seenBuild) { s.seenBuild = now; save(); } return; }
   const fresh = WHATS_NEW.filter((w) => w.build > (s.seenBuild || 0) && w.build <= now);
-  s.seenBuild = now; save();
+  s.seenBuild = Math.max(now, num0(s.seenBuild)); save();   // (an older build never lowers the number a newer build wrote)
   if (!fresh.length) return;
   const items = fresh.flatMap((w) => w.items).map(([icon, text]) => `<div class="newrow">${px(icon)}<span>${text}</span></div>`).join('');
   modal(`<h3>${px('star')} What's new</h3><div class="newlist">${items}</div>`, 'Got it');
 }
 
 function boot() {
-  const had = load();
+  const had = load(Number(BUILD));
   hadSave = had;
   pickLang(G.s.settings.lang);
   setNames(gameNames());
