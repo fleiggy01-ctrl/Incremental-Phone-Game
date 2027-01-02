@@ -5,12 +5,12 @@ import {
   CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, farmEnd, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
   PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, petInfo, petUpgrade, petSkillsAt, basePetInfo, RARITY_ORDER, nextRarity, TREAT, petXpFor, MINI, MINI_IDS, LEGEND_PETS, FARM_PETS, PRODUCTS_FOR,
   FAIR_LOOK_BY_KEY, HEIRLOOMS, HEIRLOOM_SETS, HEIR, GUIDE, AWAY, STORY,
-} from './data.js?v=89';
-import { newFair, cleanFair, newHeir, cleanHeir } from './fairsave.js?v=89';
-import { newOrders, cleanOrders } from './orderssave.js?v=89';
-import { newTreats, cleanTreats, treatsInTiers, treatsTotal } from './treatsave.js?v=89';
-import { checkName } from './namecheck.js?v=89';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=89';
+} from './data.js?v=91';
+import { newFair, cleanFair, newHeir, cleanHeir } from './fairsave.js?v=91';
+import { newOrders, cleanOrders } from './orderssave.js?v=91';
+import { newTreats, cleanTreats, treatsInTiers, treatsTotal } from './treatsave.js?v=91';
+import { checkName } from './namecheck.js?v=91';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=91';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 // The purchase ledger remembers every consumable order id (the store's history is replayed at every start, so an order the
@@ -990,7 +990,12 @@ export function save() {
     G.s.lastSeen = G.seenAtAway !== undefined ? G.seenAtAway : Date.now();   // (a save from a timer while the game is in the background must not swallow the time away)
     seenNow(G.s.lastSeen);
     const json = JSON.stringify(G.s);
-    localStorage.setItem(SAVE_KEY, json);
+    try { localStorage.setItem(SAVE_KEY, json); }
+    catch (e) {
+      // no room: the autosave copies and the backup give way first, because the save itself matters most
+      localStorage.removeItem(AUTO_KEY); localStorage.removeItem(SAVE_KEY + '_bak');
+      localStorage.setItem(SAVE_KEY, json);
+    }
     keepAutosave(json);
     G.saveFails = 0;
     return true;

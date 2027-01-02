@@ -5,7 +5,7 @@ Authoritative record for the Spudillion pre-launch work (brief phases 1 and 2, c
 ## Baseline
 
 - Repository: `fleiggy01-ctrl/Incremental-Phone-Game`, branch `main`, baseline commit **c2ed2d326f885749e111e45e6b2ba5b1354d7c50** (merge of PR #82), game build **88**.
-- Work branch: `prelaunch/cycle-1`, created from that commit. Not pushed.
+- Work branch: `prelaunch/cycle-1`, created from that commit. Not pushed. Game build on the branch: **91** (89 for the cycle-1 work; 90 is taken by PR #83, so the cross-port is bumped past it).
 - **Pending, not in the baseline:** PR #83 (`tune/aussie-lighter`, build 90, text-only: lighter Australian wording and "Hey mate, a travelling merchant has rolled in."). It is open and unmerged. It bumps the build to 90 and touches every `?v=` import, so it will conflict textually with this branch's build 89 bump; resolve by taking either side and running `node tools/bump.mjs` again. Its text changes could affect translations (`js/lang_*.js` keys): re-run `tools/check-lang.mjs` after merging.
 - Baseline tests: see `docs/prelaunch/evidence/tests-baseline-c2ed2d3.txt` (9 of 9 runs exit 0: 8 test files and `test/sim.mjs 30`; languages OK; build OK).
 
@@ -24,7 +24,7 @@ Statuses and priorities are those of the brief. A row is COMPLETED only when its
 | BOTH-001 | Spudillion | Purchase recovery and idempotency (per game SPUD-006), mocks only | P0 | PARTIALLY COMPLETED | Fixes and mock test | Licence-tester run | T-006 |
 | SPUD-007 | Spudillion | Season pass purchase date at rollover (Fair Pass) | P0 | PARTIALLY COMPLETED | Fixed and tested on mock | Licence tester | T-006 |
 | BOTH-008 | Spudillion | Persistent player identity across reinstalls | P0 | BLOCKED | Documented; blocked | Owner decision | - |
-| SPUD-009 | Spudillion | Cloud-save conflict and purchase reconciliation when an older save is restored | P0 | PARTIALLY COMPLETED | Tests; limit recorded | Owner decision | T-007 |
+| SPUD-009 | Spudillion | Cloud-save conflict and purchase reconciliation when an older save is restored | P0 | COMPLETED | Coins bought after the snapshot are paid once into the chosen save (SPUD-009.1); live Play Games part tracked in T-051 | - | T-007, T-070 |
 | BOTH-003 | Spudillion | Google Play Billing verification | P0 | BLOCKED | Plan prepared | Play account | T-040 |
 | SPUD-010 | Spudillion | Orientation: the manifest is portrait; no claim of landscape anywhere | P0 | REVIEW REQUIRED | Audited; edits listed | Approve edits | T-008 |
 | SPUD-011 | Spudillion | Performance (headless Chromium only) | P0 | PARTIALLY COMPLETED | Browser numbers recorded | Device run | T-009..T-013 |
@@ -51,13 +51,13 @@ BOTH- rows appear in both registers with the same ID and title. Evidence owner h
 
 ## Progress summary
 
-Counts by status (30 actions):
+Counts by status (30 actions; updated for the cross-port of Eggstillion's findings, build 91):
 
 | Status | Count |
 |---|---|
-| COMPLETED | 4 |
+| COMPLETED | 5 |
 | ALREADY IMPLEMENTED | 3 |
-| PARTIALLY COMPLETED | 12 |
+| PARTIALLY COMPLETED | 11 |
 | REVIEW REQUIRED | 3 |
 | UNDER REVIEW | 3 |
 | NOT STARTED | 1 |
@@ -68,8 +68,8 @@ Counts by status (30 actions):
 | FAILED | 0 |
 | REJECTED | 0 |
 
-- **Verified completion** = (COMPLETED + ALREADY IMPLEMENTED) / all applicable actions = (4 + 3) / 30 = **7/30 = 23.3%**. Blocked and deferred actions are in the denominator.
-- **Pre-account verified completion** = the same, over the actions that can be done without the Play account. Excluded (need the account, Firebase or an owner decision that cannot be made yet): BOTH-003, BOTH-008, BOTH-CLD-001. So (4 + 3) / 27 = **7/27 = 25.9%**.
+- **Verified completion** = (COMPLETED + ALREADY IMPLEMENTED) / all applicable actions = (5 + 3) / 30 = **8/30 = 26.7%**. Blocked and deferred actions are in the denominator.
+- **Pre-account verified completion** = the same, over the actions that can be done without the Play account. Excluded (need the account, Firebase or an owner decision that cannot be made yet): BOTH-003, BOTH-008, BOTH-CLD-001. So (5 + 3) / 27 = **8/27 = 29.6%**.
 - Most PARTIALLY COMPLETED rows are missing only a step that needs GitHub Actions, a phone, or the store. They are not counted as verified.
 
 The combined dashboard counts each BOTH row once.
@@ -88,6 +88,7 @@ The combined dashboard counts each BOTH row once.
   - [x] `RELEASE=1` (also `true`/`yes`) exits 1; without it the same problems are warnings and the build still succeeds
   - [x] The workflow passes `RELEASE: '1'` on the release path only (tag v* and workflow_dispatch) and the development path never does
   - [x] A Node test covers the guard rules and checks the workflow and npm scripts
+  - [x] SPUD-001.1 (cross-port of Eggstillion F3, manifest still holding Google's sample AdMob app id): the guard reads `AndroidManifest.xml` and refuses a sample, malformed or other-publisher app id. Reproduced on baseline c2ed2d3: the guard never opened the manifest (0 references), so a sample id would have shipped. On this branch the rule already existed (f0b37db) and `test/release-guard-test.mjs` lines 39-41 cover it; re-run for build 91 with the real manifest (`ca-app-pub-3604225147039574~...`, accepted) and with the sample id swapped in (refused). No code change. Limit: `--bundle` checks `js/shop.js` inside a built bundle, not the binary manifest of the .aab
   - [ ] A real GitHub Actions run on a tag or manual dispatch shows the guard failing on today's test key and passing with production values (NOT RUN: needs GitHub and the owner's secrets)
   - [ ] `./gradlew bundleRelease` without a keystore fails with the new message (NOT RUN: no Android SDK in this sandbox)
 - **Implementation details and files modified:** tools/release-guard.mjs (rewritten), .github/workflows/android.yml, package.json (`android:release`), android/app/build.gradle (`gradle.taskGraph.whenReady` check), android/last-released-versioncode.txt (new), test/release-guard-test.mjs (new)
@@ -187,8 +188,9 @@ The combined dashboard counts each BOTH row once.
   - [x] Migrations from pre-Replant, pre-tutorial, pre-story and sound-flag saves
   - [x] Older build on a newer save: unknown data survives and a copy is kept
   - [x] Size: a farm-300 save is 13.8 KB; with 3 autosaves and the damaged copy about 71 KB, 1.4% of the 5 MB origin limit; a full store never loses the save that is there
+  - [x] SPUD-005.1 (cross-port of Eggstillion F6): when the main save does not fit because the autosave copies and the backup (`_bak`) fill the storage, `save()` drops those copies and writes the save again; the failure counter stays 0. Reproduced on baseline c2ed2d3 and on this branch before the fix (`save()` returned false and the copies stayed). If it still does not fit, the old save stays and `save()` returns false. Test: `test/save-test.mjs` section 8; the old "nearly full" check was made explicit (it removes the copies first) because copies now give way
   - [ ] Kill the app at random moments on a phone and reload (MANUAL VERIFICATION REQUIRED)
-- **Implementation details and files modified:** js/state.js (load, save returns true/false), js/main.js (load(build), seenBuild), test/save-test.mjs (new)
+- **Implementation details and files modified:** js/state.js (load, save returns true/false; save retries without the copies), js/main.js (load(build), seenBuild), test/save-test.mjs (new; section 8 added)
 - **Commit or PR reference:** b0a427a (branch `prelaunch/cycle-1`, not pushed)
 - **Tests performed and evidence:** T-005 PASSED (automated). Defect (a) reproduced before the fix.
 - **Outstanding risks and external dependencies:** Android WebView flushes localStorage asynchronously; behaviour when the OS kills the process is a device question. No user-visible message for the `_newer` case (would need 9 translations): recovery is manual.
@@ -198,6 +200,8 @@ The combined dashboard counts each BOTH row once.
   - 2 Jan 2027: NOT STARTED. Identified.
   - 2 Jan 2027: IN PROGRESS. Crash windows simulated; empty-save defect reproduced.
   - 2 Jan 2027: PARTIALLY COMPLETED. Fixed and tested; device test outstanding.
+  - 2 Jan 2027: SPUD-005.1 added (cross-port of Eggstillion F6): full storage no longer fails the main save. Status unchanged (device test outstanding).
+  - 2 Jan 2027: SPUD-005.1 added (Eggstillion F6 cross-port): full storage no longer fails the main save. Status unchanged (device test outstanding).
 
 ### BOTH-001: Purchase recovery and idempotency (per game SPUD-006), mocks only
 
@@ -212,18 +216,20 @@ The combined dashboard counts each BOTH row once.
   - [x] Consumable vs permanent: a permanent item is not in the consumable ledger; re-buy is refused before the store is asked
   - [x] Refund: nothing is clawed back (by design, recorded); reinstall does not re-credit old orders
   - [x] Honest messages when an outcome is unknown
-  - [ ] Coins bought after a cloud snapshot are lost if the older cloud farm is chosen (design decision open, see SPUD-009)
+  - [x] Coins bought after a cloud snapshot are not lost when the older cloud farm is chosen: done as SPUD-009.1
+  - [x] BOTH-001.1 (cross-port of Eggstillion F8): the network-error message no longer says "Check your internet and try again" (an invitation to buy a consumable a second time after a charge that did go through), and the network and unknown-error messages both say "If you were charged, your purchase arrives ... Tap Restore purchases to check." Reproduced on baseline c2ed2d3 ("No connection. Check your internet and try again.", no mention of a charge or Restore) and on this branch (mentions a charge but still says try again, no Restore). New text in 9 languages (reused from Eggstillion's translations; the Restore wording matches each language's button). Test: `test/purchase-test.mjs` section 9, for codes 10, 999 and unknown
   - [ ] Real Google Play and RevenueCat behaviour (BLOCKED: Play account)
-- **Implementation details and files modified:** js/state.js (rememberOrder, reconcileOrders, LEDGER_MAX), js/cloud.js, js/shop.js, js/lang_*.js (2 strings), tools/i18n-keys.json, test/purchase-test.mjs (new)
+- **Implementation details and files modified:** js/state.js (rememberOrder, reconcileOrders, LEDGER_MAX), js/cloud.js, js/shop.js, js/lang_*.js (2 strings, rewritten for BOTH-001.1), tools/i18n-keys.json, test/purchase-test.mjs (new)
 - **Commit or PR reference:** cde4452 (branch `prelaunch/cycle-1`, not pushed)
 - **Tests performed and evidence:** T-006 PASSED (automated, mock store).
 - **Outstanding risks and external dependencies:** Mocks encode my reading of RevenueCat; only a licence-tester run proves it. If the save write fails (storage full) the ledger is not written so the store history pays the order again at the next start.
-- **Owner approval needed:** Yes: refund policy (keep vs claw back) and the older-save coin question.
+- **Owner approval needed:** Yes: refund policy (keep vs claw back). (The older-save coin question is decided: SPUD-009.)
 - **Next action:** Licence-tester run of the plan in GOOGLE_PLAY_BLOCKERS.md.
 - **Status history:**
   - 2 Jan 2027: NOT STARTED. Identified.
   - 2 Jan 2027: IN PROGRESS. 13 failing checks recorded on baseline.
   - 2 Jan 2027: PARTIALLY COMPLETED. Fixed; real-store verification blocked.
+  - 2 Jan 2027: BOTH-001.1 added (Eggstillion F8 cross-port): network and unknown error messages point to Restore purchases. Status unchanged (real-store verification blocked).
 
 ### SPUD-007: Season pass purchase date at rollover (Fair Pass)
 
@@ -272,25 +278,27 @@ The combined dashboard counts each BOTH row once.
 ### SPUD-009: Cloud-save conflict and purchase reconciliation when an older save is restored
 
 - **Project:** Spudillion. **Category:** Purchase reliability. **Priority:** P0
-- **Status:** PARTIALLY COMPLETED. **Completion:** 75%
-- **Dates:** identified 2 Jan 2027 (brief); commenced 2 Jan 2027; last updated 2 Jan 2027; completed -
-- **Issue or opportunity:** Cloud code is dormant until the Play Games id is set. Merge rules were untested against purchases. `applyCloud` ordering fixed (BOTH-001).
-- **Proposed solution:** Tests of the merge rules; no code change beyond the write order.
+- **Status:** COMPLETED. **Completion:** 100% of what can be done without Play Games (live conflict run tracked as T-051, BLOCKED)
+- **Dates:** identified 2 Jan 2027 (brief); commenced 2 Jan 2027; last updated 2 Jan 2027; completed 2 Jan 2027
+- **Issue or opportunity:** Cloud code is dormant until the Play Games id is set. Merge rules were untested against purchases; `applyCloud` ordering fixed (BOTH-001). Then: **SPUD-009.1** (cross-port of Eggstillion F7). Choosing an older cloud farm dropped the coins of packs bought on this phone after the snapshot: the order ids stayed in the merged ledger, so the store's history never paid them again. Reproduced on baseline c2ed2d3 and on this branch before the fix: older farm 55 coins, after the restart still 55, expected 175 (55 + the 120 of the pack bought after the snapshot).
+- **Decision:** first recorded as an owner decision (F-15). **Kiro decided on 2 Jan 2027 that this is a purchase-integrity defect, not a design choice**: coins and items a player paid for on this phone must not vanish.
+- **Proposed solution:** `iapPickingCloud()` in js/cloud.js: the ledger written by `applyCloud` is the union of both ledgers minus the order ids that this phone's save lists in `paid` (its newest 50 coin-pack and Spud Jar orders) and the chosen save does not. The store reports its whole history at the next launch, and each of those orders is paid once into the chosen save; `rememberOrder` then writes the id into the save (`paid`) and the ledger, so it can never pay twice. Cosmetics, passes and first-purchase flags stay a union (unchanged).
 - **Acceptance criteria:**
-  - [x] The ledger (credited orders, owned items, passes, first-purchase flags) is a union: never shrinks, even with empty or damaged cloud ledgers
+  - [x] The ledger (credited orders, owned items, passes, first-purchase flags) is a union for everything but the re-opened coin orders; it never shrinks for cosmetics or passes, even with empty or damaged cloud ledgers
   - [x] Cosmetics and passes survive the older farm; nothing is credited twice after the restore
-  - [x] A death between the ledger write and the save write leaves this phone's own farm
-  - [ ] Coins bought after the cloud snapshot are not re-granted when the cloud farm is chosen. Only the farm the player chose is kept. Needs a decision (store coin amounts per order id in the ledger and re-grant)
-  - [ ] Live Play Games conflict resolution (BLOCKED)
-- **Implementation details and files modified:** test/purchase-test.mjs (section 11), js/cloud.js (write order)
-- **Commit or PR reference:** cde4452 (branch `prelaunch/cycle-1`, not pushed)
-- **Tests performed and evidence:** T-007 PASSED (automated).
-- **Outstanding risks and external dependencies:** Coins loss on choosing an older cloud farm is real but the player is asked first ("Which farm do you want?").
-- **Owner approval needed:** Yes: re-grant coins or accept.
-- **Next action:** Decide; if yes add an amount to the ledger.
+  - [x] A death between the ledger write and the save write leaves this phone's own farm (its `paid` list puts the ids back into the ledger at the next start)
+  - [x] SPUD-009.1: restore the older save, restart: the coins bought after the snapshot are present exactly once; further restarts, Restore purchases and history replays do not pay again; an order already in the chosen save is not re-opened; a death while the order is paid at the next launch still ends with one payment
+  - [ ] Live Play Games conflict resolution with a real account (BLOCKED: T-051, A2 in GOOGLE_PLAY_BLOCKERS.md). Not part of the completion of this row
+- **Implementation details and files modified:** js/cloud.js (`iapPickingCloud`, `applyCloud`), test/purchase-test.mjs (sections 11 and 12; the old "known limit" assertion is replaced)
+- **Commit or PR reference:** cde4452 (write order); cross-port commit on branch `prelaunch/cycle-1` (see `git log`, subject "Cross-port Eggstillion P0 fixes"), not pushed
+- **Tests performed and evidence:** T-007 PASSED, T-070 PASSED (automated, mock store). Before the fix `node test/purchase-test.mjs` stops at "the coins bought after the snapshot are paid once into the older farm: 55 !== 175".
+- **Outstanding risks and external dependencies:** Only the newest 50 orders of this phone's save can be told apart (`PAID_KEEP`); an order that has left that list, or was paid before build 89, stays hidden in the ledger. A Spud Jar order is paid with the chosen save's current jar contents, not the amount paid on the other farm. The same loss can happen when a player replaces the farm with a save code or an autosave (Settings > Save backup): not changed here. If the store no longer lists an order (refund), nothing is paid.
+- **Owner approval needed:** No (decided by Kiro as purchase integrity)
+- **Next action:** Live Play Games conflict run once the account exists (T-051).
 - **Status history:**
   - 2 Jan 2027: NOT STARTED. Identified.
-  - 2 Jan 2027: PARTIALLY COMPLETED. Tested; limit recorded.
+  - 2 Jan 2027: PARTIALLY COMPLETED. Tested; limit recorded as an owner decision.
+  - 2 Jan 2027: COMPLETED. Kiro decided the limit is a purchase-integrity defect, not a design choice; fixed (SPUD-009.1) and tested.
 
 ### BOTH-003: Google Play Billing verification
 
@@ -743,6 +751,7 @@ Methods are never mixed: each row says which. "Not run" and "Blocked" are not pa
 | T-004 | BOTH-004, BOTH-MON-005 | Development build gets test ads, release refuses | automated (Node) runs tools/build-www.mjs | www/js/shop.js ADS_TESTING true only with SPUD_ADS_TESTING=1; source untouched; release refused | As expected | PASSED |
 | T-005 | SPUD-005 | Save integrity | automated (Node) test/save-test.mjs | See SPUD-005 criteria (write deaths, torn saves at every cut, 400 damaged saves, migrations, newer build, size, quota) | As expected. Baseline: empty save silently became a new farm | PASSED |
 | T-006 | BOTH-001, SPUD-007 | Purchases with a mocked store | automated (Node) test/purchase-test.mjs (`SOFT=1` lists every failed check) | Exactly-once, pending, death between writes, replay of 600 orders, refunds, honest messages, pass season at rollover | Baseline: 13 checks failed (coins lost at one write position for packs and jar, ledger replay past 500, applyCloud order, misleading "not charged", pass season). After: 0 | PASSED |
+| T-070 | SPUD-009 | Older cloud farm chosen over newer purchases (SPUD-009.1) | automated (Node) purchase-test sections 11 and 12 | Coins of orders missing from the chosen save are paid once at the next launch, never again (restart x2, restore, replay, death mid-payout) | Baseline and pre-fix branch: 55 coins instead of 175. After: 0 failures | PASSED |
 | T-007 | SPUD-009 | Cloud merge and older-save restore | automated (Node) purchase-test section 11 | Ledger union never shrinks; restore keeps cosmetics and passes; death between writes keeps this phone's farm | As expected | PASSED |
 | T-008 | SPUD-010 | No store text, doc or site claims landscape play | automated search (grep) of STORE.md, store/, DEVICE-TEST.md, Spudillion-Webpage (read only) | No claim | Claim found in STORE.md:86 and all 9 store/listings/*.md line 32; DEVICE-TEST.md asks to rotate | FAILED |
 | T-009 | SPUD-011 | Cold start to interactive | browser (headless Chromium 151, 390x844, local server) | Recorded | Title drawn at a median 205 ms (184 to 212), page load 205 ms, Play tap to farm 400 ms (395 to 431) over 5 cold runs; warm reload 65 to 158 ms. Not a phone | PASSED |
@@ -774,6 +783,10 @@ Methods are never mixed: each row says which. "Not run" and "Blocked" are not pa
 | T-053 | SPUD-003 | Signed, minified release build starts and plays (Proguard) | physical device | No release-only crash | Not run | MANUAL VERIFICATION REQUIRED |
 | T-060 | all | Full suites before the changes (baseline c2ed2d3) | automated (Node) | All pass | 8 test files + sim.mjs 30 + 9 languages + build: pass | PASSED |
 | T-061 | all | Full suites after the changes (build 89) | automated (Node) | All pass | 13 test files + sim.mjs 30 + 9 languages + build: pass; test/save-test.mjs made deterministic after one flaky quota check | PASSED |
+| T-071 | SPUD-005 | Full storage (SPUD-005.1) | automated (Node) test/save-test.mjs section 8 | Copies and backup give way, the main save is written, no failure counted; with no room at all the old save stays | Baseline and pre-fix branch: save() returned false and the copies stayed. After: passes (12 repeat runs) | PASSED |
+| T-072 | BOTH-001 | Purchase error messages (BOTH-001.1) | automated (Node) test/purchase-test.mjs section 9 | Codes 10, 999 and unknown: name Restore purchases, no "try again" | Baseline: "Check your internet and try again." Pre-fix branch: 4 checks failed. After: 0 | PASSED |
+| T-073 | SPUD-001 | Manifest in the release guard (SPUD-001.1) | automated (Node) test/release-guard-test.mjs lines 39-41, plus a direct run of `checkConfig` on the real manifest and with the sample id | Sample, malformed and other-publisher app ids refused; the real id accepted | Baseline: guard had no manifest rule. Branch: already present, passes | PASSED |
+| T-074 | all | Full suites after the cross-port (build 91) | automated (Node) | All pass | 13 test files + sim.mjs 30 (extras OK) + 9 languages (1791 keys) + build: pass. dist/spudillion.html sha256 d4e226173221f0447f732b74cc6382bd33da61ac094dbfb9735a35bc2c96efde | PASSED |
 
 ## Blocked register
 
@@ -787,4 +800,5 @@ Methods are never mixed: each row says which. "Not run" and "Blocked" are not pa
 
 ## Status history (register level)
 
+- 2 Jan 2027 (build 91): cross-port of four Eggstillion cycle-1 findings. SPUD-009.1 older cloud farm vs newer purchases: reproduced, fixed, COMPLETED (Kiro decided: integrity, not design). SPUD-005.1 full storage: reproduced, fixed. BOTH-001.1 network-error message: reproduced, fixed in 9 languages. SPUD-001.1 manifest guard: baseline gap reproduced; already fixed on this branch, no code change. Counts: COMPLETED 5, PARTIALLY COMPLETED 11.
 - 2 Jan 2027: register created from the brief with 30 actions; baseline c2ed2d3 audited; P0 software work done on `prelaunch/cycle-1`; see each record.

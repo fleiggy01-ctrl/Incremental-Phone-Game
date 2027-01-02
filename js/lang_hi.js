@@ -400,7 +400,6 @@ export const LANG_HI = {
   "Nice!": "बढ़िया!",
   "No ad is ready yet. Try again in a moment.": "अभी कोई विज्ञापन तैयार नहीं है। थोड़ी देर में फिर कोशिश करें।",
   "No ad privacy choices are needed where you are.": "आपकी जगह पर विज्ञापन गोपनीयता के विकल्पों की ज़रूरत नहीं है।",
-  "No connection. Check your internet and try again. If you were charged, your purchase arrives once you are back online.": "कनेक्शन नहीं है। इंटरनेट जाँचें और फिर कोशिश करें। अगर आपसे पैसे कटे हैं, तो ऑनलाइन लौटते ही आपकी खरीदारी आ जाएगी।",
   "Not enough Skill Coins. Find hidden Skill Coins while digging by hand.": "हुनर सिक्के काफ़ी नहीं हैं। हाथ से खोदते समय छुपे हुनर सिक्के खोजें।",
   "Not enough cash yet": "अभी कैश काफ़ी नहीं है",
   "Not hired": "काम पर नहीं रखा",
@@ -595,7 +594,6 @@ export const LANG_HI = {
   "Snorkel mask": "स्नॉर्कल मास्क",
   "Snow, candles and northern lights, with reindeer and penguins.": "बर्फ़, मोमबत्तियाँ और ध्रुवीय रोशनी, साथ में रेनडियर और पेंगुइन।",
   "Snowy {0} farm": "बर्फ़ीला {0} फ़ार्म",
-  "Something went wrong. If you were charged, your purchase arrives once the store confirms it.": "कुछ गड़बड़ हो गई। अगर आपसे पैसे कटे हैं, तो स्टोर के पुष्टि करते ही आपकी खरीदारी आ जाएगी।",
   "Space Farm": "अंतरिक्ष फ़ार्म",
   "Space suit and bubble helmet.": "स्पेस सूट और गोल हेलमेट।",
   "Sparkle Trail": "चमक-राह",
@@ -1815,6 +1813,8 @@ export const LANG_HI = {
   "You're a proper farmer now, mate! Keep upgrading, and hire the {0} to do the hauling for you.": "अब आप सचमुच के किसान हैं, दोस्त! अपग्रेड करते रहें, और ढोने के लिए {0} को काम पर रखें।",
   "Map fully harvested. Beauty! It regrows with {0} cash per potato.": "नक्शे की पूरी फ़सल कट गई। बढ़िया! यह फिर उगेगा, हर आलू पर {0} कैश के साथ।",
   "Map fully harvested. Beauty! It regrows.": "नक्शे की पूरी फ़सल कट गई। बढ़िया! यह फिर उगेगा।",
+  "No connection. If you were charged, your purchase arrives when you are back online. Tap Restore purchases to check.": "कनेक्शन नहीं है। अगर आपसे पैसे कटे हैं, तो ऑनलाइन होते ही आपकी ख़रीद आ जाएगी। जाँचने के लिए “ख़रीद बहाल करें” दबाएँ।",
+  "Something went wrong. If you were charged, your purchase arrives soon. Tap Restore purchases to check.": "कुछ गड़बड़ हो गई। अगर आपसे पैसे कटे हैं, तो आपकी ख़रीद जल्द आ जाएगी। जाँचने के लिए “ख़रीद बहाल करें” दबाएँ।",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },

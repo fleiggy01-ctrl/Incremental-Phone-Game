@@ -7,7 +7,7 @@ globalThis.Date = class extends RealDate { constructor(...a) { if (a.length) sup
 const store = {};
 globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 
-const V = '?v=89';
+const V = '?v=91';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const C = await import('../js/commune.js' + V);

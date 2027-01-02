@@ -400,7 +400,6 @@ export const LANG_ID = {
   "Nice!": "Bagus!",
   "No ad is ready yet. Try again in a moment.": "Belum ada iklan yang siap. Coba lagi sebentar lagi.",
   "No ad privacy choices are needed where you are.": "Pilihan privasi iklan tidak diperlukan di tempatmu.",
-  "No connection. Check your internet and try again. If you were charged, your purchase arrives once you are back online.": "Tidak ada koneksi. Periksa internetmu lalu coba lagi. Jika kamu sudah dikenai biaya, pembelianmu akan masuk begitu kamu kembali online.",
   "Not enough Skill Coins. Find hidden Skill Coins while digging by hand.": "Koin Skill belum cukup. Temukan Koin Skill tersembunyi saat menggali dengan tangan.",
   "Not enough cash yet": "Uang belum cukup",
   "Not hired": "Belum disewa",
@@ -595,7 +594,6 @@ export const LANG_ID = {
   "Snorkel mask": "Masker snorkel",
   "Snow, candles and northern lights, with reindeer and penguins.": "Salju, lilin, dan aurora, bersama rusa kutub dan penguin.",
   "Snowy {0} farm": "Ladang {0} bersalju",
-  "Something went wrong. If you were charged, your purchase arrives once the store confirms it.": "Terjadi kesalahan. Jika kamu sudah dikenai biaya, pembelianmu akan masuk begitu toko mengonfirmasinya.",
   "Space Farm": "Ladang Luar Angkasa",
   "Space suit and bubble helmet.": "Baju antariksa dan helm gelembung.",
   "Sparkle Trail": "Jejak Kilau",
@@ -1815,6 +1813,8 @@ export const LANG_ID = {
   "You're a proper farmer now, mate! Keep upgrading, and hire the {0} to do the hauling for you.": "Sekarang kamu petani sejati, Kawan! Terus tingkatkan, dan sewa {0} supaya dia yang mengangkut untukmu.",
   "Map fully harvested. Beauty! It regrows with {0} cash per potato.": "Peta selesai dipanen. Mantap! Tumbuh lagi dengan uang {0} per kentang.",
   "Map fully harvested. Beauty! It regrows.": "Peta selesai dipanen. Mantap! Tumbuh lagi.",
+  "No connection. If you were charged, your purchase arrives when you are back online. Tap Restore purchases to check.": "Tidak ada koneksi. Jika kamu sudah ditagih, pembelianmu masuk saat kamu kembali online. Ketuk “Pulihkan pembelian” untuk memeriksa.",
+  "Something went wrong. If you were charged, your purchase arrives soon. Tap Restore purchases to check.": "Terjadi kesalahan. Jika kamu sudah ditagih, pembelianmu akan masuk sebentar lagi. Ketuk “Pulihkan pembelian” untuk memeriksa.",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {

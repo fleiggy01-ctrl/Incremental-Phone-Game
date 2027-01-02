@@ -6,12 +6,12 @@
 //   collection MANUAL_ONLY, diagnostics off, ad tracking off.
 // - AdMob: non-personalised ads only (npa), Google's consent form where the law requires it, and an
 //   ad only ever plays after the player taps "Watch an ad".
-import { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId, productAvailable, isDaily, seasonWindow, FAIR, fairSeason, fairOpen } from './data.js?v=89';
+import { SHOP, COSMETIC_PRODUCTS, ALL_PRODUCT_IDS, firstId, productAvailable, isDaily, seasonWindow, FAIR, fairSeason, fairOpen } from './data.js?v=91';
 import {
   G, grantProducts, ownsProduct, isUnlocked, creditCoinPurchase, firstDiscountAvailable, markFirstUsed,
   adsLeftToday, creditAdReward, useAd, creditJar, syncLedger, jarReady, addBoost, extendRush, creditOfflineDouble, creditSkip, creditPass, passOwned,
-} from './state.js?v=89';
-import { isNative, platform } from './native.js?v=89';
+} from './state.js?v=91';
+import { isNative, platform } from './native.js?v=91';
 
 // RevenueCat public SDK key. "test_" keys use RevenueCat's Test Store (no real money).
 // Before release, replace with the Google Play key from RevenueCat (starts with "goog_").
@@ -68,13 +68,13 @@ export function purchaseErrorMessage(e) {
   switch (errCode(e)) {
     case ERR.CANCELLED: return null; // the player backed out: say nothing
     case ERR.PENDING: return platform() === 'ios' ? 'Payment pending. Your purchase arrives as soon as the App Store confirms it.' : 'Payment pending. Your purchase arrives as soon as Google Play confirms it.';
-    case ERR.NETWORK: return 'No connection. Check your internet and try again. If you were charged, your purchase arrives once you are back online.';
+    case ERR.NETWORK: return 'No connection. If you were charged, your purchase arrives when you are back online. Tap Restore purchases to check.';
     case ERR.NOT_ALLOWED: return 'Purchases are turned off on this device or account.';
     case ERR.UNAVAILABLE: return 'That item is not available right now.';
     case ERR.ALREADY_OWNED: return 'You already own this. Tap Restore purchases to bring it back.';
     case ERR.STORE_PROBLEM: return platform() === 'ios' ? 'The App Store had a problem. Please try again in a moment.' : 'Google Play had a problem. Please try again in a moment.';
     case ERR.CONFIG: return 'The Shop is not set up yet.';
-    default: return 'Something went wrong. If you were charged, your purchase arrives once the store confirms it.';
+    default: return 'Something went wrong. If you were charged, your purchase arrives soon. Tap Restore purchases to check.';
   }
 }
 

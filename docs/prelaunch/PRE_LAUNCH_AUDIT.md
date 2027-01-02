@@ -25,7 +25,7 @@ Status: FIXED (on `prelaunch/cycle-1`), OPEN, or NOTE.
 | F-12 | Stale local artifacts: `app-release.aab` (build 15, unsigned, **Google sample ad unit, ADS_TESTING true, test key**) and `app-debug.apk` (build 43). The new bundle checker reports 3 and 1 problems. | RELEASE_CHECKLIST.md section 5 | NOTE: run `./gradlew clean` |
 | F-13 | `store/PLAY-FORMS.md` describes Communes and Firebase as live (Data safety rows, "names only" interaction, account deletion). Today they are practice only. Submitting as written over-declares. Otherwise consistent with the manifest (AD_ID removed, exact alarms removed), npa ads, RevenueCat anonymous, feedback email (privacy.html matches the body). | PLAY-FORMS.md vs `js/commune.js` Stage 1 | OPEN (owner) |
 | F-14 | Listing: the first screenshot is the title screen, not gameplay; the English description does not mention pets, mini-games, the Harvest Fair or orders. | `store/screenshot-00.png`, STORE.md:62-96 | OPEN |
-| F-15 | Restoring an older cloud farm drops coins bought after its snapshot; their orders are in the ledger so they are not granted again. The player is asked first. | purchase-test section 11 | OPEN (decision: store coins per order id) |
+| F-15 | Restoring an older cloud farm dropped coins bought after its snapshot; their orders stayed in the ledger so they were not granted again. Kiro decided this is a purchase-integrity defect. | purchase-test sections 11 and 12. Reproduced on baseline c2ed2d3 and on the branch: 55 coins instead of 175 | FIXED (SPUD-009.1, build 91): those orders are re-opened and paid once into the chosen save at the next launch |
 | F-16 | Error messages said "You have not been charged" for unknown errors, and "No connection" for network errors after a payment could have started. | purchase-test section 9 | FIXED (9 languages) |
 | F-17 | Fair Pass season came from the shop clock after the payment in `buy()` but from `purchaseDate` in the history path. | purchase-test section 10 | FIXED |
 | F-18 | `applyCloud` wrote the save before the ledger. | purchase-test section 11 | FIXED |
@@ -34,6 +34,9 @@ Status: FIXED (on `prelaunch/cycle-1`), OPEN, or NOTE.
 | F-21 | Clock forward: moving the phone clock forward pays up to the 8 h cap each time (idle-game norm). Shop offers follow RevenueCat's clock, so paid offers are safe. | lifecycle-test | NOTE |
 | F-22 | The catalogue has 89 products, not "about 175". | `node tools/products.mjs` | NOTE (MON-001) |
 | F-23 | Pro Farmer text does not say each instant ad reward still uses up the day's ad limit. | `js/shop.js` rewardedAd | OPEN (wording) |
+| F-25 | Cross-port from Eggstillion (SPUD-005.1): a full localStorage (autosave copies and backup) made the main save fail. | save-test section 8; baseline and branch `save()` returned false | FIXED (copies dropped, save retried) |
+| F-26 | Cross-port (BOTH-001.1): the network-error message said "Check your internet and try again" although the charge may have gone through (a second consumable purchase). | purchase-test section 9 | FIXED (points to Restore purchases, 9 languages) |
+| F-27 | Cross-port (SPUD-001.1): baseline guard never read the AdMob app id in the manifest. The manifest holds a real id (not Google's sample) and this branch's guard checks it. | baseline `tools/release-guard.mjs` has no manifest rule; release-guard-test lines 39-41 | Baseline gap FIXED on this branch (f0b37db); nothing new needed |
 | F-24 | `GAME.version` (`js/data.js`) and versionName are kept equal by hand; the guard does not compare them. | -- | NOTE |
 
 ## 3. Risks (after this cycle)
@@ -44,4 +47,4 @@ Status: FIXED (on `prelaunch/cycle-1`), OPEN, or NOTE.
 5. **Two-repo drift:** every fix here must be ported to Eggstillion by hand.
 
 ## 4. Launch assessment
-**Not ready to upload.** The software P0 work that can be done without an account is done and tested. Blocking items: production RevenueCat key and Play billing verification; the listing text and forms fixes; a first green CI run of the release path; a phone test pass (DEVICE-TEST.md plus the manual rows in the register); the upload key secrets confirmed; owner decisions (identity, older-save coins, refund policy, age/consent legal advice, Pro wording).
+**Not ready to upload.** The software P0 work that can be done without an account is done and tested. Blocking items: production RevenueCat key and Play billing verification; the listing text and forms fixes; a first green CI run of the release path; a phone test pass (DEVICE-TEST.md plus the manual rows in the register); the upload key secrets confirmed; owner decisions (identity, refund policy, age/consent legal advice, Pro wording).

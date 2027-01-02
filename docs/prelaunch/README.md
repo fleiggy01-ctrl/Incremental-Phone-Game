@@ -1,6 +1,6 @@
 # Pre-launch documents (Spudillion)
 
-Cycle 1, 2 Jan 2027. Baseline `main` c2ed2d326f885749e111e45e6b2ba5b1354d7c50 (build 88). Work branch `prelaunch/cycle-1` (build 89), not pushed.
+Cycle 1, 2 Jan 2027. Baseline `main` c2ed2d326f885749e111e45e6b2ba5b1354d7c50 (build 88). Work branch `prelaunch/cycle-1` (build 91 after the cross-port of Eggstillion's findings; 89 was cycle 1), not pushed.
 Start with **MASTER_ACTION_REGISTER.md**: it is the authoritative record.
 
 ## Where each document the brief names lives

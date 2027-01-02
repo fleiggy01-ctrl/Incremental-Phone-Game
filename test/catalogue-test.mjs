@@ -4,8 +4,8 @@
 import assert from 'node:assert/strict';
 const store = {}; globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 const { catalogue } = await import('../tools/catalogue.mjs');
-const D = await import('../js/data.js?v=89');
-const S = await import('../js/state.js?v=89');
+const D = await import('../js/data.js?v=91');
+const S = await import('../js/state.js?v=91');
 const { G } = S;
 const list = catalogue(), byId = new Map(list.map((p) => [p.id, p]));
 

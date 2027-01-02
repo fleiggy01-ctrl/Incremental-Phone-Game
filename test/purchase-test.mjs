@@ -51,9 +51,9 @@ const approvePending = async () => { history.push(pendingTx); pendingTx = null; 
 globalThis.window = globalThis;
 globalThis.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: { Purchases } };
 
-const S = await import('../js/state.js?v=89');
-const D = await import('../js/data.js?v=89');
-const Shop = await import('../js/shop.js?v=89');
+const S = await import('../js/state.js?v=91');
+const D = await import('../js/data.js?v=91');
+const Shop = await import('../js/shop.js?v=91');
 const { G, newState, load, save, SAVE_KEY, IAP_KEY, creditCoinPurchase, creditJar, creditPass, passOwned, ownsProduct } = S;
 const { shop, buy, restorePurchases, initShop, purchaseErrorMessage, setShopToast } = Shop;
 const PACK = D.SHOP.coinPacks[0], PACK2 = D.SHOP.coinPacks[1];
@@ -188,6 +188,12 @@ await freshPhone();
   assert.match(purchaseErrorMessage({ code: '20' }), /Payment pending/);
   for (const code of ['10', '2', '999', undefined]) assert.doesNotMatch(purchaseErrorMessage({ code }) || '', /You have not been charged/, `code ${code} must not claim "not charged": the money may have been taken`);
   for (const code of ['10', '999']) assert.match(purchaseErrorMessage({ code }), /If you were charged/);
+  // a network error can happen after the money was taken: the message must not invite another attempt, and must name Restore purchases
+  for (const code of ['10', '999', undefined]) {
+    const m = purchaseErrorMessage({ code });
+    assert.match(m, /Restore purchases/, `code ${code}: points to Restore purchases`);
+    assert.doesNotMatch(m, /try again|Check your internet/i, `code ${code}: does not invite a second purchase`);
+  }
   assert.equal(purchaseErrorMessage({ code: '1' }), null);
 }
 
@@ -226,7 +232,7 @@ await freshPhone();
 
 // ---- 11. a restored older cloud save against newer purchases (brief -009) ----
 {
-  const Cloud = await import('../js/cloud.js?v=89');
+  const Cloud = await import('../js/cloud.js?v=91');
   await freshPhone();
   // phone has: pack A bought before the cloud snapshot, pack B bought after; a cosmetic and a pass after
   const a = await buy(PACK.id); save();
@@ -252,16 +258,55 @@ await freshPhone();
   // after the restart: older farm, but purchases are all still owned and nothing is credited again
   await restart();
   assert.ok(ownsProduct(cos.id) && passOwned(2), 'cosmetic and pass survive the older save');
-  const c = coins(); await restorePurchases(); await listener(info()); assert.equal(coins(), c, 'no re-credit');
-  // KNOWN LIMIT (recorded in docs, not a test of a fix): coins from pack B were credited to the newer farm; the older cloud farm
-  // never had them, and B's order is in the ledger, so they are not given again. The player chose the older farm.
-  assert.equal(c, cs.save.coins, 'coins are those of the older farm');
+  // SPUD-009 (decided by Kiro as purchase integrity): pack B was bought on this phone after the snapshot. The older farm never had its
+  // coins, so the store's history pays B once into the chosen save at this launch (older farm's coins + B), and never again.
+  const older = cs.save.coins;
+  assert.equal(coins(), older + PACK2.coins, 'the coins bought after the snapshot are paid once into the older farm');
+  assert.equal(G.s.paid.length, 2, 'the order is now written into the chosen save (with pack A)'); assert.ok(G.s.paid.every((id) => G.iap.credited.includes(id)), 'and into the ledger');
+  const c = coins(); await restorePurchases(); await listener(info()); assert.equal(coins(), c, 'restore and history replay: not paid twice');
+  await restart(); assert.equal(coins(), c, 'the next launch does not pay it again');
+  await restart(); assert.equal(coins(), c, 'nor the one after');
+  assert.equal(coins() - older, PACK2.coins, 'the coins are there exactly once');
+  // pack A was already in the older farm (snapshot taken after it): not paid a second time
+  assert.ok(cs.save.paid.length === 1 && cs.save.coins >= PACK.coins, 'the older farm already had pack A');
   // a death between the ledger write and the save write of applyCloud
   await freshPhone(); await buy(PACK.id); const cs2 = Cloud.parseCloud(Cloud.cloudPayload()); await buy(PACK2.id);
   const before = mem.get(SAVE_KEY);
   dieAt(2); Cloud.applyCloud(cs2); live();        // _bak and ledger land, the save does not
   assert.equal(mem.get(SAVE_KEY), before, 'the phone still has its own farm');
   await restart(); for (const id of idsNow.slice(0, 1)) assert.ok(G.iap.credited.length >= 2, 'ledger has both orders'); assert.equal(coins(), JSON.parse(before).coins);
+}
+// ---- 12. the ledger after picking a cloud save: only orders the chosen save lacks are reopened ----
+{
+  const Cloud = await import('../js/cloud.js?v=91');
+  await freshPhone();
+  await buy(PACK.id);                                   // A: in the snapshot
+  const cs = Cloud.parseCloud(Cloud.cloudPayload());
+  await buy(PACK2.id); await buy(PACK.id);              // B and C: after it
+  const [a, b, c2] = [...G.s.paid];
+  const led = Cloud.iapPickingCloud(G.iap, G.s, cs.save, cs.iap);
+  assert.ok(led.credited.includes(a), 'A is in the chosen save: stays credited');
+  assert.ok(!led.credited.includes(b) && !led.credited.includes(c2), 'B and C are open again');
+  // a cloud save with no orders of its own (a phone that never bought): every order of this phone is open again
+  const bare = Cloud.iapPickingCloud(G.iap, G.s, { paid: undefined }, null);
+  for (const id of [a, b, c2]) assert.ok(!bare.credited.includes(id));
+  // damaged or missing data never throws and never drops ids that this phone's save does not list
+  G.iap.credited.push('OLD.PRE89');
+  for (const bad of [null, {}, { paid: 'x' }, { paid: [1, null] }]) assert.ok(Cloud.iapPickingCloud(G.iap, G.s, bad, bad).credited.includes('OLD.PRE89'));
+  G.iap.credited.pop();
+  // the whole trip, with a jar and two packs after the snapshot
+  await freshPhone(); const before = coins(); const cs3 = Cloud.parseCloud(Cloud.cloudPayload());
+  await buy(PACK.id); await buy(PACK2.id);
+  const gained = PACK.coins + PACK2.coins;
+  globalThis.location = { reload() {} }; Cloud.applyCloud(cs3);
+  await restart(); assert.equal(coins(), before + gained, 'both orders paid once');
+  await restart(); await restorePurchases(); assert.equal(coins(), before + gained, 'and not again');
+  // the older farm is picked while a pack is pending-free: a death in the middle of the payout at the next launch pays it once
+  await freshPhone(); const cs4 = Cloud.parseCloud(Cloud.cloudPayload()); const base4 = coins(); await buy(PACK.id);
+  Cloud.applyCloud(cs4);
+  live(); G.ready = false; G.s = newState(); G.iap = { owned: [], credited: [], firstUsed: [], passes: [], ads: { day: '', count: 0 } };
+  load(89); dieAt(1); try { await initShop(); } catch (e) { /* died while paying */ } live();
+  await restart(); assert.equal(coins(), base4 + PACK.coins, 'dying while the order is paid at the next launch: paid once after all');
 }
 if (fails.length) { console.log(`${fails.length} checks failed:`); for (const f of fails) console.log('  - ' + f.slice(0, 220)); process.exit(1); }
 console.log('purchase OK');

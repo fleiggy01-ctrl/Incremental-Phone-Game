@@ -15,7 +15,7 @@ Every result is split by method. **Nothing here is a physical device or a real p
 **Sideload the CI debug APK:** GitHub > Actions > "Android build" > newest run on `main` (or any pull request) > artifact `spudillion-debug-apk`. It holds `app-debug.apk` and `SHA256SUMS.txt`. Check the hash, copy the APK to the phone, open it, allow "install from this source". The development build shows Google **test ads** and the RevenueCat **Test Store**, so purchases cost nothing. The workflow only builds the debug APK on pushes and pull requests; a tag or manual run builds the signed bundle instead. The workflow was read and unit-tested for structure but **not run** from here (T-048).
 
 ## 2. Environment
-Node v24.24.0; Chromium 151.0.7922.10 (headless, software rendering, Playwright 1.62); viewport 390 x 844, device scale 2; pages served by `python3 -m http.server`; no Android SDK, no Play account, no phone. Dates are simulated where stated. Build ids: baseline 88 (c2ed2d3), after 89.
+Node v24.24.0; Chromium 151.0.7922.10 (headless, software rendering, Playwright 1.62); viewport 390 x 844, device scale 2; pages served by `python3 -m http.server`; no Android SDK, no Play account, no phone. Dates are simulated where stated. Build ids: baseline 88 (c2ed2d3), after 89, after the cross-port of Eggstillion's findings 91.
 
 ## 3. Automated (Node)
 Run before and after. Commands: `for t in test/*-test.mjs; do node $t; done`; `node test/sim.mjs 30`; `for l in de es pt id ru hi ja ko zh; do node tools/check-lang.mjs $l; done`; `node tools/build.mjs`.
@@ -34,6 +34,7 @@ Logs: `evidence/tests-baseline-c2ed2d3.txt`, `evidence/tests-after-build89.txt`.
 - `test/save-test.mjs`: empty save (cut 0) became a new farm.
 - `test/purchase-test.mjs`: `SOFT=1` on baseline lists 13 failed checks.
 - Browser lifecycle script: 13 of 15 with `markAway` disabled.
+Cross-port run (build 91): 13 test files, `sim.mjs 30` (extras OK), 9 language checks (1791 keys) and `tools/build.mjs` all pass. New checks: save-test section 8 (full storage), purchase-test sections 9, 11 and 12 (messages; older cloud farm against newer purchases, exactly once, restarts, death mid-payout). Each failed before its fix: see register T-070 to T-073. Baseline c2ed2d3 run with the new purchase scenario: older farm 55 coins, expected 175.
 One flaky check (storage quota margin in save-test) was found on the first repeat runs and made deterministic; 15 repeat runs pass.
 `test/sim.mjs` itself is not deterministic (F-20).
 

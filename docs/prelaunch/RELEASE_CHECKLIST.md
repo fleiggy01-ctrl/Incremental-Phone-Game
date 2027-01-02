@@ -1,6 +1,6 @@
 # Release checklist (Spudillion)
 
-State on 2 Jan 2027, branch `prelaunch/cycle-1`, build 89. **Nothing below has been released.** Tick boxes only when done on a real build.
+State on 2 Jan 2027, branch `prelaunch/cycle-1`, build 91. **Nothing below has been released.** Tick boxes only when done on a real build.
 
 ## 1. Current release readiness
 
@@ -44,7 +44,7 @@ Guard: `RELEASE=1 node tools/release-guard.mjs` (warnings only without RELEASE).
 | Artifact | Build | SHA-256 | Note |
 |---|---|---|---|
 | (none yet for a real release) | | | |
-| `dist/spudillion.html` (web bundle, this branch) | 89 | `8214e4ae434ba783ebf2781a33fd8f8952928c36382fb443cbd1f0f8d05b8789` | changes with every commit |
+| `dist/spudillion.html` (web bundle, this branch) | 91 | `d4e226173221f0447f732b74cc6382bd33da61ac094dbfb9735a35bc2c96efde` | changes with every commit |
 | `android/app/build/outputs/bundle/release/app-release.aab` (local, 29 Dec) | 15 | `bd63f64cfa95c70b5b70f65d45f4d8302fa73b8a2ea665d6f7c7936bd478a950` | STALE, unsigned, contains the Google sample ad unit and ADS_TESTING true. Never upload. |
 | `android/app/build/outputs/apk/debug/app-debug.apk` (local, 30 Dec) | 43 | `c2eb10afbc429bf3ba80b10e4b8a5218e08572e932c4133a625c370405d5eace` | STALE debug build |
 
@@ -58,7 +58,7 @@ Guard: `RELEASE=1 node tools/release-guard.mjs` (warnings only without RELEASE).
 |---|---|
 | Android | Code ready; blocked on keys, Play account, licence testing |
 | iOS | Not released. `IOS.md`. The guard refuses `PLATFORM=ios` releases until the `appl_` key, the iOS AdMob unit and the Info.plist app id are real (tested) |
-| Web | `dist/spudillion.html` and `index.html`; service worker cache `spudillion-v89` |
+| Web | `dist/spudillion.html` and `index.html`; service worker cache `spudillion-v91` |
 
 ## 8. After release
 - [ ] Write the versionCode into `android/last-released-versioncode.txt`.

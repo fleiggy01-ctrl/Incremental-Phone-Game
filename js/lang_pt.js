@@ -400,7 +400,6 @@ export const LANG_PT = {
   "Nice!": "Legal!",
   "No ad is ready yet. Try again in a moment.": "Nenhum anúncio está pronto ainda. Tente de novo daqui a pouco.",
   "No ad privacy choices are needed where you are.": "Não é preciso escolher a privacidade de anúncios onde você está.",
-  "No connection. Check your internet and try again. If you were charged, your purchase arrives once you are back online.": "Sem conexão. Confira sua internet e tente de novo. Se você foi cobrado, sua compra chega quando você voltar a ficar online.",
   "Not enough Skill Coins. Find hidden Skill Coins while digging by hand.": "Moedas de Habilidade insuficientes. Ache Moedas de Habilidade escondidas ao cavar à mão.",
   "Not enough cash yet": "Ainda falta dinheiro",
   "Not hired": "Não contratado",
@@ -595,7 +594,6 @@ export const LANG_PT = {
   "Snorkel mask": "Máscara de snorkel",
   "Snow, candles and northern lights, with reindeer and penguins.": "Neve, velas e aurora boreal, com renas e pinguins.",
   "Snowy {0} farm": "Fazenda {0} com neve",
-  "Something went wrong. If you were charged, your purchase arrives once the store confirms it.": "Algo deu errado. Se você foi cobrado, sua compra chega assim que a loja confirmar.",
   "Space Farm": "Fazenda Espacial",
   "Space suit and bubble helmet.": "Traje espacial e capacete de bolha.",
   "Sparkle Trail": "Rastro Brilhante",
@@ -1816,6 +1814,8 @@ export const LANG_PT = {
   "You're a proper farmer now, mate! Keep upgrading, and hire the {0} to do the hauling for you.": "Agora você é um fazendeiro de verdade, amigo! Continue melhorando e contrate {0} para levar a cesta por você.",
   "Map fully harvested. Beauty! It regrows with {0} cash per potato.": "Mapa todo colhido. Show! Ele cresce de novo com {0} de dinheiro por batata.",
   "Map fully harvested. Beauty! It regrows.": "Mapa todo colhido. Show! Ele cresce de novo.",
+  "No connection. If you were charged, your purchase arrives when you are back online. Tap Restore purchases to check.": "Sem conexão. Se você foi cobrado, sua compra chega quando você voltar a ficar online. Toque em “Restaurar compras” para conferir.",
+  "Something went wrong. If you were charged, your purchase arrives soon. Tap Restore purchases to check.": "Algo deu errado. Se você foi cobrado, sua compra chega em breve. Toque em “Restaurar compras” para conferir.",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text

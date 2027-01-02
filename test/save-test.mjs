@@ -1,7 +1,7 @@
 // Save integrity: crash windows between writes, damaged saves, odd values, migrations, a newer save in an older build, size.
 // Node only (a fake localStorage that can die or run out of room). Run: node test/save-test.mjs
 import assert from 'node:assert/strict';
-import { rng } from '../js/util.js?v=89';
+import { rng } from '../js/util.js?v=91';
 
 // ---- a localStorage that can "lose the process" after N writes, or run out of room ----
 const mem = new Map();
@@ -20,7 +20,7 @@ globalThis.localStorage = {
 const dieAt = (n) => { writes = 0; dieAfter = n; };
 const live = () => { dieAfter = Infinity; quota = Infinity; };
 
-const S = await import('../js/state.js?v=89');
+const S = await import('../js/state.js?v=91');
 const { G, newState, save, load, recalc, tick, autosaves, SAVE_KEY, IAP_KEY, exportCode, readCode, replaceSave, resetSave } = S;
 const AUTO = SAVE_KEY + '_auto', BAK = SAVE_KEY + '_bak', NEWER = SAVE_KEY + '_newer';
 const reset = () => { live(); mem.clear(); G.ready = false; G.restoredFrom = undefined; G.saveLost = undefined; G.newerSave = undefined; G.saveFails = 0; };
@@ -180,7 +180,27 @@ function richFarm(total = 5e6) {
   assert.ok(all < 5e6 * 0.1, `all copies use ${all} characters (under 10% of the room)`);
   console.log(`  farm 300 save: ${size} characters; with 3 autosaves and the damaged-save copy about ${all}`);
   // when storage is nearly full the main save fails to write but the old one stays readable
-  const before = mem.get(SAVE_KEY); quota = used() - 50; G.s.total += 1; save(); live();
+  // (the autosave copies and the backup give way first, so "nearly full" means: not even the save alone fits next to the other keys)
+  const before = mem.get(SAVE_KEY); mem.delete(AUTO); mem.delete(BAK); quota = used() - 50; G.s.total += 1; save(); live();
   assert.equal(mem.get(SAVE_KEY), before); boot();
+}
+
+// ---- 8. storage full of autosave copies and the backup: the copies give way, the main save is written (PL-SPUD-009b, from Eggstillion F6) ----
+{
+  const s = richFarm(); G.ready = true; live(); mem.clear();
+  save(); const json = JSON.stringify(G.s);
+  mem.set(AUTO, JSON.stringify([1, 2, 3].map((t) => ({ t, s: json })))); mem.set(BAK, json);
+  assert.ok(mem.has(AUTO) && mem.has(BAK), 'the copies exist');
+  // room for the main save alone, not for the save plus its copies: a growing farm no longer fits next to them
+  G.s.total += 5; G.s.coins = 99999;
+  const need = JSON.stringify(G.s).length + SAVE_KEY.length;
+  const others = () => { let n = 0; for (const [k, v] of mem) if (k !== SAVE_KEY) n += k.length + v.length; return n; };
+  quota = others() + need - 5000;   // the main save only fits if the copies give way
+  assert.equal(save(), true, 'the main save is written after the copies are dropped');
+  assert.equal(stored().coins, 99999, 'the new save is what is stored');
+  assert.equal(G.saveFails, 0, 'no failure is counted');
+  assert.equal(mem.has(BAK), false, 'the backup gave way');
+  // with no room even then, the old save stays and the failure is reported
+  quota = 100; G.s.total += 1; assert.equal(save(), false); assert.equal(stored().coins, 99999); live();
 }
 console.log('save OK');

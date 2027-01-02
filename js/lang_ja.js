@@ -400,7 +400,6 @@ export const LANG_JA = {
   "Nice!": "いいね!",
   "No ad is ready yet. Try again in a moment.": "広告の準備がまだです。少ししてからもう一度ためしてね。",
   "No ad privacy choices are needed where you are.": "お住まいの地域では、広告のプライバシー設定は必要ありません。",
-  "No connection. Check your internet and try again. If you were charged, your purchase arrives once you are back online.": "つながりません。インターネットを確認してもう一度ためしてね。 料金がかかっていた場合は、オンラインに戻ると購入分が届くよ。",
   "Not enough Skill Coins. Find hidden Skill Coins while digging by hand.": "スキルコインがたりません。手で掘って隠しスキルコインを探そう。",
   "Not enough cash yet": "まだ現金がたりません",
   "Not hired": "未やとい",
@@ -595,7 +594,6 @@ export const LANG_JA = {
   "Snorkel mask": "シュノーケルマスク",
   "Snow, candles and northern lights, with reindeer and penguins.": "雪、ろうそく、オーロラ。トナカイとペンギンもいます。",
   "Snowy {0} farm": "雪の{0}農場",
-  "Something went wrong. If you were charged, your purchase arrives once the store confirms it.": "問題が起きました。料金がかかっていた場合は、ストアが確認しだい購入分が届きます。",
   "Space Farm": "宇宙農場",
   "Space suit and bubble helmet.": "宇宙服とまるいヘルメット。",
   "Sparkle Trail": "キラキラ",
@@ -1815,6 +1813,8 @@ export const LANG_JA = {
   "You're a proper farmer now, mate! Keep upgrading, and hire the {0} to do the hauling for you.": "もう立派な農夫だね! アップグレードを続けて、{0}をやとって運んでもらおう。",
   "Map fully harvested. Beauty! It regrows with {0} cash per potato.": "マップを収穫しきりました。やったね! じゃがいも1個 {0} の現金でまた育ちます。",
   "Map fully harvested. Beauty! It regrows.": "マップを収穫しきりました。やったね! またすぐ育ちます。",
+  "No connection. If you were charged, your purchase arrives when you are back online. Tap Restore purchases to check.": "つながりません。料金がかかっていた場合は、オンラインにもどると購入が届きます。「購入を復元」をタップして確かめてね。",
+  "Something went wrong. If you were charged, your purchase arrives soon. Tap Restore purchases to check.": "問題が起きました。料金がかかっていた場合は、まもなく購入が届きます。「購入を復元」をタップして確かめてね。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",
