@@ -1,6 +1,6 @@
 // The name filter (js/namecheck.js): friendly names pass, unkind ones in any of the ten languages don't.
 import assert from 'node:assert/strict';
-import { checkName, hasBadWord } from '../js/namecheck.js?v=85';
+import { checkName, hasBadWord } from '../js/namecheck.js?v=86';
 const good = ['Rusty', 'Sir Spudsalot', 'Cassandra', 'Skillful Sam', 'Peacock', 'Scrap Heap', 'Grape', 'Therapist Tom', 'Sussex Spud', 'Analyn', 'Dickens',
   'Spud 2026', 'Fukuoka', 'Computadora', 'Команда', 'Хлеба', 'Рубля', 'Tater Tot', 'Pitchfork Pete', 'ジャガイモ', '감자왕', '土豆大王', 'आलू राजा', 'Bananalover',
   'Title', 'Cucumber', 'Shih Tzu', 'Torpedo', 'Raccoon', 'Ignazio', 'Heroine', 'Staffy', 'Method Man', 'Kitten Keeper', 'Spice', 'Japan', 'Randi', 'Mr. Whiskers',
