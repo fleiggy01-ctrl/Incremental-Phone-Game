@@ -322,6 +322,7 @@ h2, h3, #sheettitle, .branch, .big, .buy, .chip, .seg button, .subtabs button, #
 .note.event { background: #e8f4ff; color: #1f3f6a; padding: 6px 8px; clip-path: var(--notch); box-shadow: inset 0 0 0 2px #3a7ae0; }
 .note.event .px { width: 12px; height: 12px; vertical-align: -2px; }
 .row.jar .bar { margin: 4px 0 2px; }
+.row.savehaul .bar { height: 10px; margin: 5px 0 2px; }
 
 /* guided start */
 #tut { position: absolute; inset: 0; pointer-events: none; z-index: 30; }
@@ -560,6 +561,8 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
 #goalbar[hidden] { display: none; }
 #goalbar #goaltext { position: relative; z-index: 1; display: flex; gap: 4px; min-width: 0; }
 #goalbar #goaltext span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }   /* the goal text ellipsizes; the count stays visible */
+#goalbar #goalreward { position: relative; z-index: 1; display: block; color: var(--gold); overflow: hidden; text-overflow: ellipsis; }
+#goalbar #goalreward[hidden] { display: none; }
 #goalbar #goalfill { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--gold); }
 .row .btns { display: flex; gap: 6px; flex: none; }
 .row .btns .buy { min-width: 64px; }

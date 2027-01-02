@@ -1,38 +1,38 @@
 // Boot, game loop, canvas rendering and input.
-import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, petName } from './data.js?v=86';
+import { W, H, GRID, DOOR, HOME, TOOLS, GAME, GOLDEN, ADJ, NOUN, SHOP, basketBonus, farmLook, eventNow, WEATHER, WEATHER_TIMING, MERCHANT, mapDef, UNLOCKS, unlockName, WHATS_NEW, UPGRADES, TUNE_MAX, upgCost, toolCost, tuneCost, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, petName } from './data.js?v=87';
 import {
   G, on, load, save, tick, tap, startHaul, ensureDaily, applyOffline, isFull, unlockedCount, stopSaving, CLEAR_BONUS_MAX,
   startRush, rushLeft, rushMult, goldenUnlocked, goldenTiming, boostLeft, extendRush, marketLeft,
   keepPets, startWeather, weatherNow, merchantDeal, managerOn, managerBuy, patAnimal, petDig, calReady, today, onCoFarm, replantReady, seedsFor, replantMult, achState, pauseTimers, resumeTimers, awayCap,
-} from './state.js?v=86';
-import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } from './sprites.js?v=86';
-import { dayPhase, drawDayNight } from './daynight.js?v=86';
-import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=86';
-import { startTitle, stopTitle } from './title.js?v=86';
-import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=86';
-import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=86';
-import { initAlerts } from './alerts.js?v=86';
-import { celebrate, countUp, setCoinLanding, trophy, soilPuff, stepDigFx, drawDigFx, shakeOffset } from './fx.js?v=86';
+} from './state.js?v=87';
+import { renderMapBg, renderSurround, drawPlayer, drawPlot, drawPotato, drawIcon, drawCoin, drawPet, drawTrail, HOUSE_STEPS, houseTier, houseFor, houseLights } from './sprites.js?v=87';
+import { dayPhase, drawDayNight } from './daynight.js?v=87';
+import { setupAnimals, updateAnimals, drawAnimals, updateBirds, drawBirds, setAnimalTheme, patAt } from './life.js?v=87';
+import { startTitle, stopTitle } from './title.js?v=87';
+import { logoCanvas, signCanvas, buttonCanvas, creditCanvas, drawPixelText } from './pixelfont.js?v=87';
+import { initTabs, updateHud, toast, modal, buildCreator, openSettings, toggleMute, updateMuteButton, updateMeIcon, releaseModals, backPressed, openShop, choice, updateAlerts, openTabName, openTab, applyTextSize } from './ui.js?v=87';
+import { initAlerts } from './alerts.js?v=87';
+import { celebrate, countUp, setCoinLanding, trophy, soilPuff, stepDigFx, drawDigFx, shakeOffset } from './fx.js?v=87';
 setCoinLanding(() => sfx.land());
-import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js?v=86';
-import { gameNames } from './names.js?v=86';
-import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=86';
-import { px, hydrateIcons } from './icons.js?v=86';
-import { sfx, unlockAudio, suspendAudio, resumeAudio, setMusicMood, ambient, setRain } from './audio.js?v=86';
-import { isNative, isIOS, initNative, buzz, askForReview } from './native.js?v=86';
-import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=86';
-import { initCloud, uploadNow } from './cloud.js?v=86';
-import { scheduleReminders, cancelReminders } from './notify.js?v=86';
-import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=86';
-import { submitScore } from './leaderboard.js?v=86';
-import { numberInWords, fmt, fmtTime, clamp, dayKey } from './util.js?v=86';
-import { initCommune, coTick, endVisit, coPanelOpen, toggle as toggleCo } from './coui.js?v=86';
-import { frenzyLeft, myName } from './commune.js?v=86';
-import { initFair, fairTick } from './fairui.js?v=86';
-import { initHeirlooms } from './heirui.js?v=86';
-import { guideTick } from './guide.js?v=86';
-import { ensureFair } from './fair.js?v=86';
-import { initPets, miniActive, backMini, stepMini, tapMini, moveMini, releaseMini, drawMini, petPanelOpen, togglePets } from './petui.js?v=86';
+import { t, pickLang, setNames, setMapWords, startTranslating, collectKeys, currentLang } from './i18n.js?v=87';
+import { gameNames } from './names.js?v=87';
+import { tickTutorial, onTutorialDone, tutorialActive } from './tutorial.js?v=87';
+import { px, hydrateIcons } from './icons.js?v=87';
+import { sfx, unlockAudio, suspendAudio, resumeAudio, setMusicMood, ambient, setRain } from './audio.js?v=87';
+import { isNative, isIOS, initNative, buzz, askForReview } from './native.js?v=87';
+import { initShop, initAds, setShopToast, adsAvailable, watchRushAd, watchOfflineAd } from './shop.js?v=87';
+import { initCloud, uploadNow } from './cloud.js?v=87';
+import { scheduleReminders, cancelReminders } from './notify.js?v=87';
+import { setupTheme, drawThemeBack, drawThemeFront, themeAnimals } from './themes.js?v=87';
+import { submitScore } from './leaderboard.js?v=87';
+import { numberInWords, fmt, fmtTime, clamp, dayKey } from './util.js?v=87';
+import { initCommune, coTick, endVisit, coPanelOpen, toggle as toggleCo } from './coui.js?v=87';
+import { frenzyLeft, myName } from './commune.js?v=87';
+import { initFair, fairTick } from './fairui.js?v=87';
+import { initHeirlooms } from './heirui.js?v=87';
+import { guideTick } from './guide.js?v=87';
+import { ensureFair } from './fair.js?v=87';
+import { initPets, miniActive, backMini, stepMini, tapMini, moveMini, releaseMini, drawMini, petPanelOpen, togglePets } from './petui.js?v=87';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -871,23 +871,38 @@ function remind() {
   scheduleReminders(list);
 }
 
+// The Welcome-back popup. It shows after any real absence (AWAY.welcomeSec), also when nothing was earned: then it says why and what to do next.
+// It is built when it opens, so a second return before that (the app and the page both wake up) adds to the same popup instead of making another.
+let wbPending = null;
 function welcomeBack(off) {
-  const html = `<h3>${px('house')} Welcome back!</h3><p class="wbhi">Your farm kept busy while you were away for <b>${fmtTime(off.elapsed)}</b>!</p>`
-    + `<div class="wb"><div class="pot">${px('potato')}<b>${fmt(Math.floor(off.amt))}</b><small>potatoes picked</small></div>`
-    + (off.hauled ? `<div class="cash">${px('cash')}<b>$${fmt(off.cash)}</b><small>earned</small></div>` : '') + '</div>'
-    + (off.hauled ? '' : '<p class="note">They are waiting in your basket. Hire the Hired Hauler to sell them while you are away.</p>');
-  // the two numbers count up once the popup is on screen
-  const animate = () => {
-    const pot = document.querySelector('#modalinner .wb .pot b'), cash = document.querySelector('#modalinner .wb .cash b');
-    if (!pot) { if (tries++ < 600) setTimeout(animate, 100); return; } // waits behind other popups for up to a minute
-    countUp(pot, Math.floor(off.amt), (v) => fmt(Math.floor(v)));
-    if (cash) countUp(cash, off.cash, (v) => fmt(v), '$');
+  if (wbPending) { const w = wbPending; w.elapsed += off.elapsed; w.amt += off.amt; w.cash += off.cash; w.none = w.none && off.none; w.half = w.half || off.half; w.hauled = off.hauled; return; }
+  const w = wbPending = { ...off };
+  let shown = null, tries = 0;
+  const html = () => {
+    const o = shown = wbPending || w; wbPending = null;
+    let body;
+    if (o.none) {
+      body = `<p class="wbhi">You were away for <b>${fmtTime(o.elapsed)}</b>.</p><p class="note">No tools were digging while you were away. Buy a Pitchfork in the Tools tab and it digs for you, even when the game is closed.</p>`;
+    } else {
+      body = `<p class="wbhi">Your farm kept busy while you were away for <b>${fmtTime(o.elapsed)}</b>!</p>`
+        + `<div class="wb"><div class="pot">${px('potato')}<b>${fmt(Math.floor(o.amt))}</b><small>potatoes picked</small></div>`
+        + `<div class="cash">${px('cash')}<b>$${fmt(o.cash)}</b><small>earned</small></div></div>`
+        + (o.half ? `<p class="note">Hire the Hired Hauler: time away then pays double, for up to ${Math.round(awayCap() / 3600)} hours.</p>` : '');
+    }
+    // the two numbers count up once the popup is on screen
+    const animate = () => {
+      const pot = document.querySelector('#modalinner .wb .pot b'), cash = document.querySelector('#modalinner .wb .cash b');
+      if (!pot) { if (!o.none && tries++ < 600) setTimeout(animate, 100); return; }
+      countUp(pot, Math.floor(o.amt), (v) => fmt(Math.floor(v)));
+      if (cash) countUp(cash, o.cash, (v) => fmt(v), '$');
+    };
+    setTimeout(animate, 50);
+    return `<h3>${px('house')} Welcome back!</h3>` + body;
   };
-  let tries = 0; setTimeout(animate, 50);
   if (!(off.cash > 0) || !adsAvailable()) { modal(html, 'Collect'); return; }
   choice(html, [
-    { text: `Watch an ad: collect x2 ($${fmt(off.cash * 2)})`, onClick: async () => {
-      const r = await watchOfflineAd(off);
+    { text: () => `Watch an ad: collect x2 ($${fmt(shown.cash * 2)})`, onClick: async () => {
+      const r = await watchOfflineAd(shown);
       if (r.ok && r.cash) { toast(`+$${fmt(r.cash)} for watching. Thanks!`, 'cash'); sfx.coin(); }
       else if (r.message) toast(r.message, 'close');
     } },
@@ -936,7 +951,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '86';
+const BUILD = '87';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

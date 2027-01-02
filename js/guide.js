@@ -3,12 +3,12 @@
 //   2. the Maps tab pulses, then the Replant button once Maps is open
 //   3. after the first Replant, a tip says what the Seed Potatoes do and where to see them
 // It shows once, can be skipped, and its popups wait like all the others (during mini games and while a popup is up).
-import { GUIDE } from './data.js?v=86';
-import { G, save, guideDue, seedsFor, replantMult, SEED_BONUS } from './state.js?v=86';
-import { choice, modal, toast, openTabName } from './ui.js?v=86';
-import { px } from './icons.js?v=86';
-import { fmt } from './util.js?v=86';
-import { tutorialActive } from './tutorial.js?v=86';
+import { GUIDE } from './data.js?v=87';
+import { G, save, guideDue, seedsFor, replantMult, SEED_BONUS } from './state.js?v=87';
+import { choice, modal, toast, openTabName } from './ui.js?v=87';
+import { px } from './icons.js?v=87';
+import { fmt } from './util.js?v=87';
+import { tutorialActive } from './tutorial.js?v=87';
 
 const $ = (id) => document.getElementById(id);
 const seedX = (n) => fmt(1 + n * SEED_BONUS);

@@ -2,9 +2,9 @@
 import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, EXTRA_PETS, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
-  seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily, FAIR, FAIR_PAID_COINS, FAIR_LOOK_BY_KEY, fairOpen,
-} from './data.js?v=86';
-import { fairInfo } from './fair.js?v=86';
+  seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily, FAIR, FAIR_PAID_COINS, FAIR_LOOK_BY_KEY, fairOpen, STORY,
+} from './data.js?v=87';
+import { fairInfo } from './fair.js?v=87';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
@@ -12,27 +12,27 @@ import {
   buyCoinBoost, useCoinBoost, canUseCoinBoost, marketLeft,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, nextGoal, claimAch, replantMult,
   calReady, calIndex, claimCal, incomePerSec, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
-} from './state.js?v=86';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=86';
-import { signCanvas } from './pixelfont.js?v=86';
-import { drawThemeSample } from './themes.js?v=86';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=86';
-import { LANGS, t, currentLang } from './i18n.js?v=86';
-import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=86';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=86';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=86';
-import { loadBoard } from './leaderboard.js?v=86';
-import { px, portraitURL } from './icons.js?v=86';
-import { isNative, isIOS, buzz, applySystemBars } from './native.js?v=86';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=86';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=86';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=86';
+} from './state.js?v=87';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=87';
+import { signCanvas } from './pixelfont.js?v=87';
+import { drawThemeSample } from './themes.js?v=87';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=87';
+import { LANGS, t, currentLang } from './i18n.js?v=87';
+import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=87';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=87';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=87';
+import { loadBoard } from './leaderboard.js?v=87';
+import { px, portraitURL } from './icons.js?v=87';
+import { isNative, isIOS, buzz, applySystemBars } from './native.js?v=87';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=87';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=87';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=87';
 
-import { deleteAccount, frenzyLeft } from './commune.js?v=86';
-import { onCoFarm } from './state.js?v=86';
-import { CO, CO_OUTFITS, treatsPerSeason } from './data.js?v=86';
-import { setName, legendEarned, petLevel } from './state.js?v=86';
-import { NAME_MAX, NAME_WHY, checkName } from './namecheck.js?v=86';
+import { deleteAccount, frenzyLeft } from './commune.js?v=87';
+import { onCoFarm } from './state.js?v=87';
+import { CO, CO_OUTFITS, treatsPerSeason } from './data.js?v=87';
+import { setName, legendEarned, petLevel } from './state.js?v=87';
+import { NAME_MAX, NAME_WHY, checkName } from './namecheck.js?v=87';
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -167,7 +167,7 @@ export function backPressed() {
 export function releaseModals() { modalsHeld = false; showNextModal(); }
 export function modal(html, buttonText = 'OK', onClose) {
   modalQueue.push((card, close) => {
-    card.innerHTML = html;
+    card.innerHTML = typeof html === 'function' ? html() : html;   // (a function is read when the popup opens)
     const b = el('button', 'big', buttonText);
     b.onclick = () => { close(); if (onClose) onClose(); };
     card.appendChild(b);
@@ -217,10 +217,10 @@ export function nameDialog({ title, value = '', note = '', save: onSave, extra =
 }
 export function choice(html, buttons, opts = {}) {
   modalQueue[opts.first ? 'unshift' : 'push']((card, close) => {
-    card.innerHTML = html;
+    card.innerHTML = typeof html === 'function' ? html() : html;   // (a function is read when the popup opens, and so can a button's text)
     if (opts.noX) $('modalx').hidden = true;
     for (const bt of buttons) {
-      const b = el('button', `big wide${bt.alt ? ' alt' : ''}${bt.danger ? ' danger' : ''}`, bt.text);
+      const b = el('button', `big wide${bt.alt ? ' alt' : ''}${bt.danger ? ' danger' : ''}`, typeof bt.text === 'function' ? bt.text() : bt.text);
       // bt.hold: keep waiting popups held while this answer starts a game or opens a panel (its handler releases them)
       b.onclick = () => { if (bt.hold) holdForMiniGame(true); close(); bt.onClick(); };
       card.appendChild(b);
@@ -265,6 +265,9 @@ export function updateHud() {
       const gt = $('goaltext'), k = `${g.a.id}|${Math.floor(g.v)}`;
       if (gt._k !== k) { gt._k = k; gt.innerHTML = `Next goal: <span>${g.a.desc}</span> (${fmt(Math.floor(g.v))}/${fmt(g.goal)})`; }
       $('goalfill').style.width = (g.f * 100).toFixed(1) + '%';
+      const gr = $('goalreward');   // a goal with a reward to preview (the first pet)
+      gr.hidden = !g.a.reward;
+      if (g.a.reward) setText(gr, g.a.reward);
     }
   }
   const h = $('haul'), carried = Math.floor(s.carried);
@@ -474,7 +477,7 @@ function badge(btn, on) {
   else if (!on && b) { b.remove(); btn.classList.remove('has-alert'); }
 }
 // Tab buttons outside the panels: Me, Daily and the shop's "+" on the Skill Coins counter.
-let sugTipped = null;
+let sugTipped = null, savingTold = false;
 export function updateAlerts() {
   badge(document.querySelector('#tabs [data-tab="me"]'), anyAlert('me:'));
   badge(document.querySelector('#tabs [data-tab="daily"]'), hasAlert('daily:today') || hasAlert('daily:ach') || hasAlert('daily:fair') || (calReady() && hasAlert('daily:gift')));
@@ -491,6 +494,11 @@ export function updateAlerts() {
   if (ready && sugTipped !== sug.id && G.ready && document.getElementById('title').classList.contains('hide')) {
     sugTipped = sug.id;
     toast(`Suggested upgrade: ${UPGRADES.find((u) => u.id === sug.id).name}. Open Upgrades to see why.`, 'upgrades', { tip: true });
+  }
+  // the Hired Hauler is the next thing to save up for: say so once each time the game opens (its progress is at the top of Upgrades)
+  if (sug && sug.id === 'hauler' && !ready && !savingTold && G.ready && G.s.tut >= 99 && document.getElementById('title').classList.contains('hide')) {
+    savingTold = true;
+    toast('Saving up for the Hired Hauler? Its progress is at the top of the Upgrades tab.', 'upgrades', { tip: true });
   }
   if (!sug) sugTipped = null;
   const coin = $('coins') && $('coins').closest('.stat');
@@ -589,6 +597,17 @@ function panelUpgrades() {
   root.appendChild(buyModeBar(() => update()));
   root.appendChild(managerSwitch());
   holdTip(root);
+  // Saving for the Hired Hauler: from the first tool until the cash is there (then its row says Suggested, and the Upgrades tab blinks)
+  const haulU = UPGRADES.find((u) => u.id === 'hauler'), sv = el('div', 'row savehaul', `<div class="ic">${px('cart', 'lg')}</div><div class="info"><b class="svt"></b><small>It hauls for you, even while you are away.</small><div class="bar"><i></i></div></div>`);
+  sv.hidden = true;
+  root.appendChild(sv);
+  rows.push(() => {
+    const cost = upgCost(haulU, 0), show = G.st.toolRate > 0 && !G.st.hauler && G.s.cash < cost;
+    sv.hidden = !show;
+    if (!show) return;
+    setText(sv.querySelector('.svt'), `Saving for the ${haulU.name}: $${fmt(Math.floor(G.s.cash))} / $${fmt(cost)}`);
+    sv.querySelector('i').style.width = `${Math.max(0, Math.min(100, (G.s.cash / cost) * 100)).toFixed(1)}%`;
+  });
   root.appendChild(el('div', 'branch', 'Hands'));
   UPGRADES.filter((u) => u.kind === 'hand').forEach((u) => root.appendChild(mk(u)));
   root.appendChild(el('div', 'branch', 'Hauling'));
@@ -1360,10 +1379,15 @@ function phoneModel() {
   const m = ua.match(/Android ([\d.]+);\s*([^;)]+)/);
   return m ? `Android ${m[1]}, ${m[2].replace(/ Build\/.*$/, '').trim()}` : ua.slice(0, 80);
 }
+// One compact line for the feedback email: the minutes of play at each first, returns and collected rewards. (Only sent if the player presses Send.)
+function storyLine() {
+  const st = G.s.story, min = (v) => (v === undefined ? '-' : v < 0 ? 'early' : Math.round(v / 6) / 10);
+  return `${t('Your farming story')} (min): ${STORY.map(([id, , code]) => `${code} ${min(st.t[id])}`).join(', ')}; returns ${st.returns}, collected ${st.claims}`;
+}
 function feedbackLink() {
   const a = el('a', 'chip feedback', `${px('hand')} Send feedback`);
   const refresh = () => {
-    const body = [t('Write your message here:'), '', '', '', '---', `${GAME.name} v${GAME.version} (build ${window.SPUD_BUILD || '?'})`, `${t('Phone')}: ${phoneModel()}`, `${t('Language')}: ${currentLang()}`].join('\n');
+    const body = [t('Write your message here:'), '', '', '', '---', `${GAME.name} v${GAME.version} (build ${window.SPUD_BUILD || '?'})`, `${t('Phone')}: ${phoneModel()}`, `${t('Language')}: ${currentLang()}`, storyLine()].join('\n');
     a.href = `mailto:${SUPPORT}?subject=${encodeURIComponent(`${GAME.name} feedback`)}&body=${encodeURIComponent(body)}`;
   };
   refresh();
@@ -1399,7 +1423,12 @@ function myStats() {
     ['star', 'Looks unlocked', `${unlockedCount()}/${UNLOCKS.length}`],
     ['cash', 'Cash per potato here', fmt(valuePerPotato())],
   ];
-  modal(`<h3>${px('chart')} My stats</h3><div class="statgrid">${rows.map(([ic, label, v]) => `<div class="statrow">${px(ic)}<span>${label}</span><b>${v}</b></div>`).join('')}</div>`, 'Close');
+  // Your farming story: when each first happened, in play time (only on this phone)
+  const icons = { tut: 'star', upg: 'chart', tool: 'hand', hauler: 'cart', pet: 'paw', farm2: 'maps', farm5: 'maps', replant: 'potato', mini: 'paw', season: 'ribbon' };
+  const story = STORY.map(([id, label]) => { const v = s.story.t[id]; return [icons[id], label, v === undefined ? 'Not yet' : v < 0 ? 'Earlier' : fmtTime(v)]; });
+  story.push(['daily', 'Returns after time away', fmt(s.story.returns)], ['cash', 'Time away rewards collected', fmt(s.story.claims)]);
+  const grid = (list) => `<div class="statgrid">${list.map(([ic, label, v]) => `<div class="statrow">${px(ic)}<span>${label}</span><b>${v}</b></div>`).join('')}</div>`;
+  modal(`<h3>${px('chart')} My stats</h3>${grid(rows)}<div class="branch">Your farming story</div>${grid(story)}`, 'Close');
 }
 
 // Settings > Save backup: a save code to copy somewhere safe, loading one, and the autosaves.

@@ -335,6 +335,7 @@ h2, h3, #sheettitle, .branch, .big, .buy, .chip, .seg button, .subtabs button, #
 .note.event { background: #e8f4ff; color: #1f3f6a; padding: 6px 8px; clip-path: var(--notch); box-shadow: inset 0 0 0 2px #3a7ae0; }
 .note.event .px { width: 12px; height: 12px; vertical-align: -2px; }
 .row.jar .bar { margin: 4px 0 2px; }
+.row.savehaul .bar { height: 10px; margin: 5px 0 2px; }
 
 /* guided start */
 #tut { position: absolute; inset: 0; pointer-events: none; z-index: 30; }
@@ -573,6 +574,8 @@ a.chip { color: var(--ink); text-decoration: none; box-sizing: border-box; }
 #goalbar[hidden] { display: none; }
 #goalbar #goaltext { position: relative; z-index: 1; display: flex; gap: 4px; min-width: 0; }
 #goalbar #goaltext span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }   /* the goal text ellipsizes; the count stays visible */
+#goalbar #goalreward { position: relative; z-index: 1; display: block; color: var(--gold); overflow: hidden; text-overflow: ellipsis; }
+#goalbar #goalreward[hidden] { display: none; }
 #goalbar #goalfill { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--gold); }
 .row .btns { display: flex; gap: 6px; flex: none; }
 .row .btns .buy { min-width: 64px; }
@@ -706,7 +709,7 @@ canvas.mythic { filter: drop-shadow(0 0 3px #c88aff) drop-shadow(0 0 1px #ffd84a
         <div class="bar"><i id="mapfill"></i><em id="mappct">0%</em></div>
         <button id="petbtn" type="button" aria-label="Pets" title="Pets"></button>
       </div>
-      <button id="goalbar" type="button" hidden><span id="goaltext"></span><i id="goalfill"></i></button>
+      <button id="goalbar" type="button" hidden><span id="goaltext"></span><span id="goalreward" hidden></span><i id="goalfill"></i></button>
       <div id="canvaswrap"><section id="copanel" aria-label="Commune" aria-hidden="true"></section><section id="petpanel" aria-label="Pets" aria-hidden="true"></section><canvas id="game" width="192" height="300" role="button" aria-label="Potato field. Tap to dig."></canvas><button id="rushad" type="button" hidden>Watch an ad: +60s Golden Rush</button><div id="minihud" hidden><span id="minitime"></span><span id="miniscore"></span><span class="lives"><span data-icon="potato"></span><span id="minilives"></span></span><button id="miniquit" type="button">Stop</button></div></div>
       <div id="visitbar" hidden></div>
       <button id="haul" type="button"><i id="haulfill"></i><span id="haulicon" data-icon="basket"></span><span id="haultext">Basket empty</span></button>
@@ -738,7 +741,7 @@ canvas.mythic { filter: drop-shadow(0 0 3px #c88aff) drop-shadow(0 0 1px #ffd84a
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '86';</script>
+  <script>window.SPUD_BUILD = '87';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -1504,7 +1507,6 @@ const LANG_ES = {
   "The Shop opens in the Android app. Everything here can only be bought there.": "La tienda se abre en la app de Android. Todo lo de aquí solo se puede comprar allí.",
   "Themes": "Temas",
   "These come to the Shop two weeks before their day: Lunar New Year, {0}, the Winter Solstice ({1} June), {2}, {3} (from {4} November) and {5}.": "Estos llegan a la tienda dos semanas antes de su día: Año Nuevo Lunar, {0}, el Solsticio de invierno ({1} de junio), {2}, {3} (desde el {4} de noviembre) y {5}.",
-  "They are waiting in your basket. Hire the {0} to sell them while you are away.": "Te esperan en la cesta. Contrata: {0} para venderlas mientras no estás.",
   "This browser has no fullscreen mode. On iPhone, use Share → Add to Home Screen for fullscreen play.": "Este navegador no tiene pantalla completa. En iPhone, usa Compartir → Añadir a pantalla de inicio para jugar a pantalla completa.",
   "This phone: {0} potatoes picked": "Este teléfono: {0} papas recogidas",
   "Thunder": "Trueno",
@@ -2468,7 +2470,6 @@ const LANG_ES = {
   "Tier {0} of {1}": "Nivel {0} de {1}",
   "{0} Ribbons. {1} Ribbons per tier.": "{0} cintas. {1} cintas por nivel.",
   "Claim all ({0})": "Reclamar todo ({0})",
-  "This season's looks from the {0}: two free, three with the {1}. Once earned, they are yours for good.": "Los looks de esta temporada de {0}: dos gratis y tres con el {1}. Una vez ganados, son tuyos para siempre.",
   "Free": "Gratis",
   "{0} pet XP": "{0} PE de mascota",
   "Golden Rush": "Fiebre dorada",
@@ -2503,7 +2504,6 @@ const LANG_ES = {
   "Claim {0} daily challenges": "Reclama {0} retos diarios",
   "Rare old varieties turn up while you dig. Collect them all for lasting bonuses.": "Mientras cavas aparecen variedades raras y antiguas. Reúnelas todas para bonificaciones permanentes.",
   "Collection": "Colección",
-  "Rare old varieties start turning up from farm {0}, or once you have Replanted.": "Las variedades raras y antiguas empiezan a aparecer desde la granja {0}, o cuando hayas replantado.",
   "Rare old varieties turn up while you dig, by hand and with tools. Each one adds {0} to the value of every potato, and a whole set adds a bonus of its own. They stay through Replant.": "Mientras cavas, a mano y con equipo, aparecen variedades raras y antiguas. Cada una suma {0} al valor de cada papa, y un set completo da su propia bonificación. Se conservan al replantar.",
   "<0>{0} of {1}</0> found · {2} of {3} sets complete": "<0>{0} de {1}</0> encontradas · {2} de {3} sets completos",
   "???": "???",
@@ -2693,6 +2693,32 @@ const LANG_ES = {
   "Max every skill first: {0} of {1} at level {2}.": "Primero sube cada habilidad al máximo: {0} de {1} en el nivel {2}.",
   "Every skill is maxed. This pet saves its {0} point for the new skills its next rarity brings.": "Todas las habilidades están al máximo. Esta mascota guarda su {0} punto para las habilidades nuevas de su próxima rareza.",
   "Every skill is maxed. This pet saves its {0} points for the new skills its next rarity brings.": "Todas las habilidades están al máximo. Esta mascota guarda sus {0} puntos para las habilidades nuevas de su próxima rareza.",
+  "You were away for <0>{0}</0>.": "Estuviste fuera <0>{0}</0>.",
+  "You were away for <0>{0} {1}</0>.": "Estuviste fuera <0>{0} {1}</0>.",
+  "No tools were digging while you were away. Buy a {0} in the Tools tab and it digs for you, even when the game is closed.": "Ninguna herramienta cavó mientras no estabas. Compra {0} en la pestaña Equipo y cavará por ti, incluso con el juego cerrado.",
+  "Hire the {0}: time away then pays double, for up to {1} hours.": "Contrata al {0}: el tiempo fuera pagará el doble, hasta {1} horas.",
+  "Saving for the {0}: {1} / {2}": "Ahorrando para el {0}: {1} / {2}",
+  "It hauls for you, even while you are away.": "Lleva la cesta por ti, incluso cuando no estás.",
+  "Saving up for the {0}? Its progress is at the top of the Upgrades tab.": "¿Ahorrando para el {0}? Su progreso está arriba en la pestaña Mejoras.",
+  "Reward: your first pet!": "Premio: ¡tu primera mascota!",
+  "Pick {0} potatoes in total (so far: {1})": "Recoge {0} papas en total (hasta ahora: {1})",
+  "Your farming story": "Tu historia en la granja",
+  "Tutorial done": "Tutorial terminado",
+  "First upgrade": "Primera mejora",
+  "First tool": "Primera herramienta",
+  "First pet": "Primera mascota",
+  "First Replant": "Primer replantado",
+  "First pet game": "Primer juego de mascotas",
+  "First Fair reward": "Primer premio de la Feria",
+  "Earlier": "Antes",
+  "Returns after time away": "Regresos tras estar fuera",
+  "Time away rewards collected": "Premios cobrados por el tiempo fuera",
+  "{0} pennant": "Banderín {0}",
+  "This season's looks from the {0}: three free, three with the {1}. Once earned, they are yours for good.": "Los looks de esta temporada de {0}: tres gratis y tres con el {1}. Una vez ganados, son tuyos para siempre.",
+  "Starter set: found from farm {0}": "Set inicial: aparece desde la granja {0}",
+  "A starter set of old varieties turns up from farm {0}. The rest start from farm {1}, or once you have Replanted.": "Un set inicial de variedades antiguas aparece desde la granja {0}. Las demás empiezan en la granja {1} o tras replantar.",
+  "Your starter set of old varieties is turning up while you dig. The rest start from farm {0}, or once you have Replanted.": "Tu set inicial de variedades antiguas aparece mientras cavas. Las demás empiezan en la granja {0} o tras replantar.",
+  "You found the whole starter set! The rest of the old varieties start from farm {0}, or once you have Replanted.": "¡Encontraste todo el set inicial! Las demás variedades antiguas empiezan en la granja {0} o tras replantar.",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
@@ -3407,7 +3433,6 @@ const LANG_PT = {
   "The Shop opens in the Android app. Everything here can only be bought there.": "A loja abre no app para Android. Tudo aqui só pode ser comprado lá.",
   "Themes": "Temas",
   "These come to the Shop two weeks before their day: Lunar New Year, {0}, the Winter Solstice ({1} June), {2}, {3} (from {4} November) and {5}.": "Estes chegam à loja duas semanas antes do dia: Ano Novo Lunar, {0}, o Solstício de Inverno ({1} de junho), {2}, {3} (a partir de {4} de novembro) e {5}.",
-  "They are waiting in your basket. Hire the {0} to sell them while you are away.": "Elas estão esperando na sua cesta. Contrate {0} para vendê-las enquanto você estiver fora.",
   "This browser has no fullscreen mode. On iPhone, use Share → Add to Home Screen for fullscreen play.": "Este navegador não tem modo de tela cheia. No iPhone, use Compartilhar → Adicionar à Tela de Início para jogar em tela cheia.",
   "This phone: {0} potatoes picked": "Este celular: {0} batatas colhidas",
   "Thunder": "Trovão",
@@ -4264,7 +4289,6 @@ const LANG_PT = {
   "Tier {0} of {1}": "Nível {0} de {1}",
   "{0} Ribbons. {1} Ribbons per tier.": "{0} fitas. {1} fitas por nível.",
   "Claim all ({0})": "Resgatar tudo ({0})",
-  "This season's looks from the {0}: two free, three with the {1}. Once earned, they are yours for good.": "Os visuais desta temporada ({0}): dois grátis e três com o {1}. Depois de ganhos, são seus para sempre.",
   "Free": "Grátis",
   "{0} pet XP": "{0} XP do bichinho",
   "Golden Rush": "Corrida Dourada",
@@ -4299,7 +4323,6 @@ const LANG_PT = {
   "Claim {0} daily challenges": "Resgate {0} desafios diários",
   "Rare old varieties turn up while you dig. Collect them all for lasting bonuses.": "Variedades antigas e raras aparecem enquanto você cava. Junte todas para bônus permanentes.",
   "Collection": "Coleção",
-  "Rare old varieties start turning up from farm {0}, or once you have Replanted.": "Variedades antigas e raras começam a aparecer a partir da fazenda {0}, ou depois de você replantar.",
   "Rare old varieties turn up while you dig, by hand and with tools. Each one adds {0} to the value of every potato, and a whole set adds a bonus of its own. They stay through Replant.": "Variedades antigas e raras aparecem enquanto você cava, à mão e com ferramentas. Cada uma soma {0} ao valor de cada batata, e um conjunto completo dá um bônus próprio. Elas ficam depois de replantar.",
   "<0>{0} of {1}</0> found · {2} of {3} sets complete": "<0>{0} de {1}</0> encontradas · {2} de {3} conjuntos completos",
   "???": "???",
@@ -4489,6 +4512,32 @@ const LANG_PT = {
   "Max every skill first: {0} of {1} at level {2}.": "Primeiro leve cada habilidade ao máximo: {0} de {1} no nível {2}.",
   "Every skill is maxed. This pet saves its {0} point for the new skills its next rarity brings.": "Todas as habilidades estão no máximo. Este bichinho guarda seu {0} ponto para as novas habilidades da próxima raridade.",
   "Every skill is maxed. This pet saves its {0} points for the new skills its next rarity brings.": "Todas as habilidades estão no máximo. Este bichinho guarda seus {0} pontos para as novas habilidades da próxima raridade.",
+  "You were away for <0>{0}</0>.": "Você ficou fora por <0>{0}</0>.",
+  "You were away for <0>{0} {1}</0>.": "Você ficou fora por <0>{0} {1}</0>.",
+  "No tools were digging while you were away. Buy a {0} in the Tools tab and it digs for you, even when the game is closed.": "Nenhuma ferramenta cavou enquanto você estava fora. Compre {0} na aba Ferramentas e ela cava por você, mesmo com o jogo fechado.",
+  "Hire the {0}: time away then pays double, for up to {1} hours.": "Contrate o {0}: o tempo fora passa a render o dobro, por até {1} horas.",
+  "Saving for the {0}: {1} / {2}": "Juntando para o {0}: {1} / {2}",
+  "It hauls for you, even while you are away.": "Leva a cesta por você, até quando você está fora.",
+  "Saving up for the {0}? Its progress is at the top of the Upgrades tab.": "Juntando para o {0}? O progresso fica no topo da aba Upgrades.",
+  "Reward: your first pet!": "Prêmio: seu primeiro bichinho!",
+  "Pick {0} potatoes in total (so far: {1})": "Colha {0} batatas no total (até agora: {1})",
+  "Your farming story": "Sua história na fazenda",
+  "Tutorial done": "Tutorial concluído",
+  "First upgrade": "Primeiro upgrade",
+  "First tool": "Primeira ferramenta",
+  "First pet": "Primeiro bichinho",
+  "First Replant": "Primeiro replantio",
+  "First pet game": "Primeiro jogo de bichinho",
+  "First Fair reward": "Primeiro prêmio da Feira",
+  "Earlier": "Antes",
+  "Returns after time away": "Voltas após ficar fora",
+  "Time away rewards collected": "Prêmios recebidos pelo tempo fora",
+  "{0} pennant": "Flâmula {0}",
+  "This season's looks from the {0}: three free, three with the {1}. Once earned, they are yours for good.": "Os visuais desta temporada ({0}): três grátis e três com o {1}. Depois de ganhos, são seus para sempre.",
+  "Starter set: found from farm {0}": "Conjunto inicial: encontrado a partir da fazenda {0}",
+  "A starter set of old varieties turns up from farm {0}. The rest start from farm {1}, or once you have Replanted.": "Um conjunto inicial de variedades antigas aparece a partir da fazenda {0}. As outras começam na fazenda {1} ou depois de replantar.",
+  "Your starter set of old varieties is turning up while you dig. The rest start from farm {0}, or once you have Replanted.": "Seu conjunto inicial de variedades antigas está aparecendo enquanto você cava. As outras começam na fazenda {0} ou depois de replantar.",
+  "You found the whole starter set! The rest of the old varieties start from farm {0}, or once you have Replanted.": "Você achou o conjunto inicial inteiro! As outras variedades antigas começam na fazenda {0} ou depois de replantar.",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text
@@ -5204,7 +5253,6 @@ const LANG_DE = {
   "The Shop opens in the Android app. Everything here can only be bought there.": "Der Shop öffnet sich in der Android-App. Alles hier gibt es nur dort.",
   "Themes": "Themen",
   "These come to the Shop two weeks before their day: Lunar New Year, {0}, the Winter Solstice ({1} June), {2}, {3} (from {4} November) and {5}.": "Diese kommen zwei Wochen vor ihrem Tag in den Shop: Mondneujahr, {0}, die Wintersonnenwende ({1}. Juni), {2}, {3} (ab {4}. November) und {5}.",
-  "They are waiting in your basket. Hire the {0} to sell them while you are away.": "Sie warten in deinem Korb. Heuere {0} an, um sie zu verkaufen, während du weg bist.",
   "This browser has no fullscreen mode. On iPhone, use Share → Add to Home Screen for fullscreen play.": "Dieser Browser hat keinen Vollbildmodus. Auf dem iPhone nutzt du Teilen → Zum Home-Bildschirm für Vollbild.",
   "This phone: {0} potatoes picked": "Dieses Handy: {0} Kartoffeln geerntet",
   "Thunder": "Donner",
@@ -6064,7 +6112,6 @@ const LANG_DE = {
   "Tier {0} of {1}": "Stufe {0} von {1}",
   "{0} Ribbons. {1} Ribbons per tier.": "{0} Schleifen. {1} Schleifen pro Stufe.",
   "Claim all ({0})": "Alle holen ({0})",
-  "This season's looks from the {0}: two free, three with the {1}. Once earned, they are yours for good.": "Die Looks dieser Saison aus dem {0}: zwei gratis, drei mit dem {1}. Was du verdient hast, gehört dir für immer.",
   "Free": "Gratis",
   "{0} pet XP": "{0} EP fürs Haustier",
   "Golden Rush": "Goldrausch",
@@ -6099,7 +6146,6 @@ const LANG_DE = {
   "Claim {0} daily challenges": "Hol {0} Tagesaufgaben",
   "Rare old varieties turn up while you dig. Collect them all for lasting bonuses.": "Beim Graben tauchen seltene alte Sorten auf. Sammle sie alle für dauerhafte Boni.",
   "Collection": "Sammlung",
-  "Rare old varieties start turning up from farm {0}, or once you have Replanted.": "Seltene alte Sorten tauchen ab Hof {0} auf, oder sobald du neu gepflanzt hast.",
   "Rare old varieties turn up while you dig, by hand and with tools. Each one adds {0} to the value of every potato, and a whole set adds a bonus of its own. They stay through Replant.": "Beim Graben, von Hand und mit Geräten, tauchen seltene alte Sorten auf. Jede erhöht den Wert jeder Kartoffel um {0}, und ein ganzes Set bringt einen eigenen Bonus. Sie bleiben beim Neupflanzen erhalten.",
   "<0>{0} of {1}</0> found · {2} of {3} sets complete": "<0>{0} von {1}</0> gefunden · {2} von {3} Sets komplett",
   "???": "???",
@@ -6289,6 +6335,32 @@ const LANG_DE = {
   "Max every skill first: {0} of {1} at level {2}.": "Bring erst jede Fähigkeit auf das Maximum: {0} von {1} auf Stufe {2}.",
   "Every skill is maxed. This pet saves its {0} point for the new skills its next rarity brings.": "Jede Fähigkeit ist auf dem Maximum. Dieses Haustier spart seinen {0} Punkt für die neuen Fähigkeiten seiner nächsten Seltenheit.",
   "Every skill is maxed. This pet saves its {0} points for the new skills its next rarity brings.": "Jede Fähigkeit ist auf dem Maximum. Dieses Haustier spart seine {0} Punkte für die neuen Fähigkeiten seiner nächsten Seltenheit.",
+  "You were away for <0>{0}</0>.": "Du warst <0>{0}</0> weg.",
+  "You were away for <0>{0} {1}</0>.": "Du warst <0>{0} {1}</0> weg.",
+  "No tools were digging while you were away. Buy a {0} in the Tools tab and it digs for you, even when the game is closed.": "Während du weg warst, hat kein Gerät gegraben. Kaufe im Tab Geräte: {0}. Es gräbt für dich, auch wenn das Spiel geschlossen ist.",
+  "Hire the {0}: time away then pays double, for up to {1} hours.": "Heuere {0} an: Dann zahlt die Zeit ohne dich das Doppelte, bis zu {1} Stunden lang.",
+  "Saving for the {0}: {1} / {2}": "Sparen für {0}: {1} / {2}",
+  "It hauls for you, even while you are away.": "Liefert für dich, auch wenn du weg bist.",
+  "Saving up for the {0}? Its progress is at the top of the Upgrades tab.": "Sparst du auf {0}? Den Fortschritt siehst du oben im Tab Upgrades.",
+  "Reward: your first pet!": "Belohnung: dein erstes Haustier!",
+  "Pick {0} potatoes in total (so far: {1})": "Ernte insgesamt {0} Kartoffeln (bisher: {1})",
+  "Your farming story": "Deine Farmgeschichte",
+  "Tutorial done": "Tutorial geschafft",
+  "First upgrade": "Erstes Upgrade",
+  "First tool": "Erstes Gerät",
+  "First pet": "Erstes Haustier",
+  "First Replant": "Erstes Neupflanzen",
+  "First pet game": "Erstes Haustierspiel",
+  "First Fair reward": "Erste Festbelohnung",
+  "Earlier": "Früher",
+  "Returns after time away": "Rückkehr nach Abwesenheit",
+  "Time away rewards collected": "Abholte Belohnungen fürs Wegsein",
+  "{0} pennant": "{0}-Wimpel",
+  "This season's looks from the {0}: three free, three with the {1}. Once earned, they are yours for good.": "Die Looks dieser Saison aus dem {0}: drei gratis, drei mit dem {1}. Was du verdient hast, gehört dir für immer.",
+  "Starter set: found from farm {0}": "Startset: ab Hof {0} zu finden",
+  "A starter set of old varieties turns up from farm {0}. The rest start from farm {1}, or once you have Replanted.": "Ein Startset alter Sorten taucht ab Hof {0} auf. Die übrigen beginnen ab Hof {1} oder nach dem ersten Neupflanzen.",
+  "Your starter set of old varieties is turning up while you dig. The rest start from farm {0}, or once you have Replanted.": "Dein Startset alter Sorten taucht beim Graben auf. Die übrigen beginnen ab Hof {0} oder nach dem ersten Neupflanzen.",
+  "You found the whole starter set! The rest of the old varieties start from farm {0}, or once you have Replanted.": "Du hast das ganze Startset gefunden! Die übrigen alten Sorten beginnen ab Hof {0} oder nach dem ersten Neupflanzen.",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },
@@ -6986,7 +7058,6 @@ const LANG_ID = {
   "The Shop opens in the Android app. Everything here can only be bought there.": "Toko dibuka di aplikasi Android. Semua di sini hanya bisa dibeli di sana.",
   "Themes": "Tema",
   "These come to the Shop two weeks before their day: Lunar New Year, {0}, the Winter Solstice ({1} June), {2}, {3} (from {4} November) and {5}.": "Ini hadir di toko dua minggu sebelum harinya: Tahun Baru Imlek, {0}, Titik Balik Matahari Musim Dingin ({1} Juni), {2}, {3} (mulai {4} November), dan {5}.",
-  "They are waiting in your basket. Hire the {0} to sell them while you are away.": "Mereka menunggu di keranjangmu. Sewa {0} untuk menjualnya saat kamu pergi.",
   "This browser has no fullscreen mode. On iPhone, use Share → Add to Home Screen for fullscreen play.": "Browser ini tidak punya mode layar penuh. Di iPhone, gunakan Bagikan → Tambah ke Layar Utama untuk bermain layar penuh.",
   "This phone: {0} potatoes picked": "Ponsel ini: {0} kentang dipanen",
   "Thunder": "Petir",
@@ -7842,7 +7913,6 @@ const LANG_ID = {
   "Tier {0} of {1}": "Tingkat {0} dari {1}",
   "{0} Ribbons. {1} Ribbons per tier.": "{0} pita. {1} pita per tingkat.",
   "Claim all ({0})": "Ambil semua ({0})",
-  "This season's looks from the {0}: two free, three with the {1}. Once earned, they are yours for good.": "Penampilan musim ini dari {0}: dua gratis, tiga dengan {1}. Setelah didapat, jadi milikmu selamanya.",
   "Free": "Gratis",
   "{0} pet XP": "{0} XP peliharaan",
   "Golden Rush": "Ledakan Emas",
@@ -7877,7 +7947,6 @@ const LANG_ID = {
   "Claim {0} daily challenges": "Ambil {0} tantangan harian",
   "Rare old varieties turn up while you dig. Collect them all for lasting bonuses.": "Varietas langka kuno muncul saat kamu menggali. Kumpulkan semuanya untuk bonus permanen.",
   "Collection": "Koleksi",
-  "Rare old varieties start turning up from farm {0}, or once you have Replanted.": "Varietas langka kuno mulai muncul dari ladang {0}, atau setelah kamu Tanam Ulang.",
   "Rare old varieties turn up while you dig, by hand and with tools. Each one adds {0} to the value of every potato, and a whole set adds a bonus of its own. They stay through Replant.": "Varietas langka kuno muncul saat kamu menggali, dengan tangan maupun alat. Tiap satu menambah {0} pada nilai setiap kentang, dan satu set lengkap memberi bonus sendiri. Semuanya tetap ada setelah Tanam Ulang.",
   "<0>{0} of {1}</0> found · {2} of {3} sets complete": "<0>{0} dari {1}</0> ditemukan · {2} dari {3} set lengkap",
   "???": "???",
@@ -8067,6 +8136,32 @@ const LANG_ID = {
   "Max every skill first: {0} of {1} at level {2}.": "Maksimalkan setiap keahlian dulu: {0} dari {1} di level {2}.",
   "Every skill is maxed. This pet saves its {0} point for the new skills its next rarity brings.": "Semua keahlian sudah maksimal. Hewan ini menyimpan {0} poinnya untuk keahlian baru di kelangkaan berikutnya.",
   "Every skill is maxed. This pet saves its {0} points for the new skills its next rarity brings.": "Semua keahlian sudah maksimal. Hewan ini menyimpan {0} poinnya untuk keahlian baru di kelangkaan berikutnya.",
+  "You were away for <0>{0}</0>.": "Kamu pergi selama <0>{0}</0>.",
+  "You were away for <0>{0} {1}</0>.": "Kamu pergi selama <0>{0} {1}</0>.",
+  "No tools were digging while you were away. Buy a {0} in the Tools tab and it digs for you, even when the game is closed.": "Tidak ada alat yang menggali saat kamu pergi. Beli {0} di tab Alat, dan alat itu menggali untukmu, bahkan saat game ditutup.",
+  "Hire the {0}: time away then pays double, for up to {1} hours.": "Sewa {0}: waktu saat kamu pergi jadi dua kali lipat, hingga {1} jam.",
+  "Saving for the {0}: {1} / {2}": "Menabung untuk {0}: {1} / {2}",
+  "It hauls for you, even while you are away.": "Mengangkut untukmu, bahkan saat kamu pergi.",
+  "Saving up for the {0}? Its progress is at the top of the Upgrades tab.": "Menabung untuk {0}? Kemajuannya ada di bagian atas tab Upgrade.",
+  "Reward: your first pet!": "Hadiah: hewan peliharaan pertamamu!",
+  "Pick {0} potatoes in total (so far: {1})": "Panen total {0} kentang (sejauh ini: {1})",
+  "Your farming story": "Kisah bertanimu",
+  "Tutorial done": "Tutorial selesai",
+  "First upgrade": "Upgrade pertama",
+  "First tool": "Alat pertama",
+  "First pet": "Hewan peliharaan pertama",
+  "First Replant": "Tanam Ulang pertama",
+  "First pet game": "Game hewan pertama",
+  "First Fair reward": "Hadiah Festival pertama",
+  "Earlier": "Sebelumnya",
+  "Returns after time away": "Kembali setelah pergi",
+  "Time away rewards collected": "Hadiah waktu pergi yang diambil",
+  "{0} pennant": "Panji {0}",
+  "This season's looks from the {0}: three free, three with the {1}. Once earned, they are yours for good.": "Penampilan musim ini dari {0}: tiga gratis, tiga dengan {1}. Setelah didapat, jadi milikmu selamanya.",
+  "Starter set: found from farm {0}": "Set pemula: ditemukan mulai ladang {0}",
+  "A starter set of old varieties turns up from farm {0}. The rest start from farm {1}, or once you have Replanted.": "Satu set pemula varietas kuno muncul mulai ladang {0}. Sisanya mulai dari ladang {1} atau setelah Tanam Ulang.",
+  "Your starter set of old varieties is turning up while you dig. The rest start from farm {0}, or once you have Replanted.": "Set pemula varietas kunomu sedang muncul saat kamu menggali. Sisanya mulai dari ladang {0} atau setelah Tanam Ulang.",
+  "You found the whole starter set! The rest of the old varieties start from farm {0}, or once you have Replanted.": "Kamu menemukan seluruh set pemula! Sisa varietas kuno mulai dari ladang {0} atau setelah Tanam Ulang.",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} jam", m: "{0} mnt", s: "{0} dtk", d: "{0} hr" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
@@ -8772,7 +8867,6 @@ const LANG_RU = {
 "The Shop opens in the Android app. Everything here can only be bought there.": "Магазин работает в приложении для Android. Всё это можно купить только там.",
 "Themes": "Темы",
 "These come to the Shop two weeks before their day: Lunar New Year, {0}, the Winter Solstice ({1} June), {2}, {3} (from {4} November) and {5}.": "Они появляются в магазине за две недели до праздника: Лунный Новый год, {0}, Зимнее солнцестояние ({1} июня), {2}, {3} (с {4} ноября) и {5}.",
-"They are waiting in your basket. Hire the {0} to sell them while you are away.": "Они ждут в корзине. Найми: {0}, чтобы продавать их, пока тебя нет.",
 "This browser has no fullscreen mode. On iPhone, use Share → Add to Home Screen for fullscreen play.": "В этом браузере нет полного экрана. На iPhone выбери Поделиться → На экран «Домой», чтобы играть на весь экран.",
 "This phone: {0} potatoes picked": "Этот телефон: выкопано {0}",
 "Thunder": "Громовой",
@@ -9629,7 +9723,6 @@ const LANG_RU = {
   "Tier {0} of {1}": "Ступень {0} из {1}",
   "{0} Ribbons. {1} Ribbons per tier.": "Лент: {0}. На ступень нужно {1}.",
   "Claim all ({0})": "Забрать всё ({0})",
-  "This season's looks from the {0}: two free, three with the {1}. Once earned, they are yours for good.": "Наряды этого сезона ({0}): два бесплатных, три с {1}. Раз получив, они твои навсегда.",
   "Free": "Бесплатно",
   "{0} pet XP": "{0} ОП питомцу",
   "Golden Rush": "Золотой бум",
@@ -9665,7 +9758,6 @@ const LANG_RU = {
   "Claim {0} daily challenges": "Забери {0} заданий дня",
   "Rare old varieties turn up while you dig. Collect them all for lasting bonuses.": "Пока копаешь, попадаются редкие старинные сорта. Собери все ради постоянных бонусов.",
   "Collection": "Коллекция",
-  "Rare old varieties start turning up from farm {0}, or once you have Replanted.": "Редкие старинные сорта начнут попадаться с фермы {0} или после первой пересадки.",
   "Rare old varieties turn up while you dig, by hand and with tools. Each one adds {0} to the value of every potato, and a whole set adds a bonus of its own. They stay through Replant.": "Редкие старинные сорта попадаются при копке, вручную и орудиями. Каждый добавляет {0} к цене каждой картошки, а целый набор даёт свой бонус. При пересадке они остаются.",
   "<0>{0} of {1}</0> found · {2} of {3} sets complete": "Найдено <0>{0} из {1}</0> · полных наборов: {2} из {3}",
   "???": "???",
@@ -9855,6 +9947,32 @@ const LANG_RU = {
   "Max every skill first: {0} of {1} at level {2}.": "Сначала прокачай каждый навык до максимума: {0} из {1} на уровне {2}.",
   "Every skill is maxed. This pet saves its {0} point for the new skills its next rarity brings.": "Все навыки на максимуме. Питомец копит {0} очко для новых навыков следующей редкости.",
   "Every skill is maxed. This pet saves its {0} points for the new skills its next rarity brings.": "Все навыки на максимуме. Питомец копит очки ({0}) для новых навыков следующей редкости.",
+  "You were away for <0>{0}</0>.": "Тебя не было <0>{0}</0>.",
+  "You were away for <0>{0} {1}</0>.": "Тебя не было <0>{0} {1}</0>.",
+  "No tools were digging while you were away. Buy a {0} in the Tools tab and it digs for you, even when the game is closed.": "Пока тебя не было, ни одно орудие не копало. Купи в разделе «Орудия»: {0}, и оно будет копать за тебя, даже когда игра закрыта.",
+  "Hire the {0}: time away then pays double, for up to {1} hours.": "Найми: {0}. Тогда время вдали принесёт вдвое больше, до {1} ч.",
+  "Saving for the {0}: {1} / {2}": "Копим на «{0}»: {1} / {2}",
+  "It hauls for you, even while you are away.": "Возит за тебя, даже когда тебя нет.",
+  "Saving up for the {0}? Its progress is at the top of the Upgrades tab.": "Копишь на «{0}»? Его прогресс вверху вкладки «Прокачка».",
+  "Reward: your first pet!": "Награда: твой первый питомец!",
+  "Pick {0} potatoes in total (so far: {1})": "Накопай всего картошки: {0} (пока: {1})",
+  "Your farming story": "История твоей фермы",
+  "Tutorial done": "Обучение пройдено",
+  "First upgrade": "Первая прокачка",
+  "First tool": "Первое орудие",
+  "First pet": "Первый питомец",
+  "First Replant": "Первая пересадка",
+  "First pet game": "Первая игра с питомцем",
+  "First Fair reward": "Первая награда ярмарки",
+  "Earlier": "Раньше",
+  "Returns after time away": "Возвраты после отсутствия",
+  "Time away rewards collected": "Получено наград за время вдали",
+  "{0} pennant": "Вымпел: {0}",
+  "This season's looks from the {0}: three free, three with the {1}. Once earned, they are yours for good.": "Наряды этого сезона ({0}): три бесплатных, три с {1}. Раз получив, они твои навсегда.",
+  "Starter set: found from farm {0}": "Стартовый набор: с фермы {0}",
+  "A starter set of old varieties turns up from farm {0}. The rest start from farm {1}, or once you have Replanted.": "Стартовый набор старинных сортов попадается с фермы {0}. Остальные появятся с фермы {1} или после первой пересадки.",
+  "Your starter set of old varieties is turning up while you dig. The rest start from farm {0}, or once you have Replanted.": "Твой стартовый набор старинных сортов попадается, пока ты копаешь. Остальные появятся с фермы {0} или после первой пересадки.",
+  "You found the whole starter set! The rest of the old varieties start from farm {0}, or once you have Replanted.": "Ты нашёл весь стартовый набор! Остальные старинные сорта появятся с фермы {0} или после первой пересадки.",
   _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {
@@ -10578,7 +10696,6 @@ const LANG_HI = {
   "The Shop opens in the Android app. Everything here can only be bought there.": "दुकान Android ऐप में खुलती है। यहाँ की सारी चीज़ें सिर्फ़ वहीं ख़रीदी जा सकती हैं।",
   "Themes": "थीम",
   "These come to the Shop two weeks before their day: Lunar New Year, {0}, the Winter Solstice ({1} June), {2}, {3} (from {4} November) and {5}.": "ये अपने दिन से दो हफ़्ते पहले दुकान में आते हैं: चंद्र नव वर्ष, {0}, शीत अयनांत ({1} जून), {2}, {3} ({4} नवंबर से) और {5}।",
-  "They are waiting in your basket. Hire the {0} to sell them while you are away.": "वे आपकी टोकरी में इंतज़ार कर रहे हैं। आपके दूर रहने पर उन्हें बेचने के लिए {0} को काम पर रखें।",
   "This browser has no fullscreen mode. On iPhone, use Share → Add to Home Screen for fullscreen play.": "इस ब्राउज़र में फ़ुलस्क्रीन मोड नहीं है। iPhone पर फ़ुलस्क्रीन खेलने के लिए Share → Add to Home Screen इस्तेमाल करें।",
   "This phone: {0} potatoes picked": "यह फ़ोन: {0} आलू चुने",
   "Thunder": "गरजता",
@@ -11434,7 +11551,6 @@ const LANG_HI = {
   "Tier {0} of {1}": "स्तर {0} / {1}",
   "{0} Ribbons. {1} Ribbons per tier.": "{0} रिबन। हर स्तर के लिए {1} रिबन।",
   "Claim all ({0})": "सब पाएँ ({0})",
-  "This season's looks from the {0}: two free, three with the {1}. Once earned, they are yours for good.": "इस सीज़न के {0} के लुक: दो मुफ़्त, तीन {1} के साथ। एक बार मिल जाएँ तो हमेशा आपके।",
   "Free": "मुफ़्त",
   "{0} pet XP": "पालतू को {0} XP",
   "Golden Rush": "सुनहरी दौड़",
@@ -11469,7 +11585,6 @@ const LANG_HI = {
   "Claim {0} daily challenges": "{0} रोज़ की चुनौतियाँ पूरी करके लें",
   "Rare old varieties turn up while you dig. Collect them all for lasting bonuses.": "खुदाई करते हुए पुरानी दुर्लभ किस्में मिलती हैं। स्थायी बोनस के लिए सब इकट्ठा करें।",
   "Collection": "संग्रह",
-  "Rare old varieties start turning up from farm {0}, or once you have Replanted.": "दुर्लभ पुरानी किस्में फ़ार्म {0} से, या रीप्लांट करने के बाद मिलने लगती हैं।",
   "Rare old varieties turn up while you dig, by hand and with tools. Each one adds {0} to the value of every potato, and a whole set adds a bonus of its own. They stay through Replant.": "खुदाई के दौरान, हाथ से और औज़ारों से, दुर्लभ पुरानी किस्में मिलती हैं। हर एक हर आलू की कीमत में {0} जोड़ती है, और पूरा सेट अपना बोनस देता है। ये रीप्लांट के बाद भी रहती हैं।",
   "<0>{0} of {1}</0> found · {2} of {3} sets complete": "<0>{1} में से {0}</0> मिले · {3} में से {2} सेट पूरे",
   "???": "???",
@@ -11659,6 +11774,32 @@ const LANG_HI = {
   "Max every skill first: {0} of {1} at level {2}.": "पहले हर कौशल को अधिकतम करें: {1} में से {0} स्तर {2} पर।",
   "Every skill is maxed. This pet saves its {0} point for the new skills its next rarity brings.": "हर कौशल अधिकतम है। यह पालतू अपना {0} अंक अगली दुर्लभता के नए कौशलों के लिए बचाकर रखता है।",
   "Every skill is maxed. This pet saves its {0} points for the new skills its next rarity brings.": "हर कौशल अधिकतम है। यह पालतू अपने {0} अंक अगली दुर्लभता के नए कौशलों के लिए बचाकर रखता है।",
+  "You were away for <0>{0}</0>.": "आप <0>{0}</0> दूर रहे।",
+  "You were away for <0>{0} {1}</0>.": "आप <0>{0} {1}</0> दूर रहे।",
+  "No tools were digging while you were away. Buy a {0} in the Tools tab and it digs for you, even when the game is closed.": "आपके दूर रहने पर कोई औज़ार खुदाई नहीं कर रहा था। औज़ार टैब में {0} खरीदें, वह गेम बंद होने पर भी आपके लिए खुदाई करेगा।",
+  "Hire the {0}: time away then pays double, for up to {1} hours.": "{0} को रखें: तब दूर रहने का समय दोगुना कमाई देगा, {1} घंटे तक।",
+  "Saving for the {0}: {1} / {2}": "{0} के लिए बचत: {1} / {2}",
+  "It hauls for you, even while you are away.": "आपके दूर रहने पर भी आपके लिए ढोता है।",
+  "Saving up for the {0}? Its progress is at the top of the Upgrades tab.": "{0} के लिए बचत कर रहे हैं? इसकी प्रगति अपग्रेड टैब के ऊपर दिखती है।",
+  "Reward: your first pet!": "इनाम: आपका पहला पालतू!",
+  "Pick {0} potatoes in total (so far: {1})": "कुल {0} आलू चुनें (अब तक: {1})",
+  "Your farming story": "आपकी खेती की कहानी",
+  "Tutorial done": "ट्यूटोरियल पूरा",
+  "First upgrade": "पहला अपग्रेड",
+  "First tool": "पहला औज़ार",
+  "First pet": "पहला पालतू",
+  "First Replant": "पहला रीप्लांट",
+  "First pet game": "पहला पालतू गेम",
+  "First Fair reward": "पहला मेला इनाम",
+  "Earlier": "पहले",
+  "Returns after time away": "दूर रहने के बाद वापसी",
+  "Time away rewards collected": "दूर रहने के इनाम लिए",
+  "{0} pennant": "{0} झंडी",
+  "This season's looks from the {0}: three free, three with the {1}. Once earned, they are yours for good.": "इस सीज़न के {0} के लुक: तीन मुफ़्त, तीन {1} के साथ। एक बार मिल जाएँ तो हमेशा आपके।",
+  "Starter set: found from farm {0}": "शुरुआती सेट: फ़ार्म {0} से मिलता है",
+  "A starter set of old varieties turns up from farm {0}. The rest start from farm {1}, or once you have Replanted.": "पुरानी किस्मों का एक शुरुआती सेट फ़ार्म {0} से मिलने लगता है। बाकी फ़ार्म {1} से या रीप्लांट के बाद शुरू होती हैं।",
+  "Your starter set of old varieties is turning up while you dig. The rest start from farm {0}, or once you have Replanted.": "पुरानी किस्मों का आपका शुरुआती सेट खुदाई करते हुए मिल रहा है। बाकी फ़ार्म {0} से या रीप्लांट के बाद शुरू होती हैं।",
+  "You found the whole starter set! The rest of the old varieties start from farm {0}, or once you have Replanted.": "आपको पूरा शुरुआती सेट मिल गया! बाकी पुरानी किस्में फ़ार्म {0} से या रीप्लांट के बाद शुरू होती हैं।",
   _time: { h: "{0} घंटे", m: "{0} मिनट", s: "{0} सेकंड", d: "{0} दिन" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: { m: "काई वाला", f: "काई वाली" },
@@ -12381,7 +12522,6 @@ const LANG_JA = {
   "The Shop opens in the Android app. Everything here can only be bought there.": "ショップは Android アプリで開きます。ここにあるものは、そこでだけ買えます。",
   "Themes": "テーマ",
   "These come to the Shop two weeks before their day: Lunar New Year, {0}, the Winter Solstice ({1} June), {2}, {3} (from {4} November) and {5}.": "これらは当日の2週間前からショップに並びます: 旧正月、{0}、冬至(6月{1}日)、{2}、{3}(11月{4}日から)、{5}。",
-  "They are waiting in your basket. Hire the {0} to sell them while you are away.": "かごの中で待っています。{0}をやとえば、留守の間に売ってくれます。",
   "This browser has no fullscreen mode. On iPhone, use Share → Add to Home Screen for fullscreen play.": "このブラウザには全画面モードがありません。iPhone では「共有 → ホーム画面に追加」で全画面で遊べます。",
   "This phone: {0} potatoes picked": "このスマホ: 収穫 {0} 個",
   "Thunder": "雷鳴の",
@@ -13237,7 +13377,6 @@ const LANG_JA = {
   "Tier {0} of {1}": "段階 {0} / {1}",
   "{0} Ribbons. {1} Ribbons per tier.": "リボン {0} 個。1段階につきリボン {1} 個。",
   "Claim all ({0})": "すべて受取 ({0})",
-  "This season's looks from the {0}: two free, three with the {1}. Once earned, they are yours for good.": "{0} の今シーズンのルック: 2つは無料、3つは{1}で。一度手に入れたらずっとあなたのものです。",
   "Free": "無料",
   "{0} pet XP": "ペットXP {0}",
   "Golden Rush": "ゴールデンラッシュ",
@@ -13272,7 +13411,6 @@ const LANG_JA = {
   "Claim {0} daily challenges": "デイリーチャレンジを {0} 個受け取る",
   "Rare old varieties turn up while you dig. Collect them all for lasting bonuses.": "掘っていると、めずらしい昔ながらの品種が見つかります。全部集めてずっと続くボーナスをもらおう。",
   "Collection": "コレクション",
-  "Rare old varieties start turning up from farm {0}, or once you have Replanted.": "めずらしい昔ながらの品種は、農場 {0} から、または植え替えをすると見つかるようになります。",
   "Rare old varieties turn up while you dig, by hand and with tools. Each one adds {0} to the value of every potato, and a whole set adds a bonus of its own. They stay through Replant.": "手でも道具でも、掘っているとめずらしい昔ながらの品種が見つかります。1つごとに、すべてのじゃがいもの価値が {0} 上がり、セットをそろえると専用のボーナスがつきます。植え替えしても残ります。",
   "<0>{0} of {1}</0> found · {2} of {3} sets complete": "<0>{1} 種中 {0} 種</0>発見 · {3} セット中 {2} セット完成",
   "???": "???",
@@ -13462,6 +13600,32 @@ const LANG_JA = {
   "Max every skill first: {0} of {1} at level {2}.": "まずすべてのスキルを最大にしよう: {1}個中{0}個がレベル{2}。",
   "Every skill is maxed. This pet saves its {0} point for the new skills its next rarity brings.": "すべてのスキルが最大です。このペットは{0}ポイントを、次のレア度で増える新しいスキルのためにためておきます。",
   "Every skill is maxed. This pet saves its {0} points for the new skills its next rarity brings.": "すべてのスキルが最大です。このペットは{0}ポイントを、次のレア度で増える新しいスキルのためにためておきます。",
+  "You were away for <0>{0}</0>.": "<0>{0}</0> の間、留守にしていました。",
+  "You were away for <0>{0} {1}</0>.": "<0>{0} {1}</0> の間、留守にしていました。",
+  "No tools were digging while you were away. Buy a {0} in the Tools tab and it digs for you, even when the game is closed.": "留守の間、掘っている道具はありませんでした。道具タブで{0}を買うと、ゲームを閉じていても代わりに掘ってくれます。",
+  "Hire the {0}: time away then pays double, for up to {1} hours.": "{0}をやとうと、留守の間の収入が2倍になります(最大{1}時間)。",
+  "Saving for the {0}: {1} / {2}": "{0}のために貯金中: {1} / {2}",
+  "It hauls for you, even while you are away.": "留守の間も運んでくれます。",
+  "Saving up for the {0}? Its progress is at the top of the Upgrades tab.": "{0}のために貯めていますか? 進み具合は強化タブの一番上にあります。",
+  "Reward: your first pet!": "ごほうび: はじめてのペット!",
+  "Pick {0} potatoes in total (so far: {1})": "じゃがいもを合計 {0} 個収穫する(今: {1})",
+  "Your farming story": "あなたの農場ものがたり",
+  "Tutorial done": "チュートリアル完了",
+  "First upgrade": "はじめての強化",
+  "First tool": "はじめての道具",
+  "First pet": "はじめてのペット",
+  "First Replant": "はじめての植え替え",
+  "First pet game": "はじめてのペットゲーム",
+  "First Fair reward": "はじめてのフェアの報酬",
+  "Earlier": "以前",
+  "Returns after time away": "留守のあとの帰還",
+  "Time away rewards collected": "受け取った留守の報酬",
+  "{0} pennant": "{0}のペナント",
+  "This season's looks from the {0}: three free, three with the {1}. Once earned, they are yours for good.": "{0} の今シーズンのルック: 3つは無料、3つは{1}で。一度手に入れたらずっとあなたのものです。",
+  "Starter set: found from farm {0}": "スターターセット: 農場{0}から見つかる",
+  "A starter set of old varieties turns up from farm {0}. The rest start from farm {1}, or once you have Replanted.": "昔ながらの品種のスターターセットが農場{0}から見つかります。残りは農場{1}から、または植え替えのあとに始まります。",
+  "Your starter set of old varieties is turning up while you dig. The rest start from farm {0}, or once you have Replanted.": "昔ながらの品種のスターターセットが、掘っていると見つかります。残りは農場{0}から、または植え替えのあとに始まります。",
+  "You found the whole starter set! The rest of the old varieties start from farm {0}, or once you have Replanted.": "スターターセットをぜんぶ見つけました! 残りの昔ながらの品種は農場{0}から、または植え替えのあとに始まります。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",
@@ -14166,7 +14330,6 @@ const LANG_KO = {
   "The Shop opens in the Android app. Everything here can only be bought there.": "상점은 안드로이드 앱에서 열려요. 여기 있는 것은 거기서만 살 수 있어요.",
   "Themes": "테마",
   "These come to the Shop two weeks before their day: Lunar New Year, {0}, the Winter Solstice ({1} June), {2}, {3} (from {4} November) and {5}.": "이 테마들은 당일 2주 전에 상점에 들어와요: 설날, {0}, 동지({1} June), {2}, {3}({4} November부터), {5}.",
-  "They are waiting in your basket. Hire the {0} to sell them while you are away.": "바구니에서 기다리고 있어요. {0} 고용하면 자리를 비운 동안 대신 팔아 줘요.",
   "This browser has no fullscreen mode. On iPhone, use Share → Add to Home Screen for fullscreen play.": "이 브라우저는 전체 화면을 지원하지 않아요. 아이폰에서는 공유 → 홈 화면에 추가로 전체 화면을 즐기세요.",
   "This phone: {0} potatoes picked": "이 폰: 캔 감자 {0}개",
   "Thunder": "천둥",
@@ -15022,7 +15185,6 @@ const LANG_KO = {
   "Tier {0} of {1}": "{0}단계 / {1}단계",
   "{0} Ribbons. {1} Ribbons per tier.": "리본 {0}개. 한 단계에 리본 {1}개.",
   "Claim all ({0})": "모두 받기 ({0})",
-  "This season's looks from the {0}: two free, three with the {1}. Once earned, they are yours for good.": "{0}의 이번 시즌 모습: 두 개는 무료, 세 개는 {1}로. 한 번 얻으면 영원히 내 것이에요.",
   "Free": "무료",
   "{0} pet XP": "펫 XP {0}",
   "Golden Rush": "골든 러시",
@@ -15057,7 +15219,6 @@ const LANG_KO = {
   "Claim {0} daily challenges": "일일 도전 {0}개 받기",
   "Rare old varieties turn up while you dig. Collect them all for lasting bonuses.": "땅을 파다 보면 희귀한 옛 품종이 나와요. 모두 모아 영구 보너스를 받으세요.",
   "Collection": "도감",
-  "Rare old varieties start turning up from farm {0}, or once you have Replanted.": "희귀한 옛 품종은 농장 {0}부터, 또는 다시 심기를 한 뒤부터 나와요.",
   "Rare old varieties turn up while you dig, by hand and with tools. Each one adds {0} to the value of every potato, and a whole set adds a bonus of its own. They stay through Replant.": "손으로 파거나 도구로 파다 보면 희귀한 옛 품종이 나와요. 하나마다 모든 감자의 가치가 {0} 올라가고, 세트를 모두 모으면 별도의 보너스가 있어요. 다시 심기를 해도 남아 있어요.",
   "<0>{0} of {1}</0> found · {2} of {3} sets complete": "<0>{1}개 중 {0}개</0> 발견 · 세트 {3}개 중 {2}개 완성",
   "???": "???",
@@ -15247,6 +15408,32 @@ const LANG_KO = {
   "Max every skill first: {0} of {1} at level {2}.": "먼저 모든 스킬을 최대로 올리세요: {1}개 중 {0}개가 레벨 {2}.",
   "Every skill is maxed. This pet saves its {0} point for the new skills its next rarity brings.": "모든 스킬이 최대예요. 이 펫은 {0}포인트를 다음 등급에서 열리는 새 스킬을 위해 모아 둬요.",
   "Every skill is maxed. This pet saves its {0} points for the new skills its next rarity brings.": "모든 스킬이 최대예요. 이 펫은 {0}포인트를 다음 등급에서 열리는 새 스킬을 위해 모아 둬요.",
+  "You were away for <0>{0}</0>.": "<0>{0}</0> 동안 자리를 비웠어요.",
+  "You were away for <0>{0} {1}</0>.": "<0>{0} {1}</0> 동안 자리를 비웠어요.",
+  "No tools were digging while you were away. Buy a {0} in the Tools tab and it digs for you, even when the game is closed.": "자리를 비운 동안 땅을 판 도구가 없었어요. 도구 탭에서 {0}을(를) 사면 게임을 닫아도 대신 파 줘요.",
+  "Hire the {0}: time away then pays double, for up to {1} hours.": "{0}을(를) 고용하면 자리를 비운 시간의 수익이 두 배가 돼요(최대 {1}시간).",
+  "Saving for the {0}: {1} / {2}": "{0}을(를) 위해 모으는 중: {1} / {2}",
+  "It hauls for you, even while you are away.": "자리를 비운 동안에도 대신 운반해 줘요.",
+  "Saving up for the {0}? Its progress is at the top of the Upgrades tab.": "{0}을(를) 위해 모으는 중인가요? 진행 상황은 강화 탭 맨 위에 있어요.",
+  "Reward: your first pet!": "보상: 첫 번째 펫!",
+  "Pick {0} potatoes in total (so far: {1})": "감자 총 {0}개 캐기 (지금까지: {1})",
+  "Your farming story": "나의 농장 이야기",
+  "Tutorial done": "튜토리얼 완료",
+  "First upgrade": "첫 강화",
+  "First tool": "첫 도구",
+  "First pet": "첫 펫",
+  "First Replant": "첫 다시 심기",
+  "First pet game": "첫 펫 게임",
+  "First Fair reward": "첫 축제 보상",
+  "Earlier": "이전",
+  "Returns after time away": "자리 비운 뒤 돌아온 횟수",
+  "Time away rewards collected": "받은 자리 비움 보상",
+  "{0} pennant": "{0} 페넌트",
+  "This season's looks from the {0}: three free, three with the {1}. Once earned, they are yours for good.": "{0}의 이번 시즌 모습: 세 개는 무료, 세 개는 {1}로. 한 번 얻으면 영원히 내 것이에요.",
+  "Starter set: found from farm {0}": "스타터 세트: 농장 {0}부터 발견",
+  "A starter set of old varieties turns up from farm {0}. The rest start from farm {1}, or once you have Replanted.": "옛 품종 스타터 세트가 농장 {0}부터 나와요. 나머지는 농장 {1}부터, 또는 다시 심기 뒤에 시작돼요.",
+  "Your starter set of old varieties is turning up while you dig. The rest start from farm {0}, or once you have Replanted.": "옛 품종 스타터 세트가 땅을 파다 보면 나오고 있어요. 나머지는 농장 {0}부터, 또는 다시 심기 뒤에 시작돼요.",
+  "You found the whole starter set! The rest of the old varieties start from farm {0}, or once you have Replanted.": "스타터 세트를 모두 찾았어요! 나머지 옛 품종은 농장 {0}부터, 또는 다시 심기 뒤에 시작돼요.",
   _time: { h: "{0}시간", m: "{0}분", s: "{0}초", d: "{0}일" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: "이끼 낀", Whispering: "속삭이는", Crimson: "진홍빛", Golden: "황금빛", Misty: "안개 낀", Sleepy: "졸린", Thunder: "천둥", Emerald: "에메랄드", Dusty: "먼지 낀", Lonely: "외로운", Starlit: "별빛", Crooked: "구불구불" },
   _noun: { Hollow: "골짜기", Acres: "에이커", Terrace: "계단밭", Ridge: "산등성이", Basin: "분지", Glen: "계곡", Commons: "공유지", Bottoms: "저지대", Heath: "황야", Orchard: "과수원", Fen: "늪지", Steppe: "초원" },
@@ -15943,7 +16130,6 @@ const LANG_ZH = {
   "The Shop opens in the Android app. Everything here can only be bought there.": "商店在安卓应用中开放。这里的东西只能在那里购买。",
   "Themes": "主题",
   "These come to the Shop two weeks before their day: Lunar New Year, {0}, the Winter Solstice ({1} June), {2}, {3} (from {4} November) and {5}.": "这些会在节日前两周上架商店：春节、{0}、冬至（6 月 {1} 日）、{2}、{3}（从 11 月 {4} 日起）和{5}。",
-  "They are waiting in your basket. Hire the {0} to sell them while you are away.": "它们还在你的篮子里等着。雇用{0}，你不在时也能帮你卖掉。",
   "This browser has no fullscreen mode. On iPhone, use Share → Add to Home Screen for fullscreen play.": "这个浏览器没有全屏模式。在 iPhone 上，请用 分享 → 添加到主屏幕 来全屏游玩。",
   "This phone: {0} potatoes picked": "这部手机：已挖 {0} 个土豆",
   "Thunder": "雷鸣",
@@ -16803,7 +16989,6 @@ const LANG_ZH = {
   "Tier {0} of {1}": "第 {0} / {1} 阶",
   "{0} Ribbons. {1} Ribbons per tier.": "{0} 条彩带。每阶需要 {1} 条彩带。",
   "Claim all ({0})": "全部领取（{0}）",
-  "This season's looks from the {0}: two free, three with the {1}. Once earned, they are yours for good.": "{0} 本赛季的造型：两个免费，三个需要{1}。一旦获得，就永远属于你。",
   "Free": "免费",
   "{0} pet XP": "宠物经验 {0}",
   "Golden Rush": "黄金狂潮",
@@ -16838,7 +17023,6 @@ const LANG_ZH = {
   "Claim {0} daily challenges": "领取 {0} 个每日挑战奖励",
   "Rare old varieties turn up while you dig. Collect them all for lasting bonuses.": "挖土时会发现珍稀的古老品种。集齐它们可获得永久加成。",
   "Collection": "图鉴",
-  "Rare old varieties start turning up from farm {0}, or once you have Replanted.": "从第 {0} 个农场起，或重种之后，就会发现珍稀的古老品种。",
   "Rare old varieties turn up while you dig, by hand and with tools. Each one adds {0} to the value of every potato, and a whole set adds a bonus of its own. They stay through Replant.": "无论是用手还是用工具挖土，都会发现珍稀的古老品种。每个品种让所有土豆的价值增加 {0}，集齐一套还有专属加成。重种后它们依然保留。",
   "<0>{0} of {1}</0> found · {2} of {3} sets complete": "已发现 <0>{0} / {1}</0> · 已集齐 {2} / {3} 套",
   "???": "???",
@@ -17028,6 +17212,32 @@ const LANG_ZH = {
   "Max every skill first: {0} of {1} at level {2}.": "先把每个技能升到满级：{1} 个中有 {0} 个达到 {2} 级。",
   "Every skill is maxed. This pet saves its {0} point for the new skills its next rarity brings.": "所有技能都已满级。这只宠物会把 {0} 点留给下一个稀有度带来的新技能。",
   "Every skill is maxed. This pet saves its {0} points for the new skills its next rarity brings.": "所有技能都已满级。这只宠物会把 {0} 点留给下一个稀有度带来的新技能。",
+  "You were away for <0>{0}</0>.": "你离开了 <0>{0}</0>。",
+  "You were away for <0>{0} {1}</0>.": "你离开了 <0>{0} {1}</0>。",
+  "No tools were digging while you were away. Buy a {0} in the Tools tab and it digs for you, even when the game is closed.": "你离开期间没有工具在挖。去工具页买一把{0}，游戏关着它也会替你挖。",
+  "Hire the {0}: time away then pays double, for up to {1} hours.": "雇佣{0}：离开的时间收益翻倍，最多 {1} 小时。",
+  "Saving for the {0}: {1} / {2}": "正在攒钱雇{0}：{1} / {2}",
+  "It hauls for you, even while you are away.": "你不在时也帮你搬运。",
+  "Saving up for the {0}? Its progress is at the top of the Upgrades tab.": "在攒钱雇{0}吗？进度在升级页的最上面。",
+  "Reward: your first pet!": "奖励：你的第一只宠物！",
+  "Pick {0} potatoes in total (so far: {1})": "一共挖 {0} 个土豆（目前：{1}）",
+  "Your farming story": "你的农场故事",
+  "Tutorial done": "教程完成",
+  "First upgrade": "第一次升级",
+  "First tool": "第一件工具",
+  "First pet": "第一只宠物",
+  "First Replant": "第一次重种",
+  "First pet game": "第一次宠物游戏",
+  "First Fair reward": "第一份集市奖励",
+  "Earlier": "更早",
+  "Returns after time away": "离开后回来的次数",
+  "Time away rewards collected": "已领取的离开奖励",
+  "{0} pennant": "{0}三角旗",
+  "This season's looks from the {0}: three free, three with the {1}. Once earned, they are yours for good.": "{0} 本赛季的造型：三个免费，三个需要{1}。一旦获得，就永远属于你。",
+  "Starter set: found from farm {0}": "入门套装：从农场 {0} 起可找到",
+  "A starter set of old varieties turns up from farm {0}. The rest start from farm {1}, or once you have Replanted.": "一套入门古老品种从农场 {0} 起出现。其余的从农场 {1} 或重种后开始。",
+  "Your starter set of old varieties is turning up while you dig. The rest start from farm {0}, or once you have Replanted.": "你的入门古老品种套装正在挖土时出现。其余的从农场 {0} 或重种后开始。",
+  "You found the whole starter set! The rest of the old varieties start from farm {0}, or once you have Replanted.": "你找齐了整套入门品种！其余古老品种从农场 {0} 或重种后开始。",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: '青苔', Whispering: '低语', Crimson: '赤红', Golden: '金色', Misty: '薄雾', Sleepy: '瞌睡', Thunder: '雷鸣', Emerald: '翡翠', Dusty: '尘土', Lonely: '孤独', Starlit: '星光', Crooked: '弯弯' },
   _noun: { Hollow: '山谷', Acres: '田野', Terrace: '梯田', Ridge: '山脊', Basin: '盆地', Glen: '幽谷', Commons: '公地', Bottoms: '洼地', Heath: '荒原', Orchard: '果园', Fen: '沼泽', Steppe: '草原' },
@@ -17516,8 +17726,11 @@ const EXTRA_PETS = [
   { val: 'pet14', name: 'Parrot', shop: true }, { val: 'pet15', name: 'Tortoise', shop: true }, { val: 'pet16', name: 'Red panda', shop: true },
   { val: 'pet17', name: 'Penguin', shop: true }, { val: 'pet18', name: 'Axolotl', shop: true }, { val: 'pet19', name: 'Hedgehog', shop: true },
 ];
-// Pets earned by reaching a farm instead of by potatoes picked (2 Jan: the brown dog comes with farm 2)
-const FARM_PETS = [{ val: 'pet10', earn: { farm: 2 } }];
+// The first pet is the reward of an easy early goal (build 87; it came with farm 2 before): picking FIRST_PET_AT potatoes in total,
+// the "First Harvest" achievement (a casual player gets there at about minute 3 to 6). Players who already have the Brown dog keep it (petsKept),
+// and anyone on farm 2 has picked more than this. Keep it equal to the first achievement's goal above.
+const FIRST_PET_AT = 1000;
+const FARM_PETS = [{ val: 'pet10', earn: { total: FIRST_PET_AT } }];
 // The four Mythical pets (2 Jan, called legendary until the Mysterious Pet Treat update): earned late in the game, or from the Shop on their own or in a seasonal pack
 const LEGEND_PETS = [
   { val: 'pet20', name: 'Dragon', id: 'pet_dragon', earn: { farm: 50 } },
@@ -17977,7 +18190,8 @@ const big = (n) => (n < 1e6 ? n.toLocaleString('en') : fmt(n).replace('.00', '')
 const A = (id, name, desc, coins, test, prog) => ({ id, name, desc, coins, test, prog });
 const ACHIEVEMENTS = [
   ...[[1e3, 5], [1e6, 10], [1e9, 20], [1e12, 30], [1e18, 50], [1e24, 75], [1e30, 100]].map(([n, c], i) =>
-    A(`pick${i}`, ['First Harvest', 'Spud Millionaire', 'Billion-Spud Farmer', 'Trillion Tater', 'Potato Magnate', 'Tuber Tycoon', 'Potato Empire'][i], `Pick ${big(n)} potatoes in total`, c, (s) => s.total >= n, (s) => [s.total, n])),
+    ({ ...A(`pick${i}`, ['First Harvest', 'Spud Millionaire', 'Billion-Spud Farmer', 'Trillion Tater', 'Potato Magnate', 'Tuber Tycoon', 'Potato Empire'][i], `Pick ${big(n)} potatoes in total`, c, (s) => s.total >= n, (s) => [s.total, n]),
+      ...(i === 0 ? { reward: 'Reward: your first pet!' } : {}) })),   // the first one is also what brings the first pet (FIRST_PET_AT); reward: shown under the Next goal bar
   ...[[5, 10], [10, 20], [20, 30], [30, 50], [40, 75]].map(([n, c]) => A(`farm${n}`, `Farm ${n}`, `Reach farm ${n}`, c, (s) => Math.max(s.unlockedMax, s.bestMap || 0) + 1 >= n, (s) => [Math.max(s.unlockedMax, s.bestMap || 0) + 1, n])),
   ...[[1, 15], [10, 30], [25, 50], [50, 75], [100, 150]].map(([n, c]) => A(`replant${n}`, n === 1 ? 'Fresh Start' : `Replanted x${n}`, n === 1 ? 'Replant for the first time' : `Replant ${n} times`, c, (s) => (s.replants || 0) >= n, (s) => [s.replants || 0, n])),
   ...[[1e3, 5], [1e4, 15], [1e5, 40]].map(([n, c]) => A(`taps${n}`, ['Green Thumbs', 'Dirt Under the Nails', 'Iron Grip'][Math.log10(n) - 3], `Dig ${big(n)} times by hand`, c, (s) => s.taps >= n, (s) => [s.taps, n])),
@@ -17998,6 +18212,16 @@ const WEATHER = {
   rain: { name: 'Rain shower', desc: 'Hand digs x2 while it rains.', hand: 2 },
   sun: { name: 'Sunny spell', desc: 'Tools dig x1.5 in the sunshine.', tools: 1.5 },
 };
+// ---- Time away (build 87) ----
+// A Welcome-back popup shows after more than `welcomeSec` away, even when nothing was earned. Before the Hired Hauler, time away
+// pays potatoes and cash like a Hauler at `noHaulerShare` of the Hauler's away rate, for up to `noHaulerHours` hours (so the Hauler stays worth buying).
+const AWAY = { welcomeSec: 300, noHaulerShare: 0.5, noHaulerHours: 2 };
+// "Your farming story" (Me > My stats): the play time when each thing first happened, kept on the phone only (and in the Send feedback email if the player sends it).
+// [id, label, short code for the email]
+const STORY = [
+  ['tut', 'Tutorial done', 'tut'], ['upg', 'First upgrade', 'upg'], ['tool', 'First tool', 'tool'], ['hauler', 'Hired Hauler', 'haul'], ['pet', 'First pet', 'pet'],
+  ['farm2', 'Farm 2', 'f2'], ['farm5', 'Farm 5', 'f5'], ['replant', 'First Replant', 'replant'], ['mini', 'First pet game', 'mini'], ['season', 'First Fair reward', 'season'],
+];
 const WEATHER_TIMING = { every: [480, 900], lasts: 120 };
 const MERCHANT = { every: [600, 1200], stays: 60, boostMult: 3, boostSec: 180, cashShare: 0.1, coinPrice: 5, coinCashMin: 60 };
 
@@ -18112,7 +18336,7 @@ const FAIR_THEMES = [
 ];
 const fairTheme = (week) => FAIR_THEMES[((week % FAIR_THEMES.length) + FAIR_THEMES.length) % FAIR_THEMES.length];
 
-// The 13 season sets. Each gives 2 free cosmetics (hair colour at tier 15, clothing dye at tier 30) and 3 for the
+// The 13 season sets. Each gives 3 free cosmetics (a pennant at tier 5, hair colour at tier 15, clothing dye at tier 30) and 3 for the
 // pass (hat at tier 10, scarf at tier 20, farm theme at tier 30). All of them are colour and pattern variants of art
 // the game already has: the hat is a beanie, cap or bandana with its own colours and pattern (sprites.js), the scarf
 // is the scarf, and the farm theme mixes decorations and weather other themes already use (themes.js).
@@ -18139,14 +18363,16 @@ const FAIR_SET_LIST = FAIR_SETS;
 const FAIR_LOOKS = [];       // { id, set, kind, slot, val, name }
 const FAIR_HAT = {};         // hat value -> { base, main, trim, pattern }
 const FAIR_SCARF = {};       // extra value -> { main, trim }
+const FAIR_HELD = {};        // held value -> { main, trim }: the season's pennant, the free look at tier 5 (build 87)
 const FAIR_THEME_DEFS = {};  // theme value -> a themes.js definition
 const FAIR_LOOK_BY_KEY = new Map();   // look key ('hat:fhat03') -> entry
-const FAIR_KINDS = { hair: 'hair colour', dye: 'clothing dye', hat: 'hat', scarf: 'scarf', theme: 'farm' };
+const FAIR_KINDS = { hair: 'hair colour', dye: 'clothing dye', hat: 'hat', scarf: 'scarf', theme: 'farm', flag: 'pennant' };
 for (const s of FAIR_SETS) {
   const add = (kind, slot, val) => {
     const e = { id: `${s.id}:${kind}`, set: s.i, kind, slot, val, key: lookKey(slot, val), name: kind === 'theme' ? `${s.name} farm` : `${s.name} ${FAIR_KINDS[kind]}` };
     FAIR_LOOKS.push(e); FAIR_LOOK_BY_KEY.set(e.key, e);
   };
+  LOOK_OPTS.held.push(`fflag${s.id}`); FAIR_HELD[`fflag${s.id}`] = { main: s.main, trim: s.trim }; add('flag', 'held', `fflag${s.id}`);   // (first in the list: the looks are shown in tier order; saves store the ids, so the order does not matter)
   LOOK_OPTS.hairColor.push(s.hair); HAIR_NAMES.push(s.name); add('hair', 'hairColor', LOOK_OPTS.hairColor.length - 1);
   LOOK_OPTS.shirt.push(s.main); DYE_NAMES.push(s.name); add('dye', 'shirt', LOOK_OPTS.shirt.length - 1);   // (shirt, overalls and hat colour share one list of dyes)
   LOOK_OPTS.hat.push(`fhat${s.id}`); FAIR_HAT[`fhat${s.id}`] = { base: s.hat, main: s.main, trim: s.trim, pattern: s.pattern }; add('hat', 'hat', `fhat${s.id}`);
@@ -18167,7 +18393,9 @@ const FAIR_FREE = [
 const FAIR_PAID_COINS = 5;
 const FAIR_PAID_LOOKS = { 10: 'hat', 20: 'scarf', 30: 'theme' };
 const fairPaidReward = (tier) => [F('coins', FAIR_PAID_COINS), ...(FAIR_PAID_LOOKS[tier] ? [{ k: 'look', kind: FAIR_PAID_LOOKS[tier] }] : []), ...(tier % TREAT.every === 0 ? [F('treat', TREAT.per)] : [])];
-const fairFreeReward = (tier) => [FAIR_FREE[tier - 1]];
+// tier 5 also gives the season's pennant (an early look for everyone, build 87); the looks at tiers 15 and 30 stay
+const FAIR_FREE_LOOKS = { 5: 'flag' };
+const fairFreeReward = (tier) => [FAIR_FREE[tier - 1], ...(FAIR_FREE_LOOKS[tier] ? [{ k: 'look', kind: FAIR_FREE_LOOKS[tier] }] : [])];
 
 // ---- Heirloom Potatoes ----
 // Rare finds while digging (by hand and by tools) from the first Replant or farm 20, whichever comes first. 24 in 6 sets
@@ -18176,8 +18404,11 @@ const fairFreeReward = (tier) => [FAIR_FREE[tier - 1]];
 // a long session does not finish the collection. A find is a new one with chance `fresh`, else any of the 24 (so a duplicate
 // can come up: this is what makes the last ones take a while).
 // A duplicate pays Seed Potatoes (`dupeSeeds` of the player's Seed Potatoes, at least 1), or coins before the first Replant.
+// Starter set (build 87): the first set (`starterSet`, 4 of the 24) can turn up from farm `starterFromFarm`, or from the first Replant if that comes sooner, so a casual
+// player finds something early. Until farm 20 or the first Replant only these 4 can turn up, each one new, at `starterRate` times the usual chance.
 const HEIR = {
   fromFarm: 20, per: 0.02, hand: 1 / 27000, tool: 1 / 9500, perDay: 1, fresh: 0.27, dupeSeeds: 0.01, dupeCoins: 3,
+  starterFromFarm: 8, starterSet: 0, starterRate: 8,
 };
 // col: [skin, shade, light, mark]; shape: round | long | finger; mark: none | eyes | speckle | stripe
 const HEIRLOOM_SETS = [
@@ -18226,7 +18457,7 @@ const GUIDE = { fromMap: 14, minSeeds: 1000, pulseMin: 6 };
 // The Fair Pass is a consumable product like a coin pack (credited once per Google order, for one season)
 ALL_PRODUCT_IDS.push(FAIR.passId);
 
-return {GAME,W,H,GRID,DOOR,HOME,TOOLS,WHATS_NEW,MILESTONES,TUNE_MAX,UPGRADES,setPriceMult,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,PRESTIGE_MAX,PRESTIGE_FAMILIES,PRESTIGE_MATERIALS,PRESTIGE_PETS,prestigeItem,PRESTIGE_ITEMS,PRESTIGE_SLOTS,prestigeFor,EXTRA_PETS,FARM_PETS,LEGEND_PETS,PET_RARITY,RARITY_ORDER,nextRarity,TREAT,treatsPerSeason,PET_SKILL_MAX,PET_SKILLS,petName,petSkillsAt,basePetInfo,petUpgrade,petInfo,PET_VALS,MINI,MINI_IDS,MINIS,petXpFor,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,DAILY_THEMES,THEME_DATES,DATED_THEMES,DAILY_ITEMS,DAILY_ITEM_SLOTS,dailyTheme,ROTATING_THEMES,dailyItems,dailyEnds,isDaily,SHOP,firstId,COSMETIC_PRODUCTS,seasonWindow,productAvailable,PREMIUM,PRODUCTS_FOR,ALL_PRODUCT_IDS,TAP_TOOL_SEC,TAP_COINS_PER_DAY,TAP_COIN_CASH_MIN,DAILY_MAX_COINS,COIN_CHANCE,coinValue,GOLDEN,basketBonus,ADJ,NOUN,DECOR_SIZE,mapTarget,mapValue,farmLook,mapDef,DAILY_TEMPLATES,EVENTS,eventNow,ACHIEVEMENTS,CALENDAR,WEATHER,WEATHER_TIMING,MERCHANT,CO,CO_BOOSTS,HYBRID,HYBRID_MAX,CO_OUTFITS,CO_ADJ,CO_NAMES,CO_GROUP,weekOf,weekStart,farmEnd,CO_PROFILES,CO_CURVE,LOOK_BASE,FAIR,fairSeason,fairSeasonStart,fairSeasonEnd,fairWeekIndex,fairOpen,fairTier,FAIR_TEXT,FAIR_THEMES,fairTheme,fairSet,FAIR_SET_LIST,FAIR_LOOKS,FAIR_HAT,FAIR_SCARF,FAIR_THEME_DEFS,FAIR_LOOK_BY_KEY,fairLookFor,FAIR_FREE,FAIR_PAID_COINS,FAIR_PAID_LOOKS,fairPaidReward,fairFreeReward,HEIR,HEIRLOOM_SETS,HEIRLOOMS,HEIR_BY_ID,heirloomsOf,GUIDE};
+return {GAME,W,H,GRID,DOOR,HOME,TOOLS,WHATS_NEW,MILESTONES,TUNE_MAX,UPGRADES,setPriceMult,upgCost,toolCost,tuneCost,BRANCHES,SKILLS,skillCost,HAIR_NAMES,DYE_NAMES,LOOK_OPTS,PRESTIGE_MAX,PRESTIGE_FAMILIES,PRESTIGE_MATERIALS,PRESTIGE_PETS,prestigeItem,PRESTIGE_ITEMS,PRESTIGE_SLOTS,prestigeFor,EXTRA_PETS,FIRST_PET_AT,FARM_PETS,LEGEND_PETS,PET_RARITY,RARITY_ORDER,nextRarity,TREAT,treatsPerSeason,PET_SKILL_MAX,PET_SKILLS,petName,petSkillsAt,basePetInfo,petUpgrade,petInfo,PET_VALS,MINI,MINI_IDS,MINIS,petXpFor,BODY_DEFAULTS,DEFAULT_LOOK,SLOT_KEY,UNLOCKS,FREE_KEYS,lookKey,unlockAt,unlockName,DAILY_THEMES,THEME_DATES,DATED_THEMES,DAILY_ITEMS,DAILY_ITEM_SLOTS,dailyTheme,ROTATING_THEMES,dailyItems,dailyEnds,isDaily,SHOP,firstId,COSMETIC_PRODUCTS,seasonWindow,productAvailable,PREMIUM,PRODUCTS_FOR,ALL_PRODUCT_IDS,TAP_TOOL_SEC,TAP_COINS_PER_DAY,TAP_COIN_CASH_MIN,DAILY_MAX_COINS,COIN_CHANCE,coinValue,GOLDEN,basketBonus,ADJ,NOUN,DECOR_SIZE,mapTarget,mapValue,farmLook,mapDef,DAILY_TEMPLATES,EVENTS,eventNow,ACHIEVEMENTS,CALENDAR,WEATHER,AWAY,STORY,WEATHER_TIMING,MERCHANT,CO,CO_BOOSTS,HYBRID,HYBRID_MAX,CO_OUTFITS,CO_ADJ,CO_NAMES,CO_GROUP,weekOf,weekStart,farmEnd,CO_PROFILES,CO_CURVE,LOOK_BASE,FAIR,fairSeason,fairSeasonStart,fairSeasonEnd,fairWeekIndex,fairOpen,fairTier,FAIR_TEXT,FAIR_THEMES,fairTheme,fairSet,FAIR_SET_LIST,FAIR_LOOKS,FAIR_HAT,FAIR_SCARF,FAIR_HELD,FAIR_THEME_DEFS,FAIR_LOOK_BY_KEY,fairLookFor,FAIR_FREE,FAIR_PAID_COINS,FAIR_PAID_LOOKS,fairPaidReward,FAIR_FREE_LOOKS,fairFreeReward,HEIR,HEIRLOOM_SETS,HEIRLOOMS,HEIR_BY_ID,heirloomsOf,GUIDE};
 })();
 const M_fairsave = (() => {
 // What the Harvest Fair keeps in a save, and how two copies of it are cleaned and merged (no DOM, no game state).
@@ -18365,7 +18596,7 @@ return {newTreats,treatsInTiers,treatsTotal,cleanTreats,mergeTreats,mergePets};
 })();
 const M_state = (() => {
 // Game state and all rules. No DOM access here so it can be tested in Node.
-const { TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS, GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX, CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, farmEnd, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, petInfo, petUpgrade, petSkillsAt, basePetInfo, RARITY_ORDER, nextRarity, TREAT, petXpFor, MINI, MINI_IDS, LEGEND_PETS, FARM_PETS, PRODUCTS_FOR, FAIR_LOOK_BY_KEY, HEIRLOOMS, HEIRLOOM_SETS, HEIR, GUIDE, } = M_data;
+const { TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS, GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX, CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, farmEnd, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, petInfo, petUpgrade, petSkillsAt, basePetInfo, RARITY_ORDER, nextRarity, TREAT, petXpFor, MINI, MINI_IDS, LEGEND_PETS, FARM_PETS, PRODUCTS_FOR, FAIR_LOOK_BY_KEY, HEIRLOOMS, HEIRLOOM_SETS, HEIR, GUIDE, AWAY, STORY, } = M_data;
 
 const { newFair, cleanFair, newHeir, cleanHeir } = M_fairsave;
 
@@ -18385,6 +18616,27 @@ const CLEAR_BONUS_MAX = 10;     // regrow bonus stops at +100% (10 clears)
 const SEED_BONUS = 0.1;         // Replant: each Seed Potato adds +10% to hands, tools and basket
 const REPLANT_AT = 11;          // map index: reaching farm 12 unlocks Replant
 
+// ---------- "Your farming story" (Me > My stats) ----------
+// t: { id: seconds of play when it first happened; -1 = it had happened before this was recorded }, returns: time-away returns, claims: of those, the ones that paid.
+const newStory = () => ({ t: {}, returns: 0, claims: 0 });
+function cleanStory(raw) {
+  const out = newStory();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  for (const [id] of STORY) { const v = raw.t && raw.t[id]; if (typeof v === 'number' && Number.isFinite(v) && v >= -1) out.t[id] = Math.min(1e9, Math.floor(v)); }
+  out.returns = Math.min(1e6, Math.max(0, Math.floor(num(raw.returns)))); out.claims = Math.min(out.returns, Math.max(0, Math.floor(num(raw.claims))));
+  return out;
+}
+// what has happened so far, by id
+const storyDone = (s) => ({
+  tut: s.tut >= TUT_STEPS, upg: Object.values(s.upg || {}).some((n) => n > 0), tool: Object.values(s.tools || {}).some((n) => n > 0), hauler: (s.upg || {}).hauler > 0,
+  pet: PET_VALS.some((v) => isUnlocked('pet', v)), farm2: mainFarms() >= 1, farm5: mainFarms() >= 4, replant: (s.replants || 0) >= 1,
+  mini: Object.keys(s.petBest || {}).length > 0 || (s.petGames && s.petGames.n > 0), season: !!(s.fair && (s.fair.claimedFree.length || s.fair.claimedPaid.length)),
+});
+// Writes the time of each first, once. `at` is the play time; -1 marks what was already done by a save from before the log.
+function storyCheck(at = Math.floor(G.s.playTime || 0)) {
+  const st = G.s.story, done = storyDone(G.s);
+  for (const [id] of STORY) if (done[id] && st.t[id] === undefined) st.t[id] = at;
+}
 function newState() {
   return {
     v: 1,
@@ -18431,6 +18683,7 @@ function newState() {
     fairIntro: false,         // the "Harvest Fair is open" popup has been shown
     fairSummary: null,        // what the last season gave automatically, until the player has seen the popup
     heir: newHeir(),          // Heirloom Potatoes found: { have: { h01: 2 }, ... } (js/heirloom.js)
+    story: newStory(),        // "Your farming story": play time (s) at each first (data.js STORY), and how many returns and offline claims there were. Stays on the phone.
     guide: { step: 0, until: 0 },   // guided first Replant: 0 not shown yet, 1 pointing at Maps, 2 pointing at Replant (until: when the pointing stops), 3 the tip after it is due, 9 done or skipped
   };
 }
@@ -18675,7 +18928,9 @@ function tick(dt) {
   if (G.st.hauler && !G.haul && isFull()) startHaul();
   if (s.co && s.co.active) s.co.playT = (s.co.playT || 0) + dt;   // time played on the Commune farm this week
   s.lastSeen = Date.now(); seenNow(s.lastSeen);
+  storyAcc += dt; if (storyAcc >= 1) { storyAcc = 0; storyCheck(); }
 }
+let storyAcc = 0;
 
 // ---------- look unlocks ----------
 // Prestige tier = number of Replants, up to 100. Each tier unlocks one reward.
@@ -18700,6 +18955,7 @@ function isUnlocked(slot, val) {
 function legendEarned(lp) {
   const e = lp.earn, s = G.s;
   if (e.farm) return mainFarms() + 1 >= e.farm;
+  if (e.total) return s.total >= e.total;
   if (e.replants) return (s.replants || 0) >= e.replants;
   if (e.coWins) return (s.coWins || 0) >= e.coWins;
   if (e.petLevel) return bestPetLevel() >= e.petLevel;
@@ -18708,6 +18964,7 @@ function legendEarned(lp) {
 function legendProgress(lp) {
   const e = lp.earn, s = G.s;
   if (e.farm) return [mainFarms() + 1, e.farm];
+  if (e.total) return [Math.min(Math.floor(s.total), e.total), e.total];
   if (e.replants) return [s.replants || 0, e.replants];
   if (e.coWins) return [s.coWins || 0, e.coWins];
   return [bestPetLevel(), e.petLevel];
@@ -19181,6 +19438,7 @@ function nextGoal() {
   for (const a of ACHIEVEMENTS) {
     if (!a.prog || (G.s.ach && G.s.ach[a.id]) || a.test(s, G.st, x)) continue;
     const [v, goal] = a.prog(s, G.st, x), f = Math.min(1, Math.max(0, v / goal));
+    if (a.reward) return { a, v: Math.min(v, goal), goal, f };   // a goal with a reward to preview (the first pet) always comes first
     if (!best || f > best.f) best = { a, v: Math.min(v, goal), goal, f };
   }
   return best;
@@ -19247,13 +19505,17 @@ function boostShare(from, to, boosts) {
   for (let k = 0; k + 1 < cuts.length; k++) sum += (cuts[k + 1] - cuts[k]) * boosts.reduce((m, [u, x]) => (u > cuts[k] ? m * x : m), 1);
   return sum / (to - from);
 }
-// Time away is paid at the farm's normal rates. A Golden Rush, the weather and the merchant's boost
+// Time away is paid at the farm's normal rates (before the Hired Hauler: half of the Hauler's rate, 2 hours at most; see AWAY in data.js). A Golden Rush, the weather and the merchant's boost
 // wait while the game is closed (see pauseTimers), so they don't count; ad, Market Rush and Dig Frenzy
 // boosts run on the clock, so they count for the part of the time away they were still on.
 // since: when the time away started (the Commune swap passes the other farm's own time).
 function applyOffline(now = Date.now(), since = null) {
   const s = G.s;
-  const last = since !== null ? Number(since) : Math.max(Number(s.lastSeen), s.maxNow || 0);
+  // (the game's start calls ensureDaily and ensureFair first, and those move `maxNow` up to now: the value the save was loaded with is used once, so a
+  // cold start pays the time away too. Before build 87 only coming back from the background did.)
+  const seen = since === null && G.seenAtLoad !== undefined ? G.seenAtLoad : s.maxNow;
+  if (since === null) G.seenAtLoad = undefined;
+  const last = since !== null ? Number(since) : Math.max(Number(s.lastSeen), seen || 0);
   s.lastSeen = now;
   if (!Number.isFinite(last)) return null;
   // on the Commune farm, time away only counts until farming ends on Saturday night
@@ -19266,22 +19528,27 @@ function applyOffline(now = Date.now(), since = null) {
   const to = last + elapsed * 1000;
   const valueShare = boostShare(last, to, [[keep.boost || 0, SHOP.boost.mult], [keep.market || 0, SHOP.coinBoosts[0].mult]]);
   const toolShare = onCoFarm() ? boostShare(last, to, [[keep.frenzy || 0, CO_BOOSTS[0].mult]]) : 1;
-  try { return awayPay(elapsed, G.st.toolRate * toolShare, valueShare); } finally {
+  try {
+    const r = awayPay(elapsed, G.st.toolRate * toolShare, valueShare);
+    if (r && since === null) { s.story.returns++; if (r.amt > 0) s.story.claims++; }   // (the Commune swap passes `since`: not a return)
+    return r;
+  } finally {
     G.rushUntil = keep.rush; G.weather = keep.weather; G.merchantUntil = keep.merchant; s.boostUntil = keep.boost; s.marketUntil = keep.market; if (s.co) s.co.frenzyUntil = keep.frenzy;
     recalc();
   }
 }
-function awayPay(elapsed, rate, valueShare) {
+function awayPay(full, rate, valueShare) {
   const s = G.s;
-  if (!(rate > 0)) return null;
+  // a long enough absence always gets a Welcome-back popup; when nothing was earned it says why (`none`)
+  const nothing = () => (full > AWAY.welcomeSec ? { elapsed: full, amt: 0, cash: 0, hauled: !!G.st.hauler, none: true } : null);
+  if (!(rate > 0)) return nothing();
   const eff = (0.5 + 0.15 * lvl(s.skills, 'f3')) * (ownsProduct(SHOP.pro.id) ? SHOP.pro.awayMult : 1) * (1 + hybridBonus('away'));   // Pro Farmer: time away earns double
-  if (!G.st.hauler) {
-    const got = pick(rate * elapsed * eff);
-    return got > 0 ? { elapsed, amt: got, cash: 0, hauled: false } : null;
-  }
+  // before the Hired Hauler: like a Hauler at half the away rate, for up to 2 hours (the basket is left as it is)
+  const half = !G.st.hauler;
+  const elapsed = half ? Math.min(full, AWAY.noHaulerHours * 3600) : full;
   const cap = G.st.capacity, trip = G.st.trip;
   const perSec = G.st.dual ? Math.min(rate, cap / (trip / 2)) : cap / (cap / rate + trip);
-  let left = perSec * elapsed * eff, amt = 0, cash = 0;
+  let left = perSec * elapsed * eff * (half ? AWAY.noHaulerShare : 1), amt = 0, cash = 0;
   for (let k = 0; k < 200 && left > 1e-9; k++) {
     const def = mapDef(s.map), m = mapState(s.map);
     const bulk = m.clears >= CLEAR_BONUS_MAX;   // the regrow bonus is maxed: all that is left pays the same
@@ -19292,10 +19559,10 @@ function awayPay(elapsed, rate, valueShare) {
     if (bulk) wholeCrops(m, def);
     checkMap();
   }
-  if (!(amt > 0)) return null;
+  if (!(amt > 0)) return nothing();
   s.cash += cash; s.total += amt; if (onCoFarm()) s.co.pots += amt; else s.runTotal += amt; s.delivered += amt; s.trips += Math.floor(amt / cap);
   dailyAdd('pick', amt); // offline picking counts toward today's challenge
-  return { elapsed, amt, cash, hauled: true };
+  return { elapsed: full, amt, cash, hauled: true, half };
 }
 
 // ---------- save / load ----------
@@ -19419,6 +19686,7 @@ function validate() {
   s.fair = cleanFair(s.fair);
   validateTreats();
   s.heir = cleanHeir(s.heir, HEIRLOOMS.map((h) => h.id));
+  s.story = cleanStory(s.story);
   s.fairIntro = !!s.fairIntro;
   const fs = s.fairSummary;
   s.fairSummary = fs && typeof fs === 'object' && Number.isFinite(+fs.season) ? { season: Math.floor(+fs.season), free: Math.max(0, Math.floor(num(fs.free))), paid: Math.max(0, Math.floor(num(fs.paid))), coins: Math.max(0, Math.floor(num(fs.coins))), treats: Math.max(0, Math.floor(num(fs.treats))), looks: Array.isArray(fs.looks) ? fs.looks.filter((x) => typeof x === 'string').slice(0, 10) : [] } : null;
@@ -19538,6 +19806,8 @@ function load() {
       G.s = { ...base, ...p, look: { ...base.look, ...p.look }, settings: { ...base.settings, ...p.settings }, daily: { ...base.daily, ...p.daily } };
       try { migrate(p); } catch (e) { /* keep going with what loaded */ }
       validate();
+      if (p.story === undefined) storyCheck(-1);   // a save from before the log: what it already did has no time
+      G.seenAtLoad = G.s.maxNow;
     }
   }
   loadIap();
@@ -19655,7 +19925,7 @@ function migrate(p) {
 // settings, achievements already claimed and Replant tier rewards. Shop purchases live in their own
 // ledger, so bought outfits, items and themes stay too. Looks unlocked by picking potatoes go back
 // to locked (sanitizeLook takes off anything no longer unlocked).
-const RESET_KEEPS = ['petsKept', 'pets', 'treats', 'petGames', 'petBest', 'reported', 'co', 'hybrid', 'coWins', 'coPicks', 'maxNow', 'daily', 'cal', 'tapCoins', 'name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip', 'fair', 'fairSummary', 'fairIntro', 'guide'];
+const RESET_KEEPS = ['petsKept', 'pets', 'treats', 'petGames', 'petBest', 'reported', 'co', 'hybrid', 'coWins', 'coPicks', 'maxNow', 'daily', 'cal', 'tapCoins', 'name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip', 'fair', 'fairSummary', 'fairIntro', 'guide', 'story'];
 function resetSave() {
   if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;
@@ -19665,7 +19935,7 @@ function resetSave() {
   G.haul = null; sanitizeLook(); recalc(); mapState(0); G.ready = true;
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,TUT_STEPS,TUT_DONE,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,emitEvent,hooks,CO_FIELDS,onCoFarm,homeUnlocked,mainFarms,hybridLevel,hybridBonus,freshCoFarm,toolMilestoneMult,rushMult,heirFx,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tapCoinsLeft,tap,startHaul,tick,prestigeTier,isUnlocked,legendEarned,legendProgress,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,pauseTimers,resumeTimers,goldenUnlocked,keepPets,petRecord,petLevel,bestPetLevel,petPoints,petSkillCap,petUpgradeCost,petTreatsUsed,treatsGot,treatsLeft,addTreats,syncTreats,wornPet,petFx,buyPetSkill,petMaxed,petIsMaxed,upgradePet,namePet,petShownName,petGamesLeft,xpForResult,addPetXp,petBestOf,awardPetXp,customName,setName,suggestedUpgrade,seedsFor,replantReady,guideDue,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,awayCap,creditSkip,coinBoost,buyCoinBoost,marketLeft,canUseCoinBoost,useCoinBoost,incomePerSec,seenNow,today,calReady,calIndex,claimCal,startWeather,weatherNow,merchantDeal,managerOn,managerBuy,patAnimal,petDig,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,nextGoal,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,boostShare,applyOffline,save,autosaves,saveSummary,exportCode,readCode,replaceSave,stopSaving,cleanHouse,sanitizePets,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,passOwned,creditPass,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,RESET_KEEPS,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,TUT_STEPS,TUT_DONE,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newStory,storyCheck,newState,G,on,emitEvent,hooks,CO_FIELDS,onCoFarm,homeUnlocked,mainFarms,hybridLevel,hybridBonus,freshCoFarm,toolMilestoneMult,rushMult,heirFx,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tapCoinsLeft,tap,startHaul,tick,prestigeTier,isUnlocked,legendEarned,legendProgress,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,pauseTimers,resumeTimers,goldenUnlocked,keepPets,petRecord,petLevel,bestPetLevel,petPoints,petSkillCap,petUpgradeCost,petTreatsUsed,treatsGot,treatsLeft,addTreats,syncTreats,wornPet,petFx,buyPetSkill,petMaxed,petIsMaxed,upgradePet,namePet,petShownName,petGamesLeft,xpForResult,addPetXp,petBestOf,awardPetXp,customName,setName,suggestedUpgrade,seedsFor,replantReady,guideDue,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,awayCap,creditSkip,coinBoost,buyCoinBoost,marketLeft,canUseCoinBoost,useCoinBoost,incomePerSec,seenNow,today,calReady,calIndex,claimCal,startWeather,weatherNow,merchantDeal,managerOn,managerBuy,patAnimal,petDig,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,nextGoal,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,boostShare,applyOffline,save,autosaves,saveSummary,exportCode,readCode,replaceSave,stopSaving,cleanHouse,sanitizePets,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,passOwned,creditPass,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,RESET_KEEPS,resetSave};
 })();
 const M_fair = (() => {
 // The Harvest Fair: a weekly theme with 3 tasks, Ribbons from normal play, and a 30-tier track for each 4-week season
@@ -19863,8 +20133,8 @@ return {fairLook,fairNow,ensureFair,fairStats,fairEvent,passBought,fairInfo,fair
 })();
 const M_heirloom = (() => {
 // Heirloom Potatoes: rare finds while digging. Rules only (the find's sparkle and toast are in main.js).
-// Starts at the first Replant or farm 20, whichever comes first; kept through Replant, cleared by Reset all progress.
-const { HEIR, HEIRLOOMS, HEIRLOOM_SETS, HEIR_BY_ID } = M_data;
+// Starts at the first Replant or farm 20, whichever comes first (the starter set, 4 of the 24, from farm 8); kept through Replant, cleared by Reset all progress.
+const { HEIR, HEIRLOOMS, HEIRLOOM_SETS, HEIR_BY_ID, heirloomsOf } = M_data;
 
 const { rng } = M_util;
 
@@ -19875,12 +20145,14 @@ const heirOn = () => !onCoFarm() && ((G.s.replants || 0) >= 1 || mainFarms() + 1
 const heirHave = (id) => (G.s.heir.have[id] || 0) > 0;
 const heirCount = () => HEIRLOOMS.filter((h) => heirHave(h.id)).length;
 const heirSetDone = (set) => HEIRLOOMS.every((h) => h.set !== set || heirHave(h.id));
+// The starter set is on from farm 8 until all 4 are found; the whole collection takes over at farm 20 or the first Replant.
+const starterOn = () => !onCoFarm() && !heirOn() && mainFarms() + 1 >= HEIR.starterFromFarm && !heirSetDone(HEIR.starterSet);
 
 // Only HEIR.perDay finds a day, so a long session doesn't finish the collection.
 const findChance = (src, amount = 1) => {
   const h = G.s.heir, found = h.day === today() ? h.today : 0;
   if (found >= HEIR.perDay) return 0;
-  return src === 'hand' ? HEIR.hand : HEIR.tool * Math.min(1, amount);
+  return (src === 'hand' ? HEIR.hand : HEIR.tool * Math.min(1, amount)) * (heirOn() ? 1 : HEIR.starterRate);
 };
 
 // Adds a heirloom (a new one or a duplicate). Returns { id, dupe, seeds, coins }.
@@ -19900,6 +20172,8 @@ function addHeirloom(id) {
 // Which one turns up: a new one with chance HEIR.fresh (if any are missing), else any of the 24.
 // (drawn from the save's seed and the number of finds so far, not from the random numbers that decided there was a find)
 function pickHeirloom(rand = rng(`${G.s.seed}-heir-${G.s.heir.found}`)) {
+  const left = heirloomsOf(HEIR.starterSet).filter((h) => !heirHave(h.id));
+  if (!heirOn() && left.length) return left[Math.floor(rand() * left.length)].id;   // the starter set: always a new one
   const missing = HEIRLOOMS.filter((h) => !heirHave(h.id));
   const from = missing.length && rand() < HEIR.fresh ? missing : HEIRLOOMS;
   return from[Math.floor(rand() * from.length)].id;
@@ -19910,7 +20184,7 @@ let dice = null;
 // (a test can put its own dice in globalThis.__SPUD_DICE)
 const roll01 = () => (globalThis.__SPUD_DICE || dice || (dice = rng(`${G.s.seed}-heirdice-${Date.now()}`)))();
 function roll(src, amount) {
-  if (!heirOn()) return;
+  if (!heirOn() && !starterOn()) return;
   const p = findChance(src, amount);
   if (!(p > 0) || !(roll01() < p)) return;
   const id = pickHeirloom(), r = addHeirloom(id);
@@ -19918,7 +20192,7 @@ function roll(src, amount) {
 }
 hooks.heir = roll;
 
-return {heirOn,heirHave,heirCount,heirSetDone,findChance,addHeirloom,pickHeirloom};
+return {heirOn,heirHave,heirCount,heirSetDone,starterOn,findChance,addHeirloom,pickHeirloom};
 })();
 const M_commune = (() => {
 // Communes: 4 to 6 players share a weekly potato goal. Each plays a Commune farm that starts at farm 1
@@ -20283,7 +20557,7 @@ return {isNative,platform,isIOS,buzz,applySystemBars,initNative,askForReview};
 })();
 const M_sprites = (() => {
 // All art is drawn in code, pixel by pixel. No image assets.
-const { W, H, GRID, LOOK_OPTS: O, DECOR_SIZE, PRESTIGE_MATERIALS, FAIR_HAT, FAIR_SCARF, petInfo } = M_data;
+const { W, H, GRID, LOOK_OPTS: O, DECOR_SIZE, PRESTIGE_MATERIALS, FAIR_HAT, FAIR_SCARF, FAIR_HELD, petInfo } = M_data;
 
 const { rng } = M_util;
 
@@ -20655,7 +20929,11 @@ function buildPlayer(look, frame, carry) {
       case 'sunflower':
         R('#3f9a3a', hx, 8, 1, 11); R('#5ab84a', hx + 1, 13, 2, 1); R('#5ab84a', hx - 2, 11, 2, 1);
         R('#ffd84a', hx - 2, 4, 5, 4); R('#ffd84a', hx - 1, 3, 3, 6); R('#ffe880', hx - 2, 4, 1, 1); R('#6a4424', hx - 1, 5, 3, 2); break;
-      default: break;
+      default: {
+        const fh = FAIR_HELD[look.held];   // a Harvest Fair pennant: a pole with a flag in the season's colours
+        if (fh) { R(wood, hx, 1, 1, 21); R(woodD, hx, 1, 1, 1); R(fh.trim, hx - 5, 1, 5, 1); R(fh.main, hx - 5, 2, 5, 2); R(fh.main, hx - 4, 4, 3, 1); R(fh.trim, hx - 5, 3, 1, 1); }
+        break;
+      }
     }
     R(hand, ax[0], 17, 2, 2);   // the hand holds it
   }
@@ -23946,7 +24224,7 @@ return {gameNames};
 })();
 const M_ui = (() => {
 // DOM side: HUD, tabs, panels, character creator, modals.
-const { GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS: O, TUNE_MAX, COIN_CHANCE, MILESTONES, mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, EXTRA_PETS, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS, seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily, FAIR, FAIR_PAID_COINS, FAIR_LOOK_BY_KEY, fairOpen, } = M_data;
+const { GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS: O, TUNE_MAX, COIN_CHANCE, MILESTONES, mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, EXTRA_PETS, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS, seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily, FAIR, FAIR_PAID_COINS, FAIR_LOOK_BY_KEY, fairOpen, STORY, } = M_data;
 
 const { fairInfo } = M_fair;
 
@@ -24125,7 +24403,7 @@ function backPressed() {
 function releaseModals() { modalsHeld = false; showNextModal(); }
 function modal(html, buttonText = 'OK', onClose) {
   modalQueue.push((card, close) => {
-    card.innerHTML = html;
+    card.innerHTML = typeof html === 'function' ? html() : html;   // (a function is read when the popup opens)
     const b = el('button', 'big', buttonText);
     b.onclick = () => { close(); if (onClose) onClose(); };
     card.appendChild(b);
@@ -24175,10 +24453,10 @@ function nameDialog({ title, value = '', note = '', save: onSave, extra = null }
 }
 function choice(html, buttons, opts = {}) {
   modalQueue[opts.first ? 'unshift' : 'push']((card, close) => {
-    card.innerHTML = html;
+    card.innerHTML = typeof html === 'function' ? html() : html;   // (a function is read when the popup opens, and so can a button's text)
     if (opts.noX) $('modalx').hidden = true;
     for (const bt of buttons) {
-      const b = el('button', `big wide${bt.alt ? ' alt' : ''}${bt.danger ? ' danger' : ''}`, bt.text);
+      const b = el('button', `big wide${bt.alt ? ' alt' : ''}${bt.danger ? ' danger' : ''}`, typeof bt.text === 'function' ? bt.text() : bt.text);
       // bt.hold: keep waiting popups held while this answer starts a game or opens a panel (its handler releases them)
       b.onclick = () => { if (bt.hold) holdForMiniGame(true); close(); bt.onClick(); };
       card.appendChild(b);
@@ -24223,6 +24501,9 @@ function updateHud() {
       const gt = $('goaltext'), k = `${g.a.id}|${Math.floor(g.v)}`;
       if (gt._k !== k) { gt._k = k; gt.innerHTML = `Next goal: <span>${g.a.desc}</span> (${fmt(Math.floor(g.v))}/${fmt(g.goal)})`; }
       $('goalfill').style.width = (g.f * 100).toFixed(1) + '%';
+      const gr = $('goalreward');   // a goal with a reward to preview (the first pet)
+      gr.hidden = !g.a.reward;
+      if (g.a.reward) setText(gr, g.a.reward);
     }
   }
   const h = $('haul'), carried = Math.floor(s.carried);
@@ -24432,7 +24713,7 @@ function badge(btn, on) {
   else if (!on && b) { b.remove(); btn.classList.remove('has-alert'); }
 }
 // Tab buttons outside the panels: Me, Daily and the shop's "+" on the Skill Coins counter.
-let sugTipped = null;
+let sugTipped = null, savingTold = false;
 function updateAlerts() {
   badge(document.querySelector('#tabs [data-tab="me"]'), anyAlert('me:'));
   badge(document.querySelector('#tabs [data-tab="daily"]'), hasAlert('daily:today') || hasAlert('daily:ach') || hasAlert('daily:fair') || (calReady() && hasAlert('daily:gift')));
@@ -24449,6 +24730,11 @@ function updateAlerts() {
   if (ready && sugTipped !== sug.id && G.ready && document.getElementById('title').classList.contains('hide')) {
     sugTipped = sug.id;
     toast(`Suggested upgrade: ${UPGRADES.find((u) => u.id === sug.id).name}. Open Upgrades to see why.`, 'upgrades', { tip: true });
+  }
+  // the Hired Hauler is the next thing to save up for: say so once each time the game opens (its progress is at the top of Upgrades)
+  if (sug && sug.id === 'hauler' && !ready && !savingTold && G.ready && G.s.tut >= 99 && document.getElementById('title').classList.contains('hide')) {
+    savingTold = true;
+    toast('Saving up for the Hired Hauler? Its progress is at the top of the Upgrades tab.', 'upgrades', { tip: true });
   }
   if (!sug) sugTipped = null;
   const coin = $('coins') && $('coins').closest('.stat');
@@ -24547,6 +24833,17 @@ function panelUpgrades() {
   root.appendChild(buyModeBar(() => update()));
   root.appendChild(managerSwitch());
   holdTip(root);
+  // Saving for the Hired Hauler: from the first tool until the cash is there (then its row says Suggested, and the Upgrades tab blinks)
+  const haulU = UPGRADES.find((u) => u.id === 'hauler'), sv = el('div', 'row savehaul', `<div class="ic">${px('cart', 'lg')}</div><div class="info"><b class="svt"></b><small>It hauls for you, even while you are away.</small><div class="bar"><i></i></div></div>`);
+  sv.hidden = true;
+  root.appendChild(sv);
+  rows.push(() => {
+    const cost = upgCost(haulU, 0), show = G.st.toolRate > 0 && !G.st.hauler && G.s.cash < cost;
+    sv.hidden = !show;
+    if (!show) return;
+    setText(sv.querySelector('.svt'), `Saving for the ${haulU.name}: $${fmt(Math.floor(G.s.cash))} / $${fmt(cost)}`);
+    sv.querySelector('i').style.width = `${Math.max(0, Math.min(100, (G.s.cash / cost) * 100)).toFixed(1)}%`;
+  });
   root.appendChild(el('div', 'branch', 'Hands'));
   UPGRADES.filter((u) => u.kind === 'hand').forEach((u) => root.appendChild(mk(u)));
   root.appendChild(el('div', 'branch', 'Hauling'));
@@ -25318,10 +25615,15 @@ function phoneModel() {
   const m = ua.match(/Android ([\d.]+);\s*([^;)]+)/);
   return m ? `Android ${m[1]}, ${m[2].replace(/ Build\/.*$/, '').trim()}` : ua.slice(0, 80);
 }
+// One compact line for the feedback email: the minutes of play at each first, returns and collected rewards. (Only sent if the player presses Send.)
+function storyLine() {
+  const st = G.s.story, min = (v) => (v === undefined ? '-' : v < 0 ? 'early' : Math.round(v / 6) / 10);
+  return `${t('Your farming story')} (min): ${STORY.map(([id, , code]) => `${code} ${min(st.t[id])}`).join(', ')}; returns ${st.returns}, collected ${st.claims}`;
+}
 function feedbackLink() {
   const a = el('a', 'chip feedback', `${px('hand')} Send feedback`);
   const refresh = () => {
-    const body = [t('Write your message here:'), '', '', '', '---', `${GAME.name} v${GAME.version} (build ${window.SPUD_BUILD || '?'})`, `${t('Phone')}: ${phoneModel()}`, `${t('Language')}: ${currentLang()}`].join('\n');
+    const body = [t('Write your message here:'), '', '', '', '---', `${GAME.name} v${GAME.version} (build ${window.SPUD_BUILD || '?'})`, `${t('Phone')}: ${phoneModel()}`, `${t('Language')}: ${currentLang()}`, storyLine()].join('\n');
     a.href = `mailto:${SUPPORT}?subject=${encodeURIComponent(`${GAME.name} feedback`)}&body=${encodeURIComponent(body)}`;
   };
   refresh();
@@ -25357,7 +25659,12 @@ function myStats() {
     ['star', 'Looks unlocked', `${unlockedCount()}/${UNLOCKS.length}`],
     ['cash', 'Cash per potato here', fmt(valuePerPotato())],
   ];
-  modal(`<h3>${px('chart')} My stats</h3><div class="statgrid">${rows.map(([ic, label, v]) => `<div class="statrow">${px(ic)}<span>${label}</span><b>${v}</b></div>`).join('')}</div>`, 'Close');
+  // Your farming story: when each first happened, in play time (only on this phone)
+  const icons = { tut: 'star', upg: 'chart', tool: 'hand', hauler: 'cart', pet: 'paw', farm2: 'maps', farm5: 'maps', replant: 'potato', mini: 'paw', season: 'ribbon' };
+  const story = STORY.map(([id, label]) => { const v = s.story.t[id]; return [icons[id], label, v === undefined ? 'Not yet' : v < 0 ? 'Earlier' : fmtTime(v)]; });
+  story.push(['daily', 'Returns after time away', fmt(s.story.returns)], ['cash', 'Time away rewards collected', fmt(s.story.claims)]);
+  const grid = (list) => `<div class="statgrid">${list.map(([ic, label, v]) => `<div class="statrow">${px(ic)}<span>${label}</span><b>${v}</b></div>`).join('')}</div>`;
+  modal(`<h3>${px('chart')} My stats</h3>${grid(rows)}<div class="branch">Your farming story</div>${grid(story)}`, 'Close');
 }
 
 // Settings > Save backup: a save code to copy somewhere safe, loading one, and the autosaves.
@@ -25903,6 +26210,7 @@ function lookPic(e) {
     else if (e.kind === 'dye') { look.shirt = e.val; look.outfit = 'none'; }
     else if (e.kind === 'hat') look.hat = e.val;
     else if (e.kind === 'scarf') look.extra = e.val;
+    else if (e.kind === 'flag') look.held = e.val;
     box.innerHTML = `<img class="px" src="${portraitURL(look)}" alt="">`;
   }
   return box;
@@ -25992,8 +26300,8 @@ function buildFairPane() {
     for (const e of FAIR_LOOKS.filter((x) => x.set === info.set.i)) {
       const item = el('div', 'fairitem' + (G.s.fair.own.includes(e.id) ? ' got' : ''));
       item.appendChild(lookPic(e));
-      const at = { hair: 15, dye: 30, hat: 10, scarf: 20, theme: 30 }[e.kind];
-      item.appendChild(el('small', '', e.kind === 'hair' || e.kind === 'dye' ? `Tier ${at}` : `Pass tier ${at}`));
+      const at = { flag: 5, hair: 15, dye: 30, hat: 10, scarf: 20, theme: 30 }[e.kind];
+      item.appendChild(el('small', '', e.kind === 'flag' || e.kind === 'hair' || e.kind === 'dye' ? `Tier ${at}` : `Pass tier ${at}`));
       looks.appendChild(item);
     }
   }
@@ -26040,7 +26348,7 @@ function buildFairPane() {
     setHTML(passBtn, info.pass ? `Owned ${px('check')}` : shop.busy ? '…' : `Buy<small>${priceOf(FAIR.passId, FAIR.price)}</small>`);
     passBtn.classList.toggle('no', !info.pass && (!isNative || shop.busy));
     passBtn.classList.toggle('coin', info.pass);
-    setText(looksHead, `This season's looks from the ${info.set.name}: two free, three with the Fair Pass. Once earned, they are yours for good.`);
+    setText(looksHead, `This season's looks from the ${info.set.name}: three free, three with the Fair Pass. Once earned, they are yours for good.`);
     const key = `${info.season}|${info.tier}|${f.claimedFree.join()}|${f.claimedPaid.join()}|${info.pass}|${f.own.join()}|${info.tier >= 0}`;
     if (force || key !== built) {
       built = key;
@@ -26101,7 +26409,7 @@ const { HEIRLOOMS, HEIRLOOM_SETS, HEIR, heirloomsOf } = M_data;
 
 const { G, on, save } = M_state;
 
-const { heirOn, heirHave, heirCount, heirSetDone } = M_heirloom;
+const { heirOn, starterOn, heirHave, heirCount, heirSetDone } = M_heirloom;
 
 const { customModal, toast, fairHooks, modal } = M_ui;
 
@@ -26130,6 +26438,7 @@ function openCollection() {
       const list = heirloomsOf(i), done = heirSetDone(i), have = list.filter((h) => heirHave(h.id)).length;
       const box = el('div', `heirset${done ? ' done' : ''}`);
       box.appendChild(el('div', 'heirhead', `<b>${set.name}</b> <span class="lvl">${have}/${list.length}</span>`));
+      if (i === HEIR.starterSet) box.appendChild(el('div', 'note heirbonus', `Starter set: found from farm ${HEIR.starterFromFarm}`));
       box.appendChild(el('div', 'note heirbonus', `${done ? px('check') : px('lock')} ${set.desc}`));
       const grid = el('div', 'heirgrid');
       for (const h of list) {
@@ -26155,13 +26464,16 @@ function heirCard() {
   box.appendChild(btn);
   let last = '';
   const update = () => {
-    const k = `${heirOn()}|${heirCount()}|${G.s.replants}|${G.s.unlockedMax}`;
+    const k = `${heirOn()}|${starterOn()}|${heirCount()}|${G.s.replants}|${G.s.unlockedMax}`;
     if (k === last) return;
     last = k;
-    box.querySelector('.lvl').textContent = heirOn() || heirCount() ? ` · ${heirCount()}/${HEIRLOOMS.length}` : '';
-    box.querySelector('.what').textContent = heirOn() || heirCount()
+    const on = heirOn() || starterOn() || heirCount();
+    box.querySelector('.lvl').textContent = on ? ` · ${heirCount()}/${HEIRLOOMS.length}` : '';
+    box.querySelector('.what').textContent = heirOn()
       ? 'Rare old varieties turn up while you dig. Collect them all for lasting bonuses.'
-      : `Rare old varieties start turning up from farm ${HEIR.fromFarm}, or once you have Replanted.`;
+      : starterOn() ? `Your starter set of old varieties is turning up while you dig. The rest start from farm ${HEIR.fromFarm}, or once you have Replanted.`
+      : heirCount() ? `You found the whole starter set! The rest of the old varieties start from farm ${HEIR.fromFarm}, or once you have Replanted.`
+      : `A starter set of old varieties turns up from farm ${HEIR.starterFromFarm}. The rest start from farm ${HEIR.fromFarm}, or once you have Replanted.`;
   };
   update();
   return { el: box, update };
@@ -27142,6 +27454,7 @@ function petCanvas(val, scale = 3, cls = 'pv') {
 function earnText(lp) {
   const [have, need] = legendProgress(lp), e = lp.earn;
   if (e.farm) return `Reach farm ${need} (best so far: farm ${have})`;
+  if (e.total) return `Pick ${fmt(need)} potatoes in total (so far: ${fmt(have)})`;
   if (e.replants) return `Replant ${need} times (so far: ${have})`;
   if (e.coWins) return `Win ${need} Commune weeks (so far: ${have})`;
   return `Get any pet to level ${need} (best so far: level ${have})`;
@@ -28366,23 +28679,38 @@ function remind() {
   scheduleReminders(list);
 }
 
+// The Welcome-back popup. It shows after any real absence (AWAY.welcomeSec), also when nothing was earned: then it says why and what to do next.
+// It is built when it opens, so a second return before that (the app and the page both wake up) adds to the same popup instead of making another.
+let wbPending = null;
 function welcomeBack(off) {
-  const html = `<h3>${px('house')} Welcome back!</h3><p class="wbhi">Your farm kept busy while you were away for <b>${fmtTime(off.elapsed)}</b>!</p>`
-    + `<div class="wb"><div class="pot">${px('potato')}<b>${fmt(Math.floor(off.amt))}</b><small>potatoes picked</small></div>`
-    + (off.hauled ? `<div class="cash">${px('cash')}<b>$${fmt(off.cash)}</b><small>earned</small></div>` : '') + '</div>'
-    + (off.hauled ? '' : '<p class="note">They are waiting in your basket. Hire the Hired Hauler to sell them while you are away.</p>');
-  // the two numbers count up once the popup is on screen
-  const animate = () => {
-    const pot = document.querySelector('#modalinner .wb .pot b'), cash = document.querySelector('#modalinner .wb .cash b');
-    if (!pot) { if (tries++ < 600) setTimeout(animate, 100); return; } // waits behind other popups for up to a minute
-    countUp(pot, Math.floor(off.amt), (v) => fmt(Math.floor(v)));
-    if (cash) countUp(cash, off.cash, (v) => fmt(v), '$');
+  if (wbPending) { const w = wbPending; w.elapsed += off.elapsed; w.amt += off.amt; w.cash += off.cash; w.none = w.none && off.none; w.half = w.half || off.half; w.hauled = off.hauled; return; }
+  const w = wbPending = { ...off };
+  let shown = null, tries = 0;
+  const html = () => {
+    const o = shown = wbPending || w; wbPending = null;
+    let body;
+    if (o.none) {
+      body = `<p class="wbhi">You were away for <b>${fmtTime(o.elapsed)}</b>.</p><p class="note">No tools were digging while you were away. Buy a Pitchfork in the Tools tab and it digs for you, even when the game is closed.</p>`;
+    } else {
+      body = `<p class="wbhi">Your farm kept busy while you were away for <b>${fmtTime(o.elapsed)}</b>!</p>`
+        + `<div class="wb"><div class="pot">${px('potato')}<b>${fmt(Math.floor(o.amt))}</b><small>potatoes picked</small></div>`
+        + `<div class="cash">${px('cash')}<b>$${fmt(o.cash)}</b><small>earned</small></div></div>`
+        + (o.half ? `<p class="note">Hire the Hired Hauler: time away then pays double, for up to ${Math.round(awayCap() / 3600)} hours.</p>` : '');
+    }
+    // the two numbers count up once the popup is on screen
+    const animate = () => {
+      const pot = document.querySelector('#modalinner .wb .pot b'), cash = document.querySelector('#modalinner .wb .cash b');
+      if (!pot) { if (!o.none && tries++ < 600) setTimeout(animate, 100); return; }
+      countUp(pot, Math.floor(o.amt), (v) => fmt(Math.floor(v)));
+      if (cash) countUp(cash, o.cash, (v) => fmt(v), '$');
+    };
+    setTimeout(animate, 50);
+    return `<h3>${px('house')} Welcome back!</h3>` + body;
   };
-  let tries = 0; setTimeout(animate, 50);
   if (!(off.cash > 0) || !adsAvailable()) { modal(html, 'Collect'); return; }
   choice(html, [
-    { text: `Watch an ad: collect x2 ($${fmt(off.cash * 2)})`, onClick: async () => {
-      const r = await watchOfflineAd(off);
+    { text: () => `Watch an ad: collect x2 ($${fmt(shown.cash * 2)})`, onClick: async () => {
+      const r = await watchOfflineAd(shown);
       if (r.ok && r.cash) { toast(`+$${fmt(r.cash)} for watching. Thanks!`, 'cash'); sfx.coin(); }
       else if (r.message) toast(r.message, 'close');
     } },
@@ -28431,7 +28759,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '86';
+const BUILD = '87';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

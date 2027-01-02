@@ -8,7 +8,7 @@ const store = {};
 globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 const AEST = (s) => new RealDate(`${s}+10:00`).getTime();
 
-const V = '?v=86';
+const V = '?v=87';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const F = await import('../js/fair.js' + V);
@@ -115,7 +115,7 @@ fresh(); F.ensureFair(); S.creditPass(1, 'GPA.old'); now += 28 * 86400e3; G.s.ma
 { fresh(); F.ensureFair(); G.s.look.pet = 'pet10'; G.s.fair.points = D.FAIR.tierPts * 30;
   const all = F.claimAll(); assert.equal(all.n, 30, 'all 30 free tiers'); assert.ok(G.s.boostInv.market >= 2 && G.s.boostInv.warp >= 1, 'market rush and time warp kept for later'); assert.ok(G.s.pets.pet10.xp > 0 || G.s.pets.pet10.lvl > 1, 'pet XP went to the worn pet');
   assert.equal(G.s.petGames.n, 0, 'pet XP from the Fair is not one of the 5 games a day');
-  assert.ok(G.s.fair.own.includes('01:hair') && G.s.fair.own.includes('01:dye'), 'the two free looks, at tier 15 and 30'); assert.equal(G.s.fair.own.length, 2); }
+  assert.ok(G.s.fair.own.includes('01:flag') && G.s.fair.own.includes('01:hair') && G.s.fair.own.includes('01:dye'), 'the three free looks, at tiers 5, 15 and 30'); assert.equal(G.s.fair.own.length, 3); }
 
 // ---------- the end of a season ----------
 { fresh(); F.ensureFair(); G.s.fair.points = D.FAIR.tierPts * 17 + 5; G.s.fair.claimedFree = [1, 2, 3];
@@ -129,7 +129,7 @@ fresh(); F.ensureFair(); S.creditPass(1, 'GPA.old'); now += 28 * 86400e3; G.s.ma
 { fresh(); F.ensureFair(); S.creditPass(1, 'GPA.p'); G.s.fair.points = D.FAIR.tierPts * 30;
   now += 28 * 86400e3; G.s.maxNow = now; F.ensureFair();
   assert.equal(G.s.fairSummary.free, 30); assert.equal(G.s.fairSummary.paid, 30, 'with the pass, the paid row too');
-  assert.equal(G.s.fair.own.length, 5, 'all five looks of the set'); assert.ok(G.s.fairSummary.coins >= 50 + 150, 'coins from both rows');
+  assert.equal(G.s.fair.own.length, 6, 'all six looks of the set (pennant at tier 5, hair colour, dye, hat, scarf, farm)'); assert.ok(G.s.fairSummary.coins >= 50 + 150, 'coins from both rows');
   assert.equal(S.isUnlocked('theme', 'fair01'), true); at('2027-01-13T10:00:00'); }
 // several seasons missed: the last one played is settled, the rest had nothing
 { fresh(); F.ensureFair(); G.s.fair.points = D.FAIR.tierPts * 3; now += 5 * 28 * 86400e3; G.s.maxNow = now; F.ensureFair(); assert.equal(G.s.fair.season, 6); assert.equal(G.s.fairSummary.free, 3); at('2027-01-13T10:00:00'); }
@@ -216,5 +216,5 @@ G.s.co = { active: true, other: S.freshCoFarm(), group: { members: [] } }; asser
   assert.ok(p && p.type === 'consumable' && p.cents === 499, 'fair_pass: a consumable, A$4.99'); assert.ok(p.title.length <= 55 && p.description.length <= 200); }
 // season looks render and have names
 for (const e of D.FAIR_LOOKS) { assert.ok(D.unlockName(e.key), e.id); assert.ok(e.name.startsWith(D.FAIR_SET_LIST[e.set].name)); }
-assert.equal(D.FAIR_LOOKS.length, 65);
+assert.equal(D.FAIR_LOOKS.length, 78);   // 13 seasons x 6 looks (the pennant at tier 5 was added in build 87)
 console.log('fair OK');

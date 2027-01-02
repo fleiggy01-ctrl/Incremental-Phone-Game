@@ -3,16 +3,16 @@
 // farm name (and at 320 px wide a third would squeeze the name), the weekly tasks sit beside the daily ones that feed
 // them, and the Daily tab already has an alert dot, sub-tab dots and a scrolling sheet.
 // Rules are in fair.js; this file only shows them and handles taps.
-import { FAIR, FAIR_PAID_COINS, FAIR_LOOKS, TREAT, treatsPerSeason, fairOpen, fairFreeReward, fairPaidReward } from './data.js?v=86';
-import { G, save, on } from './state.js?v=86';
-import { ensureFair, fairInfo, claimTier, claimAll, rewardText, fairLook, fairNow } from './fair.js?v=86';
-import { toast, modal, fairHooks, updateAlerts } from './ui.js?v=86';
-import { buy, shop, priceOf } from './shop.js?v=86';
-import { drawThemeSample } from './themes.js?v=86';
-import { portraitURL, px } from './icons.js?v=86';
-import { isNative, buzz } from './native.js?v=86';
-import { sfx, unlockAudio } from './audio.js?v=86';
-import { fmt, fmtTime } from './util.js?v=86';
+import { FAIR, FAIR_PAID_COINS, FAIR_LOOKS, TREAT, treatsPerSeason, fairOpen, fairFreeReward, fairPaidReward } from './data.js?v=87';
+import { G, save, on } from './state.js?v=87';
+import { ensureFair, fairInfo, claimTier, claimAll, rewardText, fairLook, fairNow } from './fair.js?v=87';
+import { toast, modal, fairHooks, updateAlerts } from './ui.js?v=87';
+import { buy, shop, priceOf } from './shop.js?v=87';
+import { drawThemeSample } from './themes.js?v=87';
+import { portraitURL, px } from './icons.js?v=87';
+import { isNative, buzz } from './native.js?v=87';
+import { sfx, unlockAudio } from './audio.js?v=87';
+import { fmt, fmtTime } from './util.js?v=87';
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const setHTML = (e, html) => { if (e._html !== html) { e._html = html; e.innerHTML = html; } };
@@ -34,6 +34,7 @@ function lookPic(e) {
     else if (e.kind === 'dye') { look.shirt = e.val; look.outfit = 'none'; }
     else if (e.kind === 'hat') look.hat = e.val;
     else if (e.kind === 'scarf') look.extra = e.val;
+    else if (e.kind === 'flag') look.held = e.val;
     box.innerHTML = `<img class="px" src="${portraitURL(look)}" alt="">`;
   }
   return box;
@@ -123,8 +124,8 @@ export function buildFairPane() {
     for (const e of FAIR_LOOKS.filter((x) => x.set === info.set.i)) {
       const item = el('div', 'fairitem' + (G.s.fair.own.includes(e.id) ? ' got' : ''));
       item.appendChild(lookPic(e));
-      const at = { hair: 15, dye: 30, hat: 10, scarf: 20, theme: 30 }[e.kind];
-      item.appendChild(el('small', '', e.kind === 'hair' || e.kind === 'dye' ? `Tier ${at}` : `Pass tier ${at}`));
+      const at = { flag: 5, hair: 15, dye: 30, hat: 10, scarf: 20, theme: 30 }[e.kind];
+      item.appendChild(el('small', '', e.kind === 'flag' || e.kind === 'hair' || e.kind === 'dye' ? `Tier ${at}` : `Pass tier ${at}`));
       looks.appendChild(item);
     }
   }
@@ -171,7 +172,7 @@ export function buildFairPane() {
     setHTML(passBtn, info.pass ? `Owned ${px('check')}` : shop.busy ? '…' : `Buy<small>${priceOf(FAIR.passId, FAIR.price)}</small>`);
     passBtn.classList.toggle('no', !info.pass && (!isNative || shop.busy));
     passBtn.classList.toggle('coin', info.pass);
-    setText(looksHead, `This season's looks from the ${info.set.name}: two free, three with the Fair Pass. Once earned, they are yours for good.`);
+    setText(looksHead, `This season's looks from the ${info.set.name}: three free, three with the Fair Pass. Once earned, they are yours for good.`);
     const key = `${info.season}|${info.tier}|${f.claimedFree.join()}|${f.claimedPaid.join()}|${info.pass}|${f.own.join()}|${info.tier >= 0}`;
     if (force || key !== built) {
       built = key;

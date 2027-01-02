@@ -1,14 +1,14 @@
 // Heirloom Potatoes on screen: the card in the Maps tab, the collection (a popup with the 6 sets), and the sparkle and
 // message when one turns up. The rules are in heirloom.js.
-import { HEIRLOOMS, HEIRLOOM_SETS, HEIR, heirloomsOf } from './data.js?v=86';
-import { G, on, save } from './state.js?v=86';
-import { heirOn, heirHave, heirCount, heirSetDone } from './heirloom.js?v=86';
-import { customModal, toast, fairHooks, modal } from './ui.js?v=86';
-import { px } from './icons.js?v=86';
-import { celebrate } from './fx.js?v=86';
-import { sfx } from './audio.js?v=86';
-import { buzz } from './native.js?v=86';
-import { fmt } from './util.js?v=86';
+import { HEIRLOOMS, HEIRLOOM_SETS, HEIR, heirloomsOf } from './data.js?v=87';
+import { G, on, save } from './state.js?v=87';
+import { heirOn, starterOn, heirHave, heirCount, heirSetDone } from './heirloom.js?v=87';
+import { customModal, toast, fairHooks, modal } from './ui.js?v=87';
+import { px } from './icons.js?v=87';
+import { celebrate } from './fx.js?v=87';
+import { sfx } from './audio.js?v=87';
+import { buzz } from './native.js?v=87';
+import { fmt } from './util.js?v=87';
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const pct = (x) => `${+(x * 100).toFixed(1)}%`;
@@ -24,6 +24,7 @@ export function openCollection() {
       const list = heirloomsOf(i), done = heirSetDone(i), have = list.filter((h) => heirHave(h.id)).length;
       const box = el('div', `heirset${done ? ' done' : ''}`);
       box.appendChild(el('div', 'heirhead', `<b>${set.name}</b> <span class="lvl">${have}/${list.length}</span>`));
+      if (i === HEIR.starterSet) box.appendChild(el('div', 'note heirbonus', `Starter set: found from farm ${HEIR.starterFromFarm}`));
       box.appendChild(el('div', 'note heirbonus', `${done ? px('check') : px('lock')} ${set.desc}`));
       const grid = el('div', 'heirgrid');
       for (const h of list) {
@@ -49,13 +50,16 @@ function heirCard() {
   box.appendChild(btn);
   let last = '';
   const update = () => {
-    const k = `${heirOn()}|${heirCount()}|${G.s.replants}|${G.s.unlockedMax}`;
+    const k = `${heirOn()}|${starterOn()}|${heirCount()}|${G.s.replants}|${G.s.unlockedMax}`;
     if (k === last) return;
     last = k;
-    box.querySelector('.lvl').textContent = heirOn() || heirCount() ? ` · ${heirCount()}/${HEIRLOOMS.length}` : '';
-    box.querySelector('.what').textContent = heirOn() || heirCount()
+    const on = heirOn() || starterOn() || heirCount();
+    box.querySelector('.lvl').textContent = on ? ` · ${heirCount()}/${HEIRLOOMS.length}` : '';
+    box.querySelector('.what').textContent = heirOn()
       ? 'Rare old varieties turn up while you dig. Collect them all for lasting bonuses.'
-      : `Rare old varieties start turning up from farm ${HEIR.fromFarm}, or once you have Replanted.`;
+      : starterOn() ? `Your starter set of old varieties is turning up while you dig. The rest start from farm ${HEIR.fromFarm}, or once you have Replanted.`
+      : heirCount() ? `You found the whole starter set! The rest of the old varieties start from farm ${HEIR.fromFarm}, or once you have Replanted.`
+      : `A starter set of old varieties turns up from farm ${HEIR.starterFromFarm}. The rest start from farm ${HEIR.fromFarm}, or once you have Replanted.`;
   };
   update();
   return { el: box, update };
