@@ -1,7 +1,7 @@
 // Pixel-art UI icons, drawn from text maps and given the same dark outline as the farmer.
 // Each map character is a palette colour; '.' is transparent.
-import { drawPlayer, drawIcon } from './sprites.js?v=83';
-import { HEIR_BY_ID } from './data.js?v=83';
+import { drawPlayer, drawIcon } from './sprites.js?v=84';
+import { HEIR_BY_ID } from './data.js?v=84';
 
 const PAL = {
   w: '#ffffff', c: '#f6e0b0', D: '#c8a878', y: '#ffd84a', Y: '#c8962a', o: '#e8a040', g: '#6cc84a', G: '#2e8a2a',

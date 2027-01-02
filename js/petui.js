@@ -2,22 +2,22 @@
 // and the pet mini games (Vole Patrol, Sorting Shed, Tractor Dash) drawn over the potato field.
 // Rules live in state.js (levels, XP, pet skills, names) and petgame.js, shedgame.js and tractorgame.js (the games themselves);
 // minigames.js draws each game, and the runner below (HUD, countdown, results) is the same for all three.
-import { MINI, MINIS, MINI_IDS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, nextRarity, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable, FARM_PETS } from './data.js?v=83';
+import { MINI, MINIS, MINI_IDS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, nextRarity, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable, FARM_PETS } from './data.js?v=84';
 import {
-  G, save, recalc, isUnlocked, ownsProduct, petRecord, petLevel, petPoints, wornPet, buyPetSkill, upgradePet, treatsLeft, petUpgradeCost, namePet, petShownName, petGamesLeft, xpForResult, awardPetXp, legendProgress, petBestOf,
-} from './state.js?v=83';
-import { SESSIONS, HOWTO, FIELD } from './minigames.js?v=83';
-import { drawPet } from './sprites.js?v=83';
-import { toast, choice, closeSheet, holdForMiniGame, openShop, openTab, updateMeIcon, petHooks, nameDialog, coHooks } from './ui.js?v=83';
-import { drawPixelText } from './pixelfont.js?v=83';
-import { teamPetBonus, inCommune } from './commune.js?v=83';
-import { priceOf, shopNow } from './shop.js?v=83';
-import { t } from './i18n.js?v=83';
-import { px } from './icons.js?v=83';
-import { sfx, unlockAudio } from './audio.js?v=83';
-import { buzz } from './native.js?v=83';
-import { fmt } from './util.js?v=83';
-import { celebrate } from './fx.js?v=83';
+  G, save, recalc, isUnlocked, ownsProduct, petRecord, petLevel, petPoints, wornPet, buyPetSkill, upgradePet, treatsLeft, petUpgradeCost, petMaxed, petIsMaxed, namePet, petShownName, petGamesLeft, xpForResult, awardPetXp, legendProgress, petBestOf,
+} from './state.js?v=84';
+import { SESSIONS, HOWTO, FIELD } from './minigames.js?v=84';
+import { drawPet } from './sprites.js?v=84';
+import { toast, choice, closeSheet, holdForMiniGame, openShop, openTab, updateMeIcon, petHooks, nameDialog, coHooks } from './ui.js?v=84';
+import { drawPixelText } from './pixelfont.js?v=84';
+import { teamPetBonus, inCommune } from './commune.js?v=84';
+import { priceOf, shopNow } from './shop.js?v=84';
+import { t } from './i18n.js?v=84';
+import { px } from './icons.js?v=84';
+import { sfx, unlockAudio } from './audio.js?v=84';
+import { buzz } from './native.js?v=84';
+import { fmt } from './util.js?v=84';
+import { celebrate } from './fx.js?v=84';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -53,13 +53,14 @@ function treatBlock(val, draw) {
   const info = petInfo(val), next = nextRarity(info.rarity), have = treatsLeft(), box = el('div', 'treatbox');
   box.appendChild(el('div', 'branch', `${px('treat')} Mysterious Pet Treats: ${have}`));
   if (!next) { box.appendChild(el('div', 'note', 'Mythical is the highest rarity. Spend Treats on its skills past level 10.')); return box; }
-  const cost = petUpgradeCost(val), R = PET_RARITY[next], enough = have >= cost;
+  const cost = petUpgradeCost(val), R = PET_RARITY[next], maxed = petIsMaxed(val), [atMax, nSk] = petMaxed(val), enough = have >= cost && maxed;
   const row = el('div', 'row treatrow');
   const gain = next === 'mythical'
     ? `A permanent upgrade: ${R.skills} skills, ${pct(R.team)} to everyone's Commune farm, ${pct(R.own)} more from your own farm while worn, and skills with no level limit.`
     : `A permanent upgrade: ${R.skills} skills, and ${pct(R.team)} to everyone's Commune farm.`;
   const inf = el('div', 'info', `<b>${UP_TEXT[next]}</b><small>${gain}</small>`);
-  if (!enough) {
+  if (!maxed) inf.appendChild(el('small', 'treathow', `Max every skill first: ${atMax} of ${nSk} at level ${PET_SKILL_MAX}.`));
+  else if (!enough) {
     const how = el('small', 'treathow', 'From the Fair Pass');
     const link = el('button', 'linkbtn', 'See the Fair Pass');
     link.type = 'button';

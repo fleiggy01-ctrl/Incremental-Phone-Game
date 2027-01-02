@@ -9,7 +9,7 @@ globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) =>
 globalThis.location = { reload() {} }; const ss = {}; globalThis.sessionStorage = { getItem: (k) => ss[k] ?? null, setItem: (k, v) => { ss[k] = String(v); }, removeItem: (k) => { delete ss[k]; } };
 const AEST = (s) => new RealDate(`${s}+10:00`).getTime();
 
-const V = '?v=83';
+const V = '?v=84';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const F = await import('../js/fair.js' + V);
@@ -21,6 +21,10 @@ const fresh = () => { G.s = S.newState(); G.iap = { owned: [], credited: [], fir
 const at = (s) => { now = AEST(s); };
 const reload = () => { store[S.SAVE_KEY] = JSON.stringify(G.s); S.load(); };
 const give = (n) => { S.addTreats(n, 1); S.syncTreats(); };   // Treats for the tests that are not about where they come from
+// the owner's rule (2 Jan): a pet must be at its max level (every skill at level 10) before a Treat can lift its rarity.
+// Most tests here are about Treats, so up() maxes the pet's skills first; the rule itself is tested just below.
+const maxAll = (id) => { const r = S.petRecord(id); if (r) for (const k of D.petInfo(id).skills) { const add = Math.max(0, 10 - (r.sk[k] || 0)); r.sk[k] = (r.sk[k] || 0) + add; r.lvl += add; } };   // levels rise with the skills, so free points stay the same
+const up = (id) => { maxAll(id); return S.upgradePet(id); };
 const own = (val) => { G.s.pets[val] = G.s.pets[val] || { xp: 0, lvl: 1, sk: {}, name: '', renames: 0 }; G.s.petsKept = G.s.petsKept || []; };
 const wear = (val) => { G.s.look.pet = val; S.recalc(); };
 
@@ -74,25 +78,25 @@ assert.equal(G.s.treats.got, 20, 'two seasons of the pass'); assert.deepEqual(G.
 fresh(); S.recalc();
 G.s.total = 1e30; own('pet11'); assert.ok(S.isUnlocked('pet', 'pet11'), 'the test pet is owned');
 assert.equal(D.petInfo('pet11').rarity, 'normal');
-assert.equal(S.upgradePet('pet11'), false, 'no Treats');
-give(1); assert.equal(S.upgradePet('pet11'), false, '1 is not 2');
+assert.equal(up('pet11'), false, 'no Treats');
+give(1); assert.equal(up('pet11'), false, '1 is not 2');
 give(0); S.addTreats(1, 2); S.syncTreats(); assert.equal(S.treatsLeft(), 2);
-assert.equal(S.upgradePet('pet11'), true); assert.equal(D.petInfo('pet11').rarity, 'rare', 'Normal to Rare');
+assert.equal(up('pet11'), true); assert.equal(D.petInfo('pet11').rarity, 'rare', 'Normal to Rare');
 assert.equal(S.treatsLeft(), 0); assert.equal(G.s.pets.pet11.rarity, 'rare');
 assert.equal(D.petInfo('pet11').skills.length, 3, 'a Rare pet has 3 skills');
-S.addTreats(4, 3); S.syncTreats(); assert.equal(S.upgradePet('pet11'), false, '4 is not 5'); S.addTreats(1, 4); S.syncTreats();
-assert.equal(S.upgradePet('pet11'), true); assert.equal(D.petInfo('pet11').rarity, 'legendary', 'Rare to Legendary');
+S.addTreats(4, 3); S.syncTreats(); assert.equal(up('pet11'), false, '4 is not 5'); S.addTreats(1, 4); S.syncTreats();
+assert.equal(up('pet11'), true); assert.equal(D.petInfo('pet11').rarity, 'legendary', 'Rare to Legendary');
 assert.equal(D.petInfo('pet11').skills.length, 4);
-S.addTreats(9, 5); S.syncTreats(); assert.equal(S.upgradePet('pet11'), false, '9 is not 10'); S.addTreats(1, 6); S.syncTreats();
-assert.equal(S.upgradePet('pet11'), true); assert.equal(D.petInfo('pet11').rarity, 'mythical', 'Legendary to Mythical');
+S.addTreats(9, 5); S.syncTreats(); assert.equal(up('pet11'), false, '9 is not 10'); S.addTreats(1, 6); S.syncTreats();
+assert.equal(up('pet11'), true); assert.equal(D.petInfo('pet11').rarity, 'mythical', 'Legendary to Mythical');
 assert.equal(S.treatsLeft(), 0); assert.equal(G.s.treats.used, 17, '2 + 5 + 10 = 17 Treats to take a Normal pet to Mythical');
-S.addTreats(50, 7); S.syncTreats(); assert.equal(S.upgradePet('pet11'), false, 'no upgrade past Mythical'); assert.equal(S.treatsLeft(), 50, 'and nothing is spent');
+S.addTreats(50, 7); S.syncTreats(); assert.equal(up('pet11'), false, 'no upgrade past Mythical'); assert.equal(S.treatsLeft(), 50, 'and nothing is spent');
 assert.equal(D.petInfo('pet12').rarity, 'normal', 'the other pets are untouched');
-assert.equal(S.upgradePet('pet13'), false, 'a pet you do not have');
+assert.equal(up('pet13'), false, 'a pet you do not have');
 // the cost is for the next step only; a Rare pet starts at the Legendary step
 fresh(); G.s.total = 1e30; own('pet14'); G.s.pets.pet14.xp = 0;
 S.grantProducts(['item_pet_parrot']);
-assert.equal(D.petInfo('pet14').rarity, 'rare'); give(5); assert.equal(S.petUpgradeCost('pet14'), 5); assert.equal(S.upgradePet('pet14'), true); assert.equal(D.petInfo('pet14').rarity, 'legendary');
+assert.equal(D.petInfo('pet14').rarity, 'rare'); give(5); assert.equal(S.petUpgradeCost('pet14'), 5); assert.equal(up('pet14'), true); assert.equal(D.petInfo('pet14').rarity, 'legendary');
 assert.equal(S.treatsLeft(), 0);
 // a Mythical pet from the start has no upgrade
 assert.equal(S.petUpgradeCost('pet20'), 0);
@@ -101,12 +105,12 @@ assert.equal(S.petUpgradeCost('pet20'), 0);
 fresh(); G.s.total = 1e30; own('pet11'); give(17);
 const skills0 = D.petInfo('pet11').skills.slice();
 G.s.pets.pet11.lvl = 20; G.s.pets.pet11.sk = { [skills0[0]]: 4 };
-S.upgradePet('pet11');
+up('pet11');
 const sk1 = D.petInfo('pet11').skills;
 assert.deepEqual(sk1.slice(0, 2), skills0, 'the pet keeps its own skills, in order');
 assert.equal(sk1.length, 3); assert.ok(!skills0.includes(sk1[2]), 'the new one is one it did not have');
-assert.equal(G.s.pets.pet11.sk[skills0[0]], 4, 'levels stay'); assert.equal(G.s.pets.pet11.sk[sk1[2]] || 0, 0, 'the new skill starts at level 0');
-S.upgradePet('pet11'); S.upgradePet('pet11');
+assert.equal(G.s.pets.pet11.sk[skills0[0]], 10, 'levels stay (maxed before the upgrade)'); assert.equal(G.s.pets.pet11.sk[sk1[2]] || 0, 0, 'the new skill starts at level 0');
+up('pet11'); up('pet11');
 const sk3 = D.petInfo('pet11').skills; assert.equal(sk3.length, 4); assert.deepEqual(sk3.slice(0, 3), sk1); assert.equal(new Set(sk3).size, 4);
 // deterministic: the same on every phone, whatever order things happen in, and different pets learn in different orders
 assert.deepEqual(D.petSkillsAt('pet11', 'mythical'), sk3); assert.deepEqual(D.petSkillsAt('pet11', 'mythical'), D.petSkillsAt('pet11', 'mythical'));
@@ -115,7 +119,8 @@ const orders = new Set(D.PET_VALS.filter((v) => D.basePetInfo(v).rarity === 'nor
 assert.ok(orders.size > 3, 'the order depends on the pet');
 for (const v of D.PET_VALS) for (const r of D.RARITY_ORDER) { const k = D.petSkillsAt(v, r); assert.ok(k.length >= D.basePetInfo(v).skills.length && new Set(k).size === k.length, `${v} ${r}`); }
 // points still come from levels (the new skill is learned with a point)
-wear('pet11'); assert.ok(S.petPoints('pet11') > 0); assert.ok(S.buyPetSkill('pet11', sk3[3]), 'the new skill can be learned'); assert.equal(G.s.pets.pet11.sk[sk3[3]], 1);
+// (every skill had to be maxed before each upgrade, so all 4 are at 10 now; the next level of one costs a Treat)
+wear('pet11'); assert.ok(S.petPoints('pet11') > 0); assert.equal(G.s.pets.pet11.sk[sk3[3]], 10); give(1); assert.ok(S.buyPetSkill('pet11', sk3[3]), 'a maxed Mythical skill goes on for a Treat'); assert.equal(G.s.pets.pet11.sk[sk3[3]], 11);
 
 // ---------- the Mythical bonuses ----------
 fresh(); G.s.total = 1e30; G.s.unlockedMax = 6; G.s.map = 6; own('pet11'); S.grantProducts(['pet_dragon']); S.recalc();
@@ -132,8 +137,8 @@ const bots = C.members(now).reduce((a, m) => a + (D.basePetInfo(m.look.pet) ? D.
 assert.ok(Math.abs(C.teamPetBonus(now) - (0.05 + bots)) < 1e-9, 'Mythical adds 5% to the team farm');
 // upgraded pets count the same way as pets that were Mythical to begin with
 G.s.look.pet = 'pet11'; S.recalc(); assert.ok(Math.abs(C.teamPetBonus(now) - (0.01 + bots)) < 1e-9);
-give(17); for (let i = 0; i < 3; i++) S.upgradePet('pet11');
-assert.ok(Math.abs(C.teamPetBonus(now) - (0.05 + bots)) < 1e-9, 'an upgraded pet adds what its new rarity adds'); assert.ok(Math.abs(G.st.valueMult / basePower - 1.05) < 1e-9, 'and its own-farm bonus');
+give(17); up('pet11'); up('pet11'); maxAll('pet11'); S.recalc(); const legendPower = G.st.valueMult; up('pet11');
+assert.ok(Math.abs(C.teamPetBonus(now) - (0.05 + bots)) < 1e-9, 'an upgraded pet adds what its new rarity adds'); assert.ok(Math.abs(G.st.valueMult / legendPower - 1.05) < 1e-9, 'and its own-farm bonus');
 // a made-up member's pet is not changed by the player's upgrades
 assert.equal(D.basePetInfo('pet11').rarity, 'normal');
 // on the Commune farm the own-farm bonus is off (the team bonus is the Commune's)
@@ -158,14 +163,14 @@ const k1 = D.petInfo('pet20').skills[1]; assert.ok(S.buyPetSkill('pet20', k1)); 
 fresh(); G.s.total = 1e30; own('pet11'); wear('pet11'); give(100);
 G.s.pets.pet11.lvl = 50; const kk = D.petInfo('pet11').skills[0]; G.s.pets.pet11.sk = { [kk]: 10 };
 assert.equal(S.buyPetSkill('pet11', kk), false, 'Normal pets stop at 10'); assert.equal(S.treatsLeft(), 100);
-S.upgradePet('pet11'); S.upgradePet('pet11'); assert.equal(S.buyPetSkill('pet11', kk), false, 'Legendary stops at 10 too');
-S.upgradePet('pet11'); assert.equal(S.buyPetSkill('pet11', kk), true, 'Mythical goes on'); assert.equal(G.s.pets.pet11.sk[kk], 11);
+up('pet11'); up('pet11'); assert.equal(S.buyPetSkill('pet11', kk), false, 'Legendary stops at 10 too');
+up('pet11'); assert.equal(S.buyPetSkill('pet11', kk), true, 'Mythical goes on'); assert.equal(G.s.pets.pet11.sk[kk], 11);
 
 // ---------- saving: sanitizing ----------
 fresh(); at('2027-01-13T10:00:00'); F.ensureFair(); G.s.total = 1e30; own('pet11'); give(0);
 S.creditPass(1, 'GPA.s'); G.s.fair.points = D.FAIR.tierPts * 30; F.claimAll(); reload();
 assert.equal(G.s.treats.got, 10, 'a save round trip keeps the Treats');
-G.s.pets.pet11 = G.s.pets.pet11 || {}; own('pet11'); G.s.pets.pet11.lvl = 30; S.upgradePet('pet11'); S.upgradePet('pet11'); S.upgradePet('pet11'); reload();
+G.s.pets.pet11 = G.s.pets.pet11 || {}; own('pet11'); G.s.pets.pet11.lvl = 30; up('pet11'); up('pet11'); up('pet11'); reload();
 assert.equal(D.petInfo('pet11').rarity, 'legendary', '2 + 5 = 7 spent of 10: Legendary; the 10 for Mythical is not there'); assert.equal(G.s.treats.used, 7); assert.equal(S.treatsLeft(), 3);
 const raw = () => JSON.parse(store[S.SAVE_KEY]);
 const put = (o) => { store[S.SAVE_KEY] = JSON.stringify(o); S.load(); };
@@ -197,7 +202,7 @@ const put = (o) => { store[S.SAVE_KEY] = JSON.stringify(o); S.load(); };
   assert.ok(m.pet12 && m.pet13, 'pets from both sides');
   const m2 = T.mergePets(mine, cloud, D.PET_SKILL_MAX); assert.equal(m2.pet11.rarity, 'legendary'); assert.equal(m2.pet11.lvl, 3, 'the other direction uses this phone\'s levels'); assert.equal(m2.pet11.sk.guard, 12); }
 // applying a cloud save keeps both phones' upgrades and Treats
-{ fresh(); G.s.total = 1e30; own('pet11'); give(2); S.upgradePet('pet11');   // this phone: Rare, 2 Treats earned and spent
+{ fresh(); G.s.total = 1e30; own('pet11'); give(2); up('pet11');   // this phone: Rare, 2 Treats earned and spent
   const cloudSave = JSON.parse(JSON.stringify(G.s)); cloudSave.pets = { pet11: { xp: 0, lvl: 1, sk: {}, name: '', renames: 0 } }; cloudSave.treats = { got: 12, used: 0, by: { 1: 2, 2: 10 } };
   Cl.applyCloud({ save: cloudSave, iap: null, at: 1, total: 1, progress: 1 });   // writes the merged save, then reloads the page (mocked)
   S.load();
@@ -205,7 +210,7 @@ const put = (o) => { store[S.SAVE_KEY] = JSON.stringify(o); S.load(); };
   assert.equal(G.s.treats.got, 12); assert.equal(D.petInfo('pet11').rarity, 'rare', 'the upgrade from this phone survives'); assert.equal(S.treatsLeft(), 10, '12 earned, 2 spent'); }
 
 // ---------- kept through Reset and Replant ----------
-{ fresh(); G.s.total = 1e30; own('pet11'); give(9); S.upgradePet('pet11'); S.upgradePet('pet11'); S.upgradePet('pet11'); assert.equal(D.petInfo('pet11').rarity, 'legendary'); give(10); S.upgradePet('pet11');
+{ fresh(); G.s.total = 1e30; own('pet11'); give(9); up('pet11'); up('pet11'); up('pet11'); assert.equal(D.petInfo('pet11').rarity, 'legendary'); give(10); up('pet11');
   assert.equal(D.petInfo('pet11').rarity, 'mythical');
   const before = JSON.stringify(G.s.treats), rar = G.s.pets.pet11.rarity;
   G.s.unlockedMax = 40; G.s.runTotal = 5e13; G.s.total = 5e13; S.recalc(); assert.ok(S.replantReady()); S.replant();
@@ -217,3 +222,19 @@ import { readFileSync } from 'node:fs';
 const privacy = readFileSync(new URL('../privacy.html', import.meta.url), 'utf8');
 assert.ok(/Mysterious Pet Treats/.test(privacy), 'privacy.html lists the Treats');
 console.log('treats OK');
+
+// ---- a pet must be at its max level before a Treat upgrade ----
+{
+  G.s.petsKept = [...new Set([...(G.s.petsKept || []), 'pet10'])];
+  const r = S.petRecord('pet10'); r.rarity = undefined; r.sk = { [D.petInfo('pet10').skills[0]]: 10 };
+  S.addTreats(20, 40); S.syncTreats();
+  const before = S.treatsLeft();
+  assert.equal(S.petIsMaxed('pet10'), false); assert.deepEqual(S.petMaxed('pet10'), [1, 2]);
+  assert.equal(S.upgradePet('pet10'), false, 'one skill short of the max: no upgrade');
+  assert.equal(S.treatsLeft(), before, 'no Treats used');
+  r.sk[D.petInfo('pet10').skills[1]] = 10;
+  assert.equal(S.petIsMaxed('pet10'), true); assert.equal(S.upgradePet('pet10'), true, 'maxed: upgrades');
+  assert.equal(S.petIsMaxed('pet10'), false, 'the new skill starts at 0, so it must be maxed again');
+  assert.equal(S.upgradePet('pet10'), false, 'not again until the new skill is maxed too');
+  console.log('treat max-level rule OK');
+}

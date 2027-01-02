@@ -2,16 +2,16 @@
 //   { g, step(dt), press(p), move(p), release(p), draw(c, time), hint: [countdown lines], text: { ... results wording } }
 // g is the game's own state (petgame.js, shedgame.js, tractorgame.js: rules, no DOM). A session does the drawing, sounds and
 // floating numbers. petui.js adds the Pets menu, the HUD, the 3-2-1 countdown and the results popup that all three share.
-import { GRID, W, MINIS, mapDef } from './data.js?v=83';
-import { G } from './state.js?v=83';
-import { newGame as newVoles, step as stepVoles, tapAt, holeAt, RISE } from './petgame.js?v=83';
-import { newGame as newShed, step as stepShed, sortTo, front, pace, SMALL, BIG } from './shedgame.js?v=83';
-import { newGame as newTractor, step as stepTractor, steer, LANES, TRACTOR_Y } from './tractorgame.js?v=83';
-import { drawPet, drawHole, drawVole, drawSpud, drawBelt, drawBin, drawCompost, drawRock, drawLog, drawPile, drawTractor } from './sprites.js?v=83';
-import { drawPixelText } from './pixelfont.js?v=83';
-import { sfx } from './audio.js?v=83';
-import { buzz } from './native.js?v=83';
-import { t } from './i18n.js?v=83';
+import { GRID, W, MINIS, mapDef } from './data.js?v=84';
+import { G } from './state.js?v=84';
+import { newGame as newVoles, step as stepVoles, tapAt, holeAt, RISE } from './petgame.js?v=84';
+import { newGame as newShed, step as stepShed, sortTo, front, pace, SMALL, BIG } from './shedgame.js?v=84';
+import { newGame as newTractor, step as stepTractor, steer, LANES, TRACTOR_Y } from './tractorgame.js?v=84';
+import { drawPet, drawHole, drawVole, drawSpud, drawBelt, drawBin, drawCompost, drawRock, drawLog, drawPile, drawTractor } from './sprites.js?v=84';
+import { drawPixelText } from './pixelfont.js?v=84';
+import { sfx } from './audio.js?v=84';
+import { buzz } from './native.js?v=84';
+import { t } from './i18n.js?v=84';
 
 export const FIELD = { x: GRID.x, y: GRID.y, w: GRID.cols * GRID.tile, h: GRID.rows * GRID.tile };
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };

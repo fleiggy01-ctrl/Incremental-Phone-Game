@@ -2,7 +2,7 @@
 // Shape: { season, points, claimedFree: [tier], claimedPaid: [tier], week, tasks: { id: { t: goal, p: progress, d: paid } },
 //          own: [look ids the player earned, for good], day, mins }
 // (`day` and `mins`: the local day and the minutes of play that already earned Ribbons that day, for the daily cap.)
-import { FAIR, FAIR_LOOKS, FAIR_THEMES } from './data.js?v=83';
+import { FAIR, FAIR_LOOKS, FAIR_THEMES } from './data.js?v=84';
 
 const OWN_IDS = new Set(FAIR_LOOKS.map((e) => e.id));
 const TASK_IDS = new Set(FAIR_THEMES.flatMap((t) => t.tasks.map((k) => k.id)));

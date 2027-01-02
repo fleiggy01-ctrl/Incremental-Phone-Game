@@ -1767,6 +1767,7 @@ export const LANG_ZH = {
   "Four mythical pets to earn late in the game, or find in the Shop.": "四只神话宠物：游戏后期可获得，商店里也有。",
   "No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and mythical pets are in the Shop.": "还没有宠物。在下面选一个带上：挖土豆能得到猫狗，重种能得到更多，稀有和神话宠物在商店里。",
   "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards, claimed achievements, your pets with their levels, names and rarities, your Mysterious Pet Treats, your farmer's name, your Commune, Commune wins and Hybridisations, and your {0} (this season's Ribbons and claims, the season looks you earned and the {1}).[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes, Heirloom Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>保留：</0>在商店买的服装、物品和主题、重种奖励、已领取的成就、带等级、名字和稀有度的宠物、神秘宠物零食、农夫的名字、公社、公社胜利和杂交加成，以及你的{0}（本赛季的彩带和已领取奖励、赢得的赛季造型和{1}）。[i1]<2>失去：</2>现金、技能币、升级、工具、技能、农场、种薯、古老品种土豆，以及靠挖土豆解锁的造型。云存档也会被替换。",
+  "Max every skill first: {0} of {1} at level {2}.": "先把每个技能升到满级：{1} 个中有 {0} 个达到 {2} 级。",
   _time: { h: "{0}小时", m: "{0}分", s: "{0}秒", d: "{0}天" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: '青苔', Whispering: '低语', Crimson: '赤红', Golden: '金色', Misty: '薄雾', Sleepy: '瞌睡', Thunder: '雷鸣', Emerald: '翡翠', Dusty: '尘土', Lonely: '孤独', Starlit: '星光', Crooked: '弯弯' },
   _noun: { Hollow: '山谷', Acres: '田野', Terrace: '梯田', Ridge: '山脊', Basin: '盆地', Glen: '幽谷', Commons: '公地', Bottoms: '洼地', Heath: '荒原', Orchard: '果园', Fen: '沼泽', Steppe: '草原' },

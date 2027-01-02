@@ -1,11 +1,11 @@
 // Cloud saves through Google Play Games (Android app only).
 // The save is kept in the player's own Play Games account; it never reaches the studio.
 // Everything here is a no-op in a browser or until Play Games is set up in the app.
-import { PET_SKILL_MAX } from './data.js?v=83';
-import { G, save, stopSaving, SAVE_KEY, IAP_KEY, recalc, sanitizePets } from './state.js?v=83';
-import { isNative, platform } from './native.js?v=83';
-import { mergeFair } from './fairsave.js?v=83';
-import { mergeTreats, mergePets } from './treatsave.js?v=83';
+import { PET_SKILL_MAX } from './data.js?v=84';
+import { G, save, stopSaving, SAVE_KEY, IAP_KEY, recalc, sanitizePets } from './state.js?v=84';
+import { isNative, platform } from './native.js?v=84';
+import { mergeFair } from './fairsave.js?v=84';
+import { mergeTreats, mergePets } from './treatsave.js?v=84';
 
 const C = typeof window !== 'undefined' ? window.Capacitor : null;
 // Play Games is Android only: on iOS there is no cloud save (nothing offers it, nothing is called).

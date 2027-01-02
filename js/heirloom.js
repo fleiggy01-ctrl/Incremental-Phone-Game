@@ -1,8 +1,8 @@
 // Heirloom Potatoes: rare finds while digging. Rules only (the find's sparkle and toast are in main.js).
 // Starts at the first Replant or farm 20, whichever comes first; kept through Replant, cleared by Reset all progress.
-import { HEIR, HEIRLOOMS, HEIRLOOM_SETS, HEIR_BY_ID } from './data.js?v=83';
-import { rng } from './util.js?v=83';
-import { G, hooks, today, onCoFarm, mainFarms, emitEvent, recalc } from './state.js?v=83';
+import { HEIR, HEIRLOOMS, HEIRLOOM_SETS, HEIR_BY_ID } from './data.js?v=84';
+import { rng } from './util.js?v=84';
+import { G, hooks, today, onCoFarm, mainFarms, emitEvent, recalc } from './state.js?v=84';
 
 export const heirOn = () => !onCoFarm() && ((G.s.replants || 0) >= 1 || mainFarms() + 1 >= HEIR.fromFarm);
 export const heirHave = (id) => (G.s.heir.have[id] || 0) > 0;

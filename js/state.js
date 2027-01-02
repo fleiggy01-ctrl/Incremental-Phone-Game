@@ -5,11 +5,11 @@ import {
   CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, farmEnd, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
   PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, petInfo, petUpgrade, petSkillsAt, basePetInfo, RARITY_ORDER, nextRarity, TREAT, petXpFor, MINI, MINI_IDS, LEGEND_PETS, FARM_PETS, PRODUCTS_FOR,
   FAIR_LOOK_BY_KEY, HEIRLOOMS, HEIRLOOM_SETS, HEIR, GUIDE,
-} from './data.js?v=83';
-import { newFair, cleanFair, newHeir, cleanHeir } from './fairsave.js?v=83';
-import { newTreats, cleanTreats, treatsInTiers, treatsTotal } from './treatsave.js?v=83';
-import { checkName } from './namecheck.js?v=83';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=83';
+} from './data.js?v=84';
+import { newFair, cleanFair, newHeir, cleanHeir } from './fairsave.js?v=84';
+import { newTreats, cleanTreats, treatsInTiers, treatsTotal } from './treatsave.js?v=84';
+import { checkName } from './namecheck.js?v=84';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=84';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -550,11 +550,20 @@ export function buyPetSkill(val, id) {
   recalc();
   return true;
 }
+// A pet is at its max level when every skill it has is at PET_SKILL_MAX. Only then can a Treat lift its rarity.
+// Returns [skills at the max, skills it has].
+export function petMaxed(val) {
+  const info = petInfo(val), sk = (G.s.pets[val] && G.s.pets[val].sk) || {};
+  if (!info) return [0, 0];
+  return [info.skills.filter((k) => (sk[k] || 0) >= PET_SKILL_MAX).length, info.skills.length];
+}
+export const petIsMaxed = (val) => { const [a, b] = petMaxed(val); return b > 0 && a === b; };
 // Upgrade a pet to its next rarity with Treats (2 for Rare, 5 for Legendary, 10 for Mythical). Permanent for that pet.
+// The pet must be at its max level first (every skill at level 10): the owner's rule, 2 Jan.
 export function upgradePet(val) {
   if (!petInfo(val) || !isUnlocked('pet', val)) return false;
   const next = nextRarity(petInfo(val).rarity);
-  if (!next || treatsLeft() < PET_RARITY[next].cost) return false;
+  if (!next || !petIsMaxed(val) || treatsLeft() < PET_RARITY[next].cost) return false;
   const p = petRecord(val);
   p.rarity = next;
   // the skills it now has start at level 0 (petInfo reads the new list straight away)
