@@ -109,6 +109,16 @@ const run = (env, args = []) => spawnSync(process.execPath, [new URL('../tools/r
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
+// ---- development builds get Google's test ads, in the www/ copy only ----
+{
+  const root = new URL('../', import.meta.url).pathname, run2 = (env) => spawnSync(process.execPath, [root + 'tools/build-www.mjs'], { cwd: root, env: { PATH: process.env.PATH, ...env }, encoding: 'utf8' });
+  const before = read('js/shop.js');
+  let r = run2({ SPUD_ADS_TESTING: '1' }); assert.equal(r.status, 0, r.stderr);
+  assert.match(readFileSync(root + 'www/js/shop.js', 'utf8'), /^export const ADS_TESTING = true;/m, 'debug build: test ads on in www/'); assert.equal(read('js/shop.js'), before, 'the source file is untouched');
+  r = run2({}); assert.equal(r.status, 0); assert.match(readFileSync(root + 'www/js/shop.js', 'utf8'), /^export const ADS_TESTING = false;/m, 'without the switch the copy is the source');
+  r = run2({ SPUD_ADS_TESTING: '1', RELEASE: '1' }); assert.equal(r.status, 1, 'a release never builds with test ads');
+  // (RELEASE=1 stops at the test RevenueCat key first on this repo; the explicit refusal is checked with a goog_ key in place)
+}
 // ---- the Android workflow: every release path is built with RELEASE=1 and verified ----
 const wf = read('.github/workflows/android.yml');
 const steps = wf.slice(wf.indexOf('\n    steps:')).split(/\n      - (?=name:|uses:)/).slice(1);
@@ -126,6 +136,7 @@ const signed = steps.find((s) => /bundleRelease/.test(s));
 assert.ok(signed && isRel(signed) && withRelease(signed), 'the signed bundle step is a release step with RELEASE=1');
 assert.ok(signed.indexOf('release-guard.mjs --signing') > 0 && signed.indexOf('release-guard.mjs --signing') < signed.indexOf('./gradlew bundleRelease'), 'signing is checked before gradle');
 assert.ok(steps.filter((s) => /assembleDebug/.test(s)).every(isDev), 'the debug APK is built on the development path only');
+assert.ok(builds.filter(isDev).every((s) => /SPUD_ADS_TESTING: '1'/.test(s)) && builds.filter(isRel).every((s) => !/SPUD_ADS_TESTING/.test(s)), 'the development build uses test ads, the release never');
 const verify = steps.find((s) => /--bundle "\$AAB"/.test(s));
 assert.ok(verify && isRel(verify) && withRelease(verify) && /jarsigner -verify/.test(verify) && /sha256sum app-release\.aab/.test(verify), 'the bundle is verified and hashed');
 assert.ok(steps.some((s) => /sha256sum app-debug\.apk/.test(s)), 'the debug APK is hashed');
@@ -139,7 +150,7 @@ const pkg = JSON.parse(read('package.json')).scripts;
 assert.match(pkg['android:release'], /^RELEASE=1 node tools\/build-www\.mjs/); assert.match(pkg['android:release'], /RELEASE=1 node tools\/release-guard\.mjs --signing/);
 assert.ok(pkg['android:release'].indexOf('--signing') < pkg['android:release'].indexOf('gradlew'));
 assert.match(pkg['ios:release'], /^RELEASE=1 PLATFORM=ios node tools\/build-www\.mjs/);
-assert.ok(!/RELEASE/.test(pkg['android:debug'] + pkg.sync + pkg['build:web']), 'development scripts are not release builds');
+assert.ok(!/RELEASE/.test(pkg['android:debug'] + pkg.sync + pkg['build:web']), 'development scripts are not release builds'); assert.match(pkg['android:debug'], /^SPUD_ADS_TESTING=1 /); assert.ok(!/SPUD_ADS_TESTING/.test(pkg['android:release'] + pkg['ios:release']));
 // ---- gradle refuses an unsigned release ----
 assert.match(read('android/app/build.gradle'), /wantsRelease && !releaseStore[\s\S]*GradleException/);
 console.log('release guard OK');

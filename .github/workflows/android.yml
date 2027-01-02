@@ -38,8 +38,10 @@ jobs:
       # Release path = a v* tag or a manual run. It is built with RELEASE=1, so tools/release-guard.mjs refuses test keys,
       # ADS_TESTING, sample AdMob ids, a versionCode that is not above the last upload and so on (see STORE.md).
       # Every other run (pushes, pull requests) is the development path: same guard, warnings only.
-      - name: Copy web game into the app (development)
+      - name: Copy web game into the app (development, Google test ads)
         if: ${{ !(github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')) }}
+        env:
+          SPUD_ADS_TESTING: '1'
         run: node tools/build-www.mjs && npx cap sync android
       - name: Copy web game into the app (release, RELEASE=1)
         if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') }}
