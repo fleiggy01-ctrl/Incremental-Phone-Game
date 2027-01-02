@@ -1,0 +1,62 @@
+== test/catalogue-test.mjs
+catalogue OK
+exit 0
+== test/commune-test.mjs
+commune OK
+exit 0
+== test/fair-test.mjs
+fair OK
+exit 0
+== test/lifecycle-test.mjs
+lifecycle OK
+exit 0
+== test/names-test.mjs
+names OK (53 friendly, 53 blocked)
+exit 0
+== test/orders-test.mjs
+orders OK
+exit 0
+== test/pets-test.mjs
+pets OK
+exit 0
+== test/purchase-test.mjs
+purchase OK
+exit 0
+== test/release-guard-test.mjs
+release guard OK
+exit 0
+== test/retention-test.mjs
+retention OK
+exit 0
+== test/review-dave-test.mjs
+review-dave OK
+exit 0
+== test/save-test.mjs
+  400 randomly damaged saves loaded and ran
+  farm 300 save: 13833 characters; with 3 autosaves and the damaged-save copy about 71165
+save OK
+exit 0
+== test/treat-test.mjs
+treats OK
+treat max-level rule OK
+treat saved points OK
+exit 0
+== node test/sim.mjs 30
+simulated minutes: 30
+unlocks [minute, map]: [[7,1],[9,2],[10,3],[10,4],[11,5],[11,6],[12,7],[13,8],[15,9],[19,10],[26,11]]
+map 11 unlockedMax 11 total 24920359224465 rate/s 4893151297536.0
+extras OK
+exit 0
+lang de: OK: 1791 keys
+lang es: OK: 1791 keys
+lang pt: OK: 1791 keys
+lang id: OK: 1791 keys
+lang ru: OK: 1791 keys
+lang hi: OK: 1791 keys
+lang ja: OK: 1791 keys
+lang ko: OK: 1791 keys
+lang zh: OK: 1791 keys
+== node tools/build.mjs
+!!! WARNING: js/shop.js still has the RevenueCat TEST key (test_...). Purchases are not real. Put the goog_ key in before releasing. !!!
+
+wrote dist/spudillion.html 1975472 bytes

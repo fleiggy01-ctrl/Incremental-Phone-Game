@@ -334,7 +334,6 @@ export const LANG_ES = {
   "Nice!": "¡Bien!",
   "No ad is ready yet. Try again in a moment.": "Todavía no hay un anuncio listo. Inténtalo en un momento.",
   "No ad privacy choices are needed where you are.": "Donde estás no hace falta elegir opciones de privacidad de anuncios.",
-  "No connection. Check your internet and try again.": "Sin conexión. Revisa tu internet e inténtalo de nuevo.",
   "Not enough Skill Coins. Find hidden Skill Coins while digging by hand.": "No tienes suficientes monedas de talento. Encuentra monedas ocultas al cavar a mano.",
   "Not enough cash yet": "Aún no tienes suficiente dinero",
   "Not hired": "Sin contratar",
@@ -488,7 +487,6 @@ export const LANG_ES = {
   "Snorkel mask": "Visor de buceo",
   "Snow, candles and northern lights, with reindeer and penguins.": "Nieve, velas y auroras boreales, con renos y pingüinos.",
   "Snowy {0} farm": "Granja nevada de {0}",
-  "Something went wrong. You have not been charged.": "Algo salió mal. No se te cobró nada.",
   "Space Farm": "Granja espacial",
   "Space suit and bubble helmet.": "Traje espacial y casco de burbuja.",
   "Spend Skill Coins here. Every hand dig has a {0} chance to turn up a hidden Skill Coin. Daily challenges pay Skill Coins too.": "Gasta aquí las monedas de talento. Cada cavada a mano tiene {0} de probabilidad de sacar una moneda de talento oculta. Los retos diarios también dan monedas de talento.",
@@ -1815,6 +1813,8 @@ export const LANG_ES = {
   "You're a proper farmer now, mate! Keep upgrading, and hire the {0} to do the hauling for you.": "¡Ya eres un granjero de verdad, amigo! Sigue mejorando y contrata a {0} para que lleve la cesta por ti.",
   "Map fully harvested. Beauty! It regrows with {0} cash per potato.": "Mapa cosechado por completo. ¡Estupendo! Vuelve a crecer con {0} de dinero por papa.",
   "Map fully harvested. Beauty! It regrows.": "Mapa cosechado por completo. ¡Estupendo! Vuelve a crecer.",
+  "No connection. If you were charged, your purchase arrives when you are back online. Tap Restore purchases to check.": "Sin conexión. Si se te cobró, tu compra llegará cuando vuelvas a tener internet. Toca «Restaurar compras» para comprobarlo.",
+  "Something went wrong. If you were charged, your purchase arrives soon. Tap Restore purchases to check.": "Algo salió mal. Si se te cobró, tu compra llegará pronto. Toca «Restaurar compras» para comprobarlo.",
   _pl: 's', // plural ending for words like "papa{2}"
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} h", m: "{0} min", s: "{0} s", d: "{0} d" }, // 3h, 12m, 5s, 2d inside text

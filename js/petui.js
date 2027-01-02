@@ -2,22 +2,22 @@
 // and the pet mini games (Vole Patrol, Sorting Shed, Tractor Dash) drawn over the potato field.
 // Rules live in state.js (levels, XP, pet skills, names) and petgame.js, shedgame.js and tractorgame.js (the games themselves);
 // minigames.js draws each game, and the runner below (HUD, countdown, results) is the same for all three.
-import { MINI, MINIS, MINI_IDS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, nextRarity, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable, FARM_PETS } from './data.js?v=88';
+import { MINI, MINIS, MINI_IDS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, nextRarity, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable, FARM_PETS } from './data.js?v=91';
 import {
   G, save, recalc, isUnlocked, ownsProduct, petRecord, petLevel, petPoints, wornPet, buyPetSkill, upgradePet, treatsLeft, petUpgradeCost, petMaxed, petIsMaxed, namePet, petShownName, petGamesLeft, xpForResult, awardPetXp, legendProgress, petBestOf,
-} from './state.js?v=88';
-import { SESSIONS, HOWTO, FIELD } from './minigames.js?v=88';
-import { drawPet } from './sprites.js?v=88';
-import { toast, choice, closeSheet, holdForMiniGame, openShop, openTab, updateMeIcon, petHooks, nameDialog, coHooks } from './ui.js?v=88';
-import { drawPixelText } from './pixelfont.js?v=88';
-import { teamPetBonus, inCommune } from './commune.js?v=88';
-import { priceOf, shopNow } from './shop.js?v=88';
-import { t } from './i18n.js?v=88';
-import { px } from './icons.js?v=88';
-import { sfx, unlockAudio } from './audio.js?v=88';
-import { buzz } from './native.js?v=88';
-import { fmt } from './util.js?v=88';
-import { celebrate } from './fx.js?v=88';
+} from './state.js?v=91';
+import { SESSIONS, HOWTO, FIELD } from './minigames.js?v=91';
+import { drawPet } from './sprites.js?v=91';
+import { toast, choice, closeSheet, holdForMiniGame, openShop, openTab, updateMeIcon, petHooks, nameDialog, coHooks } from './ui.js?v=91';
+import { drawPixelText } from './pixelfont.js?v=91';
+import { teamPetBonus, inCommune } from './commune.js?v=91';
+import { priceOf, shopNow } from './shop.js?v=91';
+import { t } from './i18n.js?v=91';
+import { px } from './icons.js?v=91';
+import { sfx, unlockAudio } from './audio.js?v=91';
+import { buzz } from './native.js?v=91';
+import { fmt } from './util.js?v=91';
+import { celebrate } from './fx.js?v=91';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };

@@ -1,6 +1,6 @@
 // Offline cache for the app shell. tools/bump.mjs updates VERSION and the ?v= numbers.
-const VERSION = 'spudillion-v88';
-const V = '?v=88';
+const VERSION = 'spudillion-v91';
+const V = '?v=91';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'css/style.css' + V, 'css/fonts/Jersey10.ttf',
   ...['main', 'ui', 'coui', 'petui', 'petgame', 'shedgame', 'tractorgame', 'minigames', 'namecheck', 'commune', 'icons', 'fx', 'life', 'title', 'native', 'pixelfont', 'themes', 'shop', 'cloud', 'notify', 'alerts', 'tutorial', 'i18n', 'lang', 'lang_es', 'lang_pt', 'lang_de', 'lang_id', 'lang_ru', 'lang_hi', 'lang_ja', 'lang_ko', 'lang_zh', 'names', 'state', 'data', 'sprites', 'daynight', 'util', 'audio', 'leaderboard', 'fair', 'fairsave', 'orderssave', 'orders', 'treatsave', 'fairui', 'ordersui', 'heirloom', 'heirui', 'guide'].map((m) => `js/${m}.js${V}`)];
 

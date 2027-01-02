@@ -1,6 +1,7 @@
 # Builds the Android app on GitHub.
 # - Every push / PR: runs the game tests and builds a debug APK (install it on a phone to test).
-# - Manual run ("Run workflow") or a v* tag: also builds the signed release bundle (.aab) for Google Play.
+# - Manual run ("Run workflow") or a v* tag: the release path. Builds ONLY the signed release bundle (.aab) for Google Play,
+#   with RELEASE=1 (the release guard fails the run on test keys, ADS_TESTING, sample ids or a stale versionCode).
 #   Needs these repository secrets (Settings > Secrets and variables > Actions):
 #   SPUD_KEYSTORE_BASE64, SPUD_KEYSTORE_PASSWORD, SPUD_KEY_ALIAS, SPUD_KEY_PASSWORD. See STORE.md.
 name: Android build
@@ -31,33 +32,77 @@ jobs:
       - name: Install
         run: npm ci
       - name: Game tests
-        run: node test/sim.mjs 30
-      - name: Copy web game into the app
+        run: |
+          node test/sim.mjs 30
+          for t in test/*-test.mjs; do echo "== $t"; node "$t" || exit 1; done
+      # Release path = a v* tag or a manual run. It is built with RELEASE=1, so tools/release-guard.mjs refuses test keys,
+      # ADS_TESTING, sample AdMob ids, a versionCode that is not above the last upload and so on (see STORE.md).
+      # Every other run (pushes, pull requests) is the development path: same guard, warnings only.
+      - name: Copy web game into the app (development, Google test ads)
+        if: ${{ !(github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')) }}
+        env:
+          SPUD_ADS_TESTING: '1'
+        run: node tools/build-www.mjs && npx cap sync android
+      - name: Copy web game into the app (release, RELEASE=1)
+        if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') }}
+        env:
+          RELEASE: '1'
         run: node tools/build-www.mjs && npx cap sync android
       - name: Debug APK
+        if: ${{ !(github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')) }}
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
+      - name: Checksum of the debug APK
+        if: ${{ !(github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')) }}
+        run: |
+          cd android/app/build/outputs/apk/debug
+          sha256sum app-debug.apk | tee SHA256SUMS.txt
+          cd - >/dev/null && node tools/release-guard.mjs --bundle android/app/build/outputs/apk/debug/app-debug.apk   # warnings only on this path
       - uses: actions/upload-artifact@v4
+        if: ${{ !(github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')) }}
         with:
           name: spudillion-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/debug/SHA256SUMS.txt
 
       - name: Release bundle (signed)
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') }}
         working-directory: android
         env:
+          RELEASE: '1'
           SPUD_KEYSTORE_BASE64: ${{ secrets.SPUD_KEYSTORE_BASE64 }}
           SPUD_KEYSTORE_PASSWORD: ${{ secrets.SPUD_KEYSTORE_PASSWORD }}
           SPUD_KEY_ALIAS: ${{ secrets.SPUD_KEY_ALIAS }}
           SPUD_KEY_PASSWORD: ${{ secrets.SPUD_KEY_PASSWORD }}
         run: |
           if [ -z "$SPUD_KEYSTORE_BASE64" ]; then echo "::error::Signing secrets are not set. See STORE.md."; exit 1; fi
+          trap 'rm -f "$RUNNER_TEMP/upload.keystore"' EXIT
           echo "$SPUD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.keystore"
           export SPUD_KEYSTORE_FILE="$RUNNER_TEMP/upload.keystore"
+          # a tag must match the version players see (v1.0.0 -> versionName "1.0.0")
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            NAME=$(sed -n 's/.*versionName "\([^"]*\)".*/\1/p' app/build.gradle | head -1)
+            [ "v$NAME" = "$GITHUB_REF_NAME" ] || { echo "::error::Tag $GITHUB_REF_NAME does not match versionName $NAME in app/build.gradle."; exit 1; }
+          fi
+          (cd .. && node tools/release-guard.mjs) && (cd .. && node tools/release-guard.mjs --signing)
           ./gradlew bundleRelease --no-daemon
-          rm -f "$RUNNER_TEMP/upload.keystore"
+      - name: Verify and checksum the release bundle
+        if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') }}
+        env:
+          RELEASE: '1'
+        run: |
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          [ -f "$AAB" ] || { echo "::error::No release bundle was built."; exit 1; }
+          # the bundle must be signed, and the game files inside it must pass the release rules (they are what ships)
+          jarsigner -verify "$AAB" | grep -q "jar verified" || { echo "::error::The bundle is not signed."; exit 1; }
+          node tools/release-guard.mjs --bundle "$AAB"
+          cd android/app/build/outputs/bundle/release
+          sha256sum app-release.aab | tee SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') }}
         with:
           name: spudillion-release-aab
-          path: android/app/build/outputs/bundle/release/app-release.aab
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/bundle/release/SHA256SUMS.txt

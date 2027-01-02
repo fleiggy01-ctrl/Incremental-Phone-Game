@@ -5,14 +5,18 @@ import {
   CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, farmEnd, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
   PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, petInfo, petUpgrade, petSkillsAt, basePetInfo, RARITY_ORDER, nextRarity, TREAT, petXpFor, MINI, MINI_IDS, LEGEND_PETS, FARM_PETS, PRODUCTS_FOR,
   FAIR_LOOK_BY_KEY, HEIRLOOMS, HEIRLOOM_SETS, HEIR, GUIDE, AWAY, STORY,
-} from './data.js?v=88';
-import { newFair, cleanFair, newHeir, cleanHeir } from './fairsave.js?v=88';
-import { newOrders, cleanOrders } from './orderssave.js?v=88';
-import { newTreats, cleanTreats, treatsInTiers, treatsTotal } from './treatsave.js?v=88';
-import { checkName } from './namecheck.js?v=88';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=88';
+} from './data.js?v=91';
+import { newFair, cleanFair, newHeir, cleanHeir } from './fairsave.js?v=91';
+import { newOrders, cleanOrders } from './orderssave.js?v=91';
+import { newTreats, cleanTreats, treatsInTiers, treatsTotal } from './treatsave.js?v=91';
+import { checkName } from './namecheck.js?v=91';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=91';
 
 export const SAVE_KEY = 'spudillion_save_v1';
+// The purchase ledger remembers every consumable order id (the store's history is replayed at every start, so an order the
+// ledger forgot would be paid again). 2000 orders is about 70 KB.
+export const LEDGER_MAX = 2000;
+const PAID_KEEP = 50;   // the newest orders are also written into the save itself (see rememberOrder)
 export const OFFLINE_CAP_SEC = 8 * 3600;
 export const TRIP_MIN = 0.35;          // fastest possible round trip, in seconds
 export const TUT_STEPS = 6;    // steps of the guided start in js/tutorial.js (a test checks they match)
@@ -61,7 +65,7 @@ export function newState() {
     look: { ...DEFAULT_LOOK },
     daily: { day: '', tasks: [], streak: 0, streakCounted: false },
     settings: { muted: false, master: 0.8, music: 0.5, sfx: 0.8, haptics: true, immersive: true, battery: false, manager: true, textSize: 1, notify: false, lang: 'auto', numbers: 'letters', daynight: true, contrast: false },
-    seenIntro: false, eventSeen: 0,
+    seenIntro: false, eventSeen: 0, paid: [],
     boostUntil: 0,       // ad boost: cash x2 until this time (ms)
     marketUntil: 0,      // Market Rush (bought with Skill Coins): cash per potato x3 until this time (ms)
     boostInv: { market: 0, warp: 0 }, // coin boosts bought and not used yet
@@ -333,7 +337,7 @@ export function tick(dt) {
   if (hooks.fair) hooks.fair('play', dt);
   if (G.st.hauler && !G.haul && isFull()) startHaul();
   if (s.co && s.co.active) s.co.playT = (s.co.playT || 0) + dt;   // time played on the Commune farm this week
-  s.lastSeen = Date.now(); seenNow(s.lastSeen);
+  s.lastSeen = G.seenAtAway !== undefined ? G.seenAtAway : Date.now(); seenNow(s.lastSeen);
   storyAcc += dt; if (storyAcc >= 1) { storyAcc = 0; storyCheck(); }
 }
 let storyAcc = 0;
@@ -494,6 +498,8 @@ export const rushLeft = (now = Date.now()) => Math.max(0, (G.rushUntil - now) / 
 // for the player, and carry on with exactly the time they had left. (Hauls already wait: they
 // only move while the game is drawing.) Ad and shop boosts run on the clock, as they say.
 let pausedAt = 0;
+// The game went to the background: remember how far the game clock had got, for applyOffline.
+export function markAway() { if (G.seenAtAway === undefined && G.ready) G.seenAtAway = Math.max(G.s.maxNow || 0, Number(G.s.lastSeen) || 0); }
 export function pauseTimers(now = Date.now()) { if (!pausedAt) pausedAt = now; }
 export function resumeTimers(now = Date.now()) {
   if (!pausedAt) return;
@@ -756,6 +762,7 @@ export const incomePerSec = () => Math.max(1, (G.st.toolRate + G.st.handPower * 
 // (A clock that was more than 30 days ahead is taken as a mistake that has been fixed.)
 export function seenNow(now = Date.now()) {
   const s = G.s;
+  if (G.seenAtAway !== undefined) now = Math.min(now, G.seenAtAway);   // the game clock stands still while the game is in the background (markAway)
   if (!(s.maxNow > now) || s.maxNow - now > 30 * 86400e3) s.maxNow = now;
   return s.maxNow;
 }
@@ -920,8 +927,11 @@ export function applyOffline(now = Date.now(), since = null) {
   const s = G.s;
   // (the game's start calls ensureDaily and ensureFair first, and those move `maxNow` up to now: the value the save was loaded with is used once, so a
   // cold start pays the time away too. Before build 87 only coming back from the background did.)
-  const seen = since === null && G.seenAtLoad !== undefined ? G.seenAtLoad : s.maxNow;
-  if (since === null) G.seenAtLoad = undefined;
+  // (the same for coming back from the background: the periodic save and the daily timer keep running while the game is in the background,
+  // or fire when the phone wakes it before the resume event, and would move lastSeen and maxNow up to now. markAway freezes them at the time the
+  // game went to the background, and that value is used once)
+  const seen = since === null && G.seenAtLoad !== undefined ? G.seenAtLoad : since === null && G.seenAtAway !== undefined ? G.seenAtAway : s.maxNow;
+  if (since === null) { G.seenAtLoad = undefined; G.seenAtAway = undefined; }
   const last = since !== null ? Number(since) : Math.max(Number(s.lastSeen), seen || 0);
   s.lastSeen = now;
   if (!Number.isFinite(last)) return null;
@@ -973,18 +983,27 @@ function awayPay(full, rate, valueShare) {
 }
 
 // ---------- save / load ----------
+// Returns false only when the write itself failed (storage full or blocked).
 export function save() {
   if (!G.ready) return;
   try {
-    G.s.lastSeen = Date.now(); seenNow(G.s.lastSeen);
+    G.s.lastSeen = G.seenAtAway !== undefined ? G.seenAtAway : Date.now();   // (a save from a timer while the game is in the background must not swallow the time away)
+    seenNow(G.s.lastSeen);
     const json = JSON.stringify(G.s);
-    localStorage.setItem(SAVE_KEY, json);
+    try { localStorage.setItem(SAVE_KEY, json); }
+    catch (e) {
+      // no room: the autosave copies and the backup give way first, because the save itself matters most
+      localStorage.removeItem(AUTO_KEY); localStorage.removeItem(SAVE_KEY + '_bak');
+      localStorage.setItem(SAVE_KEY, json);
+    }
     keepAutosave(json);
     G.saveFails = 0;
+    return true;
   } catch (e) {
     // storage full or blocked: after a few misses in a row, tell the player (once until a save works again)
     G.saveFails = (G.saveFails || 0) + 1;
     if (G.saveFails === 3) emit('savefail');
+    return false;
   }
 }
 
@@ -1094,6 +1113,7 @@ function validate() {
   validateTreats();
   s.heir = cleanHeir(s.heir, HEIRLOOMS.map((h) => h.id));
   s.story = cleanStory(s.story);
+  s.paid = Array.isArray(s.paid) ? s.paid.filter((x) => typeof x === 'string').slice(-PAID_KEEP) : [];
   s.orders = cleanOrders(s.orders);
   s.fairIntro = !!s.fairIntro;
   const fs = s.fairSummary;
@@ -1195,36 +1215,43 @@ function validateCo() {
   if (!c.gifts || typeof c.gifts !== 'object') c.gifts = { frenzy: 0, sack: 0 };
   if (!c.sent || typeof c.sent !== 'object') c.sent = { day: 0, free: 0, paid: 0 };
 }
-export function load() {
+export function load(build = 0) {
   let raw = null;
   try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { /* ignore */ }
   const base = newState();
-  G.s = base;
-  if (raw) {
-    let p = asSave(raw);
-    if (!p) {
-      // keep the unreadable save instead of overwriting it
-      try { localStorage.setItem(SAVE_KEY + '_bak', raw); } catch (e) { /* ignore */ }
-      // damaged: start from the newest autosave that still reads (the damaged one is kept as _bak)
-      const list = autosaves();
-      for (let i = list.length - 1; i >= 0 && !p; i--) { p = asSave(list[i].s); if (p) G.restoredFrom = list[i].t; }
-      if (!p) G.saveLost = true;   // nothing readable: a new farm starts, and main.js says so
+  G.s = base; G.newerSave = undefined;
+  // An empty value is a save that was cut off completely, not "no save". A missing value with autosaves still there
+  // means the farm's main key went missing: the autosaves are the farm.
+  let p = raw === null || raw === '' ? null : asSave(raw);
+  if (!p && (raw !== null || autosaves().length)) {
+    // keep the unreadable save instead of overwriting it
+    if (raw) { try { localStorage.setItem(SAVE_KEY + '_bak', raw); } catch (e) { /* ignore */ } }
+    // damaged: start from the newest autosave that still reads (the damaged one is kept as _bak)
+    const list = autosaves();
+    for (let i = list.length - 1; i >= 0 && !p; i--) { p = asSave(list[i].s); if (p) G.restoredFrom = list[i].t; }
+    if (!p) G.saveLost = true;   // nothing readable: a new farm starts, and main.js says so
+  }
+  if (p) {
+    // A save written by a newer build (cloud restore, save code, sideloaded older build): this build may drop fields it doesn't know
+    // inside the parts it cleans, so the newer save is copied once, untouched, before this build can write over it.
+    if (build > 0 && num(p.seenBuild) > build) {
+      G.newerSave = num(p.seenBuild);
+      try { if (localStorage.getItem(SAVE_KEY + '_newer') === null) localStorage.setItem(SAVE_KEY + '_newer', G.restoredFrom ? JSON.stringify(p) : raw); } catch (e) { /* ignore */ }
     }
-    if (p) {
-      G.s = { ...base, ...p, look: { ...base.look, ...p.look }, settings: { ...base.settings, ...p.settings }, daily: { ...base.daily, ...p.daily } };
-      try { migrate(p); } catch (e) { /* keep going with what loaded */ }
-      validate();
-      if (p.story === undefined) storyCheck(-1);   // a save from before the log: what it already did has no time
-      G.seenAtLoad = G.s.maxNow;
-    }
+    G.s = { ...base, ...p, look: { ...base.look, ...p.look }, settings: { ...base.settings, ...p.settings }, daily: { ...base.daily, ...p.daily } };
+    try { migrate(p); } catch (e) { /* keep going with what loaded */ }
+    validate();
+    if (p.story === undefined) storyCheck(-1);   // a save from before the log: what it already did has no time
+    G.seenAtLoad = G.s.maxNow;
   }
   loadIap();
+  reconcileOrders();
   sanitizeLook();
   setNumberStyle(G.s.settings.numbers);
   recalc();
   mapState(G.s.map);
   G.ready = true;
-  return !!raw;
+  return raw !== null || !!G.restoredFrom;
 }
 // ---------- purchases ledger ----------
 // Kept apart from the game save so "Reset all progress" keeps bought cosmetics and never lets a
@@ -1234,7 +1261,7 @@ G.iap = { owned: [], credited: [], firstUsed: [], passes: [], ads: { day: '', co
 export function loadIap() {
   let p = null;
   try { p = JSON.parse(localStorage.getItem(IAP_KEY) || 'null'); } catch (e) { p = null; }
-  const arr = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(-500) : []);
+  const arr = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(-LEDGER_MAX) : []);
   G.iap = {
     owned: arr(p && p.owned), credited: arr(p && p.credited), firstUsed: arr(p && p.firstUsed), passes: arr(p && p.passes).filter((x) => /^\d+:.+/.test(x)),
     ads: p && p.ads && typeof p.ads.day === 'string' ? { day: p.ads.day, count: Math.max(0, Math.floor(num(p.ads.count))) } : { day: '', count: 0 },
@@ -1256,28 +1283,45 @@ export function grantProducts(ids) {
 export function syncLedger(txIds) {
   if (G.iap.synced) return false;
   for (const id of txIds) if (id && !G.iap.credited.includes(id)) G.iap.credited.push(id);
-  if (G.iap.credited.length > 500) G.iap.credited.splice(0, G.iap.credited.length - 500);
+  if (G.iap.credited.length > LEDGER_MAX) G.iap.credited.splice(0, G.iap.credited.length - LEDGER_MAX);
   G.iap.synced = true; saveIap();
   return true;
 }
+// An order is credited exactly once, even if the phone dies between two writes. The coins and the order id go into the SAVE in one
+// write (G.s.paid); only then is the ledger written. So after a death:
+//   before the save write: nothing was kept, and the store's history credits the order again at the next start (once);
+//   between the two writes: the save has coins and id, the ledger lacks the id; reconcileOrders() copies it into the ledger at the next start.
+// (Before build 89 the ledger was written first: a death in between marked the order credited with no coins in the save.)
+const isCredited = (id) => G.iap.credited.includes(id) || (Array.isArray(G.s.paid) && G.s.paid.includes(id));
+function rememberOrder(id) {
+  G.s.paid = [...(Array.isArray(G.s.paid) ? G.s.paid : []), id].slice(-PAID_KEEP);
+  const saved = save();
+  if (!G.iap.credited.includes(id)) G.iap.credited.push(id);
+  if (G.iap.credited.length > LEDGER_MAX) G.iap.credited.splice(0, G.iap.credited.length - LEDGER_MAX);
+  if (saved !== false) saveIap();   // if the save could not be written, the ledger is not either: the store's history pays the order at the next start
+}
+export function reconcileOrders() {
+  let changed = false;
+  for (const id of Array.isArray(G.s.paid) ? G.s.paid : []) if (!G.iap.credited.includes(id)) { G.iap.credited.push(id); changed = true; }
+  if (G.iap.credited.length > LEDGER_MAX) G.iap.credited.splice(0, G.iap.credited.length - LEDGER_MAX);
+  if (changed) saveIap();
+  return changed;
+}
 // Spud Jar bought: pay out what's in it (with its level bonus), once per Google transaction.
 export function creditJar(transactionId) {
-  if (!transactionId || G.iap.credited.includes(transactionId)) return 0;
-  G.iap.credited.push(transactionId);
+  if (!transactionId || isCredited(transactionId)) return 0;
   const coins = jarPayout();
   G.s.coins += coins; G.s.jar = 0; G.s.jarLevel = (G.s.jarLevel || 0) + 1;
-  saveIap(); save();
+  rememberOrder(transactionId);
   return coins;
 }
 // Coin pack bought: credit it once per Google transaction. Returns the coins added (0 if already credited).
 export function creditCoinPurchase(productId, transactionId) {
   const pack = SHOP.coinPacks.find((p) => p.id === productId || firstId(p.id) === productId);
-  if (!pack || !transactionId || G.iap.credited.includes(transactionId)) return 0;
-  G.iap.credited.push(transactionId);
-  if (G.iap.credited.length > 500) G.iap.credited.splice(0, G.iap.credited.length - 500);
+  if (!pack || !transactionId || isCredited(transactionId)) return 0;
   if (productId === firstId(pack.id) && !G.iap.firstUsed.includes(pack.id)) G.iap.firstUsed.push(pack.id);
   G.s.coins += pack.coins;
-  saveIap(); save();
+  rememberOrder(transactionId);
   return pack.coins;
 }
 // Fair Pass bought (or found again in the store's history): it applies to one season, and is credited once per Google order.
@@ -1287,7 +1331,7 @@ export const passOwned = (season) => passList().some((x) => x.startsWith(`${seas
 export function creditPass(season, orderId) {
   if (!orderId || !(season >= 1) || G.iap.credited.includes(orderId) || passList().some((x) => x.endsWith(`:${orderId}`))) return false;
   G.iap.credited.push(orderId);
-  if (G.iap.credited.length > 500) G.iap.credited.splice(0, G.iap.credited.length - 500);
+  if (G.iap.credited.length > LEDGER_MAX) G.iap.credited.splice(0, G.iap.credited.length - LEDGER_MAX);
   if (!passOwned(season)) passList().push(`${season}:${orderId}`);   // a second pass for the same season is an extra order: nothing more to give
   saveIap();
   return true;

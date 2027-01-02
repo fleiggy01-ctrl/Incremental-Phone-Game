@@ -9,8 +9,8 @@
     "test": "node test/sim.mjs 30",
     "build:web": "node tools/build-www.mjs",
     "sync": "node tools/build-www.mjs && cap sync android",
-    "android:debug": "node tools/build-www.mjs && cap sync android && cd android && ./gradlew assembleDebug",
-    "android:release": "RELEASE=1 node tools/build-www.mjs && cap sync android && cd android && ./gradlew bundleRelease",
+    "android:debug": "SPUD_ADS_TESTING=1 node tools/build-www.mjs && cap sync android && cd android && ./gradlew assembleDebug",
+    "android:release": "RELEASE=1 node tools/build-www.mjs && cap sync android && RELEASE=1 node tools/release-guard.mjs --signing && cd android && ./gradlew bundleRelease",
     "ios:sync": "PLATFORM=ios node tools/build-www.mjs && cap sync ios",
     "ios:release": "RELEASE=1 PLATFORM=ios node tools/build-www.mjs && cap sync ios"
   },

@@ -1,0 +1,24 @@
+== commune-sim
+   10   21      3.34e+21   49/60       5       0    0.7
+   14   15      3.34e+21   49/60       7       1    0.9
+   16   20      3.69e+21   49/60       7       2    1.1
+idler-reads-hints      skills    5  week potatoes  3.55e+20  farm  20  by day: 0.000 0.000 0.000 0.000 0.104 1.000  farms: 1 3 11 15 18 20
+target 5.00e+23: 4 casual 0%, 5 casual 0%, 6 casual 0%
+sensible casual (reads hints): 4 players 80%, 5 players 100%, 6 players 120% of the target
+== shed-sim
+sort casual  mean   887  x1.5+  92%  x2  12%  failed   1%  lives lost 2.1
+sort good    mean  1028  x1.5+  99%  x2  42%  failed   0%  lives lost 0.9
+sort expert  mean  1076  x1.5+ 100%  x2  68%  failed   0%  lives lost 0.4
+casual score: 887 (casual is 885, greatScore 664, half of 1.5x casual is 665)
+== tractor-sim
+tractor casual  mean  1110  x1.5+  96%  x2  15%  failed   2%  lives lost 1.7
+tractor good    mean  1209  x1.5+  98%  x2  39%  failed   1%  lives lost 1.0
+tractor expert  mean  1295  x1.5+ 100%  x2  61%  failed   0%  lives lost 0.5
+casual score: 1110 (casual is 1106, greatScore 829, half of 1.5x casual is 833)
+== vole-sim
+good    score  1548  hits 53.7  escaped 0.8  failed 0%
+expert  score  1808  hits 54.5  escaped 0.2  failed 0%
+casual  x1.5 XP (800 points) in 94% of games, x2 XP (perfect) in 1%, failed 4%
+good    x1.5 XP (800 points) in 100% of games, x2 XP (perfect) in 57%, failed 0%
+expert  x1.5 XP (800 points) in 100% of games, x2 XP (perfect) in 83%, failed 0%
+casual score: 1071 (MINIS.voles.casual is 1070)

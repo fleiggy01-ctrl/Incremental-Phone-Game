@@ -10,7 +10,7 @@ globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) =>
 globalThis.location = { reload() {} }; const ss = {}; globalThis.sessionStorage = { getItem: (k) => ss[k] ?? null, setItem: (k, v) => { ss[k] = String(v); }, removeItem: (k) => { delete ss[k]; } };
 
 globalThis.document = { getElementById: () => ({ classList: { contains: () => true }, hidden: false }) };   // the title screen is "up": the tutorial just waits
-const V = '?v=88';
+const V = '?v=91';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const T = await import('../js/tutorial.js' + V);

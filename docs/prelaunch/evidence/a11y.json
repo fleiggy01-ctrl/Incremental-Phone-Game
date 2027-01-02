@@ -1,0 +1,198 @@
+{
+ "note": "headless Chromium 390x844, CSS px (1 dp = 1 css px on Android)",
+ "screens": {
+  "title": {
+   "label": "title",
+   "controls": 16,
+   "under44": 6,
+   "under48": 7,
+   "smallest": [
+    "cobtn \"Commune (new)\" 34x26",
+    "petbtn \"Pets\" 34x26",
+    "tclose \"Close tip\" 26x26",
+    "stat tappable \"Skill Coins: open the \" 105.3x27",
+    "mute \"Mute\" 38x27",
+    "settings \"Settings\" 38x27"
+   ],
+   "unnamed": []
+  },
+  "farm": {
+   "label": "farm",
+   "controls": 28,
+   "under44": 18,
+   "under48": 19,
+   "smallest": [
+    "goalbar \"Next goal:\nReach farm \" 374x18.3",
+    "cobtn \"Commune\" 34x26",
+    "petbtn \"Pets\" 34x26",
+    "tclose \"Close tip\" 26x26",
+    "tclose \"Close tip\" 26x26",
+    "tclose \"Close tip\" 26x26"
+   ],
+   "unnamed": []
+  },
+  "tab:upgrades": {
+   "label": "upgrades",
+   "controls": 32,
+   "under44": 17,
+   "under48": 24,
+   "smallest": [
+    "goalbar \"Next goal:\nReach farm \" 374x18.3",
+    "cobtn \"Commune\" 34x26",
+    "petbtn \"Pets\" 34x26",
+    "tclose \"Close tip\" 26x26",
+    "tclose \"Close tip\" 26x26",
+    "tclose \"Close tip\" 26x26"
+   ],
+   "unnamed": []
+  },
+  "tab:items": {
+   "label": "items",
+   "controls": 33,
+   "under44": 20,
+   "under48": 25,
+   "smallest": [
+    "goalbar \"Next goal:\nReach farm \" 374x18.3",
+    "buy alt \"Tune-up 0/8 1.00K\" 111.1x22.3",
+    "buy alt \"Tune-up 0/8 12.0K\" 112.1x22.3",
+    "buy alt \"Tune-up 0/8 160K\" 109.8x22.3",
+    "buy alt no \"Tune-up 0/8 2.20M\" 118.1x22.3",
+    "cobtn \"Commune\" 34x26"
+   ],
+   "unnamed": []
+  },
+  "tab:skills": {
+   "label": "skills",
+   "controls": 31,
+   "under44": 14,
+   "under48": 23,
+   "smallest": [
+    "goalbar \"Next goal:\nReach farm \" 374x18.3",
+    "cobtn \"Commune\" 34x26",
+    "petbtn \"Pets\" 34x26",
+    "tclose \"Close tip\" 26x26",
+    "tclose \"Close tip\" 26x26",
+    "tclose \"Close tip\" 26x26"
+   ],
+   "unnamed": []
+  },
+  "tab:maps": {
+   "label": "maps",
+   "controls": 29,
+   "under44": 19,
+   "under48": 21,
+   "smallest": [
+    "goalbar \"Next goal:\nReach farm \" 374x18.3",
+    "cobtn \"Commune\" 34x26",
+    "petbtn \"Pets\" 34x26",
+    "tclose \"Close tip\" 26x26",
+    "tclose \"Close tip\" 26x26",
+    "tclose \"Close tip\" 26x26"
+   ],
+   "unnamed": []
+  },
+  "tab:daily": {
+   "label": "daily",
+   "controls": 26,
+   "under44": 16,
+   "under48": 17,
+   "smallest": [
+    "goalbar \"Next goal:\nReach farm \" 374x18.3",
+    "cobtn \"Commune\" 34x26",
+    "petbtn \"Pets\" 34x26",
+    "tclose \"Close tip\" 26x26",
+    "stat tappable \"Skill Coins: open the \" 105.3x27",
+    "mute \"Mute\" 38x27"
+   ],
+   "unnamed": []
+  },
+  "tab:ranks": {
+   "label": "ranks",
+   "controls": 20,
+   "under44": 11,
+   "under48": 12,
+   "smallest": [
+    "goalbar \"Next goal:\nReach farm \" 374x18.3",
+    "cobtn \"Commune\" 34x26",
+    "petbtn \"Pets\" 34x26",
+    "tclose \"Close tip\" 26x26",
+    "stat tappable \"Skill Coins: open the \" 105.3x27",
+    "mute \"Mute\" 38x27"
+   ],
+   "unnamed": []
+  },
+  "tab:me": {
+   "label": "me",
+   "controls": 57,
+   "under44": 46,
+   "under48": 49,
+   "smallest": [
+    "goalbar \"Next goal:\nReach farm \" 374x18.3",
+    "cobtn \"Commune\" 34x26",
+    "petbtn \"Pets\" 34x26",
+    "stat tappable \"Skill Coins: open the \" 105.3x27",
+    "mute \"Mute\" 38x27",
+    "settings \"Settings\" 38x27"
+   ],
+   "unnamed": [
+    "btn 350x38.8"
+   ]
+  },
+  "settings": {
+   "label": "settings",
+   "controls": 32,
+   "under44": 14,
+   "under48": 24,
+   "smallest": [
+    "goalbar \"Next goal:\nReach farm \" 374x18.3",
+    "cobtn \"Commune\" 34x26",
+    "petbtn \"Pets\" 34x26",
+    "stat tappable \"Skill Coins: open the \" 105.3x27",
+    "mute \"Mute\" 38x27",
+    "settings \"Settings\" 38x27"
+   ],
+   "unnamed": [
+    "btn 190x28",
+    "btn 190x28",
+    "btn 190x28"
+   ]
+  },
+  "pets": {
+   "label": "pets",
+   "controls": 26,
+   "under44": 17,
+   "under48": 18,
+   "smallest": [
+    "goalbar \"Next goal:\nReach farm \" 374x18.3",
+    "cobtn \"Commune\" 34x26",
+    "petbtn \"Pets\" 34x26",
+    "stat tappable \"Skill Coins: open the \" 105.3x27",
+    "mute \"Mute\" 38x27",
+    "settings \"Settings\" 38x27"
+   ],
+   "unnamed": []
+  }
+ },
+ "features": {
+  "canvases": 27,
+  "canvasesWithAria": [
+   "game",
+   "titlescene"
+  ],
+  "liveRegions": 1,
+  "htmlLang": "en",
+  "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover",
+  "modalRole": null,
+  "modalAriaModal": null,
+  "tapDelay": "auto",
+  "cssReducedMotionBlocks": 7,
+  "cssHighContrastClass": true
+ },
+ "summary": {
+  "screens": 11,
+  "controlsMeasured": 330,
+  "under44dp": 198,
+  "under48dp": 239,
+  "unnamed": 4
+ }
+}

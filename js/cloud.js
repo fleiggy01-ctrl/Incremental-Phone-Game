@@ -1,12 +1,12 @@
 // Cloud saves through Google Play Games (Android app only).
 // The save is kept in the player's own Play Games account; it never reaches the studio.
 // Everything here is a no-op in a browser or until Play Games is set up in the app.
-import { PET_SKILL_MAX } from './data.js?v=88';
-import { G, save, stopSaving, SAVE_KEY, IAP_KEY, recalc, sanitizePets } from './state.js?v=88';
-import { isNative, platform } from './native.js?v=88';
-import { mergeFair } from './fairsave.js?v=88';
-import { mergeOrders } from './orderssave.js?v=88';
-import { mergeTreats, mergePets } from './treatsave.js?v=88';
+import { PET_SKILL_MAX } from './data.js?v=91';
+import { G, save, stopSaving, SAVE_KEY, IAP_KEY, LEDGER_MAX, recalc, sanitizePets } from './state.js?v=91';
+import { isNative, platform } from './native.js?v=91';
+import { mergeFair } from './fairsave.js?v=91';
+import { mergeOrders } from './orderssave.js?v=91';
+import { mergeTreats, mergePets } from './treatsave.js?v=91';
 
 const C = typeof window !== 'undefined' ? window.Capacitor : null;
 // Play Games is Android only: on iOS there is no cloud save (nothing offers it, nothing is called).
@@ -72,7 +72,7 @@ export function parseCloud(text) {
 // credited Google orders from both sides are combined.
 export function mergeIap(a, b) {
   const arr = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
-  const union = (x, y) => [...new Set([...arr(x), ...arr(y)])].slice(-500);
+  const union = (x, y) => [...new Set([...arr(x), ...arr(y)])].slice(-LEDGER_MAX);
   const adsOf = (o) => (o && o.ads && typeof o.ads.day === 'string' ? o.ads : { day: '', count: 0 });
   const aa = adsOf(a), ba = adsOf(b);
   const ads = aa.day === ba.day ? { day: aa.day, count: Math.max(+aa.count || 0, +ba.count || 0) } : (aa.day > ba.day ? aa : ba);
@@ -84,6 +84,20 @@ export function mergeIap(a, b) {
     ads,
     synced: !!((a && a.synced) || (b && b.synced)),   // the store history was already read on this phone
   };
+}
+
+// The ledger to write when the player takes the cloud save: the union of both ledgers, minus the orders this phone paid out
+// (coin packs, Spud Jars) that the chosen save was never credited for. The store reports its order history again at every launch,
+// so each of those orders is paid once more, into the save the player chose, and then written into that save and the ledger (no
+// second payment). Without this the ledger would hide the orders and the coins would be gone for good (SPUD-009).
+// Only orders in this phone's save (G.s.paid, the newest 50) can be told apart; cosmetics and passes are not coins and stay owned.
+export function iapPickingCloud(deviceIap, deviceSave, cloudSave, cloudIap) {
+  const merged = mergeIap(deviceIap, cloudIap);
+  const strs = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+  const chosenPaid = new Set(strs(cloudSave && cloudSave.paid));
+  const missing = new Set(strs(deviceSave && deviceSave.paid).filter((id) => !chosenPaid.has(id)));
+  merged.credited = merged.credited.filter((id) => !missing.has(id));
+  return merged;
 }
 
 // What to do with a cloud save found at launch.
@@ -102,7 +116,7 @@ export function decide(cloudSave, hadLocalSave) {
 
 // Writes the cloud save over this phone's save, then restarts the game on it.
 export function applyCloud(cloudSave) {
-  const iap = mergeIap(G.iap, cloudSave.iap);
+  const iap = iapPickingCloud(G.iap, G.s, cloudSave.save, cloudSave.iap);
   // the Harvest Fair is time-bound, like a purchase: the cloud's farm replaces this one, but the Fair keeps the
   // higher Ribbons and every claim and earned look from both
   // Mysterious Pet Treats come from a purchase too: the most earned from both sides, and the pet upgrades of both
@@ -112,8 +126,10 @@ export function applyCloud(cloudSave) {
   stopSaving();
   try {
     localStorage.setItem(SAVE_KEY + '_bak', JSON.stringify(G.s));
-    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    // The ledger first: it only ever grows (a union), so a death before the next write leaves this phone's own farm with a ledger that
+    // knows more orders, never a cloud farm with a ledger that forgot some (which would pay those orders again).
     localStorage.setItem(IAP_KEY, JSON.stringify(iap));
+    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
     sessionStorage.setItem(RESTORED_FLAG, '1');
   } catch (e) { /* storage blocked: nothing we can do */ }
   location.reload();

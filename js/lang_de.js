@@ -400,7 +400,6 @@ export const LANG_DE = {
   "Nice!": "Schön!",
   "No ad is ready yet. Try again in a moment.": "Noch keine Werbung bereit. Versuch es gleich nochmal.",
   "No ad privacy choices are needed where you are.": "Wo du bist, sind keine Werbe-Datenschutzoptionen nötig.",
-  "No connection. Check your internet and try again.": "Keine Verbindung. Prüf dein Internet und versuch es nochmal.",
   "Not enough Skill Coins. Find hidden Skill Coins while digging by hand.": "Nicht genug Skill-Münzen. Finde versteckte Skill-Münzen beim Handgraben.",
   "Not enough cash yet": "Noch nicht genug Geld",
   "Not hired": "Nicht angeheuert",
@@ -595,7 +594,6 @@ export const LANG_DE = {
   "Snorkel mask": "Schnorchelmaske",
   "Snow, candles and northern lights, with reindeer and penguins.": "Schnee, Kerzen und Nordlichter, mit Rentieren und Pinguinen.",
   "Snowy {0} farm": "Verschneiter {0}-Hof",
-  "Something went wrong. You have not been charged.": "Etwas ist schiefgelaufen. Dir wurde nichts berechnet.",
   "Space Farm": "Weltraumhof",
   "Space suit and bubble helmet.": "Raumanzug und Blasenhelm.",
   "Sparkle Trail": "Funkelspur",
@@ -1819,6 +1817,8 @@ export const LANG_DE = {
   "You're a proper farmer now, mate! Keep upgrading, and hire the {0} to do the hauling for you.": "Jetzt bist du ein richtiger Bauer, mein Freund! Bau weiter aus und heuere {0} an, der für dich liefert.",
   "Map fully harvested. Beauty! It regrows with {0} cash per potato.": "Karte komplett abgeerntet. Prima! Sie wächst nach mit {0} Geld pro Kartoffel.",
   "Map fully harvested. Beauty! It regrows.": "Karte komplett abgeerntet. Prima! Sie wächst nach.",
+  "No connection. If you were charged, your purchase arrives when you are back online. Tap Restore purchases to check.": "Keine Verbindung. Falls dir etwas berechnet wurde, kommt dein Kauf an, sobald du wieder online bist. Tippe zum Prüfen auf „Käufe wiederherstellen“.",
+  "Something went wrong. If you were charged, your purchase arrives soon. Tap Restore purchases to check.": "Etwas ist schiefgelaufen. Falls dir etwas berechnet wurde, kommt dein Kauf bald an. Tippe zum Prüfen auf „Käufe wiederherstellen“.",
   _num: { dec: ",", group: "." }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} Std", m: "{0} Min", s: "{0} Sek", d: "{0} T" }, // 3h, 12m, 5s, 2d inside text
   _adj: { Mossy: 'Moosig', Whispering: 'Flüsternd', Crimson: 'Purpurrot', Golden: 'Golden', Misty: 'Neblig', Sleepy: 'Verschlafen', Thunder: 'Donnernd', Emerald: 'Smaragdgrün', Dusty: 'Staubig', Lonely: 'Einsam', Starlit: 'Sternenklar', Crooked: 'Krumm' },

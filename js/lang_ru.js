@@ -400,7 +400,6 @@ export const LANG_RU = {
 "Nice!": "Класс!",
 "No ad is ready yet. Try again in a moment.": "Реклама пока не готова. Попробуй чуть позже.",
 "No ad privacy choices are needed where you are.": "В твоём регионе настройки приватности рекламы не нужны.",
-"No connection. Check your internet and try again.": "Нет связи. Проверь интернет и попробуй снова.",
 "Not enough Skill Coins. Find hidden Skill Coins while digging by hand.": "Не хватает монет навыков. Ищи скрытые монеты, копая вручную.",
 "Not enough cash yet": "Пока не хватает денег",
 "Not hired": "Не нанят",
@@ -595,7 +594,6 @@ export const LANG_RU = {
 "Snorkel mask": "Маска для ныряния",
 "Snow, candles and northern lights, with reindeer and penguins.": "Снег, свечи и северное сияние, а рядом олени и пингвины.",
 "Snowy {0} farm": "Снежная ферма: {0}",
-"Something went wrong. You have not been charged.": "Что-то пошло не так. Деньги не списаны.",
 "Space Farm": "Космоферма",
 "Space suit and bubble helmet.": "Скафандр и шлем-пузырь.",
 "Sparkle Trail": "Искристый след",
@@ -1817,6 +1815,8 @@ export const LANG_RU = {
   "You're a proper farmer now, mate! Keep upgrading, and hire the {0} to do the hauling for you.": "Теперь ты настоящий фермер, друг! Продолжай улучшать всё и найми: {0}, чтобы он возил за тебя.",
   "Map fully harvested. Beauty! It regrows with {0} cash per potato.": "Весь урожай собран. Отлично! Поле отрастает, деньги за картошку: {0}.",
   "Map fully harvested. Beauty! It regrows.": "Весь урожай собран. Отлично! Поле отрастает.",
+  "No connection. If you were charged, your purchase arrives when you are back online. Tap Restore purchases to check.": "Нет связи. Если деньги списались, покупка придёт, когда снова появится интернет. Чтобы проверить, нажми «Восстановить покупки».",
+  "Something went wrong. If you were charged, your purchase arrives soon. Tap Restore purchases to check.": "Что-то пошло не так. Если деньги списались, покупка скоро придёт. Чтобы проверить, нажми «Восстановить покупки».",
   _num: { dec: ",", group: "\u00a0" }, // 3.20K -> 3,20K; 1,750 -> 1.750
   _time: { h: "{0} ч", m: "{0} мин", s: "{0} с", d: "{0} д" }, // 3h, 12m, 5s, 2d inside text
 _adj: {

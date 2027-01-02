@@ -22,6 +22,8 @@ android {
         applicationId "com.bustedpluggerstudios.spudillion"
         minSdkVersion rootProject.ext.minSdkVersion
         // Bump versionCode by 1 for every upload to Play; versionName is what players see.
+        // After each upload, write the code into android/last-released-versioncode.txt: tools/release-guard.mjs
+        // (RELEASE=1, so CI on tags and manual runs and `npm run android:release`) fails unless versionCode is above it.
         versionCode 1
         versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -47,6 +49,15 @@ android {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+    }
+}
+
+// Fail closed: a release bundle or APK without the upload key would be unsigned (Play rejects it, and it would
+// look like a good build). Debug builds are unaffected.
+gradle.taskGraph.whenReady { graph ->
+    def wantsRelease = graph.allTasks.any { it.project == project && (it.name == 'bundleRelease' || it.name == 'assembleRelease') }
+    if (wantsRelease && !releaseStore) {
+        throw new GradleException('Release build without an upload keystore: set storeFile in android/keystore.properties or SPUD_KEYSTORE_FILE. See STORE.md.')
     }
 }
 

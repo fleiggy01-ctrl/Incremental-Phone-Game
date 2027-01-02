@@ -4,7 +4,7 @@
 //   used - Treats spent (always worked out from the pets by state.js: rarity upgrades and skill levels past the usual cap)
 // Available = got - used. A Treat can't be traded, and comes only from the paid row of the Fair Pass.
 // Pet upgrades live on the pets: pets[id].rarity, and skill levels in pets[id].sk.
-import { RARITY_ORDER, TREAT, FAIR } from './data.js?v=88';
+import { RARITY_ORDER, TREAT, FAIR } from './data.js?v=91';
 
 const num = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(+v) ? +v : d);
 
