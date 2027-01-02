@@ -3,12 +3,12 @@
 // Things that earn Ribbons reach this file through hooks.fair(id, n), called from state.js where the game counts them.
 import {
   FAIR, FAIR_TEXT, fairOpen, fairSeason, fairSeasonStart, fairSeasonEnd, fairTheme, fairTier, fairSet, fairFreeReward, fairPaidReward, fairLookFor,
-  FAIR_LOOKS, PET_VALS, weekOf, weekStart, unlockName,
-} from './data.js?v=82';
+  FAIR_LOOKS, PET_VALS, TREAT, weekOf, weekStart, unlockName,
+} from './data.js?v=85';
 import {
-  G, hooks, save, today, addBoost, incomePerSec, fillJar, startRush, wornPet, addPetXp, petLevel, isUnlocked, homeUnlocked, passOwned, emitEvent, recalc,
-} from './state.js?v=82';
-import { newFair } from './fairsave.js?v=82';
+  G, hooks, save, today, addBoost, incomePerSec, fillJar, startRush, wornPet, addPetXp, petLevel, isUnlocked, homeUnlocked, passOwned, emitEvent, recalc, addTreats,
+} from './state.js?v=85';
+import { newFair } from './fairsave.js?v=85';
 
 const COUNTERS = new Set(['taps', 'crit', 'coin', 'pick', 'buy', 'tool', 'golden', 'mini', 'daily']);
 const LOOK_BY_ID = new Map(FAIR_LOOKS.map((e) => [e.id, e]));
@@ -46,18 +46,18 @@ export function ensureFair(now = fairNow()) {
 // The popup that says so is shown once: the summary waits in the save until the game shows it.
 function endSeason(season) {
   const f = G.s.fair, reached = fairTier(f.points), pass = passOwned(season);
-  const sum = { season, free: 0, paid: 0, coins: 0, looks: [] };
+  const sum = { season, free: 0, paid: 0, coins: 0, treats: 0, looks: [] };
   for (let t = 1; t <= reached; t++) {
     if (!f.claimedFree.includes(t)) { f.claimedFree.push(t); sum.free++; absorb(sum, giveAll(fairFreeReward(t), season, true)); }
     if (pass && !f.claimedPaid.includes(t)) { f.claimedPaid.push(t); sum.paid++; absorb(sum, giveAll(fairPaidReward(t), season, true)); }
   }
   if (sum.free || sum.paid) {
     const old = G.s.fairSummary;
-    G.s.fairSummary = old ? { season, free: old.free + sum.free, paid: old.paid + sum.paid, coins: old.coins + sum.coins, looks: [...old.looks, ...sum.looks] } : sum;
+    G.s.fairSummary = old ? { season, free: old.free + sum.free, paid: old.paid + sum.paid, coins: old.coins + sum.coins, treats: (old.treats || 0) + sum.treats, looks: [...old.looks, ...sum.looks] } : sum;
     save();
   }
 }
-const absorb = (sum, r) => { sum.coins += r.coins; sum.looks.push(...r.looks); };
+const absorb = (sum, r) => { sum.coins += r.coins; sum.treats += r.treats; sum.looks.push(...r.looks); };
 
 // ---------- Ribbons ----------
 // where this session's Ribbons came from (for the playtests)
@@ -128,6 +128,7 @@ export function rewardText(r, season = G.s.fair.season) {
     case 'market': return 'Market Rush';
     case 'warp': return 'Time Warp';
     case 'petxp': return `${r.n} pet XP`;
+    case 'treat': return r.n === 1 ? `${r.n} ${TREAT.name}` : `${r.n} ${TREAT.name}s`;
     case 'look': { const e = fairLookFor(season, r.kind); return e ? unlockName(e.key) : ''; }
     default: return '';
   }
@@ -140,7 +141,7 @@ function xpPet() {
 }
 // Gives one reward. auto: given at the end of a season without the player there (a Golden Rush would be wasted, so it is cash).
 function give(r, season, auto = false) {
-  const s = G.s, out = { coins: 0, looks: [], text: rewardText(r, season) };
+  const s = G.s, out = { coins: 0, treats: 0, looks: [], text: rewardText(r, season), icon: r.k === 'treat' ? 'treat' : 'ribbon' };
   const coins = (n) => { s.coins += n; fillJar(n); out.coins += n; };
   switch (r.k) {
     case 'coins': coins(r.n); break;
@@ -149,6 +150,7 @@ function give(r, season, auto = false) {
     case 'rush': if (auto) s.cash += incomePerSec() * 60 * 5; else startRush(Date.now(), true); break;
     case 'market': s.boostInv.market = (s.boostInv.market || 0) + 1; break;
     case 'warp': s.boostInv.warp = (s.boostInv.warp || 0) + 1; break;
+    case 'treat': addTreats(r.n, season); out.treats += r.n; break;
     case 'petxp': { const v = xpPet(); if (v) addPetXp(v, r.n); else coins(3); break; }
     case 'look': {
       const e = fairLookFor(season, r.kind);
@@ -161,8 +163,8 @@ function give(r, season, auto = false) {
   return out;
 }
 function giveAll(list, season, auto) {
-  const out = { coins: 0, looks: [], text: [] };
-  for (const r of list) { const g = give(r, season, auto); out.coins += g.coins; out.looks.push(...g.looks); out.text.push(g.text); }
+  const out = { coins: 0, treats: 0, looks: [], text: [], icons: [] };
+  for (const r of list) { const g = give(r, season, auto); out.coins += g.coins; out.treats += g.treats; out.looks.push(...g.looks); out.text.push(g.text); out.icons.push(g.icon); }
   return out;
 }
 // Claim one tier of a row ('free' or 'paid'). Returns { ok, text: [..], coins, looks } or { ok: false, why }.
@@ -181,10 +183,10 @@ export function claimTier(row, tier, now = fairNow()) {
 }
 export function claimAll(now = fairNow()) {
   ensureFair(now);
-  const c = fairInfo(now).claimable, tot = { ok: false, coins: 0, looks: [], text: [], n: 0 };
+  const c = fairInfo(now).claimable, tot = { ok: false, coins: 0, treats: 0, looks: [], text: [], icons: [], n: 0 };
   for (const row of ['free', 'paid']) for (const t of c[row]) {
     const r = claimTier(row, t, now);
-    if (r.ok) { tot.ok = true; tot.n++; tot.coins += r.coins; tot.looks.push(...r.looks); tot.text.push(...r.text); }
+    if (r.ok) { tot.ok = true; tot.n++; tot.coins += r.coins; tot.treats += r.treats; tot.looks.push(...r.looks); tot.text.push(...r.text); tot.icons.push(...r.icons); }
   }
   return tot;
 }

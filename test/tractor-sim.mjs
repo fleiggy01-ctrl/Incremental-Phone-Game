@@ -1,9 +1,9 @@
 // Plays Tractor Dash with bots to find a casual player's usual score. MINIS.tractor.casual in data.js is set from the "casual" line;
 // MINIS.tractor.greatScore (half of 1.5x casual) gives 1.5x XP and a game with no life lost 2x. Usage: node test/tractor-sim.mjs [games per bot]
-import { MINIS } from '../js/data.js?v=82';
-import { newGame, step, steer } from '../js/tractorgame.js?v=82';
-import { rng } from '../js/util.js?v=82';
-import { report } from './shed-sim.mjs?v=82';
+import { MINIS } from '../js/data.js?v=85';
+import { newGame, step, steer } from '../js/tractorgame.js?v=85';
+import { rng } from '../js/util.js?v=85';
+import { report } from './shed-sim.mjs?v=85';
 
 // A bot follows the piles. After a row has gone by it changes lane for the next one. time: seconds after the row passes that
 // it taps (on average) and jitter: how much that varies (a tap before the row has passed changes lane too early; a tap after

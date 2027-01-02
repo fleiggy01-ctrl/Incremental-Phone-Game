@@ -3,8 +3,8 @@ import {
   GAME, TOOLS, UPGRADES, SKILLS, BRANCHES, LOOK_OPTS as O, TUNE_MAX, COIN_CHANCE, MILESTONES,
   mapDef, basketBonus, upgCost, toolCost, tuneCost, unlockAt, unlockName, EXTRA_PETS, coinValue, UNLOCKS, PREMIUM, lookKey, SHOP, PRESTIGE_ITEMS, PRESTIGE_MAX, prestigeItem, COSMETIC_PRODUCTS,
   seasonWindow, productAvailable, eventNow, CALENDAR, ROTATING_THEMES, DATED_THEMES, DAILY_ITEMS, dailyEnds, isDaily, FAIR, FAIR_PAID_COINS, FAIR_LOOK_BY_KEY, fairOpen,
-} from './data.js?v=82';
-import { fairInfo } from './fair.js?v=82';
+} from './data.js?v=85';
+import { fairInfo } from './fair.js?v=85';
 import {
   G, BUY_MODES, bulkCost, buyUpgrade, buyTool, tuneTool, buySkill, skillState, setMap, mapState, mapProgress,
   claimDaily, dailyReward, resetSave, save, valuePerPotato, isUnlocked, setBody, nextUnlock, unlockedCount, ownsProduct, adsLeftToday,
@@ -12,27 +12,27 @@ import {
   buyCoinBoost, useCoinBoost, canUseCoinBoost, marketLeft,
   boostLeft, canBoost, jarCap, jarPayout, jarReady, achState, achClaimable, nextGoal, claimAch, replantMult,
   calReady, calIndex, claimCal, incomePerSec, managerOn, recalc, autosaves, exportCode, readCode, replaceSave, saveSummary,
-} from './state.js?v=82';
-import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=82';
-import { signCanvas } from './pixelfont.js?v=82';
-import { drawThemeSample } from './themes.js?v=82';
-import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=82';
-import { LANGS, t, currentLang } from './i18n.js?v=82';
-import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=82';
-import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=82';
-import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=82';
-import { loadBoard } from './leaderboard.js?v=82';
-import { px, portraitURL } from './icons.js?v=82';
-import { isNative, isIOS, buzz, applySystemBars } from './native.js?v=82';
-import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=82';
-import { sfx, applyVolumes, unlockAudio } from './audio.js?v=82';
-import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=82';
+} from './state.js?v=85';
+import { fmt, fmtTime, fmtCountdown, NUMBER_NAMES, NUMBER_SUFFIXES, tenTo, setNumberStyle } from './util.js?v=85';
+import { signCanvas } from './pixelfont.js?v=85';
+import { drawThemeSample } from './themes.js?v=85';
+import { ME_GROUPS, hasAlert, anyAlert, markSeen } from './alerts.js?v=85';
+import { LANGS, t, currentLang } from './i18n.js?v=85';
+import { notifyAvailable, askPermission, cancelReminders } from './notify.js?v=85';
+import { coinDisplay, setCoinRefresh, setCoinLanding, celebrate, countUp, setTrophyGate } from './fx.js?v=85';
+import { drawPlayer, drawIcon, drawPet, drawHouse, HOUSE_STEPS, HOUSE_PAIRS, autoHouse, houseTier, houseFor } from './sprites.js?v=85';
+import { loadBoard } from './leaderboard.js?v=85';
+import { px, portraitURL } from './icons.js?v=85';
+import { isNative, isIOS, buzz, applySystemBars } from './native.js?v=85';
+import { shop, buy, restorePurchases, watchAd, watchBoostAd, watchSkipAd, priceOf, coinPackProduct, onShopChange, adPrivacyOptions, supportId, shopNow, adsAvailable } from './shop.js?v=85';
+import { sfx, applyVolumes, unlockAudio } from './audio.js?v=85';
+import { cloud, signInCloud, uploadNow, onCloudChange } from './cloud.js?v=85';
 
-import { deleteAccount, frenzyLeft } from './commune.js?v=82';
-import { onCoFarm } from './state.js?v=82';
-import { CO, CO_OUTFITS, LEGEND_PETS, petInfo, PET_RARITY } from './data.js?v=82';
-import { setName, legendEarned, petLevel } from './state.js?v=82';
-import { NAME_MAX, NAME_WHY, checkName } from './namecheck.js?v=82';
+import { deleteAccount, frenzyLeft } from './commune.js?v=85';
+import { onCoFarm } from './state.js?v=85';
+import { CO, CO_OUTFITS, treatsPerSeason } from './data.js?v=85';
+import { setName, legendEarned, petLevel } from './state.js?v=85';
+import { NAME_MAX, NAME_WHY, checkName } from './namecheck.js?v=85';
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -1328,7 +1328,7 @@ function buildSettings(card, done) {
   rb.onclick = () => {
     done();
     choice(`<h3>${px('close')} Reset all progress?</h3><p>This starts your farm over. It can't be undone.</p>`
-      + `<p><b>You keep:</b> outfits, items and themes bought in the Shop, Replant rewards, claimed achievements, your pets with their levels and names, your farmer's name, your Commune, Commune wins and Hybridisations, and your Harvest Fair (this season's Ribbons and claims, the season looks you earned and the Fair Pass).<br><b>You lose:</b> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes, Heirloom Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.</p>`,
+      + `<p><b>You keep:</b> outfits, items and themes bought in the Shop, Replant rewards, claimed achievements, your pets with their levels, names and rarities, your Mysterious Pet Treats, your farmer's name, your Commune, Commune wins and Hybridisations, and your Harvest Fair (this season's Ribbons and claims, the season looks you earned and the Fair Pass).<br><b>You lose:</b> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes, Heirloom Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.</p>`,
       [{ text: 'Keep my farm', cancel: true, onClick: () => {} }, { text: 'Delete and start over', danger: true, onClick: () => {
         // the fresh farm also replaces the cloud save, so the old farm does not come back at the next start
         resetSave(); G.s.resetAt = Date.now(); save();
@@ -1624,7 +1624,7 @@ function panelShop({ focus, tab } = {}) {
 
   // ---- Themes ----
   section(panes.themes, "Today's theme", 'star', ROTATING_THEMES, 'Farm theme', 'You own every daily theme. Well done!', dailyTimer('farm theme'));
-  section(panes.themes, 'Seasonal packs and holiday themes', 'star', [...SHOP.seasons, ...DATED_THEMES], 'Farm theme, outfit and legendary pet', 'These come to the Shop two weeks before their day: Lunar New Year, Easter, the Winter Solstice (21 June), Halloween, Summer (from 17 November) and Christmas.');
+  section(panes.themes, 'Seasonal packs and holiday themes', 'star', [...SHOP.seasons, ...DATED_THEMES], 'Farm theme, outfit and mythical pet', 'These come to the Shop two weeks before their day: Lunar New Year, Easter, the Winter Solstice (21 June), Halloween, Summer (from 17 November) and Christmas.');
   section(panes.themes, 'Farm themes', 'star', SHOP.themes, 'Farm theme');
   // ---- Costumes ----
   section(panes.costumes, 'Full outfits', 'star', SHOP.outfits, 'Full outfit');
@@ -1642,7 +1642,7 @@ function panelShop({ focus, tab } = {}) {
     rows.push(() => {
       const info = fairInfo(), open = fairOpen(shopNow());
       setText(row.querySelector('b'), `${FAIR.passName}: ${info.set.name}`);
-      setText(row.querySelector('.d'), `${FAIR_PAID_COINS} extra Skill Coins on every tier of this Harvest Fair season, and a hat, a scarf and a farm theme only the pass has. Unlocks every tier you have reached.`);
+      setText(row.querySelector('.d'), `${FAIR_PAID_COINS} extra Skill Coins on every tier of this Harvest Fair season, a hat, a scarf and a farm theme only the pass has, and ${treatsPerSeason()} Mysterious Pet Treats a season. Unlocks every tier you have reached.`);
       setText(row.querySelector('.when'), !open ? 'The first season starts on Monday 4 January.' : info.pass ? 'You have it for this season.' : `This season ends in ${fmtCountdown(info.seasonLeft * 1000)}.`);
       setHTML(btn, info.pass ? `Owned ${px('check')}<small>Open the Fair</small>` : shop.busy ? '…' : `Buy<small>${priceOf(FAIR.passId, FAIR.price)}</small>`);
       btn.classList.toggle('no', !info.pass && (!isNative || shop.busy || !open));
@@ -1800,7 +1800,7 @@ function panelShop({ focus, tab } = {}) {
   // ---- Farmer items ----
   section(panes.items, "Today's items", 'star', DAILY_ITEMS, 'Farmer item', 'You own every daily item. Well done!', dailyTimer('farmer items', true));
   section(panes.items, 'Farmer items', 'star', SHOP.items, 'Wear it with any outfit');
-  section(panes.items, 'Legendary pets', 'paw', SHOP.pets, 'Legendary pet: 4 pet skills');
+  section(panes.items, 'Mythical pets', 'paw', SHOP.pets, 'Mythical pet: 4 pet skills');
 
   // restore + small print (every tab)
   const restore = el('button', 'chip', `${px('check')} Restore purchases`);

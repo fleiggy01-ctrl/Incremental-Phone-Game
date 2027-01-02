@@ -2,21 +2,22 @@
 // and the pet mini games (Vole Patrol, Sorting Shed, Tractor Dash) drawn over the potato field.
 // Rules live in state.js (levels, XP, pet skills, names) and petgame.js, shedgame.js and tractorgame.js (the games themselves);
 // minigames.js draws each game, and the runner below (HUD, countdown, results) is the same for all three.
-import { MINI, MINIS, MINI_IDS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable, FARM_PETS } from './data.js?v=82';
+import { MINI, MINIS, MINI_IDS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, nextRarity, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable, FARM_PETS } from './data.js?v=85';
 import {
-  G, save, recalc, isUnlocked, ownsProduct, petRecord, petLevel, petPoints, wornPet, buyPetSkill, namePet, petShownName, petGamesLeft, xpForResult, awardPetXp, legendProgress, petBestOf,
-} from './state.js?v=82';
-import { SESSIONS, HOWTO, FIELD } from './minigames.js?v=82';
-import { drawPet } from './sprites.js?v=82';
-import { toast, choice, closeSheet, holdForMiniGame, openShop, updateMeIcon, petHooks, nameDialog, coHooks } from './ui.js?v=82';
-import { drawPixelText } from './pixelfont.js?v=82';
-import { teamPetBonus, inCommune } from './commune.js?v=82';
-import { priceOf, shopNow } from './shop.js?v=82';
-import { t } from './i18n.js?v=82';
-import { px } from './icons.js?v=82';
-import { sfx, unlockAudio } from './audio.js?v=82';
-import { buzz } from './native.js?v=82';
-import { fmt } from './util.js?v=82';
+  G, save, recalc, isUnlocked, ownsProduct, petRecord, petLevel, petPoints, wornPet, buyPetSkill, upgradePet, treatsLeft, petUpgradeCost, petMaxed, petIsMaxed, namePet, petShownName, petGamesLeft, xpForResult, awardPetXp, legendProgress, petBestOf,
+} from './state.js?v=85';
+import { SESSIONS, HOWTO, FIELD } from './minigames.js?v=85';
+import { drawPet } from './sprites.js?v=85';
+import { toast, choice, closeSheet, holdForMiniGame, openShop, openTab, updateMeIcon, petHooks, nameDialog, coHooks } from './ui.js?v=85';
+import { drawPixelText } from './pixelfont.js?v=85';
+import { teamPetBonus, inCommune } from './commune.js?v=85';
+import { priceOf, shopNow } from './shop.js?v=85';
+import { t } from './i18n.js?v=85';
+import { px } from './icons.js?v=85';
+import { sfx, unlockAudio } from './audio.js?v=85';
+import { buzz } from './native.js?v=85';
+import { fmt } from './util.js?v=85';
+import { celebrate } from './fx.js?v=85';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -29,13 +30,13 @@ const rarityName = (val) => PET_RARITY[petInfo(val).rarity].name;
 // a pet on a little canvas, scale x its pixel size
 function petCanvas(val, scale = 3, cls = 'pv') {
   const cv = document.createElement('canvas');
-  cv.width = 20 * scale; cv.height = 18 * scale; cv.className = cls;
+  cv.width = 20 * scale; cv.height = 18 * scale; cv.className = cls + (petInfo(val).rarity === 'mythical' ? ' mythic' : '');
   const c = cv.getContext('2d');
   c.imageSmoothingEnabled = false; c.scale(scale, scale);
   drawPet(c, val, 10, 16, 0, 1, true);
   return cv;
 }
-// how a legendary pet is earned, with how far along the player is
+// how a mythical pet is earned, with how far along the player is
 function earnText(lp) {
   const [have, need] = legendProgress(lp), e = lp.earn;
   if (e.farm) return `Reach farm ${need} (best so far: farm ${have})`;
@@ -44,6 +45,47 @@ function earnText(lp) {
   return `Get any pet to level ${need} (best so far: level ${have})`;
 }
 export const ownedPets = () => PET_VALS.filter((v) => isUnlocked('pet', v));
+
+// ---------- Mysterious Pet Treats: the worn pet's upgrade ----------
+const UP_TEXT = { rare: 'Upgrade to Rare', legendary: 'Upgrade to Legendary', mythical: 'Upgrade to Mythical' };
+const UP_BANNER = { rare: 'Rare pet!', legendary: 'Legendary pet!', mythical: 'Mythical pet!' };
+function treatBlock(val, draw) {
+  const info = petInfo(val), next = nextRarity(info.rarity), have = treatsLeft(), box = el('div', 'treatbox');
+  box.appendChild(el('div', 'branch', `${px('treat')} Mysterious Pet Treats: ${have}`));
+  if (!next) { box.appendChild(el('div', 'note', 'Mythical is the highest rarity. Spend Treats on its skills past level 10.')); return box; }
+  const cost = petUpgradeCost(val), R = PET_RARITY[next], maxed = petIsMaxed(val), [atMax, nSk] = petMaxed(val), enough = have >= cost && maxed;
+  const row = el('div', 'row treatrow');
+  const gain = next === 'mythical'
+    ? `A permanent upgrade: ${R.skills} skills, ${pct(R.team)} to everyone's Commune farm, ${pct(R.own)} more from your own farm while worn, and skills with no level limit.`
+    : `A permanent upgrade: ${R.skills} skills, and ${pct(R.team)} to everyone's Commune farm.`;
+  const inf = el('div', 'info', `<b>${UP_TEXT[next]}</b><small>${gain}</small>`);
+  if (!maxed) inf.appendChild(el('small', 'treathow', `Max every skill first: ${atMax} of ${nSk} at level ${PET_SKILL_MAX}.`));
+  else if (!enough) {
+    const how = el('small', 'treathow', 'From the Fair Pass');
+    const link = el('button', 'linkbtn', 'See the Fair Pass');
+    link.type = 'button';
+    link.onclick = () => { togglePets(false); openTab('daily', { tab: 'fair' }); };
+    how.append(' · ', link);
+    inf.appendChild(how);
+  }
+  row.appendChild(inf);
+  const b = el('button', 'buy', `Upgrade<small>${cost} Treats</small>`);
+  b.disabled = !enough;
+  b.onclick = () => {
+    if (!enough) return;
+    const fresh = R.skills - info.skills.length;
+    choice(`<h3>${px('treat')} ${UP_TEXT[next]}?</h3><p>${fresh > 0 ? `It keeps its level and skills, learns ${fresh} new skill and uses ${cost} Treats.` : `It keeps its level and skills and uses ${cost} Treats.`} This cannot be undone.</p>`, [
+      { text: 'Upgrade', onClick: () => {
+        if (!upgradePet(val)) { sfx.denied(); return; }
+        save(); sfx.sparkle(); buzz('heavy'); celebrate('small', UP_BANNER[next]); draw();
+      } },
+      { text: 'Not now', alt: true, cancel: true, onClick: () => {} },
+    ]);
+  };
+  row.appendChild(b);
+  box.appendChild(row);
+  return box;
+}
 
 // ---------- the Pets screen ----------
 function panelPets() {
@@ -69,9 +111,10 @@ function panelPets() {
       meta.appendChild(el('div', 'bar', `<i style="width:${Math.min(100, (p.xp / need) * 100).toFixed(1)}%"></i><em>${fmt(Math.floor(p.xp))} / ${fmt(need)} XP</em>`));
       card.appendChild(meta);
     } else {
-      card.appendChild(el('div', 'note', 'No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and legendary pets are in the Shop.'));
+      card.appendChild(el('div', 'note', 'No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and mythical pets are in the Shop.'));
     }
     root.appendChild(card);
+    if (val) root.appendChild(treatBlock(val, draw));
     // the pet games
     const left = petGamesLeft();
     root.appendChild(el('div', 'branch', `${px('paw')} Pet games`));
@@ -89,17 +132,22 @@ function panelPets() {
     if (val) {
       const info = petInfo(val), p = petRecord(val), pts = petPoints(val);
       root.appendChild(el('div', 'branch', `${px('star')} Pet skills: ${pts} point${pts === 1 ? '' : 's'} to spend`));
+      // a maxed pet keeps its points: they wait for its next rarity (Mysterious Pet Treat), when new skills open up
+      if (pts > 0 && petIsMaxed(val) && nextRarity(petInfo(val).rarity)) root.appendChild(el('div', 'note', `Every skill is maxed. This pet saves its ${pts} point${pts === 1 ? '' : 's'} for the new skills its next rarity brings.`));
       root.appendChild(el('div', 'note', `${rarityName(val)} pets learn ${PET_RARITY[info.rarity].skills} skills. Every level gives 1 skill point. The skills work while your farmer wears this pet.`));
+      if (info.rarity === 'mythical') root.appendChild(el('div', 'note', `Mythical skills have no level limit: past level ${PET_SKILL_MAX}, each level costs 1 Treat instead of a skill point.`));
       for (const id of info.skills) {
-        const k = skillOf(id), lv = p.sk[id] || 0;
+        const k = skillOf(id), lv = p.sk[id] || 0, myth = info.rarity === 'mythical', past = lv >= PET_SKILL_MAX;   // past the usual cap: Treats
         const row = el('div', 'row');
-        row.innerHTML = `<div class="info"><b>${k.name}<span class="lvl"> ${lv}/${PET_SKILL_MAX}</span></b><small>${k.desc}</small></div>`;
-        const b = el('button', 'buy', lv >= PET_SKILL_MAX ? 'MAX' : 'Learn<small>1 point</small>');
-        b.disabled = lv >= PET_SKILL_MAX;
-        b.classList.toggle('poor', pts < 1 && lv < PET_SKILL_MAX);
+        row.innerHTML = `<div class="info"><b>${k.name}<span class="lvl"> ${myth && past ? lv : `${lv}/${PET_SKILL_MAX}`}</span></b><small>${k.desc}</small>${myth && past ? `<small class="nexttreat">Level ${lv} · next: 1 Treat</small>` : ''}</div>`;
+        const b = el('button', 'buy', past ? (myth ? `Learn<small>1 Treat</small>` : 'MAX') : 'Learn<small>1 point</small>');
+        b.disabled = past && !myth;
+        b.classList.toggle('poor', past ? myth && treatsLeft() < 1 : pts < 1);
         b.onclick = () => {
           if (buyPetSkill(val, id)) { sfx.buy(); buzz('light'); save(); draw(); return; }
-          sfx.denied(); toast('No pet skill points yet. Play the pet games to level your pet up.', 'paw');
+          sfx.denied();
+          if (past) toast('No Mysterious Pet Treats left. They come from the Fair Pass.', 'treat');
+          else toast('No pet skill points yet. Play the pet games to level your pet up.', 'paw');
         };
         row.appendChild(b);
         root.appendChild(row);
@@ -128,11 +176,11 @@ function panelPets() {
       row.appendChild(b);
       root.appendChild(row);
     }
-    // legendary pets still to get
+    // mythical pets still to get
     const todo = LEGEND_PETS.filter((lp) => !isUnlocked('pet', lp.val));
     if (todo.length) {
-      root.appendChild(el('div', 'branch', `${px('star')} Legendary pets`));
-      root.appendChild(el('div', 'note', 'Legendary pets learn 4 skills. Earn them late in the game, or get one in the Shop on its own or in a seasonal pack.'));
+      root.appendChild(el('div', 'branch', `${px('star')} Mythical pets`));
+      root.appendChild(el('div', 'note', `Mythical pets learn ${PET_RARITY.mythical.skills} skills, add ${pct(PET_RARITY.mythical.own)} to your own farm and have no skill level limit. Earn them late in the game, or get one in the Shop on its own or in a seasonal pack.`));
       for (const lp of todo) {
         const row = el('div', 'row petrow notyet');
         row.appendChild(petCanvas(lp.val, 2));
@@ -162,10 +210,10 @@ function panelPets() {
         root.appendChild(row);
       }
     }
-    root.appendChild(el('div', 'note', 'Normal pets learn 2 skills, rare pets 3 and legendary pets 4. Every pet adds to your Commune: 1% for a normal pet, 2% for a rare one and 3% for a legendary one.'));
+    root.appendChild(el('div', 'note', `Normal pets learn ${PET_RARITY.normal.skills} skills, rare pets ${PET_RARITY.rare.skills}, and legendary and mythical pets ${PET_RARITY.mythical.skills}. Every pet adds to your Commune: ${pct(PET_RARITY.normal.team)} for a normal pet, ${pct(PET_RARITY.rare.team)} for a rare one, ${pct(PET_RARITY.legendary.team)} for a legendary one and ${pct(PET_RARITY.mythical.team)} for a mythical one. Mysterious Pet Treats from the Fair Pass upgrade a pet to the next rarity.`));
   };
   // rebuilt only when something shown changes
-  const look = () => [wornPet(), petGamesLeft(), JSON.stringify(G.s.pets), ownedPets().join(','), G.s.look.pet, inCommune() && teamPetBonus()].join('|');
+  const look = () => [JSON.stringify(G.s.treats), wornPet(), petGamesLeft(), JSON.stringify(G.s.pets), ownedPets().join(','), G.s.look.pet, inCommune() && teamPetBonus()].join('|');
   const update = () => { const k = look(); if (k !== sig) { sig = k; draw(); } };
   update();
   return { el: root, update };
@@ -197,7 +245,7 @@ export function togglePets(force) {
 }
 // the button shows a dot when the worn pet has skill points to spend
 function updatePetBadge() {
-  const b = $('petbtn'), val = wornPet(), on = !!val && petPoints(val) > 0 && !open;
+  const b = $('petbtn'), val = wornPet(), on = !!val && petPoints(val) > 0 && !petIsMaxed(val) && !open;   // saved points on a maxed pet are not a reminder
   let a = b.querySelector('.alert');
   if (on && !a) { a = el('span', 'alert', '!'); b.appendChild(a); } else if (!on && a) a.remove();
   b.setAttribute('aria-label', on ? 'Pets (skill points to spend)' : 'Pets');

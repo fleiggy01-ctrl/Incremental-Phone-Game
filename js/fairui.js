@@ -3,22 +3,22 @@
 // farm name (and at 320 px wide a third would squeeze the name), the weekly tasks sit beside the daily ones that feed
 // them, and the Daily tab already has an alert dot, sub-tab dots and a scrolling sheet.
 // Rules are in fair.js; this file only shows them and handles taps.
-import { FAIR, FAIR_PAID_COINS, FAIR_LOOKS, fairOpen, fairFreeReward, fairPaidReward } from './data.js?v=82';
-import { G, save, on } from './state.js?v=82';
-import { ensureFair, fairInfo, claimTier, claimAll, rewardText, fairLook, fairNow } from './fair.js?v=82';
-import { toast, modal, fairHooks, updateAlerts } from './ui.js?v=82';
-import { buy, shop, priceOf } from './shop.js?v=82';
-import { drawThemeSample } from './themes.js?v=82';
-import { portraitURL, px } from './icons.js?v=82';
-import { isNative, buzz } from './native.js?v=82';
-import { sfx, unlockAudio } from './audio.js?v=82';
-import { fmt, fmtTime } from './util.js?v=82';
+import { FAIR, FAIR_PAID_COINS, FAIR_LOOKS, TREAT, treatsPerSeason, fairOpen, fairFreeReward, fairPaidReward } from './data.js?v=85';
+import { G, save, on } from './state.js?v=85';
+import { ensureFair, fairInfo, claimTier, claimAll, rewardText, fairLook, fairNow } from './fair.js?v=85';
+import { toast, modal, fairHooks, updateAlerts } from './ui.js?v=85';
+import { buy, shop, priceOf } from './shop.js?v=85';
+import { drawThemeSample } from './themes.js?v=85';
+import { portraitURL, px } from './icons.js?v=85';
+import { isNative, buzz } from './native.js?v=85';
+import { sfx, unlockAudio } from './audio.js?v=85';
+import { fmt, fmtTime } from './util.js?v=85';
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const setHTML = (e, html) => { if (e._html !== html) { e._html = html; e.innerHTML = html; } };
 const setText = (e, txt) => { if (e._txt !== txt) { e._txt = txt; e.textContent = txt; } };
 const daysLeft = (sec) => { const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600); return d ? `${d}d ${h}h` : fmtTime(Math.max(0, sec)); };
-const ICON = { coins: 'coin', cash: 'cash', boost: 'cash', rush: 'star', market: 'star', warp: 'star', petxp: 'paw', look: 'star' };
+const ICON = { coins: 'coin', cash: 'cash', boost: 'cash', rush: 'star', market: 'star', warp: 'star', petxp: 'paw', look: 'star', treat: 'treat' };
 const rewardHTML = (list, season) => list.map((r) => `${px(ICON[r.k] || 'star')} <span>${rewardText(r, season)}</span>`).join('<br>');
 
 // a small picture of one of the season's looks: the farmer wearing it, or the farm theme
@@ -59,6 +59,7 @@ export function buildFairPane() {
     if (!r.ok) return;
     sfx.coin(); buzz('heavy'); save();
     toast(r.coins ? `Claimed ${r.n} rewards: +${fmt(r.coins)} Skill Coins!` : `Claimed ${r.n} rewards!`, 'ribbon');
+    if (r.treats) toast(rewardText({ k: 'treat', n: r.treats }), 'treat');
     for (const id of r.looks) newLookToast(id);
     update(true);
   };
@@ -95,7 +96,7 @@ export function buildFairPane() {
       unlockAudio();
       if (can) {
         const r = claimTier(paid ? 'paid' : 'free', tier);
-        if (r.ok) { sfx.coin(); buzz('medium'); save(); for (const t of r.text) toast(t, 'ribbon'); for (const id of r.looks) newLookToast(id); update(true); updateAlerts(); }
+        if (r.ok) { sfx.coin(); buzz('medium'); save(); r.text.forEach((t, i) => toast(t, r.icons[i])); for (const id of r.looks) newLookToast(id); update(true); updateAlerts(); }
       } else if (claimed) toast('You have claimed this one.', 'check');
       else if (paid && !info.pass) toast('The Fair Pass unlocks this row for the season.', 'lock');
       else toast(`Reach tier ${tier} to claim this. Ribbons come from daily challenges, the daily gift, the pet games, the weekly tasks and playing.`, 'lock');
@@ -162,8 +163,8 @@ export function buildFairPane() {
     // the pass
     setText(passCard.querySelector('b'), FAIR.passName);
     setText(passCard.querySelector('.d'), info.pass
-      ? `You have it for this season. Every tier gives ${FAIR_PAID_COINS} extra Skill Coins, and tiers 10, 20 and 30 add a hat, a scarf and a farm theme only the pass has.`
-      : `${FAIR_PAID_COINS} extra Skill Coins on every tier, and a hat, a scarf and a farm theme only the pass has. It unlocks every tier you have already reached. The free row is yours either way.`);
+      ? `You have it for this season. Every tier gives ${FAIR_PAID_COINS} extra Skill Coins, tiers 10, 20 and 30 add a hat, a scarf and a farm theme only the pass has, and it gives ${treatsPerSeason()} Mysterious Pet Treats a season.`
+      : `${FAIR_PAID_COINS} extra Skill Coins on every tier, a hat, a scarf and a farm theme only the pass has, and ${treatsPerSeason()} Mysterious Pet Treats a season (they upgrade pets). It unlocks every tier you have already reached. The free row is yours either way.`);
     const st = !isNative ? 'Available in the Android app' : '';
     setText(passCard.querySelector('.when'), info.pass ? '' : st);
     passCard.classList.toggle('have', info.pass);
@@ -201,6 +202,7 @@ export function fairTick() {
     const looks = sum.looks.map((id) => fairLook(id)).filter(Boolean);
     modal(`<h3>${px('ribbon')} Fair season ${sum.season} is over</h3><p>Everything you reached and had not claimed has been added to your farm.</p>`
       + (sum.coins ? `<p>${px('coin')} +${fmt(sum.coins)} Skill Coins</p>` : '')
+      + (sum.treats ? `<p>${px('treat')} ${rewardText({ k: 'treat', n: sum.treats })}</p>` : '')
       + looks.map((e) => `<p>${px('star')} <b>${e.name}</b></p>`).join('')
       + `<p class="note">A new season has started, with new tasks in the Daily tab.</p>`, 'Great!');
   }

@@ -6,9 +6,9 @@
 // group is the same every time the game opens. Everything they do is worked out from the clock.
 // Stage 2 (launch): `service` below is swapped for Firebase (see FIREBASE.md). The calls stay the same:
 // join, members, send, vote, leave, deleteAccount. Only made-up member code lives in this file.
-import { CO, CO_BOOSTS, CO_PROFILES, CO_CURVE, HYBRID, HYBRID_MAX, CO_OUTFITS, CO_ADJ, CO_NAMES, CO_GROUP, weekOf, weekStart, farmEnd, LOOK_BASE, EXTRA_PETS, TOOLS, UPGRADES, mapDef, petInfo, PET_RARITY } from './data.js?v=82';
-import { G, recalc, newState, CO_FIELDS, onCoFarm, mainFarms, freshCoFarm, applyOffline, incomePerSec, customName, wornPet } from './state.js?v=82';
-import { rng, hashStr, aestDay } from './util.js?v=82';
+import { CO, CO_BOOSTS, CO_PROFILES, CO_CURVE, HYBRID, HYBRID_MAX, CO_OUTFITS, CO_ADJ, CO_NAMES, CO_GROUP, weekOf, weekStart, farmEnd, LOOK_BASE, EXTRA_PETS, TOOLS, UPGRADES, mapDef, petInfo, basePetInfo, PET_RARITY } from './data.js?v=85';
+import { G, recalc, newState, CO_FIELDS, onCoFarm, mainFarms, freshCoFarm, applyOffline, incomePerSec, customName, wornPet } from './state.js?v=85';
+import { rng, hashStr, aestDay } from './util.js?v=85';
 
 const DAY = 86400e3;
 const dayStart = (d) => Date.UTC(2026, 0, 1) + d * DAY - 10 * 3600e3;   // AEST midnight of day d (util.js aestDay)
@@ -32,11 +32,12 @@ export function reportName(m) {
   return true;
 }
 // ---------- pets help the whole group ----------
-// Every member's pet adds a little to everyone's Commune farm: 1% for a normal pet, 2% rare, 3% legendary.
-const petTeam = (val) => { const i = petInfo(val); return i ? PET_RARITY[i.rarity].team : 0; };
+// Every member's pet adds a little to everyone's Commune farm: 1% for a normal pet, 2% rare, 3% legendary, 5% mythical.
+// (Your own pet can be upgraded with Treats, so its rarity is read with petInfo; a made-up member's pet is as it was made.)
+const petTeam = (val, own = false) => { const i = own ? petInfo(val) : basePetInfo(val); return i ? PET_RARITY[i.rarity].team : 0; };
 export function teamPetBonus(now = Date.now()) {
   if (!G.s.co) return 0;
-  return petTeam(wornPet()) + shown(G.s.co.group, now).reduce((a, m) => a + petTeam(m.look.pet), 0);
+  return petTeam(wornPet(), true) + shown(G.s.co.group, now).reduce((a, m) => a + petTeam(m.look.pet), 0);
 }
 // kept on the save so recalc (state.js) can use it; checked every few seconds (coCheck)
 function updatePetBonus(now) {

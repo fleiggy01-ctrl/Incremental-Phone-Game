@@ -3,12 +3,13 @@ import {
   TOOLS, UPGRADES, SKILLS, MILESTONES, TUNE_MAX, DEFAULT_LOOK, DAILY_TEMPLATES, COIN_CHANCE, LOOK_OPTS, BODY_DEFAULTS, UNLOCKS,
   GOLDEN, ACHIEVEMENTS, basketBonus, eventNow, CALENDAR, WEATHER, MERCHANT, mapDef, coinValue, upgCost, toolCost, tuneCost, skillCost, unlockAt, PREMIUM, SHOP, lookKey, firstId, prestigeFor, prestigeItem, PRESTIGE_MAX,
   CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, farmEnd, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
-  PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, petInfo, petXpFor, MINI, MINI_IDS, LEGEND_PETS, FARM_PETS, PRODUCTS_FOR,
+  PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, petInfo, petUpgrade, petSkillsAt, basePetInfo, RARITY_ORDER, nextRarity, TREAT, petXpFor, MINI, MINI_IDS, LEGEND_PETS, FARM_PETS, PRODUCTS_FOR,
   FAIR_LOOK_BY_KEY, HEIRLOOMS, HEIRLOOM_SETS, HEIR, GUIDE,
-} from './data.js?v=82';
-import { newFair, cleanFair, newHeir, cleanHeir } from './fairsave.js?v=82';
-import { checkName } from './namecheck.js?v=82';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=82';
+} from './data.js?v=85';
+import { newFair, cleanFair, newHeir, cleanHeir } from './fairsave.js?v=85';
+import { newTreats, cleanTreats, treatsInTiers, treatsTotal } from './treatsave.js?v=85';
+import { checkName } from './namecheck.js?v=85';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=85';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
@@ -59,6 +60,7 @@ export function newState() {
     reported: [],             // Commune members whose names this player reported: hidden from then on
     petsKept: null,           // every pet unlocked so far: they stay, whatever happens (null until the first check)
     fair: newFair(),          // Harvest Fair: this season's Ribbons, claims, the week's tasks and the looks earned (js/fair.js)
+    treats: newTreats(),      // Mysterious Pet Treats from the Fair Pass: { got, used, by: { season: n } } (treatsave.js). Kept through Replant and Reset.
     fairIntro: false,         // the "Harvest Fair is open" popup has been shown
     fairSummary: null,        // what the last season gave automatically, until the player has seen the popup
     heir: newHeir(),          // Heirloom Potatoes found: { have: { h01: 2 }, ... } (js/heirloom.js)
@@ -122,6 +124,7 @@ export function recalc() {
   st.rush = G.rushUntil > Date.now() ? rushMult() : 1; // Golden Rush: tools and basket x5 (Legendary Rush adds to it)
   const pf = petFx();
   st.pet = pf;
+  st.mythic = onCo ? 1 : 1 + pf.own;   // a Mythical pet adds to everything the player's own farm earns (on the Commune farm it adds to the team bonus instead)
   // everyone's pets add a little on the Commune farm (commune.js works it out for the group)
   st.teamPet = onCo ? 1 + (s.co.petBonus || 0) : 1;
   const w = G.weather && G.weather.until > Date.now() ? WEATHER[G.weather.kind] : null;
@@ -143,7 +146,7 @@ export function recalc() {
   st.boost = (s.boostUntil || 0) > Date.now() ? SHOP.boost.mult : 1;
   st.starter = ownsProduct(SHOP.starter.id) ? SHOP.starter.cashMult : 1;
   st.market = (s.marketUntil || 0) > Date.now() ? SHOP.coinBoosts[0].mult : 1;
-  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2')) * Math.pow(1.05, sk('L4')) * Math.pow(1.1, sk('M1')) * st.boost * st.starter * st.market * (1 + hybridBonus('value')) * (1 + pf.charm) * (1 + hf.value);
+  st.valueMult = (1 + 0.25 * up('value')) * (1 + 0.15 * sk('f1')) * (1 + 0.1 * sk('f2')) * Math.pow(1.05, sk('L4')) * Math.pow(1.1, sk('M1')) * st.boost * st.starter * st.market * (1 + hybridBonus('value')) * (1 + pf.charm) * (1 + hf.value) * st.mythic;
   const common = (1 + 0.2 * sk('t1')) * Math.pow(1.1, sk('t2')) * Math.pow(1.05, sk('L2')) * Math.pow(1.1, sk('M2')) * st.rush * st.weatherTools * st.merchant * (1 + hybridBonus('tools')) * st.frenzy * (1 + pf.guard) * st.teamPet * (1 + hf.tools);
   st.toolRates = {};
   st.toolRate = 0;
@@ -473,35 +476,98 @@ export function keepPets() {
 }
 // Each pet has its own level. The pet games (petgame.js, shedgame.js, tractorgame.js) gives XP to the pet being worn; every level gives
 // a pet skill point. The worn pet's skills work on whichever farm the player is on.
+// A pet can also be upgraded with Mysterious Pet Treats (pets[val].rarity, see upgradePet), and a Mythical pet's skills go past level 10 with Treats.
+petUpgrade.get = (val) => { const p = G.s.pets && G.s.pets[val]; return p ? p.rarity : null; };
+const newPetRecord = () => ({ xp: 0, lvl: 1, sk: {}, name: '', renames: 0 });
 export const petRecord = (val) => {
   if (!petInfo(val)) return null;
-  const p = G.s.pets[val] || (G.s.pets[val] = { xp: 0, lvl: 1, sk: {}, name: '', renames: 0 });
+  const p = G.s.pets[val] || (G.s.pets[val] = newPetRecord());
   return p;
 };
-const peekPet = (val) => G.s.pets[val] || { xp: 0, lvl: 1, sk: {}, name: '', renames: 0 };
+const peekPet = (val) => G.s.pets[val] || newPetRecord();
 export const petLevel = (val) => peekPet(val).lvl;
 export const bestPetLevel = () => Object.values(G.s.pets || {}).reduce((m, p) => Math.max(m, p.lvl || 1), 1);
-// skill points to spend: one per level, less the ones spent on skills and on renaming
+// skill points to spend: one per level, less the ones spent on skills (up to the usual cap: levels past it cost Treats instead) and on renaming
+const pointLevels = (sk) => Object.values(sk).reduce((a, b) => a + Math.min(b, PET_SKILL_MAX), 0);
 export function petPoints(val) {
   const p = peekPet(val);
-  return Math.max(0, p.lvl - 1 - Object.values(p.sk).reduce((a, b) => a + b, 0) - p.renames);
+  return Math.max(0, p.lvl - 1 - pointLevels(p.sk) - p.renames);
+}
+// ---------- Mysterious Pet Treats ----------
+// Treats come only from the paid Fair Pass tiers (fair.js gives them). Spent: upgrading a pet one rarity up, and each skill
+// level of a Mythical pet past the usual cap. `used` is always worked out from the pets, so it can't drift.
+const MAX_SKILL_LEVEL = 100000;   // far past anything a player can pay for: only there so a broken save can't hold absurd numbers
+export const petSkillCap = (val) => (petInfo(val).rarity === 'mythical' ? Infinity : PET_SKILL_MAX);
+export const petUpgradeCost = (val) => { const n = nextRarity(petInfo(val).rarity); return n ? PET_RARITY[n].cost : 0; };
+// Treats a pet has used so far: its upgrades and its skill levels past the cap
+export function petTreatsUsed(val, p = peekPet(val)) {
+  const b = basePetInfo(val).rarity, r = p.rarity && RARITY_ORDER.indexOf(p.rarity) > RARITY_ORDER.indexOf(b) ? p.rarity : b;
+  let n = 0;
+  for (let i = RARITY_ORDER.indexOf(b) + 1; i <= RARITY_ORDER.indexOf(r); i++) n += PET_RARITY[RARITY_ORDER[i]].cost;
+  return n + Object.values(p.sk || {}).reduce((a, lv) => a + Math.max(0, lv - PET_SKILL_MAX), 0);
+}
+const treatsSpent = () => Object.keys(G.s.pets).reduce((a, v) => a + (petInfo(v) ? petTreatsUsed(v, G.s.pets[v]) : 0), 0);
+export const treatsGot = () => G.s.treats.got;
+export const treatsLeft = () => Math.max(0, G.s.treats.got - G.s.treats.used);
+// The Fair Pass gave n Treats (for a season's tiers)
+export function addTreats(n, season) {
+  const t = G.s.treats;
+  t.by[season] = (t.by[season] || 0) + n;
+  t.got = treatsTotal(t.by);
+}
+// After a merge or load: Treats from this season's claimed paid tiers are never less than what those tiers hold
+export function syncTreats() {
+  const s = G.s, t = s.treats;
+  if (s.fair && s.fair.season >= 1) t.by[s.fair.season] = Math.max(t.by[s.fair.season] || 0, treatsInTiers(s.fair.claimedPaid));
+  t.got = treatsTotal(t.by);
+  t.used = treatsSpent();
 }
 export const wornPet = () => (petInfo(G.s.look.pet) ? G.s.look.pet : null);
 export function petFx() {
-  const out = {};
+  const out = { own: 0 };
   for (const k of PET_SKILLS) out[k.id] = 0;
   const val = wornPet();
   if (!val) return out;
   const info = petInfo(val), p = peekPet(val);
   for (const id of info.skills) out[id] = (p.sk[id] || 0) * PET_SKILLS.find((k) => k.id === id).per;
+  out.own = PET_RARITY[info.rarity].own;
   return out;
 }
+// Learn a skill level: up to the cap it costs a skill point, and a Mythical pet's levels past the cap cost 1 Treat each.
 export function buyPetSkill(val, id) {
   const info = petInfo(val);
   if (!info || !info.skills.includes(id) || !isUnlocked('pet', val)) return false;
+  const p = petRecord(val), lv = p.sk[id] || 0;
+  if (lv >= PET_SKILL_MAX) {
+    if (petSkillCap(val) <= lv || treatsLeft() < 1 || lv >= MAX_SKILL_LEVEL) return false;
+    p.sk[id] = lv + 1;
+    G.s.treats.used++;
+    recalc();
+    return true;
+  }
+  if (petPoints(val) < 1) return false;
+  p.sk[id] = lv + 1;
+  recalc();
+  return true;
+}
+// A pet is at its max level when every skill it has is at PET_SKILL_MAX. Only then can a Treat lift its rarity.
+// Returns [skills at the max, skills it has].
+export function petMaxed(val) {
+  const info = petInfo(val), sk = (G.s.pets[val] && G.s.pets[val].sk) || {};
+  if (!info) return [0, 0];
+  return [info.skills.filter((k) => (sk[k] || 0) >= PET_SKILL_MAX).length, info.skills.length];
+}
+export const petIsMaxed = (val) => { const [a, b] = petMaxed(val); return b > 0 && a === b; };
+// Upgrade a pet to its next rarity with Treats (2 for Rare, 5 for Legendary, 10 for Mythical). Permanent for that pet.
+// The pet must be at its max level first (every skill at level 10): the owner's rule, 2 Jan.
+export function upgradePet(val) {
+  if (!petInfo(val) || !isUnlocked('pet', val)) return false;
+  const next = nextRarity(petInfo(val).rarity);
+  if (!next || !petIsMaxed(val) || treatsLeft() < PET_RARITY[next].cost) return false;
   const p = petRecord(val);
-  if (petPoints(val) < 1 || (p.sk[id] || 0) >= PET_SKILL_MAX) return false;
-  p.sk[id] = (p.sk[id] || 0) + 1;
+  p.rarity = next;
+  // the skills it now has start at level 0 (petInfo reads the new list straight away)
+  G.s.treats.used += PET_RARITY[next].cost;
   recalc();
   return true;
 }
@@ -969,10 +1035,11 @@ function validate() {
   if (s.name !== base.name && !checkName(s.name).ok) s.name = base.name;   // names from before the filter are checked too
   validatePets();
   s.fair = cleanFair(s.fair);
+  validateTreats();
   s.heir = cleanHeir(s.heir, HEIRLOOMS.map((h) => h.id));
   s.fairIntro = !!s.fairIntro;
   const fs = s.fairSummary;
-  s.fairSummary = fs && typeof fs === 'object' && Number.isFinite(+fs.season) ? { season: Math.floor(+fs.season), free: Math.max(0, Math.floor(num(fs.free))), paid: Math.max(0, Math.floor(num(fs.paid))), coins: Math.max(0, Math.floor(num(fs.coins))), looks: Array.isArray(fs.looks) ? fs.looks.filter((x) => typeof x === 'string').slice(0, 10) : [] } : null;
+  s.fairSummary = fs && typeof fs === 'object' && Number.isFinite(+fs.season) ? { season: Math.floor(+fs.season), free: Math.max(0, Math.floor(num(fs.free))), paid: Math.max(0, Math.floor(num(fs.paid))), coins: Math.max(0, Math.floor(num(fs.coins))), treats: Math.max(0, Math.floor(num(fs.treats))), looks: Array.isArray(fs.looks) ? fs.looks.filter((x) => typeof x === 'string').slice(0, 10) : [] } : null;
   const gd = s.guide && typeof s.guide === 'object' ? s.guide : {};
   s.guide = { step: [0, 1, 2, 3, 9].includes(gd.step) ? gd.step : 0, until: Math.max(0, num(gd.until)) };
   const st = s.settings;
@@ -1000,11 +1067,13 @@ function validatePets() {
   for (const val of PET_VALS) {
     const p = src[val];
     if (!p || typeof p !== 'object') continue;
-    const info = petInfo(val), sk = {};
-    for (const id of info.skills) { const n = Math.min(PET_SKILL_MAX, Math.max(0, Math.floor(num((p.sk || {})[id])))); if (n) sk[id] = n; }
+    const base = basePetInfo(val), up = RARITY_ORDER.indexOf(p.rarity) > RARITY_ORDER.indexOf(base.rarity) ? p.rarity : null;   // a saved rarity must be above the one the pet was made with
+    const rarity = up || base.rarity, sk = {};
+    for (const id of petSkillsAt(val, rarity)) { const n = Math.min(rarity === 'mythical' ? MAX_SKILL_LEVEL : PET_SKILL_MAX, Math.max(0, Math.floor(num((p.sk || {})[id])))); if (n) sk[id] = n; }
     const q = { xp: Math.max(0, num(p.xp)), lvl: Math.min(999, Math.max(1, Math.floor(num(p.lvl, 1)))), sk, name: typeof p.name === 'string' && checkName(p.name).ok ? checkName(p.name).name : '', renames: Math.max(0, Math.floor(num(p.renames))) };
-    // points can't be spent twice: an odd save loses skill levels rather than gaining them
-    while (Object.values(q.sk).reduce((a, b) => a + b, 0) + q.renames > q.lvl - 1) { const k = Object.keys(q.sk).find((x) => q.sk[x] > 0); if (!k) { q.renames = Math.max(0, q.lvl - 1); break; } q.sk[k]--; if (!q.sk[k]) delete q.sk[k]; }
+    if (up) q.rarity = up;
+    // points can't be spent twice: an odd save loses skill levels rather than gaining them (levels past the cap cost Treats, not points)
+    while (pointLevels(q.sk) + q.renames > q.lvl - 1) { const k = Object.keys(q.sk).find((x) => q.sk[x] > 0 && q.sk[x] <= PET_SKILL_MAX) || Object.keys(q.sk).find((x) => q.sk[x] > 0); if (!k) { q.renames = Math.max(0, q.lvl - 1); break; } q.sk[k] = Math.min(q.sk[k], PET_SKILL_MAX) - 1; if (!q.sk[k]) delete q.sk[k]; }
     s.pets[val] = q;
   }
   const g = s.petGames;
@@ -1016,6 +1085,28 @@ function validatePets() {
   s.reported = Array.isArray(s.reported) ? s.reported.filter((x) => typeof x === 'string').slice(-200) : [];
   s.petsKept = Array.isArray(s.petsKept) ? s.petsKept.filter((v) => PET_VALS.includes(v)) : null;
 }
+// Treats: what was earned comes from the Fair Pass claims. A save that spent more than it earned loses the extra (skill levels
+// past the cap first, then rarity upgrades), so editing a save can't make Treats.
+function validateTreats() {
+  const s = G.s;
+  s.treats = cleanTreats(s.treats);
+  syncTreats();
+  for (let guard = 0; guard < 1e5 && s.treats.used > s.treats.got; guard++) {
+    const over = Object.keys(s.pets).flatMap((v) => Object.keys(s.pets[v].sk).filter((id) => s.pets[v].sk[id] > PET_SKILL_MAX).map((id) => [v, id]));
+    if (over.length) { const [v, id] = over[over.length - 1]; s.pets[v].sk[id]--; }
+    else {
+      const v = Object.keys(s.pets).reverse().find((x) => s.pets[x].rarity);
+      if (!v) break;
+      const p = s.pets[v], i = RARITY_ORDER.indexOf(p.rarity) - 1;
+      if (RARITY_ORDER[i] === basePetInfo(v).rarity) delete p.rarity; else p.rarity = RARITY_ORDER[i];
+      const keep = new Set(petSkillsAt(v, p.rarity || basePetInfo(v).rarity));
+      for (const id of Object.keys(p.sk)) if (!keep.has(id)) delete p.sk[id];
+    }
+    syncTreats();
+  }
+}
+// (the cloud merge calls this after taking Treat upgrades from another copy of the save)
+export function sanitizePets() { validatePets(); validateTreats(); }
 // Commune data from a save: anything odd is dropped rather than trusted.
 function validateCo() {
   const s = G.s;
@@ -1182,7 +1273,7 @@ function migrate(p) {
 // settings, achievements already claimed and Replant tier rewards. Shop purchases live in their own
 // ledger, so bought outfits, items and themes stay too. Looks unlocked by picking potatoes go back
 // to locked (sanitizeLook takes off anything no longer unlocked).
-export const RESET_KEEPS = ['petsKept', 'pets', 'petGames', 'petBest', 'reported', 'co', 'hybrid', 'coWins', 'coPicks', 'maxNow', 'daily', 'cal', 'tapCoins', 'name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip', 'fair', 'fairSummary', 'fairIntro', 'guide'];
+export const RESET_KEEPS = ['petsKept', 'pets', 'treats', 'petGames', 'petBest', 'reported', 'co', 'hybrid', 'coWins', 'coPicks', 'maxNow', 'daily', 'cal', 'tapCoins', 'name', 'settings', 'look', 'replants', 'ach', 'seen', 'tut', 'seenIntro', 'reviewAsked', 'created', 'playTime', 'seenBuild', 'holdTip', 'fair', 'fairSummary', 'fairIntro', 'guide'];
 export function resetSave() {
   if (onCoFarm()) { const c = G.s.co; for (const k of CO_FIELDS) { const v = G.s[k]; G.s[k] = c.other[k]; c.other[k] = v; } c.active = false; }
   const old = G.s;

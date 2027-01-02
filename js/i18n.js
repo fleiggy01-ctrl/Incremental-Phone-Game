@@ -4,7 +4,7 @@
 // Frostbite Hills" share one key. Keys are looked up in the language's table (js/lang.js);
 // anything missing stays in English, so the game never shows a blank.
 // Text split by <b> and similar tags is translated as a whole, with the tags kept in place.
-import { LANG_TABLES } from './lang.js?v=82';
+import { LANG_TABLES } from './lang.js?v=85';
 
 export const LANGS = [
   ['en', 'English'], ['es', 'Español'], ['pt', 'Português'], ['de', 'Deutsch'], ['id', 'Bahasa Indonesia'],
