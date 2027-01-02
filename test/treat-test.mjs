@@ -9,7 +9,7 @@ globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) =>
 globalThis.location = { reload() {} }; const ss = {}; globalThis.sessionStorage = { getItem: (k) => ss[k] ?? null, setItem: (k, v) => { ss[k] = String(v); }, removeItem: (k) => { delete ss[k]; } };
 const AEST = (s) => new RealDate(`${s}+10:00`).getTime();
 
-const V = '?v=84';
+const V = '?v=85';
 const D = await import('../js/data.js' + V);
 const S = await import('../js/state.js' + V);
 const F = await import('../js/fair.js' + V);
@@ -237,4 +237,18 @@ console.log('treats OK');
   assert.equal(S.petIsMaxed('pet10'), false, 'the new skill starts at 0, so it must be maxed again');
   assert.equal(S.upgradePet('pet10'), false, 'not again until the new skill is maxed too');
   console.log('treat max-level rule OK');
+}
+
+// ---- unused points stay with the pet and are there for the new skills after an upgrade ----
+{
+  G.s.petsKept = [...new Set([...(G.s.petsKept || []), 'pet12'])];
+  const r = S.petRecord('pet12'); r.rarity = undefined; r.renames = 0;
+  const [a, b] = D.petInfo('pet12').skills; r.sk = { [a]: 10, [b]: 10 }; r.lvl = 1 + 20 + 7;   // maxed, with 7 points saved
+  assert.equal(S.petPoints('pet12'), 7, 'a maxed pet keeps its points');
+  S.addTreats(2, 41); S.syncTreats(); assert.equal(S.upgradePet('pet12'), true);
+  const fresh = D.petInfo('pet12').skills[2];
+  assert.equal(S.petPoints('pet12'), 7, 'the saved points are still there after the upgrade');
+  G.s.look.pet = 'pet12'; for (let i = 0; i < 7; i++) assert.ok(S.buyPetSkill('pet12', fresh));
+  assert.equal(G.s.pets.pet12.sk[fresh], 7); assert.equal(S.petPoints('pet12'), 0, 'spent on the new skill');
+  console.log('treat saved points OK');
 }

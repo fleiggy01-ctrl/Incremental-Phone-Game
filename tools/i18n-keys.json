@@ -1738,5 +1738,7 @@
  "Four mythical pets to earn late in the game, or find in the Shop.",
  "No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and mythical pets are in the Shop.",
  "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards, claimed achievements, your pets with their levels, names and rarities, your Mysterious Pet Treats, your farmer's name, your Commune, Commune wins and Hybridisations, and your {0} (this season's Ribbons and claims, the season looks you earned and the {1}).[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes, Heirloom Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.",
- "Max every skill first: {0} of {1} at level {2}."
+ "Max every skill first: {0} of {1} at level {2}.",
+ "Every skill is maxed. This pet saves its {0} point for the new skills its next rarity brings.",
+ "Every skill is maxed. This pet saves its {0} points for the new skills its next rarity brings."
 ]

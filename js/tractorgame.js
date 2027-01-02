@@ -3,7 +3,7 @@
 // Rows of the field come down the screen; each row has one pile, and the other lanes may hold a rock or a log. The next
 // row's pile is never more than one lane from this one, so a player who follows the piles never has to hurry across.
 // No DOM here: petui.js draws it and test/tractor-sim.mjs plays it with bots to find a casual player's usual score.
-import { MINI, MINIS } from './data.js?v=84';
+import { MINI, MINIS } from './data.js?v=85';
 
 const C = MINIS.tractor;
 const lerp = (a, b, f) => a + (b - a) * f;

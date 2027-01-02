@@ -1,8 +1,8 @@
 // Plays Vole Patrol with bots to find a casual player's usual score. MINI.casual in data.js is set from the
 // "casual" line; MINIS.voles.greatScore (half of 1.5x casual) gives 1.5x XP and a perfect game 2x. Usage: node test/vole-sim.mjs [games per bot]
-import { MINIS } from '../js/data.js?v=84';
-import { newGame, step, tapAt, holeAt, upVoles, RISE } from '../js/petgame.js?v=84';
-import { rng } from '../js/util.js?v=84';
+import { MINIS } from '../js/data.js?v=85';
+import { newGame, step, tapAt, holeAt, upVoles, RISE } from '../js/petgame.js?v=85';
+import { rng } from '../js/util.js?v=85';
 
 // react: seconds to notice a vole; move: seconds to get a finger there; aim: share of taps that land;
 // lapse: chance, each second, of looking away for a moment

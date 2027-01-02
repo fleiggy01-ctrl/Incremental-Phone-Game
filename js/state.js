@@ -5,11 +5,11 @@ import {
   CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, farmEnd, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
   PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, petInfo, petUpgrade, petSkillsAt, basePetInfo, RARITY_ORDER, nextRarity, TREAT, petXpFor, MINI, MINI_IDS, LEGEND_PETS, FARM_PETS, PRODUCTS_FOR,
   FAIR_LOOK_BY_KEY, HEIRLOOMS, HEIRLOOM_SETS, HEIR, GUIDE,
-} from './data.js?v=84';
-import { newFair, cleanFair, newHeir, cleanHeir } from './fairsave.js?v=84';
-import { newTreats, cleanTreats, treatsInTiers, treatsTotal } from './treatsave.js?v=84';
-import { checkName } from './namecheck.js?v=84';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=84';
+} from './data.js?v=85';
+import { newFair, cleanFair, newHeir, cleanHeir } from './fairsave.js?v=85';
+import { newTreats, cleanTreats, treatsInTiers, treatsTotal } from './treatsave.js?v=85';
+import { checkName } from './namecheck.js?v=85';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=85';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;

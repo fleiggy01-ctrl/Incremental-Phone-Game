@@ -1764,6 +1764,8 @@ export const LANG_JA = {
   "No pet yet. Pick one to wear below: dogs and cats come from picking potatoes, Replants bring more, and rare and mythical pets are in the Shop.": "まだペットがいません。下から選んでね: 犬と猫はじゃがいもを掘るともらえ、植え替えでさらに増え、レアと神話のペットはショップにいます。",
   "<0>You keep:</0> outfits, items and themes bought in the Shop, Replant rewards, claimed achievements, your pets with their levels, names and rarities, your Mysterious Pet Treats, your farmer's name, your Commune, Commune wins and Hybridisations, and your {0} (this season's Ribbons and claims, the season looks you earned and the {1}).[i1]<2>You lose:</2> cash, Skill Coins, upgrades, tools, skills, farms, Seed Potatoes, Heirloom Potatoes and looks unlocked by picking potatoes. Your cloud save is replaced too.": "<0>残るもの:</0> ショップで買った衣装、アイテム、テーマ、植え替えのごほうび、受け取ったアチーブメント、ペットのレベル・名前・レア度、ふしぎなペットおやつ、農夫の名前、コミューン、コミューンの勝利とハイブリッド、そして{0}(今シーズンのリボンと受け取り済みの報酬、手に入れたシーズンのルック、{1})。[i1]<2>失うもの:</2> 現金、スキルコイン、強化、道具、スキル、農場、種いも、昔ながらのじゃがいも、じゃがいもを収穫して解放したルック。クラウドセーブも置きかわります。",
   "Max every skill first: {0} of {1} at level {2}.": "まずすべてのスキルを最大にしよう: {1}個中{0}個がレベル{2}。",
+  "Every skill is maxed. This pet saves its {0} point for the new skills its next rarity brings.": "すべてのスキルが最大です。このペットは{0}ポイントを、次のレア度で増える新しいスキルのためにためておきます。",
+  "Every skill is maxed. This pet saves its {0} points for the new skills its next rarity brings.": "すべてのスキルが最大です。このペットは{0}ポイントを、次のレア度で増える新しいスキルのためにためておきます。",
   _time: { h: "{0}時間", m: "{0}分", s: "{0}秒", d: "{0}日" }, // 3h, 12m, 5s, 2d inside text
   _adj: {
     Mossy: "苔むす", Whispering: "ささやきの", Crimson: "真紅の", Golden: "黄金の",

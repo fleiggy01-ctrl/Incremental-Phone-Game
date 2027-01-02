@@ -2,22 +2,22 @@
 // and the pet mini games (Vole Patrol, Sorting Shed, Tractor Dash) drawn over the potato field.
 // Rules live in state.js (levels, XP, pet skills, names) and petgame.js, shedgame.js and tractorgame.js (the games themselves);
 // minigames.js draws each game, and the runner below (HUD, countdown, results) is the same for all three.
-import { MINI, MINIS, MINI_IDS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, nextRarity, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable, FARM_PETS } from './data.js?v=84';
+import { MINI, MINIS, MINI_IDS, PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, LEGEND_PETS, GRID, W, petInfo, nextRarity, petXpFor, SHOP, PREMIUM, lookKey, unlockAt, prestigeFor, productAvailable, FARM_PETS } from './data.js?v=85';
 import {
   G, save, recalc, isUnlocked, ownsProduct, petRecord, petLevel, petPoints, wornPet, buyPetSkill, upgradePet, treatsLeft, petUpgradeCost, petMaxed, petIsMaxed, namePet, petShownName, petGamesLeft, xpForResult, awardPetXp, legendProgress, petBestOf,
-} from './state.js?v=84';
-import { SESSIONS, HOWTO, FIELD } from './minigames.js?v=84';
-import { drawPet } from './sprites.js?v=84';
-import { toast, choice, closeSheet, holdForMiniGame, openShop, openTab, updateMeIcon, petHooks, nameDialog, coHooks } from './ui.js?v=84';
-import { drawPixelText } from './pixelfont.js?v=84';
-import { teamPetBonus, inCommune } from './commune.js?v=84';
-import { priceOf, shopNow } from './shop.js?v=84';
-import { t } from './i18n.js?v=84';
-import { px } from './icons.js?v=84';
-import { sfx, unlockAudio } from './audio.js?v=84';
-import { buzz } from './native.js?v=84';
-import { fmt } from './util.js?v=84';
-import { celebrate } from './fx.js?v=84';
+} from './state.js?v=85';
+import { SESSIONS, HOWTO, FIELD } from './minigames.js?v=85';
+import { drawPet } from './sprites.js?v=85';
+import { toast, choice, closeSheet, holdForMiniGame, openShop, openTab, updateMeIcon, petHooks, nameDialog, coHooks } from './ui.js?v=85';
+import { drawPixelText } from './pixelfont.js?v=85';
+import { teamPetBonus, inCommune } from './commune.js?v=85';
+import { priceOf, shopNow } from './shop.js?v=85';
+import { t } from './i18n.js?v=85';
+import { px } from './icons.js?v=85';
+import { sfx, unlockAudio } from './audio.js?v=85';
+import { buzz } from './native.js?v=85';
+import { fmt } from './util.js?v=85';
+import { celebrate } from './fx.js?v=85';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -132,6 +132,8 @@ function panelPets() {
     if (val) {
       const info = petInfo(val), p = petRecord(val), pts = petPoints(val);
       root.appendChild(el('div', 'branch', `${px('star')} Pet skills: ${pts} point${pts === 1 ? '' : 's'} to spend`));
+      // a maxed pet keeps its points: they wait for its next rarity (Mysterious Pet Treat), when new skills open up
+      if (pts > 0 && petIsMaxed(val) && nextRarity(petInfo(val).rarity)) root.appendChild(el('div', 'note', `Every skill is maxed. This pet saves its ${pts} point${pts === 1 ? '' : 's'} for the new skills its next rarity brings.`));
       root.appendChild(el('div', 'note', `${rarityName(val)} pets learn ${PET_RARITY[info.rarity].skills} skills. Every level gives 1 skill point. The skills work while your farmer wears this pet.`));
       if (info.rarity === 'mythical') root.appendChild(el('div', 'note', `Mythical skills have no level limit: past level ${PET_SKILL_MAX}, each level costs 1 Treat instead of a skill point.`));
       for (const id of info.skills) {
@@ -243,7 +245,7 @@ export function togglePets(force) {
 }
 // the button shows a dot when the worn pet has skill points to spend
 function updatePetBadge() {
-  const b = $('petbtn'), val = wornPet(), on = !!val && petPoints(val) > 0 && !open;
+  const b = $('petbtn'), val = wornPet(), on = !!val && petPoints(val) > 0 && !petIsMaxed(val) && !open;   // saved points on a maxed pet are not a reminder
   let a = b.querySelector('.alert');
   if (on && !a) { a = el('span', 'alert', '!'); b.appendChild(a); } else if (!on && a) a.remove();
   b.setAttribute('aria-label', on ? 'Pets (skill points to spend)' : 'Pets');
