@@ -33,7 +33,7 @@ assert.match(byId.get('starter_pack').description, /Double cash for every potato
 {
   const proOff = (() => { G.s = S.newState(); G.s.tools = { pitchfork: 4 }; G.s.upg = { hauler: 1 }; G.s.tut = 99; G.iap.owned = []; S.recalc(); G.s.lastSeen = Date.now() - 3600e3; G.s.maxNow = G.s.lastSeen; return S.applyOffline().amt; })();
   const proOn = (() => { G.s = S.newState(); G.s.tools = { pitchfork: 4 }; G.s.upg = { hauler: 1 }; G.s.tut = 99; G.iap.owned = [D.SHOP.pro.id]; S.recalc(); G.s.lastSeen = Date.now() - 3600e3; G.s.maxNow = G.s.lastSeen; return S.applyOffline().amt; })();
-  assert.ok(Math.abs(proOn / proOff - 2) < 1e-9, `time away earns double with Pro (x${proOn / proOff})`); G.iap.owned = [];
+  assert.ok(Math.abs(proOn / proOff - 2) < 1e-3, `time away earns double (the two runs start a few ms apart) with Pro (x${proOn / proOff})`); G.iap.owned = [];
   const pro = byId.get('pro_farmer'); assert.match(pro.description, /time away earns double/); assert.match(pro.description, /without watching the ad/);
   // (the description does not say that a Pro ad reward still uses up the day's ad limit: see docs, MON-003)
   assert.ok(D.SHOP.adsPerDay > 0);
