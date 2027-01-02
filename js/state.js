@@ -5,15 +5,17 @@ import {
   CO, HYBRID, HYBRID_MAX, CO_BOOSTS, CO_OUTFITS, setPriceMult, farmEnd, TAP_TOOL_SEC, TAP_COINS_PER_DAY, TAP_COIN_CASH_MIN, DAILY_MAX_COINS,
   PET_RARITY, PET_SKILLS, PET_SKILL_MAX, PET_VALS, petInfo, petUpgrade, petSkillsAt, basePetInfo, RARITY_ORDER, nextRarity, TREAT, petXpFor, MINI, MINI_IDS, LEGEND_PETS, FARM_PETS, PRODUCTS_FOR,
   FAIR_LOOK_BY_KEY, HEIRLOOMS, HEIRLOOM_SETS, HEIR, GUIDE,
-} from './data.js?v=85';
-import { newFair, cleanFair, newHeir, cleanHeir } from './fairsave.js?v=85';
-import { newTreats, cleanTreats, treatsInTiers, treatsTotal } from './treatsave.js?v=85';
-import { checkName } from './namecheck.js?v=85';
-import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=85';
+} from './data.js?v=86';
+import { newFair, cleanFair, newHeir, cleanHeir } from './fairsave.js?v=86';
+import { newTreats, cleanTreats, treatsInTiers, treatsTotal } from './treatsave.js?v=86';
+import { checkName } from './namecheck.js?v=86';
+import { rng, dayKey, fmt, setNumberStyle } from './util.js?v=86';
 
 export const SAVE_KEY = 'spudillion_save_v1';
 export const OFFLINE_CAP_SEC = 8 * 3600;
 export const TRIP_MIN = 0.35;          // fastest possible round trip, in seconds
+export const TUT_STEPS = 6;    // steps of the guided start in js/tutorial.js (a test checks they match)
+export const TUT_DONE = 99;    // what G.s.tut holds once the guided start is over, finished or skipped
 export const CLEAR_BONUS_MAX = 10;     // regrow bonus stops at +100% (10 clears)
 export const SEED_BONUS = 0.1;         // Replant: each Seed Potato adds +10% to hands, tools and basket
 export const REPLANT_AT = 11;          // map index: reaching farm 12 unlocks Replant
@@ -186,7 +188,8 @@ export function pick(n, direct = false) {
   let got = 0;
   for (let k = 0; k < 50 && n - got > 1e-9; k++) {
     const def = mapDef(s.map), m = mapState(s.map);
-    const amt = Math.min(n - got, direct ? Infinity : G.st.capacity - s.carried, def.target - m.picked);
+    const bulk = m.clears >= CLEAR_BONUS_MAX;   // the regrow bonus is maxed, so every crop pays the same
+    const amt = Math.min(n - got, direct ? Infinity : G.st.capacity - s.carried, bulk ? Infinity : def.target - m.picked);
     if (!(amt > 0)) break;
     if (direct) { s.cash += amt * valuePerPotato(); s.delivered += amt; }
     else { s.carried += amt; s.carriedCash += amt * valuePerPotato(); }
@@ -194,10 +197,21 @@ export function pick(n, direct = false) {
     if (onCoFarm()) { if (Date.now() < farmEnd(s.co.week)) s.co.pots += amt; } else s.runTotal += amt;   // Commune potatoes count for the group (Monday to Saturday), not for Replant
     m.picked += amt;
     got += amt;
+    if (bulk) wholeCrops(m, def);
     checkMap();
   }
   if (got > 0) dailyAdd('pick', got);
   return got;
+}
+
+// More than one crop picked in one go (a tiny farm and a huge rate): count the whole crops at once,
+// and leave the last one for checkMap. Without this the loops in pick and awayPay stopped after
+// 50 and 200 crops and threw the rest of the potatoes away.
+function wholeCrops(m, def) {
+  if (!(m.picked >= def.target * 2)) return;
+  const extra = Math.floor(m.picked / def.target) - 1;
+  m.clears += extra;
+  m.picked = Math.max(0, m.picked % def.target);
 }
 
 function checkMap() {
@@ -905,10 +919,12 @@ function awayPay(elapsed, rate, valueShare) {
   let left = perSec * elapsed * eff, amt = 0, cash = 0;
   for (let k = 0; k < 200 && left > 1e-9; k++) {
     const def = mapDef(s.map), m = mapState(s.map);
-    const chunk = Math.min(left, def.target - m.picked);
+    const bulk = m.clears >= CLEAR_BONUS_MAX;   // the regrow bonus is maxed: all that is left pays the same
+    const chunk = bulk ? left : Math.min(left, def.target - m.picked);
     if (!(chunk > 0)) break;
     cash += chunk * valuePerPotato() * valueShare;
     m.picked += chunk; amt += chunk; left -= chunk;
+    if (bulk) wholeCrops(m, def);
     checkMap();
   }
   if (!(amt > 0)) return null;
@@ -1017,6 +1033,7 @@ function validate() {
   if (!s.cal || typeof s.cal !== 'object' || typeof s.cal.day !== 'string') s.cal = { day: '', n: 0 };
   s.cal.n = Math.max(0, Math.floor(num(s.cal.n)));
   s.tut = Math.floor(num(s.tut));
+  if (s.tut >= TUT_STEPS) s.tut = TUT_DONE;   // builds up to 85 left a finished guided start at 6, which hid the goal bar and What's new
   s.seeds = Math.floor(s.seeds); s.replants = Math.floor(s.replants);
   s.bestMap = Math.max(Math.floor(s.bestMap), s.co && s.co.active ? 0 : s.unlockedMax);
   validateCo();

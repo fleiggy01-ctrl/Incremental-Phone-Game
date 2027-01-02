@@ -738,7 +738,7 @@ canvas.mythic { filter: drop-shadow(0 0 3px #c88aff) drop-shadow(0 0 1px #ffd84a
       <div class="legal"><img id="legal-img" class="pxart" alt="&copy; 2026 Busted Plugger Studios. All rights reserved."></div>
     </div>
   </div>
-  <script>window.SPUD_BUILD = '85';</script>
+  <script>window.SPUD_BUILD = '86';</script>
   <script>
 const M_util = (() => {
 // Small shared helpers: seeded RNG, number formatting, colour helpers.
@@ -18379,6 +18379,8 @@ const { rng, dayKey, fmt, setNumberStyle } = M_util;
 const SAVE_KEY = 'spudillion_save_v1';
 const OFFLINE_CAP_SEC = 8 * 3600;
 const TRIP_MIN = 0.35;          // fastest possible round trip, in seconds
+const TUT_STEPS = 6;    // steps of the guided start in js/tutorial.js (a test checks they match)
+const TUT_DONE = 99;    // what G.s.tut holds once the guided start is over, finished or skipped
 const CLEAR_BONUS_MAX = 10;     // regrow bonus stops at +100% (10 clears)
 const SEED_BONUS = 0.1;         // Replant: each Seed Potato adds +10% to hands, tools and basket
 const REPLANT_AT = 11;          // map index: reaching farm 12 unlocks Replant
@@ -18551,7 +18553,8 @@ function pick(n, direct = false) {
   let got = 0;
   for (let k = 0; k < 50 && n - got > 1e-9; k++) {
     const def = mapDef(s.map), m = mapState(s.map);
-    const amt = Math.min(n - got, direct ? Infinity : G.st.capacity - s.carried, def.target - m.picked);
+    const bulk = m.clears >= CLEAR_BONUS_MAX;   // the regrow bonus is maxed, so every crop pays the same
+    const amt = Math.min(n - got, direct ? Infinity : G.st.capacity - s.carried, bulk ? Infinity : def.target - m.picked);
     if (!(amt > 0)) break;
     if (direct) { s.cash += amt * valuePerPotato(); s.delivered += amt; }
     else { s.carried += amt; s.carriedCash += amt * valuePerPotato(); }
@@ -18559,10 +18562,21 @@ function pick(n, direct = false) {
     if (onCoFarm()) { if (Date.now() < farmEnd(s.co.week)) s.co.pots += amt; } else s.runTotal += amt;   // Commune potatoes count for the group (Monday to Saturday), not for Replant
     m.picked += amt;
     got += amt;
+    if (bulk) wholeCrops(m, def);
     checkMap();
   }
   if (got > 0) dailyAdd('pick', got);
   return got;
+}
+
+// More than one crop picked in one go (a tiny farm and a huge rate): count the whole crops at once,
+// and leave the last one for checkMap. Without this the loops in pick and awayPay stopped after
+// 50 and 200 crops and threw the rest of the potatoes away.
+function wholeCrops(m, def) {
+  if (!(m.picked >= def.target * 2)) return;
+  const extra = Math.floor(m.picked / def.target) - 1;
+  m.clears += extra;
+  m.picked = Math.max(0, m.picked % def.target);
 }
 
 function checkMap() {
@@ -19270,10 +19284,12 @@ function awayPay(elapsed, rate, valueShare) {
   let left = perSec * elapsed * eff, amt = 0, cash = 0;
   for (let k = 0; k < 200 && left > 1e-9; k++) {
     const def = mapDef(s.map), m = mapState(s.map);
-    const chunk = Math.min(left, def.target - m.picked);
+    const bulk = m.clears >= CLEAR_BONUS_MAX;   // the regrow bonus is maxed: all that is left pays the same
+    const chunk = bulk ? left : Math.min(left, def.target - m.picked);
     if (!(chunk > 0)) break;
     cash += chunk * valuePerPotato() * valueShare;
     m.picked += chunk; amt += chunk; left -= chunk;
+    if (bulk) wholeCrops(m, def);
     checkMap();
   }
   if (!(amt > 0)) return null;
@@ -19382,6 +19398,7 @@ function validate() {
   if (!s.cal || typeof s.cal !== 'object' || typeof s.cal.day !== 'string') s.cal = { day: '', n: 0 };
   s.cal.n = Math.max(0, Math.floor(num(s.cal.n)));
   s.tut = Math.floor(num(s.tut));
+  if (s.tut >= TUT_STEPS) s.tut = TUT_DONE;   // builds up to 85 left a finished guided start at 6, which hid the goal bar and What's new
   s.seeds = Math.floor(s.seeds); s.replants = Math.floor(s.replants);
   s.bestMap = Math.max(Math.floor(s.bestMap), s.co && s.co.active ? 0 : s.unlockedMax);
   validateCo();
@@ -19648,7 +19665,7 @@ function resetSave() {
   G.haul = null; sanitizeLook(); recalc(); mapState(0); G.ready = true;
 }
 
-return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,emitEvent,hooks,CO_FIELDS,onCoFarm,homeUnlocked,mainFarms,hybridLevel,hybridBonus,freshCoFarm,toolMilestoneMult,rushMult,heirFx,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tapCoinsLeft,tap,startHaul,tick,prestigeTier,isUnlocked,legendEarned,legendProgress,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,pauseTimers,resumeTimers,goldenUnlocked,keepPets,petRecord,petLevel,bestPetLevel,petPoints,petSkillCap,petUpgradeCost,petTreatsUsed,treatsGot,treatsLeft,addTreats,syncTreats,wornPet,petFx,buyPetSkill,petMaxed,petIsMaxed,upgradePet,namePet,petShownName,petGamesLeft,xpForResult,addPetXp,petBestOf,awardPetXp,customName,setName,suggestedUpgrade,seedsFor,replantReady,guideDue,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,awayCap,creditSkip,coinBoost,buyCoinBoost,marketLeft,canUseCoinBoost,useCoinBoost,incomePerSec,seenNow,today,calReady,calIndex,claimCal,startWeather,weatherNow,merchantDeal,managerOn,managerBuy,patAnimal,petDig,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,nextGoal,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,boostShare,applyOffline,save,autosaves,saveSummary,exportCode,readCode,replaceSave,stopSaving,cleanHouse,sanitizePets,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,passOwned,creditPass,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,RESET_KEEPS,resetSave};
+return {SAVE_KEY,OFFLINE_CAP_SEC,TRIP_MIN,TUT_STEPS,TUT_DONE,CLEAR_BONUS_MAX,SEED_BONUS,REPLANT_AT,newState,G,on,emitEvent,hooks,CO_FIELDS,onCoFarm,homeUnlocked,mainFarms,hybridLevel,hybridBonus,freshCoFarm,toolMilestoneMult,rushMult,heirFx,recalc,mapState,mapProgress,valuePerPotato,pick,isFull,tapCoinsLeft,tap,startHaul,tick,prestigeTier,isUnlocked,legendEarned,legendProgress,unlockedCount,nextUnlock,setBody,BUY_MODES,bulkCost,buyUpgrade,buyTool,tuneTool,skillState,buySkill,setMap,startRush,extendRush,goldenTiming,rushLeft,pauseTimers,resumeTimers,goldenUnlocked,keepPets,petRecord,petLevel,bestPetLevel,petPoints,petSkillCap,petUpgradeCost,petTreatsUsed,treatsGot,treatsLeft,addTreats,syncTreats,wornPet,petFx,buyPetSkill,petMaxed,petIsMaxed,upgradePet,namePet,petShownName,petGamesLeft,xpForResult,addPetXp,petBestOf,awardPetXp,customName,setName,suggestedUpgrade,seedsFor,replantReady,guideDue,replantMult,replant,addBoost,boostLeft,canBoost,creditOfflineDouble,awayCap,creditSkip,coinBoost,buyCoinBoost,marketLeft,canUseCoinBoost,useCoinBoost,incomePerSec,seenNow,today,calReady,calIndex,claimCal,startWeather,weatherNow,merchantDeal,managerOn,managerBuy,patAnimal,petDig,jarCap,jarPayout,jarReady,fillJar,achExtra,achState,nextGoal,achClaimable,claimAch,ensureDaily,dailyAdd,dailyReward,claimDaily,boostShare,applyOffline,save,autosaves,saveSummary,exportCode,readCode,replaceSave,stopSaving,cleanHouse,sanitizePets,load,IAP_KEY,loadIap,saveIap,ownsProduct,grantProducts,syncLedger,creditJar,creditCoinPurchase,passOwned,creditPass,firstDiscountAvailable,markFirstUsed,adsLeftToday,useAd,creditAdReward,RESET_KEEPS,resetSave};
 })();
 const M_fair = (() => {
 // The Harvest Fair: a weekly theme with 3 tasks, Ribbons from normal play, and a 30-tier track for each 4-week season
@@ -23522,8 +23539,8 @@ return {ME_GROUPS,SHOP_TABS,signature,ALL_KEYS,initAlerts,hasAlert,anyAlert,mark
 })();
 const M_tutorial = (() => {
 // Guided first five minutes: a bouncing arrow and a short tip for each step.
-// Steps advance on their own when the player does the thing. G.s.tut: 0..5, then 99 when done.
-const { G, save } = M_state;
+// Steps advance on their own when the player does the thing. G.s.tut: 0..5, then 99 when done (finished or skipped).
+const { G, save, TUT_DONE } = M_state;
 
 const { UPGRADES, upgCost } = M_data;
 
@@ -23542,6 +23559,7 @@ const STEPS = [
   { text: 'Dig and haul until you have $25, then open Tools.', target: '#tabs [data-tab="items"]', done: (s, open) => open === 'items' || (s.tools.pitchfork || 0) > 0 },
   { text: 'Buy a Pitchfork. Tools dig for you, even while you rest!', target: '[data-tool="pitchfork"] .buy:not(.alt)', done: (s) => (s.tools.pitchfork || 0) > 0 },
 ];
+const tutorialSteps = STEPS.length;   // the state code keeps its own copy (TUT_STEPS): a test checks they match
 const tutorialActive = () => G.s.tut < STEPS.length;
 let el = null, finished = null;
 function onTutorialDone(fn) { finished = fn; }
@@ -23552,6 +23570,7 @@ function tickTutorial(openTab) {
   const step = STEPS[G.s.tut];
   if (step.done(G.s, openTab)) {
     G.s.tut++;
+    if (G.s.tut >= STEPS.length) G.s.tut = TUT_DONE;   // done the normal way is the same as skipped: the goal bar and What's new need 99
     save();
     if (!tutorialActive()) { if (el) el.remove(); el = null; if (finished) finished(); return; }
     return tickTutorial(openTab);
@@ -23589,7 +23608,7 @@ function tickTutorial(openTab) {
   if (!above) arrow.style.top = `${r.bottom - app.top + 4}px`;
 }
 
-return {tutorialActive,onTutorialDone,tickTutorial};
+return {tutorialSteps,tutorialActive,onTutorialDone,tickTutorial};
 })();
 const M_leaderboard = (() => {
 // Top-100 "total potatoes picked" scoreboard.
@@ -28412,7 +28431,7 @@ window.addEventListener('unhandledrejection', (e) => {
 
 // Build guard: if the browser handed us an old page with new code (or the reverse),
 // reload once so every file comes from the same version.
-const BUILD = '85';
+const BUILD = '86';
 let stale = false;
 if (window.SPUD_BUILD !== BUILD) {
   try { stale = !sessionStorage.getItem('spud_reload_' + BUILD); sessionStorage.setItem('spud_reload_' + BUILD, '1'); } catch (e) { stale = false; }

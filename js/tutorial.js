@@ -1,7 +1,7 @@
 // Guided first five minutes: a bouncing arrow and a short tip for each step.
-// Steps advance on their own when the player does the thing. G.s.tut: 0..5, then 99 when done.
-import { G, save } from './state.js?v=85';
-import { UPGRADES, upgCost } from './data.js?v=85';
+// Steps advance on their own when the player does the thing. G.s.tut: 0..5, then 99 when done (finished or skipped).
+import { G, save, TUT_DONE } from './state.js?v=86';
+import { UPGRADES, upgCost } from './data.js?v=86';
 
 const $ = (id) => document.getElementById(id);
 // target: CSS selector, or 'field' for the potato field. done(): has the player done it?
@@ -17,6 +17,7 @@ const STEPS = [
   { text: 'Dig and haul until you have $25, then open Tools.', target: '#tabs [data-tab="items"]', done: (s, open) => open === 'items' || (s.tools.pitchfork || 0) > 0 },
   { text: 'Buy a Pitchfork. Tools dig for you, even while you rest!', target: '[data-tool="pitchfork"] .buy:not(.alt)', done: (s) => (s.tools.pitchfork || 0) > 0 },
 ];
+export const tutorialSteps = STEPS.length;   // the state code keeps its own copy (TUT_STEPS): a test checks they match
 export const tutorialActive = () => G.s.tut < STEPS.length;
 let el = null, finished = null;
 export function onTutorialDone(fn) { finished = fn; }
@@ -27,6 +28,7 @@ export function tickTutorial(openTab) {
   const step = STEPS[G.s.tut];
   if (step.done(G.s, openTab)) {
     G.s.tut++;
+    if (G.s.tut >= STEPS.length) G.s.tut = TUT_DONE;   // done the normal way is the same as skipped: the goal bar and What's new need 99
     save();
     if (!tutorialActive()) { if (el) el.remove(); el = null; if (finished) finished(); return; }
     return tickTutorial(openTab);
