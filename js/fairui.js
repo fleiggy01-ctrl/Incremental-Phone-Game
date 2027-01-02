@@ -3,16 +3,16 @@
 // farm name (and at 320 px wide a third would squeeze the name), the weekly tasks sit beside the daily ones that feed
 // them, and the Daily tab already has an alert dot, sub-tab dots and a scrolling sheet.
 // Rules are in fair.js; this file only shows them and handles taps.
-import { FAIR, FAIR_PAID_COINS, FAIR_LOOKS, TREAT, treatsPerSeason, fairOpen, fairFreeReward, fairPaidReward } from './data.js?v=89';
-import { G, save, on } from './state.js?v=89';
-import { ensureFair, fairInfo, claimTier, claimAll, rewardText, fairLook, fairNow } from './fair.js?v=89';
-import { toast, modal, fairHooks, updateAlerts } from './ui.js?v=89';
-import { buy, shop, priceOf } from './shop.js?v=89';
-import { drawThemeSample } from './themes.js?v=89';
-import { portraitURL, px } from './icons.js?v=89';
-import { isNative, buzz } from './native.js?v=89';
-import { sfx, unlockAudio } from './audio.js?v=89';
-import { fmt, fmtTime } from './util.js?v=89';
+import { FAIR, FAIR_PAID_COINS, FAIR_LOOKS, TREAT, treatsPerSeason, fairOpen, fairFreeReward, fairPaidReward } from './data.js?v=90';
+import { G, save, on } from './state.js?v=90';
+import { ensureFair, fairInfo, claimTier, claimAll, rewardText, fairLook, fairNow } from './fair.js?v=90';
+import { toast, modal, fairHooks, updateAlerts } from './ui.js?v=90';
+import { buy, shop, priceOf } from './shop.js?v=90';
+import { drawThemeSample } from './themes.js?v=90';
+import { portraitURL, px } from './icons.js?v=90';
+import { isNative, buzz } from './native.js?v=90';
+import { sfx, unlockAudio } from './audio.js?v=90';
+import { fmt, fmtTime } from './util.js?v=90';
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const setHTML = (e, html) => { if (e._html !== html) { e._html = html; e.innerHTML = html; } };

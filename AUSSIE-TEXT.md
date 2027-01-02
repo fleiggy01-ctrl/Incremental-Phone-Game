@@ -9,7 +9,7 @@ Kept:
 | Mega Harvester | Munches whole rows before morning tea. |
 | Robo Farmhand | Never sleeps, never whinges. |
 | Golden potato (toast) | Crikey, a golden potato! Tap it before it sinks back down. |
-| Merchant arrives (toast) | G'day! A travelling merchant has rolled in. Tap them for a deal. |
+| Merchant arrives (toast) | Hey mate, a travelling merchant has rolled in. Tap them for a deal. (owner's wording) |
 | Dig 100,000 times by hand | Tough as Boots |
 | Other neutral renames | Billion-Spud Legend, Sharp Eyes, Shed Full of Gear |
 

@@ -1785,7 +1785,7 @@ export const LANG_PT = {
   "Tough as Boots": "Duro na Queda",
   "Sharp Eyes": "Olhos de Águia",
   "Shed Full of Gear": "Galpão Cheio de Ferramentas",
-  "G'day! A travelling merchant has rolled in. Tap them for a deal.": "Olá! Um mercador viajante chegou. Toque nele para fazer negócio.",
+  "Hey mate, a travelling merchant has rolled in. Tap them for a deal.": "Ei, amigo, um mercador viajante chegou. Toque nele para fazer negócio.",
   "Crikey, a golden potato! Tap it before it sinks back down.": "Nossa, uma batata dourada! Toque nela antes que afunde de novo.",
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"Eu troco uma hora de ganhos por {0} Moedas de Habilidade.\"",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"Me pague {0} do seu dinheiro e eu ajusto suas ferramentas: {1} por {2} minutos.\"",

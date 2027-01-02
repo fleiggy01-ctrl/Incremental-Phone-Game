@@ -1784,7 +1784,7 @@ export const LANG_ID = {
   "Tough as Boots": "Kuat Bagai Batu",
   "Sharp Eyes": "Mata Jeli",
   "Shed Full of Gear": "Gudang Penuh Perkakas",
-  "G'day! A travelling merchant has rolled in. Tap them for a deal.": "Halo! Pedagang keliling sudah tiba. Ketuk dia untuk tawaran.",
+  "Hey mate, a travelling merchant has rolled in. Tap them for a deal.": "Hei, kawan, pedagang keliling sudah tiba. Ketuk dia untuk tawaran.",
   "Crikey, a golden potato! Tap it before it sinks back down.": "Wah, kentang emas! Ketuk sebelum tenggelam lagi.",
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"Aku tukar penghasilan satu jam dengan {0} Koin Skill.\"",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"Bayar aku {0} dari uangmu, dan aku akan menyetel alatmu: {1} selama {2} menit.\"",

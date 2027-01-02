@@ -1784,7 +1784,7 @@ export const LANG_HI = {
   "Tough as Boots": "लोहे जैसा मज़बूत",
   "Sharp Eyes": "तेज़ नज़र",
   "Shed Full of Gear": "औज़ारों से भरा शेड",
-  "G'day! A travelling merchant has rolled in. Tap them for a deal.": "नमस्ते! घुमंतू व्यापारी आ पहुँचा है। सौदे के लिए उसे टैप करें।",
+  "Hey mate, a travelling merchant has rolled in. Tap them for a deal.": "अरे दोस्त, घुमंतू व्यापारी आ पहुँचा है। सौदे के लिए उसे टैप करें।",
   "Crikey, a golden potato! Tap it before it sinks back down.": "अरे वाह, सुनहरा आलू! वापस धँसने से पहले इसे टैप करें।",
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"मैं एक घंटे की कमाई के बदले तुम्हें {0} हुनर सिक्के दूँगा।\"",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"मुझे अपनी नकदी में से {0} दो, और मैं तुम्हारे औज़ार ट्यून कर दूँगा: {1}, {2} मिनट के लिए।\"",

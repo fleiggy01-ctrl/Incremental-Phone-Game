@@ -1786,7 +1786,7 @@ export const LANG_RU = {
   "Tough as Boots": "Крепкий орешек",
   "Sharp Eyes": "Зоркий глаз",
   "Shed Full of Gear": "Сарай, полный инструментов",
-  "G'day! A travelling merchant has rolled in. Tap them for a deal.": "Привет! Приехал странствующий торговец. Тапни его, чтобы заключить сделку.",
+  "Hey mate, a travelling merchant has rolled in. Tap them for a deal.": "Привет, приятель! Приехал странствующий торговец. Тапни его, чтобы заключить сделку.",
   "Crikey, a golden potato! Tap it before it sinks back down.": "Ого, золотая картошка! Тапни её, пока она не ушла обратно в землю.",
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "«Я обменяю час твоего дохода на монеты навыков: {0}».",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "«Заплати мне {0} своих денег, и я настрою твои орудия: {1} на {2} мин.»",

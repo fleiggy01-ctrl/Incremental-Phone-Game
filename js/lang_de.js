@@ -1788,7 +1788,7 @@ export const LANG_DE = {
   "Tough as Boots": "Hart im Nehmen",
   "Sharp Eyes": "Scharfe Augen",
   "Shed Full of Gear": "Schuppen voller Werkzeug",
-  "G'day! A travelling merchant has rolled in. Tap them for a deal.": "Hallo! Ein fahrender Händler ist eingetroffen. Tipp ihn an für einen Deal.",
+  "Hey mate, a travelling merchant has rolled in. Tap them for a deal.": "Hey, Kumpel, ein fahrender Händler ist eingetroffen. Tipp ihn an für einen Deal.",
   "Crikey, a golden potato! Tap it before it sinks back down.": "Donnerwetter, eine goldene Kartoffel! Tipp sie an, bevor sie wieder versinkt.",
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"Ich tausche dir eine Stunde Einnahmen gegen {0} Skill-Münzen.\"",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"Gib mir {0} von deinem Geld und ich tune deine Geräte: {1} für {2} Minuten.\"",

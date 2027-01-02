@@ -1788,7 +1788,7 @@ export const LANG_ZH = {
   "Tough as Boots": "硬朗如铁",
   "Sharp Eyes": "火眼金睛",
   "Shed Full of Gear": "装满工具的棚屋",
-  "G'day! A travelling merchant has rolled in. Tap them for a deal.": "你好呀！旅行商人来啦。点一点他，看看有什么好交易。",
+  "Hey mate, a travelling merchant has rolled in. Tap them for a deal.": "嘿，伙计！旅行商人来啦。点一点他，看看有什么好交易。",
   "Crikey, a golden potato! Tap it before it sinks back down.": "天哪，金土豆！趁它沉回去之前点一下。",
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "“我用一小时的收入，换你 {0} 个技能币。”",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "“给我你的 {0} 现金，我就帮你调校工具：{1}，持续 {2} 分钟。”",

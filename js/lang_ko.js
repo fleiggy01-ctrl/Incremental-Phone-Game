@@ -1784,7 +1784,7 @@ export const LANG_KO = {
   "Tough as Boots": "강철 체력",
   "Sharp Eyes": "날카로운 눈",
   "Shed Full of Gear": "도구로 가득한 창고",
-  "G'day! A travelling merchant has rolled in. Tap them for a deal.": "안녕하세요! 떠돌이 상인이 도착했어요. 눌러서 거래해 보세요.",
+  "Hey mate, a travelling merchant has rolled in. Tap them for a deal.": "이봐 친구, 떠돌이 상인이 도착했어요. 눌러서 거래해 보세요.",
   "Crikey, a golden potato! Tap it before it sinks back down.": "세상에, 황금 감자예요! 다시 가라앉기 전에 눌러 보세요.",
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "\"한 시간 수입을 스킬 코인 {0}개와 바꿔 줄게.\"",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "\"네 돈 {0}을 주면 도구를 튜닝해 줄게. {1}을 {2}분 동안.\"",

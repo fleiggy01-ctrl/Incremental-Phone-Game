@@ -1,10 +1,10 @@
 // The Greengrocer's orders: optional deliveries in the Daily tab (a grocer, a chip shop or a school canteen wants N potatoes).
 // Rules only, no DOM, so it can be tested in Node. The potatoes picked reach this file through hooks.orders(n), called from state.js dailyAdd('pick').
 // Numbers are in data.js (ORDERS). Nothing here leaves the phone, and nothing pushes an ad or a purchase: an order nobody fills just runs out.
-import { ORDERS, ORDER_WHO } from './data.js?v=89';
-import { G, hooks, today, homeUnlocked, incomePerSec, addBoost, fillJar, emitEvent, save } from './state.js?v=89';
-import { fairNow } from './fair.js?v=89';
-import { rng } from './util.js?v=89';
+import { ORDERS, ORDER_WHO } from './data.js?v=90';
+import { G, hooks, today, homeUnlocked, incomePerSec, addBoost, fillJar, emitEvent, save } from './state.js?v=90';
+import { fairNow } from './fair.js?v=90';
+import { rng } from './util.js?v=90';
 
 const HOUR = 3600e3;
 export const ordersOpen = () => homeUnlocked() >= ORDERS.fromFarm;   // from farm 2 of the home farm (long after the guided start)

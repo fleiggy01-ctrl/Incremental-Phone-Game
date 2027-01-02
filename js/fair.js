@@ -4,11 +4,11 @@
 import {
   FAIR, FAIR_TEXT, fairOpen, fairSeason, fairSeasonStart, fairSeasonEnd, fairTheme, fairTier, fairSet, fairFreeReward, fairPaidReward, fairLookFor,
   FAIR_LOOKS, PET_VALS, TREAT, weekOf, weekStart, unlockName,
-} from './data.js?v=89';
+} from './data.js?v=90';
 import {
   G, hooks, save, today, addBoost, incomePerSec, fillJar, startRush, wornPet, addPetXp, petLevel, isUnlocked, homeUnlocked, passOwned, emitEvent, recalc, addTreats,
-} from './state.js?v=89';
-import { newFair } from './fairsave.js?v=89';
+} from './state.js?v=90';
+import { newFair } from './fairsave.js?v=90';
 
 const COUNTERS = new Set(['taps', 'crit', 'coin', 'pick', 'buy', 'tool', 'golden', 'mini', 'daily']);
 const LOOK_BY_ID = new Map(FAIR_LOOKS.map((e) => [e.id, e]));

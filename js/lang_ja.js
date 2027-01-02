@@ -1784,7 +1784,7 @@ export const LANG_JA = {
   "Tough as Boots": "タフな農夫",
   "Sharp Eyes": "するどい目",
   "Shed Full of Gear": "道具でいっぱいの小屋",
-  "G'day! A travelling merchant has rolled in. Tap them for a deal.": "こんにちは! 旅の商人がやってきたよ。タップして取引しよう。",
+  "Hey mate, a travelling merchant has rolled in. Tap them for a deal.": "やあ、相棒! 旅の商人がやってきたよ。タップして取引しよう。",
   "Crikey, a golden potato! Tap it before it sinks back down.": "わあ、金のいもだ! 沈んでしまう前にタップしよう。",
   "\"I'll trade you an hour of earnings for {0} Skill Coins.\"": "「1時間ぶんの収入と、スキルコイン {0} 枚を交換してあげるよ。」",
   "\"Pay me {0} of your cash and I'll tune your tools: {1} for {2} minutes.\"": "「現金を {0} くれたら、道具をチューンアップしてあげるよ。{1} を {2} 分間ね。」",
